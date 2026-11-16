@@ -1,6 +1,6 @@
 # T-VER-02: independent 2026 tax function
 
-For the verifier, in a session that has never seen the engine code. Paste the block in `docs/PROMPTS/02_VERIFIER.md` first, then this whole card. Do this card before T-VER-01. Issued 2026-11-16 by the architect.
+For the verifier (Sonnet 5.5, decision D-79), in a session that has never seen the engine code. Paste the block in `docs/PROMPTS/02_VERIFIER.md` first, then this whole card. Do this card before T-VER-01. Issued 2026-11-16 by the architect.
 
 ```text
 TASK CARD

@@ -20,6 +20,8 @@ A browser-only app that helps a US taxpayer understand and check their federal r
 10. **Never imply IRS endorsement** in code, copy or comments.
 11. **Never commit real tax documents or real personal data.** Test data is synthetic and obviously fake.
 12. **Never write your own answer key.** Expected values come from IRS files or from the verifier.
+13. **Never open the owner's real tax documents.** Only the owner runs them through the app, on the owner's machine (D-80). If you find one in the repository, stop and tell the owner without opening it.
+14. **Never let a model see anything but the trace**, and never show model text that fails the guards in `docs/DECISIONS.md` D-81. Runtime code is served from our own origin; only model weight files may come from the model host (D-83).
 
 ## Always
 

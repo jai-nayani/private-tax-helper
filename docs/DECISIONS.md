@@ -12,16 +12,37 @@ The owner accepted all ten recommendations in `ARCHITECT_REVIEW.md` section d.
 
 | ID | Decision | Status | Replaces |
 |---|---|---|---|
-| D-40 | v1 ships with no AI model and no OCR. Models are reconsidered after launch. | Owner (Q1, O-3) | D-20 |
+| D-40 | v1 ships with no AI model and no OCR. Models are reconsidered after launch. | Owner (Q1, O-3); **replaced by D-70** (no OCR still stands, D-55) | D-20 |
 | D-41 | The source is published under a permissive licence (Apache-2.0 proposed). A lawyer confirms before public release. | Owner (Q2, O-2) | |
 | D-42 | "Ship" means a private trial in late January or early February 2027, once final forms and real W-2s exist. Code complete in mid-December 2026. | Owner (Q3) | Blueprint section 15 |
-| D-43 | "Compare with my return" is in v1. | Owner (Q4) | Blueprint screen 11 "v1.1" |
+| D-43 | "Compare with my return" is in v1. | Owner (Q4); refined by D-77 | Blueprint screen 11 "v1.1" |
 | D-44 | v1 refuses married filing separately and qualifying surviving spouse. Covered statuses: single, married filing jointly, head of household. | Owner (Q5) | Narrows D-06 |
 | D-45 | v1 refuses W-2 box 12 codes TP and TT until the qualification rule is cited from the 2026 Schedule 1-A instructions (T-SCOPE-02). The architect lifts this by a new entry here. | Owner (Q6) | Narrows D-06 |
 | D-46 | The earned income credit is not in v1. The app shows a prominent "not calculated" notice. It is the first addition after v1. | Owner (Q7, O-12) | |
 | D-47 | A human tax preparer spot-checks ten hand fixtures and the disclaimer before the trial. | Owner (Q8) | |
 | D-48 | Gemini, a non-Claude model, checks every fixture that depends on law new for 2026 (tips, overtime, senior deduction, box 12 code TA, new Form 1040 lines). | Owner (Q9) | |
-| D-49 | The other open questions take the folder's recommended answers. O-1: private trial with people the owner knows first. O-4: if a model is ever added, self-host its files when affordable. O-5: free for the first season. O-6: start from `SCOPE.md` section 8; professional review before public launch. O-7: no filing and no filled-in official form; a worksheet view uses verified line numbers. O-8: income ceiling, as defined in D-60. O-9: English only. O-11: the owner's own documents are test material on his machine only, never committed. O-10 (name and domain) is still open. | Owner (Q10) | |
+| D-49 | The other open questions take the folder's recommended answers. O-1: private trial with people the owner knows first. O-4: replaced by D-75. O-5: free for the first season. O-6: start from `SCOPE.md` section 8; professional review before public launch. O-7: no filing and no filled-in official form; a worksheet view uses verified line numbers. O-8: income ceiling, as defined in D-60. O-9: English only. O-11: replaced by D-80. O-10: replaced by D-78. | Owner (Q10) | |
+
+## Owner answers, round 2 (2026-11-16)
+
+After the first round, the owner went through every question one at a time (29 questions). These entries change or refine round 1. Answers that only confirmed round 1: Q8 (D-44), Q9 (D-59), Q10 (D-45), Q11 (D-46), Q12 (D-60), Q13 (D-59), Q15 (D-62), Q16 (D-55, D-06), Q17 (D-42), Q18 (O-1), Q19 (free), Q20 (English only), Q23 (D-41), Q24 (O-7), Q25 (D-64 disclaimer), Q26 (D-64 privacy wording), Q27 (D-47, plus a lawyer before public launch). **Still open:** Q22, how many hours a week the owner can give.
+
+| ID | Decision | Status | Replaces |
+|---|---|---|---|
+| D-70 | v1 may include one AI feature: an optional "explain this in plain words" button. Conditions: the runtime test (T-RT-01) is time-boxed to 2 days in week 1; no other model work starts until gate G2 has passed; if T-RT-01 fails its criteria (D-82), v1 ships with no model. | Owner (Q1) | D-40 |
+| D-71 | What a model may do. v1: reword the calculation only. Next: read photos and scans of documents, with the user confirming every value. Later, with strict limits: answer the user's typed questions about their own result, from the calculation and cited rules only. Never: answer general tax questions. | Owner (Q2) | |
+| D-72 | Start with an off-the-shelf instruction-tuned model. Fine-tune only if testing shows it cannot keep to the format. Fine-tuning teaches format and style only, never tax rules, and uses synthetic data only. | Owner (Q3) | |
+| D-73 | Use the smallest model that passes the quality test, from the Gemma family if possible. The explain-only feature downloads at most 1 GB, and only when the user taps. Revisit up to 2 GB when photo reading is added. Note: the folder records Google's web build of Gemma 4 E2B at 2.01 GB [SOURCED], above this cap. | Owner (Q4) | |
+| D-74 | Laptop and desktop first. Phones only if T-RT-01 shows acceptable load time and memory there. | Owner (Q5) | |
+| D-75 | For the private trial, model files come from a public model host, with a plain statement in the app. Self-hosting is revisited before public launch, once D-76 is settled and the bandwidth cost is known. | Owner (Q6) | O-4 part of D-49 |
+| D-76 | The model's licence terms are checked by the verifier and then a lawyer before any model reaches trial users. | Owner (Q7) | |
+| D-77 | "Compare with my return" stays in v1 but is the first feature cut if the schedule slips. | Owner (Q14) | Refines D-43 |
+| D-78 | Product name undecided. Code uses the placeholder "Private Tax Helper (working name)", defined in one constant. The owner decides the name and domain before hosting in week 4. | Owner (Q21) | O-10 part of D-49 |
+| D-79 | The verifier is Sonnet 5.5 in a separate session (D-66 applies). Gemini double-checks anything about new 2026 law (D-48). | Owner (Q28) | Refines D-30, D-31 |
+| D-80 | The owner's own tax documents are run through the app by the owner, on the owner's machine. No coding agent or cloud model opens them, the architect included. They are never committed. | Owner (Q29) | O-11 part of D-49 |
+| D-81 | Rules for the explain feature (E1). The model receives only the trace (labels and the values the engine computed) and a fixed instruction, never documents or free text from the user. Template text (E0) is always one tap away. Output is discarded and the template text shown when any guard fails: a number that is not in the trace; a percentage or spelled-out number; advice phrasing ("you should", "you must", "we recommend"); text over the length cap. The runtime's JavaScript and WebAssembly come from our own origin; only weight files come from the model host. | Architect | Replaces D-56 (A-7) |
+| D-82 | T-RT-01 pass criteria, all required. (1) Total download for the feature at most 1 GB. (2) Runs in a Web Worker in current Chrome on the reference laptop (the owner's Mac) with WebGPU, and the tab survives 30 explanations. (3) With weights cached, first words within 15 s of the tap and a complete explanation within 30 s. (4) On 30 synthetic traces, the guard accepts at least 27 outputs. (5) The architect reads all 30 outputs against their traces and finds none that misdescribes the calculation. Phones are measured if time allows and do not gate (D-74). These targets may change only after measurement, with the reason recorded here. | Architect | |
+| D-83 | Model download and privacy (implements D-75). The download starts only after the user taps and sees a screen naming the host and the size. Requests are plain GETs for model files, with no user data in the URL, headers or body. The Content-Security-Policy adds only the origins that download needs, as recorded by T-RT-01 (a public host may redirect to more than one origin [ASSUMED]). "What left this device" lists those requests. The no-network end-to-end test allows those origins only in the model flow. | Architect | |
 
 ## Architect decisions, 2026-11-16
 
@@ -35,7 +56,7 @@ A-1 to A-12 are the items in `BLUEPRINT.md` section 17.
 | D-53 (A-4) | Every writable input in the closure of `/totalTax` and `/totalOwed` (118 today) gets an explicit value from a reviewed table, `packages/engine/closure-inputs.json`. Each row gives the fact path, where the value comes from (a `TaxInput` field or a fixed value), and for fixed values the direction of error. A test fails when the closure contains an input that is not in the table. Fixed values include `/eitcQualifyingChildren` = 0 and both age-25 flags = false (this keeps an unverified credit out of the refund, and is disclosed under D-46), and `/wantsStandardDeduction` = true. | Architect | D-16 | |
 | D-54 (A-5) | React, TypeScript (strict) and Vite. No component library. No external fonts, scripts or CDNs. | Architect | | |
 | D-55 (A-6) | Intake tiers 0 (typed entry) and 1 (PDF text layer) only. | Architect | | |
-| D-56 (A-7) | No model rewording. Explanations are templates over the trace (D-21 stands). | Architect | | |
+| D-56 (A-7) | No model rewording. Explanations are templates over the trace (D-21 stands). | Architect; **replaced by D-70 and D-81** (templates stay the base) | | |
 | D-57 (A-8) | Ship all 43 upstream modules byte-identical. No trimming. | Architect | | |
 | D-58 (A-9) | Money is integer cents held as JavaScript safe integers. Decimal strings at the engine boundary are produced and parsed by string operations. No floating-point arithmetic on money anywhere, tests included. The spike's `parseFloat` comparison must not be copied. | Architect | D-19 | |
 | D-59 (A-10) | Dependents: a checklist produces counts (D-17 stands). A second checklist, from the 2026 instructions, decides whether the user may use head of household. | Architect | | Users cannot answer the checklists reliably |
@@ -55,6 +76,7 @@ A-1 to A-12 are the items in `BLUEPRINT.md` section 17.
 |---|---|---|---|---|
 | G1, IRS baseline (T-ENG-02) | End of week 1 (2026-11-23) | The IRS's 86 scenarios through the unmodified rules in JavaScript. A "withholding" assertion is one whose fact is defined in `withholdingCalculations.xml`, `splitWithholdingCalculations.xml`, `w4.xml`, `pensionForms.xml`, `payPeriodCalculations.xml` or `pensionPayPeriodCalculations.xml`. Every other assertion is "return-level". Counted 2026-11-16: 957 live assertions, 522 return-level (22 of them `assertOffset`) and 435 withholding. | Every return-level assertion reproduces exactly, `assertOffset` ones included. Withholding assertions are reported but do not gate. | Find the first diverging fact and decide whether it is a port bug or a real difference between the JavaScript bundle and the IRS's values. An unexplained difference on an in-scope fact narrows scope. A TypeScript port of the rules is not a fallback within the schedule. |
 | G1b, assumptions audit (T-ENG-04) | End of week 1 | Every fact in the closure of the v1 output amounts is classified: fine, handled by adapter, needs overlay, needs patch, or refused. | All classified; the number of patches is known. | A feature whose divergence cannot be patched is refused. |
+| G-RT, runtime test (T-RT-01) | Week 1, two days at most | The criteria in D-82 | All five criteria met | v1 ships with no model (D-70) |
 | G2, differential (T-VER-03) | End of week 2 (2026-11-30) | At least 5,000 households, stratified so each in-scope feature, bracket edge and phase-out region is hit at least 50 times. AGI, deductions, taxable income and credits compared exactly; tax compared after Tax Table normalisation. | Zero unexplained mismatch classes, and 100% of hand fixtures. | Each feature with an unresolved class is refused in v1. |
 | G3, intake | End of week 3 (2026-12-07) | Every extracted value is shown for confirmation. Tier 1 accuracy on a holdout set made by a different seat from the one that wrote the parser. | Confirm screen complete; holdout result recorded. | Ship typed entry; tier 1 is best-effort or cut. |
 | G4, real documents (T-LCH-04) | January 2027 | The owner's and volunteers' documents, on their own devices. | Refusal rate and extraction errors recorded. | Widen scope or fix parsers before the trial. |
@@ -63,14 +85,14 @@ A-1 to A-12 are the items in `BLUEPRINT.md` section 17.
 
 | Week | Goal |
 |---|---|
-| 1 (Nov 17 to 23) | Engine package with vendored rules and checks (T-ENG-01). IRS baseline (T-ENG-02, G1). Assumptions audit (T-ENG-04, G1b). Verifier starts hand fixtures, the independent tax function and the tax-content checks. |
+| 1 (Nov 17 to 23) | Engine package with vendored rules and checks (T-ENG-01). IRS baseline (T-ENG-02, G1). Assumptions audit (T-ENG-04, G1b). Verifier starts hand fixtures, the independent tax function and the tax-content checks. Runtime test for the explain feature (T-RT-01, two days, gate G-RT), in a separate session. |
 | 2 (Nov 24 to 30) | A thin slice, end to end and offline in a browser: contracts, closure-inputs table, adapter, overlay, scope guard, typed W-2 and 1099-INT entry, single and joint filers, standard deduction, withholding, refund, result and "why" screens. Differential harness (G2). |
 | 3 (Dec 1 to 7) | Widen: head of household with its checklist, 1099-DIV, child credits, senior deduction, tips and overtime (if D-45 is lifted), PDF text layer and confirm screen, "compare with my return" (G3). |
-| 4 (Dec 8 to 14) | Privacy hardening, accessibility, export, copy review. Code complete. |
+| 4 (Dec 8 to 14) | Privacy hardening, accessibility, export, copy review. Code complete. The explain feature is built in weeks 3 and 4 only if G-RT and G2 have passed (D-70); it is never on the critical path. |
 | January 2027 | Re-pull upstream; re-verify against final forms and instructions; all gates again; real documents (G4); Gemini review (D-48); preparer spot-check (D-47). |
 | Late January or early February 2027 | Private trial. |
 
-Cut order if behind: PDF text layer → 1099-DIV capital gain distributions → tips and overtime → senior deduction → child credits. Never cut: the scope guard, the confirm screen, G1, G2, the privacy tests.
+Cut order if behind: "compare with my return" (D-77) → PDF text layer → 1099-DIV capital gain distributions → tips and overtime → senior deduction → child credits. The explain feature is not in this list: it starts only after G2 and only if G-RT passed, so a slip simply means it does not start. Never cut: the scope guard, the confirm screen, G1, G2, the privacy tests.
 
 ## Product
 
@@ -108,7 +130,7 @@ Cut order if behind: PDF text layer → 1099-DIV capital gain distributions → 
 
 | ID | Decision | Status | Why |
 |---|---|---|---|
-| D-30 | Opus 5.5 (extra high) is the architect; Codex implements Opus's plan; Sonnet 5.5 for occasional smaller tasks | Owner | Context window and usage limits |
+| D-30 | Opus 5.5 (extra high) is the architect; Codex implements Opus's plan; Sonnet 5.5 for occasional smaller tasks | Owner; the verifier is Sonnet 5.5 (D-79) | Context window and usage limits |
 | D-31 | The implementer does not write its own answer key. Expected values come from IRS files or the verifier | Architect; see D-65, D-66, D-48 | One model writing code and tests repeats its own misreading |
 | D-32 | Never edit an expected value to make a test pass | Agreed | Tests must mean something |
 | D-33 | Read AGPL repos for ideas; never copy; run them only as separate programs | Agreed | Licence |
@@ -125,8 +147,9 @@ None yet. Each gate decision is recorded here with its numbers.
 |---|---|---|
 | "Write the engine as IRS worksheets in code, one small function per form line" | D-11 | The IRS already published its rules |
 | "Remove the estimator modules and rewire" (Prompt 1, Phase 2 in the legacy prompts file) | D-50 | The unmodified rules accept a W-2 as an ended job |
-| "A one-time model download of roughly 0.5 to 1.5 GB" | D-40 | Web builds are about 2 GB; v1 has no model |
-| "Check each runtime: MediaPipe, transformers.js, WebLLM" and the week-1 runtime spike (T-RT-01) | D-40 | Nothing in v1 depends on a model |
+| "A one-time model download of roughly 0.5 to 1.5 GB" | D-73 | Gemma 4 E2B web builds are about 2 GB; the explain feature is capped at 1 GB |
+| "No AI model in v1" (D-40) | D-70 | The owner wants an optional explain feature, behind a runtime test |
+| "Check each runtime: MediaPipe, transformers.js, WebLLM" and the one-day vision spike in `RESEARCH/MODEL_RUNTIME.md` section 5 | D-70, `docs/cards/T-RT-01.md` | v1 tests only an explain-only text model, two days, no photo reading |
 | "At least 99.9% dollar-exact agreement with PolicyEngine", then "99.9% agreement on 5,000 households" | G2 | PolicyEngine does not apply the Tax Table; 99.9% tolerates five unexplained errors |
 | "Day-2 gate: at least 30 of 86 scenarios exact; if not, port the rules to TypeScript" | G1 | 435 of the 957 assertions are withholding outputs; a faithful port should reproduce every return-level one; a TypeScript port does not fit the schedule |
 | "Goal for v1: zero patches" | D-50 | It pushes toward workarounds; the refundable child credit for three or more children already needs attention (`ARCHITECT_REVIEW.md` a.1) |

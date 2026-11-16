@@ -1,5 +1,7 @@
 # On-device model runtime: what is true as of 2026-11-16
 
+> **Updated 2026-11-16.** The owner decided (`DECISIONS.md` D-70 to D-76): v1 may include only an explain-only text model of at most 1 GB, behind a two-day runtime test; photo reading comes after v1. Section 5 below is replaced by `docs/cards/T-RT-01.md`. The rest of this file is still the best available research.
+
 Nothing here was run. Everything is **[SOURCED]** from the pages in `SOURCES.md` unless marked **[ASSUMED]**. This area changes monthly: re-check before committing.
 
 ## 1. The headline correction

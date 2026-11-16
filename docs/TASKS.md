@@ -2,19 +2,21 @@
 
 Updated 2026-11-16 by the architect after the review and the owner's answers. `DECISIONS.md` wins over this file where they differ. Task cards are files in `docs/cards/`.
 
-Roles: **A** architect, **I** implementer (Codex), **V** verifier (a separate session; must follow D-66), **AU** auditor (a separate session that may read the IRS rules, and is never the session that writes fixtures), **S** small-task model, **O** owner. Size: S under two hours of agent work, M half a day, L a day or more. Status: **done**, **card** (card written, not yet delivered), **todo**, **deferred** (not in v1).
+Roles: **A** architect, **I** implementer (Codex), **V** verifier (Sonnet 5.5 in a separate session; must follow D-66), **AU** auditor (a separate session that may read the IRS rules, and is never the session that writes fixtures), **S** small-task model, **O** owner. Size: S under two hours of agent work, M half a day, L a day or more. Status: **done**, **card** (card written, not yet delivered), **todo**, **deferred** (not in v1).
 
 ## Order of attack
 
 ```
 Week 1   T-ENG-01 → T-ENG-02 (gate G1) → T-ENG-04 (gate G1b)
+         T-RT-01 (gate G-RT, two days at most, separate session)
          T-VER-01, T-VER-02, T-SCOPE-01..05, T-SCOPE-07      (verifier, in parallel from day 1)
 Week 2   T-INT-01 → T-ENG-14 → T-ENG-03 → T-ENG-06 → T-ENG-07 → T-ENG-10 → T-VER-03 (gate G2)
          thin slice in the browser: T-INT-02, T-APP-01..03, T-APP-06, T-ENG-08, T-ENG-11, T-PRV-02
 Week 3   widen: T-APP-04, T-APP-11, 1099-DIV, T-ENG-13 and T-APP-05 (only if D-45 is lifted),
          T-INT-03..08 (gate G3), T-APP-10, T-EXP-*
 Week 4   T-PRV-*, T-APP-07..09, code complete
-January  T-LCH-03, T-LCH-04 (gate G4), T-VER-07, T-LCH-06, then the private trial
+         Weeks 3-4, only if G-RT and G2 passed: T-EXP-04, T-EXP-05, T-APP-12 (explain feature, D-70)
+January  T-LCH-03, T-LCH-04 (gate G4), T-VER-07, T-LCH-06, T-LCH-07, then the private trial
 ```
 
 ## Setup
@@ -23,7 +25,7 @@ January  T-LCH-03, T-LCH-04 (gate G4), T-VER-07, T-LCH-06, then the private tria
 |---|---|---|---|---|---|
 | T-SET-01 | Create the repository; move the handoff folder to `docs/`; copy `AGENTS.md` to the root | A | S | **done** 2026-11-16 | Spike passes from `docs/SPIKE`; 102 vendored files match their checksums. The pnpm workspace is created in T-ENG-01. No commit has been made yet. |
 | T-SET-02 | Continuous integration: lint, type-check, unit tests, checksum check of vendored files | I | S | todo | A deliberate one-byte change to a vendored file fails CI |
-| T-SET-03 | Architect review | A | M | **done** 2026-11-16 | `docs/ARCHITECT_REVIEW.md`; decisions D-40 to D-68 |
+| T-SET-03 | Architect review | A | M | **done** 2026-11-16 | `docs/ARCHITECT_REVIEW.md`; decisions D-40 to D-68, then the owner's round-2 answers D-70 to D-83 |
 
 ## Engine
 
@@ -75,7 +77,9 @@ January  T-LCH-03, T-LCH-04 (gate G4), T-VER-07, T-LCH-06, then the private tria
 
 | ID | Task | Role | Size | Status |
 |---|---|---|---|---|
-| T-RT-01 | Model runtime spike | I | M | **deferred** (D-40) |
+| T-RT-01 **Gate G-RT** | Runtime test for the optional explain feature: a Gemma-family text model of at most 1 GB in the browser, on a laptop | I, measured by O | M (two days at most) | **card**: `docs/cards/T-RT-01.md` |
+| T-RT-02 | Photo and scan reading with a vision model (D-71 "next") | I | L | **deferred** to after v1 |
+| T-RT-03 | Fine-tune the explain model for format and style, synthetic data only (D-72) | I | M | todo, only after G2 and only if T-RT-01 or T-EXP-05 shows the base model cannot keep the format |
 
 ## Intake
 
@@ -89,7 +93,7 @@ January  T-LCH-03, T-LCH-04 (gate G4), T-VER-07, T-LCH-06, then the private tria
 | T-INT-06 | Confirm screen with source crops | I | M | T-INT-03 | todo | Every field traceable to a region or marked typed |
 | T-INT-07 | Synthetic document set for development: text-layer PDFs across several layouts, with ground-truth JSON | S | M | | todo | Checked in under `tests/documents/` |
 | T-INT-08 | Document type and year classifier, including "recognise only to refuse" types | I | M | T-INT-07 | todo | Each type in `SCOPE.md` section 7 has a test |
-| T-INT-09 | OCR or vision-model tiers | I | L | | **deferred** (D-40) | |
+| T-INT-09 | OCR or vision-model tiers | I | L | | **deferred** (D-55; photo reading is T-RT-02, after v1) | |
 
 ## Explanation
 
@@ -98,14 +102,14 @@ January  T-LCH-03, T-LCH-04 (gate G4), T-VER-07, T-LCH-06, then the private tria
 | T-EXP-01 | `labels.en.json`: plain-language label, one-line definition and verified 2026 form line for each user-visible fact | S, reviewed by V | M | todo | Every fact in `EngineOutput.amounts` has an entry |
 | T-EXP-02 | Sentence templates per fact, driven by the trace; bound wording for class C results (D-62) | S | M | todo | Snapshot tests |
 | T-EXP-03 | "Why" outline view | I | M | todo | Three levels deep; keyboard accessible |
-| T-EXP-04 | Number guard for model-generated text | I | S | **deferred** (D-40) | |
-| T-EXP-05 | Rewording with a local model | I | M | **deferred** (D-40) | |
+| T-EXP-04 | Guards for model text (D-81), as a tested module | I | S | todo, after G2 and only if G-RT passed | A planted wrong number, a percentage and "you should" are each rejected |
+| T-EXP-05 | Explain feature with the chosen model, in a Web Worker, falling back to templates (D-70, D-81) | I | M | todo, after G2 and only if G-RT passed | Meets D-82 on the production trace; template text one tap away |
 
 ## App
 
 | ID | Task | Role | Size | Status | Done when |
 |---|---|---|---|---|---|
-| T-APP-01 | Shell, routing, landing, add documents (React, D-54) | I | M | todo | |
+| T-APP-01 | Shell, routing, landing, add documents (React, D-54); product name from one constant, placeholder "Private Tax Helper (working name)" (D-78) | I | M | todo | |
 | T-APP-02 | Screening questions and the "not covered" screen | I | S | todo | Every R item has its own sentence |
 | T-APP-03 | "About you" | I | S | todo | |
 | T-APP-04 | Dependents checklist | I | M | todo | Matches T-SCOPE-03 |
@@ -114,17 +118,18 @@ January  T-LCH-03, T-LCH-04 (gate G4), T-VER-07, T-LCH-06, then the private tria
 | T-APP-07 | Export (local print) and "erase everything" | I | S | todo | |
 | T-APP-08 | Accessibility pass | I | M | todo | No critical issues in an automated audit plus a manual screen-reader pass |
 | T-APP-09 | Copy review for plain language | S with O | S | todo | |
-| T-APP-10 | Compare with my return (D-43): the user types AGI, taxable income, total tax, total payments and refund or amount owed from their own return; the app shows the first line that differs | I | S | todo | Depends on T-SCOPE-04 for line ids |
+| T-APP-10 | Compare with my return (D-43; first feature cut if the schedule slips, D-77): the user types AGI, taxable income, total tax, total payments and refund or amount owed from their own return; the app shows the first line that differs | I | S | todo | Depends on T-SCOPE-04 for line ids |
 | T-APP-11 | Head of household checklist screen (D-59) | I | S | todo | Matches T-SCOPE-07 |
+| T-APP-12 | Model download screen: names the host and the size before anything is fetched; download only on tap (D-83) | I | S | todo, with T-EXP-05 | Nothing is requested from the model host before the tap |
 
 ## Privacy
 
 | ID | Task | Role | Size | Status | Done when |
 |---|---|---|---|---|---|
-| T-PRV-01 | Content-Security-Policy and other headers on the chosen host | I | S | todo | Policy blocks a test request to another origin |
+| T-PRV-01 | Content-Security-Policy and other headers on the chosen host; model-host origins only as recorded by T-RT-01 (D-83) | I | S | todo | Policy blocks a test request to another origin |
 | T-PRV-02 | Service worker; offline after first load | I | M | todo | Airplane-mode test passes end to end |
-| T-PRV-03 | "What left this device" panel | I | S | todo | Shows nothing after load in normal use |
-| T-PRV-04 | End-to-end test that fails on any unexpected network request | I | S | todo | In CI |
+| T-PRV-03 | "What left this device" panel | I | S | todo | Shows nothing after load in normal use; lists the model download when the user chose it |
+| T-PRV-04 | End-to-end test that fails on any unexpected network request | I | S | todo | In CI; model-host origins allowed only in the model flow (D-83) |
 | T-PRV-05 | About screen: rules commit, hashes, patches, licences, disclaimers (D-64) | I | S | todo | |
 
 ## Launch
@@ -134,6 +139,8 @@ January  T-LCH-03, T-LCH-04 (gate G4), T-VER-07, T-LCH-06, then the private tria
 | T-LCH-01 | Professional review of the legal questions in `RESEARCH/LICENSING.md`, the upstream "not an official IRS tool" disclaimer, and the privacy wording (D-64) | O | | todo | Before public launch |
 | T-LCH-02 | Final disclaimer and landing copy | O with S | S | todo | |
 | T-LCH-03 | January re-verification: re-pull upstream, final forms and instructions, all gates | V, I | M | todo | |
-| T-LCH-04 **Gate G4** | Real-document trial with the owner's own and volunteers' documents (kept on their devices); record refusal reasons | O | M | todo | Refusal rate known |
-| T-LCH-05 | Hosting and domain (O-10 is still open) | O, I | S | todo | |
+| T-LCH-04 **Gate G4** | Real-document trial with the owner's own and volunteers' documents, run through the app by the owner or the volunteer themselves; no agent or cloud model opens them (D-80) | O | M | todo | Refusal rate known |
+| T-LCH-05 | Name, hosting and domain; the owner decides the name before hosting in week 4 (D-78) | O, I | S | todo | |
 | T-LCH-06 | A human tax preparer spot-checks ten hand fixtures and the disclaimer (D-47) | O | S | todo | Before the trial |
+| T-LCH-07 | Model licence terms: the verifier summarises them with citations, then a lawyer confirms (D-76) | V, O | S | todo, only if G-RT passed | Before any model reaches trial users |
+| T-LCH-08 | Revisit self-hosting the model files: licence result and bandwidth cost (D-75) | O | S | todo | Before public launch |

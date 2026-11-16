@@ -1,6 +1,6 @@
 # Open questions
 
-> **Answered 2026-11-16.** O-1 to O-12 are decided in `DECISIONS.md` (D-40 to D-49), except O-10 (name and domain), which is still open. A-1 to A-12 are decided in D-50 to D-61. The factual unknowns U-1 to U-15 below are still open and assigned in `TASKS.md`.
+> **Answered 2026-11-16.** O-1 to O-12 are decided in `DECISIONS.md` (D-40 to D-49, refined in round 2 by D-70 to D-80). The name and domain (O-10) have a placeholder until week 4 (D-78). Still open: how many hours a week the owner can give. A-1 to A-12 are decided in D-50 to D-61. The factual unknowns U-1 to U-15 below are still open and assigned in `TASKS.md`.
 
 ## For the owner
 
