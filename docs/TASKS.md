@@ -1,0 +1,139 @@
+# Task list
+
+Updated 2026-11-16 by the architect after the review and the owner's answers. `DECISIONS.md` wins over this file where they differ. Task cards are files in `docs/cards/`.
+
+Roles: **A** architect, **I** implementer (Codex), **V** verifier (a separate session; must follow D-66), **AU** auditor (a separate session that may read the IRS rules, and is never the session that writes fixtures), **S** small-task model, **O** owner. Size: S under two hours of agent work, M half a day, L a day or more. Status: **done**, **card** (card written, not yet delivered), **todo**, **deferred** (not in v1).
+
+## Order of attack
+
+```
+Week 1   T-ENG-01 → T-ENG-02 (gate G1) → T-ENG-04 (gate G1b)
+         T-VER-01, T-VER-02, T-SCOPE-01..05, T-SCOPE-07      (verifier, in parallel from day 1)
+Week 2   T-INT-01 → T-ENG-14 → T-ENG-03 → T-ENG-06 → T-ENG-07 → T-ENG-10 → T-VER-03 (gate G2)
+         thin slice in the browser: T-INT-02, T-APP-01..03, T-APP-06, T-ENG-08, T-ENG-11, T-PRV-02
+Week 3   widen: T-APP-04, T-APP-11, 1099-DIV, T-ENG-13 and T-APP-05 (only if D-45 is lifted),
+         T-INT-03..08 (gate G3), T-APP-10, T-EXP-*
+Week 4   T-PRV-*, T-APP-07..09, code complete
+January  T-LCH-03, T-LCH-04 (gate G4), T-VER-07, T-LCH-06, then the private trial
+```
+
+## Setup
+
+| ID | Task | Role | Size | Status | Done when |
+|---|---|---|---|---|---|
+| T-SET-01 | Create the repository; move the handoff folder to `docs/`; copy `AGENTS.md` to the root | A | S | **done** 2026-11-16 | Spike passes from `docs/SPIKE`; 102 vendored files match their checksums. The pnpm workspace is created in T-ENG-01. No commit has been made yet. |
+| T-SET-02 | Continuous integration: lint, type-check, unit tests, checksum check of vendored files | I | S | todo | A deliberate one-byte change to a vendored file fails CI |
+| T-SET-03 | Architect review | A | M | **done** 2026-11-16 | `docs/ARCHITECT_REVIEW.md`; decisions D-40 to D-68 |
+
+## Engine
+
+| ID | Task | Role | Size | Depends | Status | Done when |
+|---|---|---|---|---|---|---|
+| T-ENG-01 | Workspace scaffold; `packages/engine` with the vendored IRS bundle and 43 modules, checksum check, dictionary build (merge only), `loadEngine()`, typed wrapper; the spike cases as tests | I | M | | **card** | See `docs/cards/T-ENG-01.md` |
+| T-ENG-02 **Gate G1** | Port the IRS scenario mapping and run the 86 IRS scenarios | I | L | T-ENG-01 | **card** | See `docs/cards/T-ENG-02.md`. Every return-level assertion reproduces exactly. |
+| T-ENG-03 | Adapter (Option A): `TaxInput` → fact writes, using `closure-inputs.json` for every closure input (D-53) | I | M | T-ENG-14, T-INT-01 | todo | Spike cases expressed as `TaxInput` give the same results; `complete` is true for a fully answered input |
+| T-ENG-04 **Gate G1b** | Estimator assumptions audit: for every fact in the closure of the v1 output amounts, state whether its formula is valid for a completed year; extend the table in `RESEARCH/IRS_ENGINE_NOTES.md` section 7. Start with the known items: Schedule 8812 lines 21 to 23 built from estimated FICA, the earned income credit switch, `/odcDependentGrossIncomeThreshold` tagged 2025, `/isMFSLivedTogether`. | AU, reviewed by A | L | T-ENG-01 | todo | Each fact is "fine", "handled by adapter", "needs overlay", "needs patch" or "refused"; the patch count is known |
+| T-ENG-05 | Rounding audit: where upstream rounds (`<Round>`), and whether that matches the form's whole-dollar conventions as cited by the verifier | AU, with V for the form side | M | | todo | Written note; half-dollar fixtures exist in T-VER-01 |
+| T-ENG-06 | Overlay: withholding totals, total payments, overpayment, amount owed (blueprint 6.4, D-51) | I | M | T-ENG-03 | todo | Hand fixtures with withholding pass; the trace shows the derivation |
+| T-ENG-07 | Scope guard from `SCOPE.md` as data-driven rules, including D-44 (filing statuses), D-45 (TP and TT), D-60 (ceiling on AGI, box 5, box 6) | I | M | T-SCOPE-01 | todo | One test per table row; a refused input never produces amounts |
+| T-ENG-08 | Trace: our own dependency parse plus values; estimator-only facts (pay periods) never shown to the user | I | M | T-ENG-03 | todo | Trace of `/totalTax` to depth 3 for case C matches a reviewed snapshot |
+| T-ENG-09 | Missing-input reporting mapped to `TaxInput` field names | I | S | T-ENG-03 | todo | Removing any required field yields exactly that field in `missing` |
+| T-ENG-10 | `engine-cli`: `TaxInput` JSON on stdin, `EngineOutput` JSON on stdout | I | S | T-ENG-06 | todo | Used by the differential harness |
+| T-ENG-11 | Worker entry; run the engine in Chrome, Safari and Firefox; record load and compute times on a laptop and two phones | I | M | T-ENG-03 | todo | Timings in `docs/PERFORMANCE.md` |
+| T-ENG-12 | Property tests (blueprint L4) | I | S | T-ENG-06 | todo | Pass with 1,000 runs each |
+| T-ENG-13 | Overtime patch (D-52) in `rules-patches.json`; lifts D-45 together with T-SCOPE-02 | A then I | S | T-SCOPE-02 | todo | Patch recorded with the Schedule 1-A citation; fixtures pass |
+| T-ENG-14 | `packages/engine/closure-inputs.json` (D-53): I generates the list of closure inputs with a tool; A fills the value, source and direction of error for each, using the verifier's citations; I adds the test that fails on an unlisted input | I, A | M | T-ENG-01, T-ENG-04 | todo | 118 rows, each reviewed; test in place |
+| T-ENG-15 | Refundable child credit with three or more children: decide patch (read W-2 boxes 4 and 6) or refuse, once the verifier has cited Schedule 8812 Part II-B. The affected case looks narrow (earned income under roughly $5,100 and no earned income credit) [ASSUMED] | A then I | S | T-SCOPE-03, T-VER-01 | todo | Decision in `DECISIONS.md`; fixture passes or the case is refused |
+
+## Verification (independent of the implementer; D-66 applies)
+
+| ID | Task | Role | Size | Status | Done when |
+|---|---|---|---|---|---|
+| T-VER-01 | 40 hand-worked returns with worksheets and citations | V | L | **card** | See `docs/cards/T-VER-01.md` |
+| T-VER-02 | Independent 2026 tax function (Tax Table, Tax Computation Worksheet, Qualified Dividends and Capital Gain Tax Worksheet) | V | M | **card** | See `docs/cards/T-VER-02.md` |
+| T-VER-03 **Gate G2** | Differential harness against PolicyEngine US, stratified sampling | V | L | todo | Zero unexplained mismatch classes on at least 5,000 households; each feature, bracket edge and phase-out hit at least 50 times |
+| T-VER-04 | Known-difference catalogue with the instruction that allows each | V | S | todo | Used by the harness |
+| T-VER-05 | Open every tax-year-2026 ATS scenario; record forms used and whether computed lines are filled | V | M | todo | Table completed in `RESEARCH/FORM_1040_2026_LINES.md` |
+| T-VER-06 | Third opinion: OpenTax CLI on simple 2026 cases, run as a separate program | V | S | todo | Results logged; no code or cases copied |
+| T-VER-07 | Gemini reviews every fixture marked `newLaw` against the primary sources (D-48) | O relays, Gemini | M | todo | Each such fixture is confirmed or disputed with a citation |
+| T-VER-08 | Holdout document set for gate G3, made by a seat that has not seen the parser | S or V | M | todo | Held back from the implementer until scoring |
+
+## Scope and tax-content checks
+
+| ID | Task | Role | Size | Status | Done when |
+|---|---|---|---|---|---|
+| T-SCOPE-01 | Check every row of `SCOPE.md` sections 3 to 6 against the 2026 Form W-2, 1099-INT and 1099-DIV instructions; fix classes; resolve code TA; give each class C row its cited argument (D-62) | V | M | todo | Each row cites a page of the instructions |
+| T-SCOPE-02 | From the 2026 Schedule 1-A instructions: how box 12 TP and TT and box 14b become qualified tips and overtime; the eligibility questions to ask | V | M | todo | Written rule with citations; allows the architect to lift D-45 |
+| T-SCOPE-03 | From the 2026 Schedule 8812 instructions: the dependents checklist, and how Part II-B (three or more children) takes its Social Security and Medicare amounts | V | M | todo | Checklist text reviewed by the owner; feeds T-ENG-15 |
+| T-SCOPE-04 | Verify the 2026 Form 1040 line ids against the final form; correct `RESEARCH/FORM_1040_2026_LINES.md` | V | S | todo | Every "ASSUMED" in that file resolved |
+| T-SCOPE-05 | Remaining thresholds with sources: Form 8959 and Form 8960 thresholds (D-60), the Social Security wage base from the Social Security Administration, the dependent filer's unearned-income limit, the 2026 value behind `/odcDependentGrossIncomeThreshold`, filing deadline and season opening | V | S | todo | Recorded with sources |
+| T-SCOPE-06 | Screening questions: final wording | S with O | S | todo | Owner approves |
+| T-SCOPE-07 | Head of household checklist from the 2026 Form 1040 instructions (D-59) | V | S | todo | Checklist text with citations |
+| T-SCOPE-08 | Fold the 2026-11-16 changes and the T-SCOPE results into the body of `SCOPE.md` | A | S | todo | The banner at the top of `SCOPE.md` is no longer needed |
+
+## Runtime
+
+| ID | Task | Role | Size | Status |
+|---|---|---|---|---|
+| T-RT-01 | Model runtime spike | I | M | **deferred** (D-40) |
+
+## Intake
+
+| ID | Task | Role | Size | Depends | Status | Done when |
+|---|---|---|---|---|---|---|
+| T-INT-01 | `packages/contracts`: types and JSON Schemas, verified against the 2026 forms | I | M | T-SCOPE-01 | todo | Schemas validate all fixtures |
+| T-INT-02 | Typed entry for W-2, 1099-INT, 1099-DIV | I | M | T-INT-01 | todo | Keyboard-only entry works |
+| T-INT-03 | Tier 1 W-2 parser: pdf.js text items, label anchoring, multi-copy de-duplication | I | L | T-INT-07 | todo | Result on the holdout set recorded (G3) |
+| T-INT-04 | Tier 1 parsers for 1099-INT and 1099-DIV; detection of consolidated statements | I | M | T-INT-07 | todo | Same |
+| T-INT-05 | Cross-checks (blueprint 8.3) | I | S | T-INT-01 | todo | One test per check |
+| T-INT-06 | Confirm screen with source crops | I | M | T-INT-03 | todo | Every field traceable to a region or marked typed |
+| T-INT-07 | Synthetic document set for development: text-layer PDFs across several layouts, with ground-truth JSON | S | M | | todo | Checked in under `tests/documents/` |
+| T-INT-08 | Document type and year classifier, including "recognise only to refuse" types | I | M | T-INT-07 | todo | Each type in `SCOPE.md` section 7 has a test |
+| T-INT-09 | OCR or vision-model tiers | I | L | | **deferred** (D-40) | |
+
+## Explanation
+
+| ID | Task | Role | Size | Status | Done when |
+|---|---|---|---|---|---|
+| T-EXP-01 | `labels.en.json`: plain-language label, one-line definition and verified 2026 form line for each user-visible fact | S, reviewed by V | M | todo | Every fact in `EngineOutput.amounts` has an entry |
+| T-EXP-02 | Sentence templates per fact, driven by the trace; bound wording for class C results (D-62) | S | M | todo | Snapshot tests |
+| T-EXP-03 | "Why" outline view | I | M | todo | Three levels deep; keyboard accessible |
+| T-EXP-04 | Number guard for model-generated text | I | S | **deferred** (D-40) | |
+| T-EXP-05 | Rewording with a local model | I | M | **deferred** (D-40) | |
+
+## App
+
+| ID | Task | Role | Size | Status | Done when |
+|---|---|---|---|---|---|
+| T-APP-01 | Shell, routing, landing, add documents (React, D-54) | I | M | todo | |
+| T-APP-02 | Screening questions and the "not covered" screen | I | S | todo | Every R item has its own sentence |
+| T-APP-03 | "About you" | I | S | todo | |
+| T-APP-04 | Dependents checklist | I | M | todo | Matches T-SCOPE-03 |
+| T-APP-05 | Tips and overtime confirmation (only if D-45 is lifted) | I | S | todo | Matches T-SCOPE-02 |
+| T-APP-06 | Result screen in the fixed order, including "answers we did not check" (D-63) and the wording in D-64 | I | M | todo | |
+| T-APP-07 | Export (local print) and "erase everything" | I | S | todo | |
+| T-APP-08 | Accessibility pass | I | M | todo | No critical issues in an automated audit plus a manual screen-reader pass |
+| T-APP-09 | Copy review for plain language | S with O | S | todo | |
+| T-APP-10 | Compare with my return (D-43): the user types AGI, taxable income, total tax, total payments and refund or amount owed from their own return; the app shows the first line that differs | I | S | todo | Depends on T-SCOPE-04 for line ids |
+| T-APP-11 | Head of household checklist screen (D-59) | I | S | todo | Matches T-SCOPE-07 |
+
+## Privacy
+
+| ID | Task | Role | Size | Status | Done when |
+|---|---|---|---|---|---|
+| T-PRV-01 | Content-Security-Policy and other headers on the chosen host | I | S | todo | Policy blocks a test request to another origin |
+| T-PRV-02 | Service worker; offline after first load | I | M | todo | Airplane-mode test passes end to end |
+| T-PRV-03 | "What left this device" panel | I | S | todo | Shows nothing after load in normal use |
+| T-PRV-04 | End-to-end test that fails on any unexpected network request | I | S | todo | In CI |
+| T-PRV-05 | About screen: rules commit, hashes, patches, licences, disclaimers (D-64) | I | S | todo | |
+
+## Launch
+
+| ID | Task | Role | Size | Status | Done when |
+|---|---|---|---|---|---|
+| T-LCH-01 | Professional review of the legal questions in `RESEARCH/LICENSING.md`, the upstream "not an official IRS tool" disclaimer, and the privacy wording (D-64) | O | | todo | Before public launch |
+| T-LCH-02 | Final disclaimer and landing copy | O with S | S | todo | |
+| T-LCH-03 | January re-verification: re-pull upstream, final forms and instructions, all gates | V, I | M | todo | |
+| T-LCH-04 **Gate G4** | Real-document trial with the owner's own and volunteers' documents (kept on their devices); record refusal reasons | O | M | todo | Refusal rate known |
+| T-LCH-05 | Hosting and domain (O-10 is still open) | O, I | S | todo | |
+| T-LCH-06 | A human tax preparer spot-checks ten hand fixtures and the disclaimer (D-47) | O | S | todo | Before the trial |

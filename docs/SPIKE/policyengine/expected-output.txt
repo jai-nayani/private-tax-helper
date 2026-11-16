@@ -1,0 +1,37 @@
+policyengine-us 2.138.1
+A. Single, taxable interest 60,000
+   adjusted_gross_income        60000.0
+   standard_deduction           16100.0
+   taxable_income               43900.0
+   income_tax_before_credits    5020.0
+   ctc                          0.0
+   non_refundable_ctc           0.0
+   refundable_ctc               0.0
+   income_tax                   5020.0
+B. Single, wages 85,000
+   adjusted_gross_income        85000.0
+   standard_deduction           16100.0
+   taxable_income               68900.0
+   income_tax_before_credits    9870.0
+   ctc                          0.0
+   non_refundable_ctc           0.0
+   refundable_ctc               0.0
+   income_tax                   9870.0
+C. MFJ, wages 60,000 + 40,000, two children
+   adjusted_gross_income        100000.0
+   standard_deduction           32200.0
+   taxable_income               67800.0
+   income_tax_before_credits    7640.0
+   ctc                          4400.0
+   non_refundable_ctc           4400.0
+   refundable_ctc               0.0
+   income_tax                   3240.0
+E. Single, wages 40,000 + qualified dividends 5,000
+   adjusted_gross_income        45000.0
+   standard_deduction           16100.0
+   taxable_income               28900.0
+   income_tax_before_credits    2620.0
+   ctc                          0.0
+   non_refundable_ctc           0.0
+   refundable_ctc               0.0
+   income_tax                   2620.0

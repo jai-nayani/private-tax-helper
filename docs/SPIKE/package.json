@@ -1,0 +1,12 @@
+{
+  "name": "irs-rules-spike",
+  "private": true,
+  "type": "module",
+  "description": "Proof that the IRS tax-year-2026 rules run locally in plain JavaScript. No dependencies.",
+  "scripts": {
+    "merge": "node merge-facts.mjs",
+    "cases": "node run-cases.mjs",
+    "start": "node merge-facts.mjs && node run-cases.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

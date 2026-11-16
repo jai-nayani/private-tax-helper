@@ -1,0 +1,141 @@
+# Decision log
+
+Status values: **Owner** (the owner said it), **Agreed** (proposed by Claude, accepted or not objected to by the owner in conversation), **Architect** (decided by the architect; reasoning in `ARCHITECT_REVIEW.md`), **Recommended** (proposed, never confirmed; treat as open), **Open**.
+
+**This file wins.** Where an entry here conflicts with `BLUEPRINT.md`, `SCOPE.md`, `TASKS.md`, `START_HERE.md` or a prompt file, follow this file.
+
+Each entry: decision, why, evidence, and what would prove it wrong.
+
+## Owner answers, 2026-11-16
+
+The owner accepted all ten recommendations in `ARCHITECT_REVIEW.md` section d.
+
+| ID | Decision | Status | Replaces |
+|---|---|---|---|
+| D-40 | v1 ships with no AI model and no OCR. Models are reconsidered after launch. | Owner (Q1, O-3) | D-20 |
+| D-41 | The source is published under a permissive licence (Apache-2.0 proposed). A lawyer confirms before public release. | Owner (Q2, O-2) | |
+| D-42 | "Ship" means a private trial in late January or early February 2027, once final forms and real W-2s exist. Code complete in mid-December 2026. | Owner (Q3) | Blueprint section 15 |
+| D-43 | "Compare with my return" is in v1. | Owner (Q4) | Blueprint screen 11 "v1.1" |
+| D-44 | v1 refuses married filing separately and qualifying surviving spouse. Covered statuses: single, married filing jointly, head of household. | Owner (Q5) | Narrows D-06 |
+| D-45 | v1 refuses W-2 box 12 codes TP and TT until the qualification rule is cited from the 2026 Schedule 1-A instructions (T-SCOPE-02). The architect lifts this by a new entry here. | Owner (Q6) | Narrows D-06 |
+| D-46 | The earned income credit is not in v1. The app shows a prominent "not calculated" notice. It is the first addition after v1. | Owner (Q7, O-12) | |
+| D-47 | A human tax preparer spot-checks ten hand fixtures and the disclaimer before the trial. | Owner (Q8) | |
+| D-48 | Gemini, a non-Claude model, checks every fixture that depends on law new for 2026 (tips, overtime, senior deduction, box 12 code TA, new Form 1040 lines). | Owner (Q9) | |
+| D-49 | The other open questions take the folder's recommended answers. O-1: private trial with people the owner knows first. O-4: if a model is ever added, self-host its files when affordable. O-5: free for the first season. O-6: start from `SCOPE.md` section 8; professional review before public launch. O-7: no filing and no filled-in official form; a worksheet view uses verified line numbers. O-8: income ceiling, as defined in D-60. O-9: English only. O-11: the owner's own documents are test material on his machine only, never committed. O-10 (name and domain) is still open. | Owner (Q10) | |
+
+## Architect decisions, 2026-11-16
+
+A-1 to A-12 are the items in `BLUEPRINT.md` section 17.
+
+| ID | Decision | Status | Replaces | Would be proven wrong if |
+|---|---|---|---|---|
+| D-50 (A-1) | Each W-2 is fed as a job that ended 2026-12-31 (Option A). Vendored IRS files stay byte-identical. Replacing an upstream fact is allowed and expected: each replacement is recorded in `rules-patches.json` with its reason, a 2026 primary-source citation and a test. Every place where the estimator differs from a return is patched, refused, or shown to be conservative. There is no "zero patches" target. | Architect | D-12, D-13 | T-ENG-04 finds a divergence that a fact replacement cannot express, or more than about ten patches in the v1 scope |
+| D-51 (A-2) | Our added rules (withholding, payments, refund, amount owed) are XML fact modules in an overlay. | Architect | D-14 open point | An overlay fact cannot express a needed computation |
+| D-52 (A-3) | Overtime: patch `/jobs/*/deductibleOvertimeCompensation` to read the box 12 TT amount directly, once T-SCOPE-02 cites Schedule 1-A. The "total = 3 × TT" device is not used, because it puts an invented number into the trace. | Architect | | Schedule 1-A says the TT amount is not the deductible amount |
+| D-53 (A-4) | Every writable input in the closure of `/totalTax` and `/totalOwed` (118 today) gets an explicit value from a reviewed table, `packages/engine/closure-inputs.json`. Each row gives the fact path, where the value comes from (a `TaxInput` field or a fixed value), and for fixed values the direction of error. A test fails when the closure contains an input that is not in the table. Fixed values include `/eitcQualifyingChildren` = 0 and both age-25 flags = false (this keeps an unverified credit out of the refund, and is disclosed under D-46), and `/wantsStandardDeduction` = true. | Architect | D-16 | |
+| D-54 (A-5) | React, TypeScript (strict) and Vite. No component library. No external fonts, scripts or CDNs. | Architect | | |
+| D-55 (A-6) | Intake tiers 0 (typed entry) and 1 (PDF text layer) only. | Architect | | |
+| D-56 (A-7) | No model rewording. Explanations are templates over the trace (D-21 stands). | Architect | | |
+| D-57 (A-8) | Ship all 43 upstream modules byte-identical. No trimming. | Architect | | |
+| D-58 (A-9) | Money is integer cents held as JavaScript safe integers. Decimal strings at the engine boundary are produced and parsed by string operations. No floating-point arithmetic on money anywhere, tests included. The spike's `parseFloat` comparison must not be copied. | Architect | D-19 | |
+| D-59 (A-10) | Dependents: a checklist produces counts (D-17 stands). A second checklist, from the 2026 instructions, decides whether the user may use head of household. | Architect | | Users cannot answer the checklists reliably |
+| D-60 (A-11) | Income ceiling. Refuse when AGI is above 200,000 (250,000 joint), or one person's W-2 box 5 total is above 200,000, or a W-2's box 6 exceeds 1.45% of its box 5 by more than rounding. These thresholds are [IRS CODE] values. They take effect only once the verifier cites the 2026 Form 8959 and Form 8960 instructions (T-SCOPE-05). | Architect | D-23 | The high-income rules get audited and tested |
+| D-61 (A-12) | The engine runs in a Web Worker (D-18 stands). | Architect | | |
+| D-62 | Every class C (conservative) item carries a cited argument, reviewed by the verifier, that ignoring it can only raise the tax or lower the refund. A result with a class C item applied is worded as a bound ("at most $X owed", "at least $Y refund"), never as "your result". | Architect | Refines D-07 | |
+| D-63 | The result screen names the answers that were the user's own and that the app did not check (filing status, dependents, tips and overtime qualification, senior eligibility). | Architect | | |
+| D-64 | Copy never suggests IRS backing. Wording: "built on public-domain code published by the IRS; not reviewed or endorsed by the IRS". The privacy claim is "this app sends nothing", with a recommendation to use a private window, because browser extensions are outside the app's control. | Architect | Refines D-22 | |
+| D-65 | Expected values come only from IRS files (the scenario spreadsheet and the IRS test file) or from the verifier. Printed engine output is a regression snapshot and is labelled as one. The hand-worked figures in `RESEARCH/VERIFICATION_LOG.md` V-01 are provisional expected values until T-VER-01 replaces them. | Architect | Refines D-31 | |
+| D-66 | Verifier independence. The verifier never opens `packages/**`, `docs/SPIKE/**`, `docs/RESEARCH/generated/**`, `docs/RESEARCH/IRS_ENGINE_NOTES.md` or `docs/ARCHITECT_REVIEW.md`. It never takes a number from `TAX_PRIMER.md` or `VERIFICATION_LOG.md`, because those numbers came from the rules under test. Every figure is cited to a primary source and the fixture quotes the sentence relied on. | Architect | Refines D-31 | |
+| D-67 | Repository layout. This folder is the repository root, because the folder above it is the owner's Downloads folder. The handoff lives in `docs/`. `AGENTS.md` at the root is the one agents follow; `docs/AGENTS.md` is the original copy. Task cards are files in `docs/cards/`. | Architect | | |
+| D-68 | The IRS scenario port (T-ENG-02) sets `/overrideDate` from each scenario's `DateRun` cell, exactly as the IRS test code does. This is the only exception to "always set `/overrideDate` to 2026-12-31" (AGENTS.md, Always 3). | Architect | | |
+
+## Gates (replaces D-35 and the gate wording in blueprint section 14 and `START_HERE.md`)
+
+| Gate | When | Measure | Pass | If it fails |
+|---|---|---|---|---|
+| G1, IRS baseline (T-ENG-02) | End of week 1 (2026-11-23) | The IRS's 86 scenarios through the unmodified rules in JavaScript. A "withholding" assertion is one whose fact is defined in `withholdingCalculations.xml`, `splitWithholdingCalculations.xml`, `w4.xml`, `pensionForms.xml`, `payPeriodCalculations.xml` or `pensionPayPeriodCalculations.xml`. Every other assertion is "return-level". Counted 2026-11-16: 957 live assertions, 522 return-level (22 of them `assertOffset`) and 435 withholding. | Every return-level assertion reproduces exactly, `assertOffset` ones included. Withholding assertions are reported but do not gate. | Find the first diverging fact and decide whether it is a port bug or a real difference between the JavaScript bundle and the IRS's values. An unexplained difference on an in-scope fact narrows scope. A TypeScript port of the rules is not a fallback within the schedule. |
+| G1b, assumptions audit (T-ENG-04) | End of week 1 | Every fact in the closure of the v1 output amounts is classified: fine, handled by adapter, needs overlay, needs patch, or refused. | All classified; the number of patches is known. | A feature whose divergence cannot be patched is refused. |
+| G2, differential (T-VER-03) | End of week 2 (2026-11-30) | At least 5,000 households, stratified so each in-scope feature, bracket edge and phase-out region is hit at least 50 times. AGI, deductions, taxable income and credits compared exactly; tax compared after Tax Table normalisation. | Zero unexplained mismatch classes, and 100% of hand fixtures. | Each feature with an unresolved class is refused in v1. |
+| G3, intake | End of week 3 (2026-12-07) | Every extracted value is shown for confirmation. Tier 1 accuracy on a holdout set made by a different seat from the one that wrote the parser. | Confirm screen complete; holdout result recorded. | Ship typed entry; tier 1 is best-effort or cut. |
+| G4, real documents (T-LCH-04) | January 2027 | The owner's and volunteers' documents, on their own devices. | Refusal rate and extraction errors recorded. | Widen scope or fix parsers before the trial. |
+
+## Plan (replaces blueprint section 15)
+
+| Week | Goal |
+|---|---|
+| 1 (Nov 17 to 23) | Engine package with vendored rules and checks (T-ENG-01). IRS baseline (T-ENG-02, G1). Assumptions audit (T-ENG-04, G1b). Verifier starts hand fixtures, the independent tax function and the tax-content checks. |
+| 2 (Nov 24 to 30) | A thin slice, end to end and offline in a browser: contracts, closure-inputs table, adapter, overlay, scope guard, typed W-2 and 1099-INT entry, single and joint filers, standard deduction, withholding, refund, result and "why" screens. Differential harness (G2). |
+| 3 (Dec 1 to 7) | Widen: head of household with its checklist, 1099-DIV, child credits, senior deduction, tips and overtime (if D-45 is lifted), PDF text layer and confirm screen, "compare with my return" (G3). |
+| 4 (Dec 8 to 14) | Privacy hardening, accessibility, export, copy review. Code complete. |
+| January 2027 | Re-pull upstream; re-verify against final forms and instructions; all gates again; real documents (G4); Gemini review (D-48); preparer spot-check (D-47). |
+| Late January or early February 2027 | Private trial. |
+
+Cut order if behind: PDF text layer → 1099-DIV capital gain distributions → tips and overtime → senior deduction → child credits. Never cut: the scope guard, the confirm screen, G1, G2, the privacy tests.
+
+## Product
+
+| ID | Decision | Status | Why | Would be proven wrong if |
+|---|---|---|---|---|
+| D-01 | The product helps users with their tax return while keeping all personal data on their device; it is not a wrapper around a cloud model | Owner | Private information must stay on the device | n/a (constraint) |
+| D-02 | No sign-in | Owner | Simplicity and privacy | n/a |
+| D-03 | Core interaction is uploading documents; the app checks each one, explains how, what and why, and shows the final result | Owner | His description of the product | n/a |
+| D-04 | Position as "understand and check your return", not "file your return" | Agreed | Matches the goal of feeling safe and confident; far smaller liability | Users only want filing |
+| D-05 | Tax year 2026, federal only | Agreed | Filing season starts early 2027; states multiply the work | n/a |
+| D-06 | v1 scope: W-2, 1099-INT, 1099-DIV, standard deduction, dependents with child credit, tips and overtime | Agreed; narrowed by D-44 (filing statuses), D-45 (tips and overtime) and D-46 (earned income credit) | Largest group of simple filers; the 2026 W-2 codes make tips and overtime unavoidable | A feature has an unresolved mismatch class at G2: refuse it |
+| D-07 | Anything outside scope is named and refused or disclosed, never guessed (classes R, C, I, K) | Agreed; refined by D-62 | "Safe and confident" | Refusal rate in real use is so high the app is useless: widen scope, do not loosen the rule |
+| D-08 | Web app first | Agreed (default the owner did not change) | No install, runs on phone and laptop, privacy is checkable | |
+
+## Architecture
+
+| ID | Decision | Status | Why | Evidence | Would be proven wrong if |
+|---|---|---|---|---|---|
+| D-10 | A deterministic engine computes every number; a model never does arithmetic or supplies tax law | Agreed | Models fail at return arithmetic | TaxCalcBench: under a third of returns correct [SOURCED] | n/a |
+| D-11 | Use the IRS Fact Graph and the IRS's tax-year-2026 rule files as the engine, instead of writing rules | Agreed | Public domain, IRS-authored, 2026, runs in JavaScript | Seven hand-checked cases and one deliberate trap pass [VERIFIED, re-run 2026-11-16 on Node 24.22.1] | G1 or G1b fails in a way that narrowing scope cannot fix |
+| D-12 | Keep upstream IRS files byte-identical; add an overlay; record any replaced fact in a patch list | Replaced by D-50 (byte-identical stands; "zero patches" dropped) | | | |
+| D-13 | Feed each W-2 as an ended job (Option A) | Architect (D-50) | Zero rule changes for wages | Cases B, C, D, F, G [VERIFIED] | The assumptions audit finds date logic that breaks for a completed year |
+| D-14 | Withholding, total payments, refund and amount owed are computed in our overlay | Architect (D-51) | Upstream `/totalPayments` excludes W-2 withholding | Fact description [VERIFIED] | n/a |
+| D-15 | 1099-DIV mapping: ordinary = box 1a − box 1b; qualified = box 1b | Architect | Upstream adds the two | Case E [VERIFIED] | n/a |
+| D-16 | The adapter writes explicit zeros for out-of-scope inputs and reports them | Replaced by D-53 | | | |
+| D-17 | Dependents are captured by a checklist that produces counts | Architect (D-59) | Upstream takes counts only | Inventory [VERIFIED] | Users cannot answer the checklist reliably |
+| D-18 | The engine runs in a Web Worker | Architect (D-61) | Dictionary load off the UI thread | 272 to 824 ms in Node [VERIFIED] | n/a |
+| D-19 | Amounts are integer cents in our contracts | Architect (D-58) | Exactness | n/a | n/a |
+| D-20 | The model is an optional enhancement; the app is complete without it | Replaced by D-40 | | | |
+| D-21 | Explanations come from templates over the engine trace | Architect (D-56) | Deterministic, testable, no download | n/a | Users find template text unreadable |
+| D-22 | No analytics, no third-party origins; privacy enforced by Content-Security-Policy and shown to the user | Agreed; wording refined by D-64 | The claim must be checkable | n/a | |
+| D-23 | v1 income ceiling | Replaced by D-60 | | | |
+
+## Process
+
+| ID | Decision | Status | Why |
+|---|---|---|---|
+| D-30 | Opus 5.5 (extra high) is the architect; Codex implements Opus's plan; Sonnet 5.5 for occasional smaller tasks | Owner | Context window and usage limits |
+| D-31 | The implementer does not write its own answer key. Expected values come from IRS files or the verifier | Architect; see D-65, D-66, D-48 | One model writing code and tests repeats its own misreading |
+| D-32 | Never edit an expected value to make a test pass | Agreed | Tests must mean something |
+| D-33 | Read AGPL repos for ideas; never copy; run them only as separate programs | Agreed | Licence |
+| D-34 | Skip Grok | Agreed (owner did not object) | The bottleneck is checking, not generating |
+| D-35 | Three hard gates decide the plan | Replaced by the Gates section above | |
+
+## Gate results
+
+None yet. Each gate decision is recorded here with its numbers.
+
+## Superseded statements (kept so nobody re-litigates them)
+
+| Earlier statement | Replaced by | Why |
+|---|---|---|
+| "Write the engine as IRS worksheets in code, one small function per form line" | D-11 | The IRS already published its rules |
+| "Remove the estimator modules and rewire" (Prompt 1, Phase 2 in the legacy prompts file) | D-50 | The unmodified rules accept a W-2 as an ended job |
+| "A one-time model download of roughly 0.5 to 1.5 GB" | D-40 | Web builds are about 2 GB; v1 has no model |
+| "Check each runtime: MediaPipe, transformers.js, WebLLM" and the week-1 runtime spike (T-RT-01) | D-40 | Nothing in v1 depends on a model |
+| "At least 99.9% dollar-exact agreement with PolicyEngine", then "99.9% agreement on 5,000 households" | G2 | PolicyEngine does not apply the Tax Table; 99.9% tolerates five unexplained errors |
+| "Day-2 gate: at least 30 of 86 scenarios exact; if not, port the rules to TypeScript" | G1 | 435 of the 957 assertions are withholding outputs; a faithful port should reproduce every return-level one; a TypeScript port does not fit the schedule |
+| "Goal for v1: zero patches" | D-50 | It pushes toward workarounds; the refundable child credit for three or more children already needs attention (`ARCHITECT_REVIEW.md` a.1) |
+| "Write explicit zeros for every out-of-scope input" | D-53 | Some values are statements about the user or switch a credit on or off |
+| "Refuse above 200,000 of total income" | D-60 | Additional Medicare Tax depends on box 5, not total income |
+| "Compare with my return (v1.1)" | D-43 | Without it there is nothing to check |
+| "All filing statuses" in v1 | D-44 | Married filing separately and surviving spouse are refused |
+| "IRS ATS scenarios are filled-in sample returns" | `RESEARCH/FORM_1040_2026_LINES.md` | The one scenario read had blank computed lines |
+| Dollar amounts as JSON numbers in the shared contract | D-58 | Cents |
+| "The dependents array with age and months lived with filer feeds the engine" | D-59 | The engine takes counts |
+| "Eight hand-checked returns" | D-11 evidence | Seven, plus one deliberate trap (E-naive) |
+| "The row labelled `Scenario:` holds the scenario name used by the IRS test code" (`uat_scenarios_index.md`, pre-filled T-ENG-02 card) | `docs/cards/T-ENG-02.md` | The IRS test code matches the test name against the second row of the sheet |

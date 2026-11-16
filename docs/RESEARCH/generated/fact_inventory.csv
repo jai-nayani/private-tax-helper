@@ -1,0 +1,1013 @@
+path,module,kind,writableType,taxYear,name,description,dependencies
+/10PercentOfTotalTax,withholdingCalculations.xml,derived,,,,,/totalTax
+/HoHStandardDeduction,standardDeduction.xml,derived,,2026,HoH Standard Deduction,Standard Deduction for filers who are filing HoH. Rev Proc .15 Standard Deduction §1(j)(2)(B),
+/MFJStandardDeduction,standardDeduction.xml,derived,,2026,Married Filing Jointly Standard Deduction,Standard Deduction for filers who are married filing jointly. Rev Proc .15 Standard Deduction §1(j)(2)(A),
+/aboveIncomeCapForSeniorDeduction,seniorDeduction.xml,derived,,,,,/excessOverThresholdSeniorDeduction /seniorDeductionAdditionalIncomeCap
+/actcLine20Multiplier,ctcOdc.xml,derived,,,,,
+/actcRefundabilityThreshold,ctcOdc.xml,derived,,2026,Additional CTC refundability threshold,The amount of earned income that must be exceeded in order to receive the refundable additional child tax credit.,
+/actualNonItemizerCharitableContributionDeductionMax,nonItemizerCharitableDeduction.xml,derived,,2026,Maximum non itemizer charitable deduction based on filing status,,/isFilingStatusMFJ /nonItemizerCharitableContributionDeductionMFJMax /nonItemizerCharitableContributionDeductionNonMFJMax
+/additionalCtc,ctcOdc.xml,derived,,,Additional child tax credit,The refundable amount of the additional child tax credit. Entered on line 27 of Form 8812 and line 28 of Form 1040. Schedule 8812 Line 27,/maximumActc /remainingPotentialActc
+/additionalDeductions,deductions.xml,derived,,,,,/oB3Deductions /qualifiedBusinessIncomeDeduction
+/additionalMedicareTax,additionalMedicareTax.xml,derived,,,,Form8959 Line 17,/additionalMedicareTaxOnMedicareWagesForm5969Line7 /additionalMedicareTaxOnRRTAForm8959Line17 /additionalMedicareTaxOnSelfEmploymentIncomeForm8959Line13
+/additionalMedicareTaxAndFICA,taxCalculations.xml,derived,,,,Schedule 8812 Line 21,/additionalMedicareTax /withheldFICA
+/additionalMedicareTaxAndFICAAndSETaxDeduction,taxCalculations.xml,derived,,,,Schedule 8812 Line 23,/additionalMedicareTaxAndFICA /selfEmploymentTaxDeduction
+/additionalMedicareTaxMultiplier,additionalMedicareTax.xml,derived,,2026,,,
+/additionalMedicareTaxOnMedicareWagesForm5969Line7,additionalMedicareTax.xml,derived,,,,Form 8959 Part I Line 7,/additionalMedicareTaxMultiplier /excessAdditionalMedicareTaxForm5969Line6
+/additionalMedicareTaxOnRRTAForm8959Line17,additionalMedicareTax.xml,derived,,,,,
+/additionalMedicareTaxOnSelfEmploymentIncomeForm8959Line13,additionalMedicareTax.xml,derived,,,,,/additionalMedicareTaxMultiplier /excessSelfEmploymentIncomeOfExcessMedicareTaxForm5969Line12
+/additionalMedicareTaxThreshold,additionalMedicareTax.xml,derived,,,,Form 8959 Part I Line 5 and II Line 9,/additionalMedicareTaxThresholdForAllOtherTPs /additionalMedicareTaxThresholdForMFJ /additionalMedicareTaxThresholdForMFS /isFilingStatusMFJ /isFilingStatusMFS
+/additionalMedicareTaxThresholdForAllOtherTPs,additionalMedicareTax.xml,derived,,2026,,,
+/additionalMedicareTaxThresholdForMFJ,additionalMedicareTax.xml,derived,,2026,,,
+/additionalMedicareTaxThresholdForMFS,additionalMedicareTax.xml,derived,,2026,,,
+/additionalStandardDeduction,standardDeduction.xml,derived,,,Additional standard deduction,The additional amount to add to the standard deduction to account for blindness or old age.,/additionalStandardDeductionItems /additionalStandardDeductionMultiplier
+/additionalStandardDeductionItems,standardDeduction.xml,derived,,,,The count of the number of blindness or old age items among the filers.,/primaryFilerAge65OrOlder /primaryFilerIsBlind /secondaryFilerAdditionalStandardDeductionItems
+/additionalStandardDeductionMultiplier,standardDeduction.xml,derived,,2026,Additional standard deduction multiplier,The amount to add to the standard deduction for each additional item. Rev Proc .14 Standard Deduction §63(f),/isFilingStatusHOH /isFilingStatusMFJ /isFilingStatusMFS /isFilingStatusQSS /isFilingStatusSingle
+/adjustmentsToIncome,adjustments.xml,derived,,,,Adjustments to income to report on line 10 of Form 1040 and line 26 of Schedule 1. The following simplifying assumption was made for user convenience: Not all Schedule 1 adjustments are included to reduce the number of questions,/adjustmentsToIncomeExcludingStudentLoanInterest /studentLoanInterestDeduction
+/adjustmentsToIncomeExcludingStudentLoanInterest,adjustments.xml,derived,,,,"The adjustments to income used in the calculation of non-IRA deduction MAGIs to determine deducible amounts. Used in the Student Loan Interest Deduction and Social Security Benefits Worksheets. This should include be a sum of Schedule 1, lines 11 through 20, and 23 and 25",/alimonyPaid /businessCreditsForEligible /educatorExpensesAdjustment /hsaDeduction /movingExpensesForArmedServicesMembers /penaltyForEarlySavingsWithdrawal /selfEmploymentHealthInsuranceDeduction /selfEmploymentRetirementPlanDeduction /selfEmploymentTaxDeduction /traditionalIRAContributionDeduction
+/adoptionCreditCarryforward,adoptionCredit.xml,derived,,,,Form 8839 Line 15,
+/adoptionCreditLimitWorksheetLine1,adoptionCredit.xml,derived,,,,,/tentativeNonRefundableAdoptionCreditAmountWithCarryforward
+/adoptionCreditLimitWorksheetLine2,adoptionCredit.xml,derived,,,,,/totalTentativeTax
+/adoptionCreditLimitWorksheetLine3,adoptionCredit.xml,derived,,,,The following simplifying assumption was made for user convenience: use Form 1040 Line 19 in all cases and do not compare or include Line 14 of CLW B for Schedule 8812 Line 14,/schedule3Line1 /schedule3Line2 /schedule3Line3 /schedule3Line4 /schedule3Line5b /schedule3Line6d /schedule3Line6f /schedule3Line6g /schedule3Line6l /schedule3Line6m /totalCtcAndOdc
+/adoptionCreditLimitWorksheetLine4,adoptionCredit.xml,derived,,,,,/adoptionCreditLimitWorksheetLine2 /adoptionCreditLimitWorksheetLine3
+/adoptionCreditLimitWorksheetLine5,adoptionCredit.xml,derived,,,,,/adoptionCreditLimitWorksheetLine1 /adoptionCreditLimitWorksheetLine4
+/adoptionCreditMagi,adoptionCredit.xml,derived,,,,Form 8839 Line 7. Maximum total adoption credit = max per child * number of children,/agi
+/adoptionCreditMagiBuffer,adoptionCredit.xml,derived,,,,Form 8839 Line 8,/adoptionCreditMagi /adoptionMagiPhaseoutThreshold
+/adoptionCreditMultiplier,adoptionCredit.xml,derived,,,,Form 8839 Line 9 (multiplied by 1000),/adoptionCreditMagiBuffer
+/adoptionCreditNonRefundable,adoptionCredit.xml,derived,,,,Line 18. Take the lesser of CLW line 5 and tentative adoption credit non-refundable.,/adoptionCreditLimitWorksheetLine5 /tentativeNonRefundableAdoptionCreditAmountWithCarryforward
+/adoptionCreditRefundable,adoptionCredit.xml,derived,,,,Form 8839 Line 13 and Line 11c (aggregated),/maxRefundableAdoptionCreditAmount /tentativeRefundableAdoptionCreditAmount
+/adoptionEligibleChildren,adoptionCredit.xml,writable,Int,,Number of Adoption credit eligible children,,
+/adoptionMagiPhaseoutThreshold,adoptionCredit.xml,derived,,2026,,Phaseout threshold start for MAGI,
+/adoptionMagiPhaseoutThresholdEnd,adoptionCredit.xml,derived,,2026,,Phaseout threshold end for MAGI,
+/agi,taxCalculations.xml,derived,,,Adjusted Gross Income,Total income to report on line 11 of Form 1040.,/adjustmentsToIncome /incomeTotal
+/alimonyPaid,adjustments.xml,writable,Dollar,,,Alimony paid (pre 2019 divorce),
+/alternativeMinimumTaxCreditAmount,schedule3.xml,writable,Dollar,,,AMT Credit,
+/americanOpportunityCredit,educationCredits.xml,derived,,,,Form 8863 Line 8. Input on Form 1040 Line 29,/isEligibleForEducationCredits /maxAotcAmountForTaxYear /reducedAotcAfterPhaseout
+/amountOfItemizedDeductionsToSubtract,itemizedDeduction.xml,derived,,,,"If the taxpayer is not in the tax bracket, /excessTaxableIncomeOverTopTaxBracket will be negative or zero so this fact will always be zero.",/excessTaxableIncomeOverTopTaxBracket /itemizedDeductionTotal
+/amountOfNetGainsTaxedAt0,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,Amount of Qualified Dividends Taxed at 0%. Line 9 and Line 11 - Qualified Dividends and Capital Gain Worksheet,/qdcgWorksheetLine7 /qdcgWorksheetLine8
+/aotcAdjustedQualifiedEducationExpenses,educationCredits.xml,derived,,,,Form 8863 Line 27,/aotcQualifiedEducationExpenses /maxAotcAdjustedQualifiedExpenseCap
+/aotcNonRefundablePortion,educationCredits.xml,derived,,,,Form 8863 Line 9. Input on Line 2 of Credit Limit Worksheet,/americanOpportunityCredit /reducedAotcAfterPhaseout
+/aotcQualifiedEducationExpenses,educationCredits.xml,writable,Dollar,,,"Qualified education expenses are amounts paid in TaxYear for tuition and fees required for the student’s enrollment or attendance at an eligible educational institution. It doesn’t matter whether the expenses were paid in cash, by check, by credit or debit card, or with borrowed funds.For course-related books, supplies, and equipment, only certain expenses qualify. -> American opportunity credit: Qualified education expenses include amounts paid for tuition, fees, and course materials, which include books, supplies, and equipment needed for a course of study, whether or not the materials are purchased from the educational institution as a condition of enrollment or attendance. -> Lifetime learning credit: Qualified education expenses include amounts paid for books, supplies, and equipment only if required to be paid to the institution as a condition of enrollment or attendance. https://www.irs.gov/instructions/i8863#en_US_2025_publink53002gd0e494",
+/applicableMaxSeniorDeductionAmount,seniorDeduction.xml,derived,,,Maximum senior deduction amount,The maximum amount a single taxpayer can deduct. Doubled for MFJ if both taxpayers are eligible,/eligibleTaxpayersForSeniorDeduction /maxSeniorDeductionAmountPerEligibleTaxpayer
+/belowEitcAgiLimit,eitc.xml,derived,,,Below EITC AGI Limit,Whether the TP's AGI is low enough for the EITC,/agi /eitcCompletedPhaseoutAmount
+/belowEitcEarnedIncomeLimit,eitc.xml,derived,,,Below EITC Earned Income Limit,Whether the TP's Earned Income is low enough for the EITC.,/earnedIncomeTotal /eitcCompletedPhaseoutAmount
+/belowEitcInvestmentIncomeLimit,eitc.xml,derived,,,Below EITC Investment Income Limit,Whether the TP's Investment Income is low enough for the EITC Rev Proc .06 Earned Income Credit §32(i),/eitcInvestmentIncomeLimit /netLongTermGainOrLoss /netShortTermGainOrLoss /ordinaryDividendsIncome /taxExemptInterestIncome /taxableInterestIncome
+/belowHighestEitcAgiLimit,eitc.xml,derived,,,,Whether the TP's AGI is low enough to potentially be eligible for the EITC,/agi /highestEitcPhaseoutAmount
+/belowHighestEitcEarnedIncomeLimit,eitc.xml,derived,,,,Whether the TP's Earned Income is low enough to potentially be eligible for the EITC.,/earnedIncomeTotal /highestEitcPhaseoutAmount
+/bonusWithholdingExcessRate,withholdingCalculations.xml,derived,,2026,,"Bonus withholdings are 22% if less than 1,000,000 and 37% on the sum exceeding 1,000,000. Ref: Pub 15, Section 7.",
+/bonusWithholdingPrimaryRate,withholdingCalculations.xml,derived,,2026,,"Bonus withholdings are 22% if less than 1,000,000 and 37% on the sum exceeding 1,000,000. Ref: Pub 15, Section 7.",
+/businessCreditsForEligible,adjustments.xml,writable,Dollar,,,"Business credits for reservists, performing artists, and fee-based government officials",
+/cannotZeroOutRefundDueToExcessWithholding,withholdingCalculations.xml,derived,,,,"The taxpayer has already overwithheld enough money for long enough, that dropping all withholding for the remainder of the year will not bring them to a zero balance.",/jobsAvailableForExtraWithholding/*/creditsNeededToFullyBridgeTaxGap /jobsAvailableForExtraWithholding/*/tentativeAnnualWithholdingAmount /pensionsAvailableForExtraWithholding/*/creditsNeededToFullyBridgeTaxGap /pensionsAvailableForExtraWithholding/*/tentativeAnnualWithholdingAmount
+/capitalLossLimit,income.xml,derived,,,,,/isFilingStatusMFS
+/cappedCdccQualifyingExpenses,cdcc.xml,derived,,,Qualifying Expenses,"The capped sum of all qualifying expenses. Form 2441, Line 3",/cdccQualifyingExpenseCap /cdccQualifyingExpenses
+/cashCharitableContributions,itemizedDeduction.xml,writable,Dollar,,Cash Charitable Contributions,Schedule A Line 11,
+/casualtyLossesAgiLimit,itemizedDeduction.xml,derived,,,,"10% of the taxpayer's AGI. This is not used to calculate the Casualty Losses deduction, only to better inform the taxpayer how the deduction is calculated.",/agi
+/casualtyLossesTotal,itemizedDeduction.xml,writable,Dollar,,Total of all casualty loss items,"Casualty and theft losses relating to your home, household items, and vehicles if the loss is attributable to a federally-declared disaster or a State declared disaster The following simplifying assumption was made for user convenience: Do not apply the dollar and AGI limit, i.e. only itemized if the casualty loss is in excess of $100 from each casualty, to the extent that the total exceeds 10% of AGI.",
+/cdccCareExpensesAdditionalPhaseInStart,cdcc.xml,derived,,2026,,"The threshold at which care expenses begin a second phase out, different depending on MFJ and non-MFJ AGI and rates",/isFilingStatusMFJ
+/cdccCareExpensesAdditionalPhaseOutRate,cdcc.xml,derived,,2026,,,/isFilingStatusMFJ
+/cdccCareExpensesAdditionalPhaseOutThreshold,cdcc.xml,derived,,2026,,The threshold at which the care expenses decimal amount stops reducing,/isFilingStatusMFJ
+/cdccCareExpensesDecimalAmount,cdcc.xml,derived,,2026,Care Expenses Decimal Amount,"Care Expenses Decimal Amount. Form 2441, Line 8. Line 7 is AGI.",/agi /cdccCareExpensesAdditionalPhaseInStart /cdccCareExpensesAdditionalPhaseOutRate /cdccCareExpensesAdditionalPhaseOutThreshold /cdccCareExpensesInitialPhaseInStart /cdccCareExpensesInitialPhaseOutRate /cdccCareExpensesInitialPhaseOutThreshold
+/cdccCareExpensesInitialPhaseInStart,cdcc.xml,derived,,2026,,The threshold at which the care expenses decimal amount begins reducing,
+/cdccCareExpensesInitialPhaseOutRate,cdcc.xml,derived,,2026,,,
+/cdccCareExpensesInitialPhaseOutThreshold,cdcc.xml,derived,,2026,,The threshold at which the care expenses decimal amount stops reducing past 35% (until the additional phase out starts at a higher AGI),
+/cdccCreditForPriorYearExpenses,cdcc.xml,derived,,,Credit For Prior Year Expenses,"Credit for any expenses incurred in the prior tax year. Not currently supported, so this is set as zero. Form 2441, Line 9b",
+/cdccCreditLimit,cdcc.xml,derived,,,Tax Liability Credit Limit,"The maximum possible credit the filer can receive for CDCC, calculated using the Credit Limit Worksheet. The following simplifying assumption was made for user convenience: do not reduce by the amount of dependent care benefits the filer receives from their employer.",/schedule3Line1 /totalTentativeTax
+/cdccLowerOfEarnedIncomeAndExpenses,cdcc.xml,derived,,,,"The lower of the earned income values and capped qualifying expenses Form 2441, Line 6",/cappedCdccQualifyingExpenses /lowerOfCdccEarnedIncome
+/cdccMaxAllowedCreditWithOneQP,cdcc.xml,derived,,2026,Maximum Allowed Credit With One Qualifying Person,,
+/cdccMaxAllowedCreditWithTwoQP,cdcc.xml,derived,,2026,Maximum Allowed Credit With Two or More Qualifying Persons,,
+/cdccMaxClaimableExpenseWithOneQP,cdcc.xml,derived,,2026,Maximum Claimable Expense With One Qualifying Person,,
+/cdccMaxClaimableExpenseWithTwoQP,cdcc.xml,derived,,2026,Maximum Claimable Expense With Two or More Qualifying Persons,,
+/cdccQualifyingExpenseCap,cdcc.xml,derived,,,The maximum claimable qualifying expenses,"The maximum claimable qualifying expenses. Also called the Allowed Cared For Amount. Form 2441, Line 27",/cdccMaxClaimableExpenseWithOneQP /cdccMaxClaimableExpenseWithTwoQP /cdccQualifyingPersons
+/cdccQualifyingExpenses,cdcc.xml,writable,Dollar,,,"Child and Dependent Care qualifying expenses. Form 2441 Line 2d, aggregated",
+/cdccQualifyingPersons,cdcc.xml,writable,Int,,Number of CDCC qualifying persons,"The number of people who are eligible for the CDCC. Form 2441 Line 2a, aggregated",
+/cdccTentativeExpenseAmount,cdcc.xml,derived,,,Tentative Expense Amount,"Form 2441, Line 9a",/cdccCareExpensesDecimalAmount /cdccLowerOfEarnedIncomeAndExpenses
+/charitableContributions,itemizedDeduction.xml,derived,,,Gross total of charitable contributions,,/cashCharitableContributions /nonCashCharitableContributions
+/charitableContributionsTotal,itemizedDeduction.xml,derived,,,,"Only allow this itemized deduction for individuals whose aggregate charitable contributions are in excess of %0.5 of their AGI Floor the charitable amount by MIN of A) Charitable contributions - (0.005 * MAX(contribution base, 0); or B) 0.6 * contribution base.",/agi /charitableContributions
+/continuingJobsExist,splitWithholdingCalculations.xml,derived,,,,Has at least one job that continues to December 31.,/jobsAvailableForExtraWithholdingContinuingToDecember31
+/continuingPensionsExist,splitWithholdingCalculations.xml,derived,,,,,/pensionsAvailableForExtraWithholdingContinuingToDecember31
+/continuingSourcesExist,splitWithholdingCalculations.xml,derived,,,,,/continuingJobsExist /continuingPensionsExist
+/contributionsForNonItemizerCharitableContributionDeduction,nonItemizerCharitableDeduction.xml,derived,,,Amount a non-itemizer taxpayer contributed to charitable causes during the tax year,,/cashCharitableContributions /nonCashCharitableContributions /nonItemizerCharitableContributionDeductionAmount
+/couldEitherTaxpayerBeEligibleForSeniorDeduction,seniorDeduction.xml,derived,,,,Either the primary or secondary taxpayer could be eligible for the senior deduction,/aboveIncomeCapForSeniorDeduction /couldPrimaryTaxpayerBeEligibleForSeniorDeduction /couldSecondaryTaxpayerBeEligibleForSeniorDeduction
+/couldPrimaryTaxpayerBeEligibleForSeniorDeduction,seniorDeduction.xml,derived,,,,Whether the primary taxpayer could be eligible for the senior deduction,/isFilingStatusMFS /primaryFilerAge65OrOlder
+/couldSecondaryTaxpayerBeEligibleForSeniorDeduction,seniorDeduction.xml,derived,,,,Whether the secondary taxpayer could be eligible for the senior deduction,/isFilingStatusMFJ /secondaryFilerAge65OrOlder
+/creditForChildAndDependentCareExpenses,cdcc.xml,derived,,,,Credit for child and dependent care expenses. Smaller of line 9c or line 10 Form 2441 Line 11. Input on Schedule 3 Line 2,/cdccCreditLimit /currentAndLastYearExpenseAmount
+/creditLimitWorksheetALine2,ctcOdc.xml,derived,,,Credit Limit Worksheet A Line 2,,/schedule3Line1 /schedule3Line2 /schedule3Line3 /schedule3Line4 /schedule3Line5b /schedule3Line6d /schedule3Line6f /schedule3Line6l /schedule3Line6m
+/creditLimitWorksheetALine3,ctcOdc.xml,derived,,,Credit Limit Worksheet A Line 3,,/creditLimitWorksheetALine2 /totalTentativeTax
+/creditLimitWorksheetALine4,ctcOdc.xml,derived,,,"Credit Limit Worksheet A Line 4, referencing the output of Credit Limit Worksheet B",,
+/ctcEligibleDependents,ctcOdc.xml,writable,Int,,Number of CTC-eligible dependents,The number of dependents who are eligible for the Child Tax Credit. Reported on line 4 of Schedule 8812.,
+/currentAndLastYearExpenseAmount,cdcc.xml,derived,,,,"Form 2441, Line 9c",/cdccCreditForPriorYearExpenses /cdccTentativeExpenseAmount
+/daysInPriorYear,constants.xml,derived,,2025,,The number of days in the prior tax year: 365 or 366.,
+/daysInYear,constants.xml,derived,,2026,,The number of days in the tax year: 365 or 366.,
+/declaredDoneAddingIncome,income.xml,writable,Boolean,,,Whether the taxpayer has declared they are done adding new income,
+/deductionForTraditionalIRAContribution,adjustments.xml,writable,Dollar,,,Deduction for contributions to traditional IRAs (excluding payroll deductions),
+/deductionForTraditionalIRAContributionMax,adjustments.xml,derived,,2026,,"Max contribution for traditional IRAs (excluding payroll deductions) is $8600 per year. $7500 is the limit for those under 50, but we only know if someone is under 65 or not We are agnostic to filing status so double to 17200 and do not take MAGI into account for simplified computation",
+/dependentCreditFullyPhasedOut,ctcOdc.xml,derived,,,Dependent credit fully phased out,Whether there is no amount of dependent credits left to claim after applying the phaseout. Reported on a checkbox on line 12 of Form 8812.,/dependentCreditNotFullyPhasedOut
+/dependentCreditLessPhaseout,ctcOdc.xml,derived,,,Dependent credit less phaseout,The amount of dependent credits left to claim after applying the phaseout. Reported on line 12 of Schedule 8812.,/dependentCreditPhaseout /totalPotentialDependentCredits
+/dependentCreditMagi,ctcOdc.xml,derived,,,Modified AGI for purposes of dependent credits,"Modified AGI for purposes of dependent credits. Reported on line 3 of Schedule 8812. Schedule 8812 line 2a is 0 because Puerto Rico is out of scope; Schedule 8812 line 2b is 0 because Foreign Earned Income (Form 2555) is out of scope; Schedule 8812 line 2c is 0 because residents of American Samoa (Form 4563) are out of scope; Therefore the MAGI, due to scope, is the AGI",/agi
+/dependentCreditMagiAboveThreshold,ctcOdc.xml,derived,,,Dependent credit MAGI above threshold,The amount of excess income above the threshold.,/dependentCreditMagi /dependentCreditPhaseoutThreshold
+/dependentCreditNotFullyPhasedOut,ctcOdc.xml,derived,,,Dependent credit not fully phased out,Whether there is any amount of dependent credits left to claim after applying the phaseout. Reported on a checkbox on line 12 of Form 8812.,/dependentCreditLessPhaseout
+/dependentCreditPhaseout,ctcOdc.xml,derived,,,Dependent credit phaseout,The amount to reduce the dependent credit amount by. Reported on line 11 of Form 8812.,/roundedDependentCreditMagiAboveThreshold
+/dependentCreditPhaseoutThreshold,ctcOdc.xml,derived,,2026,Dependent credit phaseout threshold,The MAGI threshold at which the dependent credits begin to phaseout. Reported on line 9 of Schedule 8812.,/isFilingStatusMFJ
+/derivedQualifiedBusinessIncomeDeduction,qualifiedBusinessIncomeDeduction.xml,derived,,,Derived Qualified Business Income Deduction,"Section 199A: qualified business income deduction. The deduction allows eligible taxpayers to deduct up to 20 percent of their QBI, plus 20 percent of qualified real estate investment trust (REIT) dividends and qualified publicly traded partnership (PTP) income. Income earned through a C corporation or by providing services as an employee is not eligible for the deduction. For more information on what qualifies as a trade or business, see Determining your qualified trades or businesses in the Instructions for Form 8995-A or Form 8995.",/isEligibleForApplicableTaxpayerQBIDeduction /minimumDeductionForActiveQBIAmount /tentativeQualifiedBusinessIncomeDeduction
+/earnedIncomeAboveActcRefundabilityThreshold,ctcOdc.xml,derived,,,Earned income above additional CTC refundability threshold,The amount of earned income that can be used to calculate the refundable amount of the additional child tax credit. Schedule 8812 Line 19,/actcRefundabilityThreshold /earnedIncomeTotal /nonTaxableCombatPay
+/earnedIncomeBump,standardDeduction.xml,derived,,2026,,The alternative amount to use as the standard deduction if a filer can be claimed as a dependent. This amount is not used if it exceeds the normal amount of the standard deduction.,
+/earnedIncomeCredit,eitc.xml,derived,,,The amount of the Earned Income Tax Credit,"The amount of EITC, if the taxpayer is eligible. Magic numbers come from applicable Rev Procs, updated annually. Roughly matches /eitcAmountWithoutCombatPay in other, tax return filing forms",/eitcCompletedPhaseoutAmount /eitcMaxCredit /eitcPhaseInRate /eitcPhaseOutRate /eitcPhaseOutThreshold /eitcPhaseoutAmountLowerBound /isEitcQualified /maxEitcFromAGI /roundedEarnedIncome
+/earnedIncomeSelf,income.xml,derived,,,,"Earned Income includes: Wages, salary, or tips where federal income taxes are withheld on Form W-2, box 1 Income from a job where your employer didn’t withhold tax (such as gig economy work) including: Driving a car for booked rides or deliveries Running errands or doing tasks Selling goods online Providing creative or professional services Providing other temporary, on-demand or freelance work Money made from self-employment, including if you: Own or operate a business or farm Are a minister or member of a religious order Are a statutory employee and have income Benefits from a union strike Certain disability benefits you got before you were the minimum retirement age Nontaxable Combat Pay (Form W-2, box 12 with code Q) Earned income does not include: Pay you got for work when you were an inmate in a penal institution Interest and dividends Pensions or annuities Social Security Unemployment benefits Alimony Child support",/earnedSelfEmploymentIncomeSelf /jobsIncomeSelf
+/earnedIncomeSpouse,income.xml,derived,,,,,/earnedSelfEmploymentIncomeSpouse /isFilingStatusMFJ /jobsIncomeSpouse
+/earnedIncomeTotal,income.xml,derived,,,,,/earnedIncomeSelf /earnedIncomeSpouse
+/earnedSelfEmploymentIncomeSelf,selfEmployment.xml,derived,,,,Self-employment earnings counted as earned income for self: net profit minus the deductible half of SE tax. Publication 596 Worksheet B line 1e; IRC 32(c)(2)(A).,/netSelfEmploymentIncomeSelf /scheduleSELine13Self
+/earnedSelfEmploymentIncomeSpouse,selfEmployment.xml,derived,,,,Self-employment earnings counted as earned income for spouse: net profit minus the deductible half of SE tax. Publication 596 Worksheet B line 1e; IRC 32(c)(2)(A).,/netSelfEmploymentIncomeSpouse /scheduleSELine13Spouse
+/educationCreditApplicableRatiox10,educationCredits.xml,derived,,,,Form 8863 Line 6 and Line 17 (multiplied by 10),/educationCreditPhaseoutBuffer /educationCreditPhaseoutRange
+/educationCreditLimitWorksheetLine1,educationCredits.xml,derived,,,,,/reducedLlcAfterPhaseout
+/educationCreditLimitWorksheetLine2,educationCredits.xml,derived,,,,,/aotcNonRefundablePortion
+/educationCreditLimitWorksheetLine3,educationCredits.xml,derived,,,,,/educationCreditLimitWorksheetLine1 /educationCreditLimitWorksheetLine2
+/educationCreditLimitWorksheetLine4,educationCredits.xml,derived,,,,,/totalTentativeTax
+/educationCreditLimitWorksheetLine5,educationCredits.xml,derived,,,,,/schedule3Line1 /schedule3Line2 /schedule3Line6d /schedule3Line6l
+/educationCreditLimitWorksheetLine6,educationCredits.xml,derived,,,,,/educationCreditLimitWorksheetLine4 /educationCreditLimitWorksheetLine5
+/educationCreditLimitWorksheetLine7,educationCredits.xml,derived,,,,,/educationCreditLimitWorksheetLine3 /educationCreditLimitWorksheetLine6
+/educationCreditPhaseoutBuffer,educationCredits.xml,derived,,,,Form 8863 Line 4 and Line 15,/agi /educationCreditPhaseoutThreshold
+/educationCreditPhaseoutRange,educationCredits.xml,derived,,,,"Form 8863 Line 5 and 16, by filing status",/isFilingStatusMFJ /isFilingStatusMFS
+/educationCreditPhaseoutThreshold,educationCredits.xml,derived,,,,"Form 8863 Line 2 and line 13, thresholds by filing status",/isFilingStatusMFJ /isFilingStatusMFS
+/educatorExpenses,educatorExpenseAdjustment.xml,writable,Dollar,,,"If you're a K-12 educator, you can deduct up to $300 of unreimbursed expenses. If you're filing a joint tax return and both of you are educators, you can deduct up to $600, but each individual cannot deduct more than $300 per person. Qualified expenses include: Professional development courses Books, supplies, computer equipment (including related software and services) Other equipment, and supplementary materials that you use in the classroom",
+/educatorExpensesAdjustment,educatorExpenseAdjustment.xml,derived,,,,Lesser of the amount input by the taxpayer and the filing status limit,/educatorExpenses /maxEducatorExpensesLimit
+/eitcCompletedPhaseoutAmount,eitc.xml,derived,,,EITC Completed Phaseout Amount,The amount of income at which EITC is completely phased out.,/eitcMfjLimitWithOneChild /eitcMfjLimitWithThreeOrMoreChildren /eitcMfjLimitWithTwoChildren /eitcMfjLimitWithZeroChildren /eitcQualifyingChildren /eitcSelfLimitWithOneChild /eitcSelfLimitWithThreeOrMoreChildren /eitcSelfLimitWithTwoChildren /eitcSelfLimitWithZeroChildren /isFilingStatusMFJ
+/eitcInvestmentIncomeLimit,eitc.xml,derived,,2026,Below EITC Investment Income Limit,Whether the TP's Investment Income is low enough for the EITC Rev Proc .06 Earned Income Credit §32(i),
+/eitcMaxCredit,eitc.xml,derived,,,EITC maximum credit amount,"The maximum amount of EITC a taxpayer can recieve, depending on the number of qualifying children.",/eitcQualifyingChildren /maxEitcWith0QualifyingChildren /maxEitcWith1QualifyingChild /maxEitcWith2QualifyingChildren /maxEitcWith3OrMoreQualifyingChildren
+/eitcMfjLimitWithOneChild,eitc.xml,derived,,2026,EITC (MFJ) limit with 1 child,EITC limit with 1 child when filing as MFJ Rev Proc .06 Earned Income Credit §32(b),
+/eitcMfjLimitWithThreeOrMoreChildren,eitc.xml,derived,,2026,EITC (MFJ) limit with 3 or more children,EITC limit with 3 or more children when filing as MFJ Rev Proc .06 Earned Income Credit §32(b),
+/eitcMfjLimitWithTwoChildren,eitc.xml,derived,,2026,EITC (MFJ) limit with 2 children,EITC limit with 2 children when filing as MFJ Rev Proc .06 Earned Income Credit §32(b),
+/eitcMfjLimitWithZeroChildren,eitc.xml,derived,,2026,EITC (MFJ) limit with 0 children,EITC limit with 0 children when filing as MFJ Rev Proc .06 Earned Income Credit §32(b),
+/eitcPhaseInRate,eitc.xml,derived,,,EITC phase in rate,The rate at which EITC phases in with income.,/eitcQualifyingChildren /phaseInRatesFor0Qc /phaseInRatesFor1Qc /phaseInRatesFor2Qc /phaseInRatesFor3OrMoreQc
+/eitcPhaseOutRate,eitc.xml,derived,,2026,EITC phase out rate,The rate at which EITC phases out as income exceeds the threshold amount.,/eitcQualifyingChildren
+/eitcPhaseOutThreshold,eitc.xml,derived,,2026,EITC phaseout amount threshold,The amount of income above which the amount of EITC begins to be reduced. Rev Proc .06 Earned Income Credit §32(b),/eitcQualifyingChildren /isFilingStatusHOH /isFilingStatusMFJ /isFilingStatusMFS /isFilingStatusQSS /isFilingStatusSingle
+/eitcPhaseoutAmountLowerBound,eitc.xml,derived,,,Lower bound phase-out amount,The lower bound of the midpoint range that is associated with the complete phase-out amount,/eitcCompletedPhaseoutAmount
+/eitcQualifyingChildren,eitc.xml,writable,Int,,Number of EITC qualifying children,,
+/eitcRoundedAGI,eitc.xml,derived,,,Rounded AGI for EITC,"In order to match the EITC table from Publication 596, we must round the income to match the rows, which use increments of $50, calculating the amount of the credit for the midpoint of row (i.e. $25, $75, $125, etc.).",/agi
+/eitcSelfLimitWithOneChild,eitc.xml,derived,,2026,EITC (self) limit with 1 child,EITC limit with 1 child when not filing as MFJ Rev Proc .06 Earned Income Credit §32(b),
+/eitcSelfLimitWithThreeOrMoreChildren,eitc.xml,derived,,2026,EITC (self) limit with 3 or more children,EITC limit with 3 or more children when not filing as MFJ Rev Proc .06 Earned Income Credit §32(b),
+/eitcSelfLimitWithTwoChildren,eitc.xml,derived,,2026,EITC (self) limit with 2 children,EITC limit with 2 children when not filing as MFJ Rev Proc .06 Earned Income Credit §32(b),
+/eitcSelfLimitWithZeroChildren,eitc.xml,derived,,2026,EITC (self) limit with 0 children,EITC limit with 0 children when not filing as MFJ Rev Proc .06 Earned Income Credit §32(b),
+/eitherPrimaryOrSecondaryFilersAge65OrOlder,filers.xml,derived,,,,,/primaryFilerAge65OrOlder /secondaryFilerAge65OrOlder
+/eitherTPHasSelfEmploymentIncome,selfEmployment.xml,derived,,,,,/primaryHasSelfEmploymentIncome /spouseHasSelfEmploymentIncome
+/elderlyAndDisabledTaxCreditAmount,elderlyAndDisabled.xml,writable,Dollar,,,,
+/eligibleIncomeForQualifiedBusinessIncomeDeduction,qualifiedBusinessIncomeDeduction.xml,derived,,2026,,,/netSelfEmploymentIncomeTotal /nonRentalRoyaltyScheduleEIncome /rentalIncome /royaltyIncome /sCorpNonPassiveIncome /selfEmploymentRetirementPlanDeduction /selfEmploymentTaxDeduction
+/eligibleRemainingPayPeriodsGreaterThanZero,withholdingCalculations.xml,derived,,,,Returns true if the user has pay periods remaining to reflect changes made with the W-4.,/hasJobsAvailableForExtraWithholding /hasPensionsAvailableForExtraWithholding
+/eligibleTaxpayersForSeniorDeduction,seniorDeduction.xml,derived,,,Senior Deduction Secondary Filer Eligibility,,/isFilingStatusMFJ /primaryFilerAge65OrOlder /primaryTaxpayerElectsForSeniorDeduction /secondaryFilerAge65OrOlder /secondaryTaxpayerElectsForSeniorDeduction
+/estimatedTotalQualifiedAdoptionExpenses,adoptionCredit.xml,writable,Dollar,,,"https://www.irs.gov/credits-deductions/individuals/adoption-credit#qualifiedexpenses Qualified adoption expenses for the credit and exclusion are reasonable and necessary expenses you paid to adopt include: - Adoption fees - Attorney fees - Court costs - Travel expenses including meals and lodging - Other expenses directly for the legal adoption - Expenses you paid before an eligible child has been identified, such as home study fees Expenses aren’t eligible if they are: - To adopt your spouse’s child - For a surrogate parent arrangement - Allowed for another federal tax credit or deduction - Paid by a federal, state or local program - Reimbursed by your employer",
+/exactlyOneOdcEligibleDependent,ctcOdc.xml,derived,,,Exactly one ODC-eligible dependent,Whether the taxpayer has exactly one ODC-eligible dependent.,/odcEligibleDependents
+/excessAdditionalMedicareTaxForm5969Line6,additionalMedicareTax.xml,derived,,,,Form 8959 Part I Line 6,/additionalMedicareTaxThreshold /totalMedicareWagesForm8959Line4
+/excessAmountQPVLIDForMFJFiler,qualifiedPersonalVehicleLoanInterestDeduction.xml,derived,,2026,,,/magiForOB3BelowLineDeductions
+/excessAmountQpvlidForNonMFJFiler,qualifiedPersonalVehicleLoanInterestDeduction.xml,derived,,2026,,,/magiForOB3BelowLineDeductions
+/excessBusinessLossAdjustment,excessBusinessLossAdjustment.xml,derived,,,,Form 461 Line 16. Form 1040 Schedule 1 line 8p,/tentativeLimitationOnLosses
+/excessBusinessLossThreshold,excessBusinessLossAdjustment.xml,derived,,2026,,Form 461 line 15,/isFilingStatusMFJ
+/excessDeductionsOverStandard,w4.xml,derived,,,,Used for calculating Line 4b net change,/filingStatusStandardDeduction /totalDeductionsNetQBI
+/excessMedicareTaxForm5969Line11,additionalMedicareTax.xml,derived,,,,,/additionalMedicareTaxThreshold /totalMedicareWagesForm8959Line4
+/excessOverThresholdQPVLID,qualifiedPersonalVehicleLoanInterestDeduction.xml,derived,,,,,/excessAmountQPVLIDForMFJFiler /excessAmountQpvlidForNonMFJFiler /isFilingStatusMFJ
+/excessOverThresholdSeniorDeduction,seniorDeduction.xml,derived,,,,,/magiForOB3BelowLineDeductions /seniorDeductionPhaseOutStart
+/excessSelfEmploymentIncomeOfExcessMedicareTaxForm5969Line12,additionalMedicareTax.xml,derived,,,,,/excessMedicareTaxForm5969Line11 /selfEmploymentIncomeForm8959Line8
+/excessTaxableIncomeOverTopTaxBracket,taxCalculations.xml,derived,,,,Excess taxable income over the 37% tax rate. Different brackets apply depending on filing status,/taxableIncomeExcludingItemizedDeductions /topTaxRateBracketThresholdByFilingStatus
+/ficaAndSETaxDeductionExcessOverEITC,ctcOdc.xml,derived,,,FICA taxes and SE Tax Deduction in excess of EITC claimed,Schedule 8812 Line 25,/additionalMedicareTaxAndFICAAndSETaxDeduction /earnedIncomeCredit
+/fifteenPercentTaxRate,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,,
+/filerAssignmentOption,jobs.xml,derived,,,Filer Assignment Option,,
+/filersOver25AgeTestForEitcWithNoQC,eitc.xml,derived,,,TP(s) over 25 age test for EITC with no QC,TP(s) are eligible EITC with no qualifying children if they are greater or equal to 25 at the end of the tax year,/isFilingStatusMFJ /primaryFilerAge25OrOlderForEitc /secondaryFilerAge25OrOlderForEitc
+/filersUnder65AgeTestForEitcWithNoQC,eitc.xml,derived,,,TP(s) under 65 age test for EITC with no QC,TP(s) age test for EITC with no qualifying children if they are less than 65 at the end of the tax year,/isFilingStatusMFJ /primaryFilerAge65OrOlder /secondaryFilerAge65OrOlder
+/filingStatus,filingStatus.xml,writable,Enum(/filingStatusOptions),,Filing status,The filing status selected by the taxpayer.,/filingStatusOptions
+/filingStatusOptions,filingStatus.xml,derived,,,Filing Status Options,Options for filing status,
+/filingStatusStandardDeduction,standardDeduction.xml,derived,,,,The amount of the standard deduction based on filing status alone.,/HoHStandardDeduction /MFJStandardDeduction /isFilingStatusHOH /isFilingStatusMFJ /isFilingStatusMFS /isFilingStatusQSS /isFilingStatusSingle /singleOrMFSStandardDeduction
+/flowIsEligibleForCDCC,cdcc.xml,derived,,,,"Taxpayers who 1) have CDCC earned income; and 2) are non-MFS or MFS and didn't live together should see the CDCC section of the flow.MFS taxpayers generally cannot claim CDCC, in particular if they will live together for the entire year. If they are MFS and do not live together all year, or any non-MFS status, they are eligible",/hasCdccEarnedIncome /isFilingStatusMFS /isMFSLivedTogether
+/flowIsEligibleForEDC,elderlyAndDisabled.xml,derived,,,,"If taxpayers are MFS and do not live together all year, or any non-MFS status, they are eligible",/agi /maxAGIForElderlyAndDisabledTaxCredit
+/flowShouldAskForEitcQualifyingChildren,eitc.xml,derived,,,,,/maybeEligibleForEitcBaseDependingOnNumberOfQualifyingChildren /primaryFilerIsClaimingDependents
+/flowShouldAskWhetherPrimaryFilerAge25OrOlderForEitc,eitc.xml,derived,,,,,/hasNoEitcQualifyingChildren /maybeEligibleForEitcBase /neitherFilerIsClaimedOnAnotherReturn /primaryFilerAge65OrOlder
+/flowShouldAskWhetherSecondaryFilerAge25OrOlderForEitc,eitc.xml,derived,,,,,/flowShouldAskWhetherPrimaryFilerAge25OrOlderForEitc /hasNoEitcQualifyingChildren /isFilingStatusMFJ /maybeEligibleForEitcBase /neitherFilerIsClaimedOnAnotherReturn /primaryFilerAge25OrOlderForEitc /secondaryFilerAge65OrOlder
+/flowShouldShowEitcSection,eitc.xml,derived,,,,"Whether or not the entire section for EITC questions in the flow should be shown. Effectively, if at least one question within should be shown, this fact evaluates to true.",/flowShouldAskForEitcQualifyingChildren /flowShouldAskWhetherPrimaryFilerAge25OrOlderForEitc /flowShouldAskWhetherSecondaryFilerAge25OrOlderForEitc
+/foreignEarnedIncome,income.xml,derived,,,§ 911 Foreign Earned Income Exclusion- Foreign Earned Income,,
+/form461Line10,excessBusinessLossAdjustment.xml,derived,,,,,/nonRentalRoyaltyScheduleEIncome
+/form461Line11,excessBusinessLossAdjustment.xml,derived,,,,,
+/form461Line12,excessBusinessLossAdjustment.xml,derived,,,,,/form461Line10 /form461Line11
+/form461Line13,excessBusinessLossAdjustment.xml,derived,,,,"If line 12 is a negative number, enter it here as a positive number. If line 12 is a positive number, enter it here as a negative number",/form461Line12
+/form461Line14,excessBusinessLossAdjustment.xml,derived,,,,,/form461Line13 /form461Line9
+/form461Line2,excessBusinessLossAdjustment.xml,derived,,,,,/netSelfEmploymentIncomeTotal
+/form461Line3,excessBusinessLossAdjustment.xml,derived,,,,,/netCapitalGainOrLoss
+/form461Line4,excessBusinessLossAdjustment.xml,derived,,,,,
+/form461Line5,excessBusinessLossAdjustment.xml,derived,,,,,/rentalIncome /royaltyIncome /sCorpNonPassiveIncome /sCorpPassiveIncome
+/form461Line6,excessBusinessLossAdjustment.xml,derived,,,,,
+/form461Line8,excessBusinessLossAdjustment.xml,derived,,,,,
+/form461Line9,excessBusinessLossAdjustment.xml,derived,,,,,/form461Line2 /form461Line3 /form461Line4 /form461Line5 /form461Line6 /form461Line8
+/form8863Line28,educationCredits.xml,derived,,,,Form 8863 Line 28,/aotcAdjustedQualifiedEducationExpenses
+/form8863Line29,educationCredits.xml,derived,,,,Form 8863 Line 29,/form8863Line28
+/form8863Line30,educationCredits.xml,derived,,,,Form 8863 Line 30,/aotcAdjustedQualifiedEducationExpenses /form8863Line28 /form8863Line29
+/form8960Line12,netInvestmentIncomeTax.xml,derived,,,,,/totalInvestmentIncomeForm8960Line8
+/form8960Line13,netInvestmentIncomeTax.xml,derived,,,,,/agi
+/form8960Line14,netInvestmentIncomeTax.xml,derived,,2026,,NIIT Filing Status Income Threshold,/isFilingStatusHOH /isFilingStatusMFJ /isFilingStatusMFS /isFilingStatusQSS /isFilingStatusSingle
+/form8960Line15,netInvestmentIncomeTax.xml,derived,,,,,/form8960Line13 /form8960Line14
+/form8960Line16,netInvestmentIncomeTax.xml,derived,,,,,/form8960Line12 /form8960Line15
+/form8995aLine10,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/form8995aLine5 /form8995aLine9
+/form8995aLine11,qualifiedBusinessIncomeDeduction.xml,derived,,,,"The following simplifying assumption was made for user convenience: Because Line 4 (Allocable share of W-2 wages from the trade, business, or aggregation) is zero'd out, Line 10 will always be zero. We don't collect or derive this information in TWE today so we ignore it here and always take the tentative QBI component",/tentativeQualifiedBusinessIncomeComponent
+/form8995aLine12,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/form8995aLine26
+/form8995aLine13,qualifiedBusinessIncomeDeduction.xml,derived,,,,"The following simplifying assumption was made for user convenience: if there is no phase in, use the tentative QBI Component. If there is any phase in (positive or negative), use that instead.",/form8995aLine11 /form8995aLine12
+/form8995aLine14,qualifiedBusinessIncomeDeduction.xml,derived,,,,,
+/form8995aLine17,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/tentativeQualifiedBusinessIncomeComponent
+/form8995aLine18,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/form8995aLine10
+/form8995aLine19,qualifiedBusinessIncomeDeduction.xml,derived,,,,Form 8995-A Line 19 = Line 17- Line 18 = Line 3 - Line 10,/form8995aLine17 /form8995aLine18
+/form8995aLine20,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/taxableIncomeForQBIDeduction
+/form8995aLine21,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/qbiPhaseInThreshold
+/form8995aLine22,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/form8995aLine20 /form8995aLine21
+/form8995aLine23,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/qbiPhaseInRange
+/form8995aLine24,qualifiedBusinessIncomeDeduction.xml,derived,,,,QBI Phase In Percentage. We multiply this by 100 and then divide by 100 at the end of the QBI Deduction calculation to ensure a high level of precision,/form8995aLine22 /form8995aLine23
+/form8995aLine25,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/form8995aLine19 /form8995aLine24
+/form8995aLine26,qualifiedBusinessIncomeDeduction.xml,derived,,,,"Form 8895-A Line 26, flows into Line 12. The following simplifying assumption was made for user convenience: we always calculate the phase in reduction if the taxable income is above the phase in threshold, even if they are above the phase out threshold",/form8995aLine17 /form8995aLine25 /qbiPhaseInThreshold /taxableIncomeForQBIDeduction
+/form8995aLine27,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/qualifiedBusinessIncomeComponent
+/form8995aLine28,qualifiedBusinessIncomeDeduction.xml,derived,,,,,
+/form8995aLine29,qualifiedBusinessIncomeDeduction.xml,derived,,,,,
+/form8995aLine30,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/form8995aLine28 /form8995aLine29
+/form8995aLine31,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/form8995aLine30 /qbiComponentMultiplier
+/form8995aLine32,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/form8995aLine27 /form8995aLine31
+/form8995aLine33,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/taxableIncomeForQBIDeduction
+/form8995aLine34,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/netCapitalGains
+/form8995aLine35,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/form8995aLine33 /form8995aLine34
+/form8995aLine36,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/form8995aLine35 /qbiComponentMultiplier
+/form8995aLine37,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/form8995aLine32 /form8995aLine36
+/form8995aLine38,qualifiedBusinessIncomeDeduction.xml,derived,,,,,
+/form8995aLine4,qualifiedBusinessIncomeDeduction.xml,derived,,,,,
+/form8995aLine5,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/form8995aLine4
+/form8995aLine6,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/form8995aLine5
+/form8995aLine7,qualifiedBusinessIncomeDeduction.xml,derived,,,,,
+/form8995aLine8,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/form8995aLine7
+/form8995aLine9,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/form8995aLine6 /form8995aLine8
+/grossIncomeTotal,income.xml,derived,,,,"The full gross income, without removing pre-tax income. This is usually not the fact you want in tax calculations; it's used for displaying a taxpayer's total income in a way that matches their expectations.",/excessBusinessLossAdjustment /jobs/*/grossIncome /otherIncomeWithoutSSABenefitsTaxableAmountTotal /pensions/*/grossIncome
+/hasCdccEarnedIncome,cdcc.xml,derived,,,,,/lowerOfCdccEarnedIncome
+/hasCurrentJob,income.xml,derived,,,,,/isCurrentJob
+/hasEarnedIncome,eitc.xml,derived,,,Has Earned Income,Whether the TP had earned income,/earnedIncomeTotal
+/hasFutureJob,income.xml,derived,,,,,/isInFuture
+/hasJobsAndPensionsAvailableForExtraWithholding,income.xml,derived,,,,,/hasJobsAvailableForExtraWithholding /hasPensionsAvailableForExtraWithholding
+/hasJobsAvailableForExtraWithholding,jobs.xml,derived,,,,,/jobsAvailableForExtraWithholding
+/hasJobsAvailableForExtraWithholdingButNotPensions,income.xml,derived,,,,,/hasJobsAvailableForExtraWithholding /hasPensionsAvailableForExtraWithholding
+/hasNoEitcQualifyingChildren,eitc.xml,derived,,,,,/eitcQualifyingChildren /primaryFilerIsClaimingDependents
+/hasOnlyFutureJobsOrPensions,income.xml,derived,,,,,/isInFuture /jobs /pensions
+/hasPensionsAvailableForExtraWithholding,pensions.xml,derived,,,,,/pensionsAvailableForExtraWithholding
+/hasPensionsAvailableForExtraWithholdingButNotJobs,income.xml,derived,,,,,/hasJobsAvailableForExtraWithholding /hasPensionsAvailableForExtraWithholding
+/hasSeenResultsPage,filers.xml,writable,Boolean,,,,
+/highestEitcPhaseoutAmount,eitc.xml,derived,,,,"Used for a tentative eligibility check for the flow. Until the taxpayer is able to enter their number of qualifying dependents, assume they may be eligible based on the greatest phaseout amount for their filing status.",/eitcMfjLimitWithThreeOrMoreChildren /eitcSelfLimitWithThreeOrMoreChildren /isFilingStatusMFJ
+/highestPayingJob,withholdingCalculations.xml,derived,,,,"Highest ""paying"" job available for extra withholding",/income /jobsAvailableForExtraWithholding/*/income
+/highestPayingPension,pensions.xml,derived,,,,"Highest ""paying"" pension or annuity available for extra withholding",/income /pensionsAvailableForExtraWithholding/*/income
+/hsaContributionAmount,adjustments.xml,writable,Dollar,,,,
+/hsaDeduction,adjustments.xml,derived,,,,HSA total deductible amount,/hsaContributionAmount /hsaTotalDeductibleAmountMax
+/hsaTotalDeductibleAmountMax,adjustments.xml,derived,,2026,,Maximum annual deductible and other out-of-pocket expenses for family. We are agnostic to filing status so double to 17000 and do not take MAGI into account for simplified computation,
+/hypotheticalNonItemizerCharitableContributionDeduction,nonItemizerCharitableDeduction.xml,derived,,,,Non-itemizer charitable deduction without taking into account eligibility,/contributionsForNonItemizerCharitableContributionDeduction /isFilingStatusMFJ /nonItemizerCharitableContributionDeductionMFJMax /nonItemizerCharitableContributionDeductionNonMFJMax
+/incomeToIncludeForOB3MAGI,income.xml,derived,,,,,/foreignEarnedIncome /overseasTerritoryIncome /puertoRicoEarnedIncome
+/incomeTotal,income.xml,derived,,,,Form 1040 Line 9,/incomeTotalMinusTaxableSSABenefits /ssaBenefitsTaxableAmount
+/incomeTotalMinusTaxableSSABenefits,income.xml,derived,,,,"Sum of 1z, 2b, 3b, 4b, 5b, 7, and 8 on the 1040 (Line 9 - 6b)",/excessBusinessLossAdjustment /jobsIncomeTotal /otherIncomeWithoutSSABenefitsTaxableAmountTotal /pensionsIncomeTotal /preTaxRetirementAccountIncome
+/isEDCOverMax,elderlyAndDisabled.xml,derived,,,,,/elderlyAndDisabledTaxCreditAmount /maxElderlyAndDisabledTaxCredit
+/isEitcQualified,eitc.xml,derived,,,Whether the TP may be eligible for the EITC,Whether the TP passes various tests to be eligible for the Earned Income Tax Credit (EITC) prior to the EITC section of the flow. **IMPORTANT DIFFERENCE BETWEEN DF AND TWE** We do not include eligibility tests for 1) MFS separatedness; 2) the TP is a QC of another TP; or 3) if the TP has received an improper claims notice in the past,/maybeEligibleForEitcBase /maybeEligibleForEitcWithQc /maybeEligibleForEitcWithoutQc
+/isEligibleForAdoptionCredit,adoptionCredit.xml,derived,,,,,/adoptionCreditMagi /adoptionMagiPhaseoutThresholdEnd
+/isEligibleForApplicableTaxpayerQBIDeduction,qualifiedBusinessIncomeDeduction.xml,derived,,,,"Tentative QBI is over applicable taxpayer threshold of $1,000",/minimumQBIThresholdForApplicableTaxpayer /qualifiedBusinessIncome
+/isEligibleForEducationCredits,educationCredits.xml,derived,,,,,/isFilingStatusMFS /treatFilersAsDependents
+/isEligibleForOvertimeCompensationDeduction,overtimeCompensationDeduction.xml,derived,,,Taxpayer eligible for overtime compensation deduction,"Per Notice 2025-69, Taxpayers are ineligible for the qualified tip deduction if they are working a FLSA-exempt job or are Married Filing Separately. https://www.irs.gov/pub/irs-drop/n-25-69.pdf",/isFilingStatusMFS /totalDeductibleOvertimeCompensation
+/isEligibleForQualifiedPassengerVehicleLoanInterestDeduction,qualifiedPersonalVehicleLoanInterestDeduction.xml,derived,,,Eligible for Qualified Passenger Vehicle Loan Interest Deduction,,/personalVehicleLoanInterestAmount
+/isEligibleForQualifiedTipDeduction,qualifiedTipDeduction.xml,derived,,,Taxpayer eligible for qualified tip deduction,"Per Notice 2025-69, Taxpayers are ineligible for the qualified tip deduction if they are Married Filing Separately. https://www.irs.gov/pub/irs-drop/n-25-69.pdf",/isFilingStatusMFS /qualifiedTipIncome
+/isEligibleForRetirementSavingsContributionsCredit,retirementSavingsContributionsTaxCredit.xml,derived,,,,,/agi /neitherFilerIsClaimedOnAnotherReturn /retirementSavingsContributionsTaxCreditIncomeThreshold
+/isEligibleForStudentLoanInterestDeduction,studentLoanInterestDeduction.xml,derived,,,Cannot deduct student loan interest because of income or filing status,The TP may be ineligible to deduct student loan interest because of income or filing status,/isFilingStatusMFS /magiForStudentLoanInterestDeduction /maxIncomeForStudentLoanInterestDeduction /neitherFilerIsClaimedOnAnotherReturn
+/isFilingStatusHOH,filingStatus.xml,derived,,,,Is taxpayer filing status HOH,/filingStatus /filingStatusOptions
+/isFilingStatusMFJ,filingStatus.xml,derived,,,,Is taxpayer filing status MFJ,/filingStatus /filingStatusOptions
+/isFilingStatusMFS,filingStatus.xml,derived,,,,Is taxpayer filing status MFS,/filingStatus /filingStatusOptions
+/isFilingStatusQSS,filingStatus.xml,derived,,,,Is taxpayer filing status QSS,/filingStatus /filingStatusOptions
+/isFilingStatusSingle,filingStatus.xml,derived,,,,Is taxpayer filing status single,/filingStatus /filingStatusOptions
+/isLeapYear,constants.xml,derived,,2026,,Whether or not the current tax year is a leap year.,/daysInYear
+/isMFSLivedTogether,income.xml,writable,Boolean,,,If TP has MFS filing status and lived with their spouse for the entirety of the TY,
+/isOverwithheld,withholdingCalculations.xml,derived,,,,,/withholdingGap
+/isOverwithheldAndHasEligibleRemainingPayPeriods,withholdingCalculations.xml,derived,,,,,/eligibleRemainingPayPeriodsGreaterThanZero /isOverwithheld
+/isSchedule3Line6gOverMax,schedule3.xml,derived,,,,,/maxSchedule3Line6g /tentativeSchedule3Line6g
+/isUnderwithheld,withholdingCalculations.xml,derived,,,,,/withholdingGap
+/isUnderwithheldAndHasEligibleRemainingPayPeriods,withholdingCalculations.xml,derived,,,,,/eligibleRemainingPayPeriodsGreaterThanZero /isUnderwithheld
+/isZeroRefund,withholdingCalculations.xml,derived,,,,,/withholdingGap
+/isZeroRefundAndHasEligibleRemainingPayPeriods,withholdingCalculations.xml,derived,,,,,/eligibleRemainingPayPeriodsGreaterThanZero /isZeroRefund
+/itemizedDeduction,itemizedDeduction.xml,derived,,,Itemized deductions,"Total amount of itemized deductions minus 2/37 of the excess taxable income of the top tax bracket. For taxpayers not in that bracket, the excess will be $0. estimated itemized deductions",/amountOfItemizedDeductionsToSubtract /itemizedDeductionTotal
+/itemizedDeductionTotal,itemizedDeduction.xml,derived,,,Total amount of itemized deductions,Total amount of itemized deductions that the taxpayer estimates for this tax year. There are edge cases for taxpayers in the highest tax bracket that must apply before we calculate the final amount of itemized deductions,/casualtyLossesTotal /charitableContributionsTotal /medicalAndDentalExpensesTotal /otherDeductionsTotal /qualifiedMortgageInsurancePremiumDeductionTotal /qualifiedMortgageInterestAndInvestmentInterestExpensesTotal /stateAndLocalTaxDeduction
+/itemizedDeductionTotalForQBI,itemizedDeduction.xml,derived,,,,Itemized deduction total without QBI-dependent caps.,/casualtyLossesTotal /charitableContributionsTotal /medicalAndDentalExpensesTotal /otherDeductionsTotal /qualifiedMortgageInsurancePremiumDeductionTotal /qualifiedMortgageInterestAndInvestmentInterestExpensesTotal /stateAndLocalTaxDeduction
+/jobSelectedForExtraSplitWithholdingBasedOnAnnualizedIncomeShare,splitWithholdingCalculations.xml,derived,,,,,/jobWithHighestAnnualizedIncomeShare /jobWithHighestAnnualizedIncomeShare/continuingAnnualizedIncomeShare /pensionWithHighestAnnualizedIncomeShare /pensionWithHighestAnnualizedIncomeShare/continuingAnnualizedIncomeShare
+/jobSelectedForExtraSplitWithholdingBasedOnFutureIncomeShare,splitWithholdingCalculations.xml,derived,,,,,/jobWithHighestFutureIncomeShare /jobWithHighestFutureIncomeShare/futureIncomeShare /pensionWithHighestFutureIncomeShare /pensionWithHighestFutureIncomeShare/futureIncomeShare
+/jobSelectedForExtraWithholding,withholdingCalculations.xml,derived,,,,"The job selected for extra withholding on a new W4. The W4 refers to this as the ""highest paying job"".",/highestPayingJob /highestPayingJob/income /highestPayingPension /highestPayingPension/income
+/jobWithHighestAnnualizedIncomeShare,splitWithholdingCalculations.xml,derived,,,,,/continuingAnnualizedIncomeShare /jobsAvailableForExtraWithholdingContinuingToDecember31/*/continuingAnnualizedIncomeShare
+/jobWithHighestFutureIncomeShare,splitWithholdingCalculations.xml,derived,,,,,/futureIncomeShare /jobsAvailableForExtraWithholding/*/futureIncomeShare
+/jobs,jobs.xml,writable,Collection,,,The taxpayers's jobs,
+/jobs/*/adjustedAnnualWageAmount,withholdingCalculations.xml,derived,,,,Line 1i of Pub 15-T Worksheet 1A,/jobs/pub15Worksheet1aLine1e /jobs/pub15Worksheet1aLine1h
+/jobs/*/amountLastPaycheck,jobs.xml,writable,Dollar,,,,/jobs/isPastJob
+/jobs/*/amountWithheldLastPaycheck,jobs.xml,writable,Dollar,,,,/jobs/isPastJob
+/jobs/*/annualizedIncome,withholdingCalculations.xml,derived,,,,The earnings if the job duration were all year.,/jobs/effectivePayPerPayPeriod /jobs/payPeriodsPerYear
+/jobs/*/averagePayPerPayPeriod,jobs.xml,derived,,,,,/jobs/amountLastPaycheck /jobs/consistentPay /jobs/inconsistentPayAverage
+/jobs/*/averagePayPerPayPeriodForWithholding,jobs.xml,derived,,,,"Average pay per pay period used for withholding, consistent pay uses amountLastPaycheck minus most recent pay period bonus, while inconsistent pay uses inconsistentPayAverageExcludingBonus",/jobs/amountLastPaycheck /jobs/consistentPay /jobs/inconsistentPayAverageExcludingBonus /jobs/mostRecentPayPeriodBonusAmount
+/jobs/*/averageTaxablePayPerPayPeriod,withholdingCalculations.xml,derived,,,,Line 1a of Pub 15-T Worksheet 1A,/jobs/effectivePayPerPayPeriod /jobs/preTaxDeductionsPerPayPeriod
+/jobs/*/averageWithholdingPerPayPeriod,jobs.xml,derived,,,,The average withholding from a specific job per pay period,/jobs/amountLastPaycheck /jobs/amountWithheldLastPaycheck /jobs/consistentPay /jobs/inconsistentPayAverageExcludingBonus /jobs/mostRecentPayPeriodBonusAmount  /jobs/pastPaycheckIncome1
+/jobs/*/committedWithholding,withholdingCalculations.xml,derived,,,,"The total amount that will be withheld from the paycheck if the W-4 is submitted today with no additional withholdings. This is also referred to as the ""do-nothing withholding.""",/jobs/futureTentativeWithholding /jobs/lagWithholding /jobs/withholdingsFromTotalBonusReceived /jobs/yearToDateWithholding
+/jobs/*/conditionForPossibleW4Jobs,jobs.xml,derived,,,,,/jobs/isPastJob /jobs/payPeriodsBeforeW4ChangesAppear /jobs/remainingPayPeriodsInteger
+/jobs/*/consistentPay,jobs.xml,writable,Boolean,,,,
+/jobs/*/continuingAnnualizedIncomeShare,splitWithholdingCalculations.xml,derived,,,,"Note: Only precise to two decimal places, resulting in slight differences in 4b Scenario values",/jobs/annualizedIncome /jobs/jobContinuesToDecember31 /totalContinuingAnnualizedIncomeAllSources
+/jobs/*/creditsNeededToFullyBridgeTaxGap,withholdingCalculations.xml,derived,,,,,/jobs/fullPayPeriods /jobs/payPeriodsBeforeW4ChangesAppear /jobs/payPeriodsPerYear /taxGap
+/jobs/*/currentPartialPayPeriods,payPeriodCalculations.xml,derived,,,,Rationale representing the fractional pay period that is paid,/jobs/endDate/ordinal /jobs/hasPartialPayPeriod /jobs/lastFullPaymentOrdinalEndDate /jobs/payPeriodLength
+/jobs/*/deductibleOvertimeCompensation,jobs.xml,derived,,,Overtime Compensation Excluding Qualified Tip Overtime Comp,"This fraction is based on the /overtimeCompensationTotal fact, which is the amount of overtime compensation with the FLSA Overtime Premium NOT broken out. For an example, see the /jobs/*/overtimeCompensationTotal fact. Per notice 2025-69 (Page 23), the deductible portion of that total is 1/3 for a 1.5x overtime factor, and 1/4 for a 2x overtime factor. See: * https://www.irs.gov/pub/irs-drop/n-25-69.pdf * https://www.irs.gov/newsroom/treasury-irs-provide-guidance-for-individuals-who-received-tips-or-overtime-during-tax-year-2025",/jobs/overtimeCompensationRate /jobs/overtimeCompensationTotal /overtimeCompensationRateOptions
+/jobs/*/defaultMostRecentPayDate,jobs.xml,derived,,,,"Calculates the default for the most recent pay date, which is determined to be 7 days after the most recent pay period end.",/jobs/mostRecentPayPeriodEnd/year /jobs/unboundedDefaultMostRecentPayDate /jobs/unboundedDefaultMostRecentPayDate/year /yearEndDate
+/jobs/*/effectiveEndDate,payPeriodCalculations.xml,derived,,,,"The month in which the user last worked as far as income counting towards this year is concerned, used for semi-monthly and monthly",/jobs/isPayFrequencyMonthly /jobs/isPayFrequencySemiMonthly /jobs/mostRecentPayPeriodEnd /jobs/remainingPayPeriodsInteger /jobs/semimonthlyEarlierPeriodEnd /jobs/semimonthlyLaterPeriodEnd
+/jobs/*/effectiveMostRecentPayDate,jobs.xml,derived,,,,"The most recent pay date used by the pay-period and withholding calculations: the user's answer when they provided one, otherwise the +7-day default (defaultMostRecentPayDate). This mirrors the value the mostRecentPayDate placeholder already feeds the math, but - unlike the writable, which stays incomplete while blank - this fact is always complete (the final Switch case is unconditional), so the jobs-available-for-extra-withholding gate can resolve.",/jobs/defaultMostRecentPayDate /jobs/mostRecentPayDate
+/jobs/*/effectivePayPerPayPeriod,jobs.xml,derived,,,,"The effective pay per pay period for this job. For future jobs, this is derived from the user-entered expected salary or hourly rate since there is no pay history. For current and past jobs, this uses averagePayPerPayPeriodForWithholding which is based on actual pay stubs.",/jobs/averagePayPerPayPeriodForWithholding /jobs/expectedFutureAnnualSalary /jobs/expectedFuturePayPerHour /jobs/hoursPerPayPeriod /jobs/isHourlyJob /jobs/isInFuture /jobs/payPeriodsPerYear
+/jobs/*/eligibleForNoTaxOnOvertime,jobs.xml,writable,Boolean,,,"Whether the user is eligible for the ""no tax on overtime"" deduction",
+/jobs/*/eligibleForNoTaxOnTips,jobs.xml,writable,Boolean,,,"Whether the user is eligible for the ""no tax on tips"" deduction",
+/jobs/*/endDate,jobs.xml,derived,,2026,,The last date the job was held in the current calendar year.,/jobs/isAllYear /jobs/writableEndDate /yearEndDate
+/jobs/*/endOfYearProjectedWithholding,withholdingCalculations.xml,derived,,,,The end of year amount withheld for this job if nothing is changed.,/jobs/restOfYearWithholding /jobs/withholdingsFromTotalBonusReceived /jobs/yearToDateWithholding
+/jobs/*/expectedFutureAnnualSalary,jobs.xml,writable,Dollar,,,"The amount the user expects to be paid annually from this job. This is only asked for future jobs, as it's used to calculate future income and withholding.",
+/jobs/*/expectedFutureIncome,jobs.xml,derived,,,,The amount the user expects to be paid from this job for the entire year. This is used as a reference for the user and is not used in any calculations.,/jobs/expectedFutureAnnualSalary /jobs/expectedFuturePayPerHour /jobs/hoursPerPayPeriod /jobs/isHourlyJob /jobs/payPeriodsPerYear /jobs/remainingPayPeriodsInteger /jobs/totalFutureBonus
+/jobs/*/expectedFuturePayPerHour,jobs.xml,writable,Dollar,,,The amount the user expects to be paid per hour,
+/jobs/*/filerAssignment,jobs.xml,writable,Enum(/filerAssignmentOption),,,Whether this job is attributed to the primary filer or spouse if MFJ,/filerAssignmentOption /isFilingStatusMFJ
+/jobs/*/flowAskPartYearDates,jobs.xml,derived,,,,Flow control: whether to ask start and end dates for this job.,/jobs/isAllYear
+/jobs/*/flowInitialQuestionsComplete,income.xml,derived,,,,,/jobs/endDate /jobs/filerAssignment /jobs/isHourlyJob /jobs/isPastJob /jobs/payFrequency /jobs/startDate
+/jobs/*/flowShowConsistentPayQuestion,income.xml,derived,,,,,/jobs/isHourlyJob /jobs/isPastJob
+/jobs/*/flowShowSinglePayPeriodQuestion,income.xml,derived,,,,,/jobs/consistentPay /jobs/isPastJob
+/jobs/*/fullPayPeriods,payPeriodCalculations.xml,derived,,,,# of full pay periods that are left to be paid this year,/jobs/hasPartialPayPeriod /jobs/remainingPayPeriodsInteger
+/jobs/*/fullPayPeriodsWithW4Changes,splitWithholdingCalculations.xml,derived,,,,,/jobs/fullPayPeriods /jobs/payPeriodsBeforeW4ChangesAppear
+/jobs/*/futureIncomeShare,splitWithholdingCalculations.xml,derived,,,,,/jobs/futureTentativeIncome /totalFutureIncomeAllSourcesForSplitWithholding
+/jobs/*/futurePartialPayPeriods,payPeriodCalculations.xml,derived,,,,Calculated as a combined number/decimal value.,/jobs/endDate/day /jobs/endDate/month /jobs/endDate/ordinal /jobs/isPayFrequencyBiWeekly /jobs/isPayFrequencyMonthly /jobs/isPayFrequencySemiMonthly /jobs/isPayFrequencyWeekly /jobs/lastDayOfEndMonth/day /jobs/lastDayOfStartMonth/day /jobs/payPeriodLength /jobs/startDate/month /jobs/startDate/ordinal /jobs/zeroIndexedStartDay
+/jobs/*/futureTentativeIncome,splitWithholdingCalculations.xml,derived,,,,The income this job will earn after the W-4 takes effect. Mirrors futureTentativeWithholding but for income rather than withholding.,/jobs/effectivePayPerPayPeriod /jobs/payPeriodsWithW4Changes
+/jobs/*/futureTentativeWithholding,withholdingCalculations.xml,derived,,,,Result from Pub 15-T Worksheet 1A,/jobs/isPastJob /jobs/payPeriodsBeforeW4ChangesAppear /jobs/remainingPayPeriodsRational /jobs/tentativeWithholdingAmount
+/jobs/*/grossIncome,jobs.xml,derived,,,,"The job income before pretax deductions. This is usually not the fact you want in tax calculations, it's used for displaying a job's total income in a way that matches taxpayer expectations.",/jobs/income /jobs/preTaxDeductions
+/jobs/*/hasLaggingPaymentsFromPriorYear,payPeriodCalculations.xml,derived,,,,Has lagging payments from the prior year,/jobs/effectiveMostRecentPayDate/year /jobs/mostRecentPayPeriodEnd/year
+/jobs/*/hasPartialPayPeriod,payPeriodCalculations.xml,derived,,,,Is paid for a partial partial period,/jobs/endDate/ordinal /jobs/ordinalEffectiveEndDate
+/jobs/*/healthInsuranceContributions,jobs.xml,derived,,,,Pre-tax deductions from a specific job,/jobs/healthInsuranceContributionsPerPayPeriod /jobs/healthInsuranceContributionsToDate /jobs/remainingPayPeriodsInteger
+/jobs/*/healthInsuranceContributionsPerPayPeriod,jobs.xml,writable,Dollar,,,,
+/jobs/*/healthInsuranceContributionsToDate,jobs.xml,writable,Dollar,,,,
+/jobs/*/hoursPerPayPeriod,jobs.xml,writable,Int,,,"The number of hours the user is paid for in each pay period. This is only asked for future jobs, as it's used to calculate future income and withholding.",
+/jobs/*/hsaOrFsaContributions,jobs.xml,derived,,,,Pre-tax deductions from a specific job,/jobs/hsaOrFsaContributionsPerPayPeriod /jobs/hsaOrFsaContributionsToDate /jobs/remainingPayPeriodsInteger
+/jobs/*/hsaOrFsaContributionsPerPayPeriod,jobs.xml,writable,Dollar,,,,
+/jobs/*/hsaOrFsaContributionsToDate,jobs.xml,writable,Dollar,,,,
+/jobs/*/income,jobs.xml,derived,,,,"The total income from a specific job. This is *not* just the base pay: Taxpayers provide their paychecks with tips and overtime included, so those do not need to be added in separately here.",/jobs/preTaxDeductions /jobs/restOfYearIncome /jobs/totalFutureBonus /jobs/yearToDateIncome
+/jobs/*/inconsistentPayAverage,jobs.xml,derived,,,,,/jobs/pastPaycheckIncome1 /jobs/pastPaycheckIncome2 /jobs/pastPaycheckIncome3
+/jobs/*/inconsistentPayAverageExcludingBonus,jobs.xml,derived,,,,Average pay per pay period for inconsistent pay with most recent pay period(s) bonus subtracted from the sum before dividing by n.,/jobs/mostRecentPayPeriodBonusAmount /jobs/pastPaycheckIncome1 /jobs/pastPaycheckIncome2 /jobs/pastPaycheckIncome3
+/jobs/*/isAllYear,jobs.xml,writable,Boolean,,,Whether this job was held for the entire tax year.,
+/jobs/*/isCurrentJob,jobs.xml,derived,,,,,/jobs/endDate /jobs/startDate /today
+/jobs/*/isFilerAssignmentSelf,jobs.xml,derived,,,,,/filerAssignmentOption /jobs/filerAssignment
+/jobs/*/isFilerAssignmentSelfOrIncomplete,jobs.xml,derived,,,,,/jobs/filerAssignment /jobs/isFilerAssignmentSelf
+/jobs/*/isHourlyJob,jobs.xml,writable,Boolean,,,,
+/jobs/*/isInFuture,jobs.xml,derived,,,,,/jobs/startDate /today
+/jobs/*/isPastJob,jobs.xml,derived,,,,,/jobs/endDate /today
+/jobs/*/isPastJobIncompleteOrFalse,income.xml,derived,,,,,/jobs/isPastJob
+/jobs/*/isPayFrequencyBiWeekly,jobs.xml,derived,,,,,/jobs/payFrequency /payFrequencyOptions
+/jobs/*/isPayFrequencyMonthly,jobs.xml,derived,,,,,/jobs/payFrequency /payFrequencyOptions
+/jobs/*/isPayFrequencySemiMonthly,jobs.xml,derived,,,,,/jobs/payFrequency /payFrequencyOptions
+/jobs/*/isPayFrequencyWeekly,jobs.xml,derived,,,,,/jobs/payFrequency /payFrequencyOptions
+/jobs/*/jobContinuesToDecember31,splitWithholdingCalculations.xml,derived,,,,"The job's end date is December 31 (i.e., it continues through the end of the tax year).",/jobs/endDate /jobs/isPastJob /yearEndDate
+/jobs/*/lagWithholding,withholdingCalculations.xml,derived,,,,The amount that will be withheld in the time between today and when the W-4 is expected to be processed.,/jobs/averageWithholdingPerPayPeriod /jobs/isPastJob /jobs/payPeriodsBeforeW4ChangesAppear /jobs/remainingPayPeriodsRational
+/jobs/*/lastDayOfEndMonth,jobs.xml,derived,,,,,/jobs/endDate
+/jobs/*/lastDayOfStartMonth,jobs.xml,derived,,,,,/jobs/startDate
+/jobs/*/lastFullPaymentEffectiveEndDate,payPeriodCalculations.xml,derived,,,,similar to jobs/*/effectiveEndDate but only up to the last full pay period,/jobs/fullPayPeriods /jobs/isPayFrequencyMonthly /jobs/isPayFrequencySemiMonthly /jobs/mostRecentPayPeriodEnd /jobs/semimonthlyEarlierPeriodEnd /jobs/semimonthlyLaterPeriodEnd
+/jobs/*/lastFullPaymentOrdinalEndDate,payPeriodCalculations.xml,derived,,,,Similar to jobs/*/ordinalEffectiveEndDate but only until the end of the last full payment,/daysInPriorYear /jobs/fullPayPeriods /jobs/hasLaggingPaymentsFromPriorYear /jobs/isPayFrequencyMonthly /jobs/isPayFrequencySemiMonthly /jobs/lastFullPaymentEffectiveEndDate/ordinal /jobs/mostRecentPayPeriodEnd/ordinal /jobs/payPeriodLength
+/jobs/*/mostRecentPayDate,jobs.xml,writable,Day,,,"The date on which pay was received, corresponding to the most recent pay period that ended",/jobs/defaultMostRecentPayDate /yearEndDate
+/jobs/*/mostRecentPayPeriodBonusAmount,jobs.xml,writable,Dollar,,,Bonus pay amount in the most recent pay period,
+/jobs/*/mostRecentPayPeriodEnd,jobs.xml,writable,Day,,,The date which the most recent pay period ended on for this particular job,/yearEndDate
+/jobs/*/mostRecentPayPeriodEndIsOnLastDayOfMonth,payPeriodCalculations.xml,derived,,,,mostRecentPayPeriodEnd is on the last day of the month,/jobs/mostRecentPayPeriodEnd
+/jobs/*/mostRecentPayPeriodHasBonus,jobs.xml,writable,Boolean,,,Whether the job had bonus pay in the most recent pay period,
+/jobs/*/nextPayDay,payPeriodCalculations.xml,derived,,,,,/jobs/effectiveMostRecentPayDate /jobs/semimonthlyEarlierPayDate /jobs/semimonthlyLaterPayDate
+/jobs/*/ordinalEffectiveEndDate,payPeriodCalculations.xml,derived,,,,The date that is effectively the user's last day worked for this job as far as income counting towards this year is concerned,/daysInPriorYear /jobs/effectiveEndDate/ordinal /jobs/hasLaggingPaymentsFromPriorYear /jobs/isInFuture /jobs/isPayFrequencyMonthly /jobs/isPayFrequencySemiMonthly /jobs/mostRecentPayPeriodEnd/ordinal /jobs/payPeriodLength /jobs/remainingPayPeriodsInteger /jobs/startDate/ordinal
+/jobs/*/otherPreTaxContributions,jobs.xml,derived,,,,Other pre-tax benefits contributions from a specific job,/jobs/otherPreTaxContributionsPerPayPeriod /jobs/otherPreTaxContributionsToDate /jobs/remainingPayPeriodsInteger
+/jobs/*/otherPreTaxContributionsPerPayPeriod,jobs.xml,writable,Dollar,,,,
+/jobs/*/otherPreTaxContributionsToDate,jobs.xml,writable,Dollar,,,,
+/jobs/*/overtimeCompensationRate,jobs.xml,writable,Enum(/overtimeCompensationRateOptions),,,Multiplier provided by the taxpayer that indicates whether they are paid at a time and a half (1.5) or double time (2.0) overtime rate,/overtimeCompensationRateOptions
+/jobs/*/overtimeCompensationTotal,jobs.xml,writable,Dollar,,,"Total amount of overtime paid to the taxpayer, with no regard to the excess over normal wages. That is to say, the FLSA Overtime Premium is not broken out from this total. For instance, if the employee earns 1.5x overtime pay, and they work overtime for an amount that would normally compensate them $10,000, then this fact would be $15,000.",
+/jobs/*/partialPayPeriods,payPeriodCalculations.xml,derived,,,,"The fractional amount of remaining pay periods, for use in calculating resulting eoy total income.",/jobs/currentPartialPayPeriods /jobs/futurePartialPayPeriods /jobs/isCurrentJob /jobs/isInFuture /jobs/isPastJob
+/jobs/*/pastPaycheckIncome1,jobs.xml,writable,Dollar,,,,
+/jobs/*/pastPaycheckIncome2,jobs.xml,writable,Dollar,,,,
+/jobs/*/pastPaycheckIncome3,jobs.xml,writable,Dollar,,,,
+/jobs/*/payFrequency,jobs.xml,writable,Enum(/payFrequencyOptions),,Pay Frequency,The frequency that the job pays the user. And the length of pay periods.,/payFrequencyOptions
+/jobs/*/payPeriodLength,payPeriodCalculations.xml,derived,,,,Length of pay periods matching the Floor of Publication 15-T values.,/jobs/isPayFrequencyBiWeekly /jobs/isPayFrequencyMonthly /jobs/isPayFrequencySemiMonthly /jobs/isPayFrequencyWeekly
+/jobs/*/payPeriodsBeforeW4ChangesAppear,withholdingCalculations.xml,derived,,,,,/jobs/effectiveMostRecentPayDate /jobs/isInFuture /jobs/isPayFrequencyBiWeekly /jobs/isPayFrequencyMonthly /jobs/isPayFrequencySemiMonthly /jobs/isPayFrequencyWeekly /jobs/nextPayDay /projectedW4EffectDate
+/jobs/*/payPeriodsPerYear,jobs.xml,derived,,,,Also Pub 15-T Worksheet 1A Line 1b,/jobs/isPayFrequencyBiWeekly /jobs/isPayFrequencyMonthly /jobs/isPayFrequencySemiMonthly /jobs/isPayFrequencyWeekly
+/jobs/*/payPeriodsWithW4Changes,splitWithholdingCalculations.xml,derived,,,,,/jobs/endDate /jobs/fullPayPeriodsWithW4Changes /jobs/hasPartialPayPeriod /jobs/payPeriodsWithW4ChangesRational /yearEndDate
+/jobs/*/payPeriodsWithW4ChangesRational,splitWithholdingCalculations.xml,derived,,,,,/jobs/payPeriodsBeforeW4ChangesAppear /jobs/remainingPayPeriodsRational
+/jobs/*/preTaxDeductions,jobs.xml,derived,,,,Pre-tax deductions from a specific job,/jobs/healthInsuranceContributions /jobs/hsaOrFsaContributions /jobs/otherPreTaxContributions /jobs/retirementPlanContributions
+/jobs/*/preTaxDeductionsPerPayPeriod,jobs.xml,derived,,,,"The pre-tax deductions being taken out of a particular paycheck. These are used to get an accurate calculation on the Pub15T withholding tables, not to calculate overall tax burden.",/jobs/healthInsuranceContributionsPerPayPeriod /jobs/hsaOrFsaContributionsPerPayPeriod /jobs/otherPreTaxContributionsPerPayPeriod /jobs/retirementPlanContributionsPerPayPeriod
+/jobs/*/predictedOrdinalFinalPayDate,payPeriodCalculations.xml,derived,,,,"For weekly and biweekly jobs, the final pay date predicted by the tentative calculation of remaining pay periods-- which may be past the end of year.",/jobs/effectiveMostRecentPayDate/ordinal /jobs/isPayFrequencyBiWeekly /jobs/isPayFrequencyWeekly /jobs/payPeriodLength /jobs/tentativeRemainingPayPeriods
+/jobs/*/pub15TWorksheet1aLine3b,withholdingCalculations.xml,derived,,,,Pub. 15-T Worksheet 1A Line 3b Divide the amount on line 3a by the number of pay periods on line 1b,/jobs/payPeriodsPerYear /jobs/w4Line3WithSplitWithholdingStrategy
+/jobs/*/pub15TWorksheet1aLine3c,withholdingCalculations.xml,derived,,,,"Pub. 15-T Worksheet 1A Line 3c Subtract line 3b from line 2h. If zero or less, enter -0-",/jobs/pub15TWorksheet1aLine3b /jobs/tentativeWithholdingAmount
+/jobs/*/pub15Worksheet1aLine1e,withholdingCalculations.xml,derived,,,,,/jobs/averageTaxablePayPerPayPeriod /jobs/payPeriodsPerYear /jobs/w4Line4aWithSplitWithholdingStrategy
+/jobs/*/pub15Worksheet1aLine1g,withholdingCalculations.xml,derived,,,,Line 1g of Pub 15-T Worksheet 1A,/isFilingStatusMFJ /isFilingStatusQSS
+/jobs/*/pub15Worksheet1aLine1h,withholdingCalculations.xml,derived,,,,,/jobs/pub15Worksheet1aLine1g /jobs/w4Line4bWithSplitWithholdingStrategy
+/jobs/*/qualifiedTipIncome,jobs.xml,writable,Dollar,,Qualified Tip Income,IRC §224. Qualified tip income,
+/jobs/*/remainingPayPeriodsInteger,payPeriodCalculations.xml,derived,,,,"The number of pay periods remaining in the year. If the taxpayer is only working for part of their final pay period, that pay period is included Monthly and semimonthly are computed directly. Weekly and biweekly are computed using `../tentativeRemainingPayPeriods` and `../predictedOrdinalFinalPayDate` to make any necessary adjustment when the tentative calculation overflows the end of year. For example, let's say you are paid weekly every Friday for the previous week, and you're working through EOY. Then (in 2025) you will be paid on the 2nd of January 2026 for 12/21-27, and on the 9th of January 2026 for 12/28-01/03. That's two pay periods that are in 2025 that will be paid for (and taxed in) 2026.",/daysInYear /jobs/effectiveMostRecentPayDate/day /jobs/effectiveMostRecentPayDate/month /jobs/endDate/day /jobs/endDate/month /jobs/futurePartialPayPeriods /jobs/hasLaggingPaymentsFromPriorYear /jobs/isInFuture /jobs/isPastJob /jobs/isPayFrequencyMonthly /jobs/isPayFrequencySemiMonthly /jobs/mostRecentPayPeriodEnd /jobs/mostRecentPayPeriodEnd/day /jobs/mostRecentPayPeriodEnd/month /jobs/mostRecentPayPeriodEndIsOnLastDayOfMonth /jobs/payPeriodLength /jobs/predictedOrdinalFinalPayDate /jobs/semimonthlyEarlierPeriodEnd /jobs/semimonthlyEarlierPeriodEnd/day /jobs/semimonthlyLaterPeriodEnd /jobs/semimonthlyLaterPeriodEnd/day /jobs/tentativeRemainingPayPeriods
+/jobs/*/remainingPayPeriodsRational,payPeriodCalculations.xml,derived,,,,"# of full pay periods that are left to be paid this year, including as a decimal the last, partial pay period (if there is one). For instance, if the taxpayer has three weeks of work left, and they are paid biweekly: /jobs/*/fullPayPeriods = 1 /jobs/*/remainingPayPeriodsRational = 1.5 /jobs/*/remainingPayPeriodsInteger = 2",/jobs/fullPayPeriods /jobs/partialPayPeriods
+/jobs/*/restOfYearIncome,jobs.xml,derived,,,,This amount this job will pay for the rest of the year. Uses the same per-period basis as withholding (averagePayPerPayPeriodForWithholding) so W-4 job selection and total job income are consistent with withholding calculations.,/jobs/effectivePayPerPayPeriod /jobs/isPastJob /jobs/remainingPayPeriodsRational
+/jobs/*/restOfYearStandardWithholding,withholdingCalculations.xml,derived,,,,,/jobs/fullPayPeriods /jobs/payPeriodsPerYear /jobs/standardAnnualWithholdingAmount
+/jobs/*/restOfYearWithholding,withholdingCalculations.xml,derived,,,,,/jobs/averageWithholdingPerPayPeriod /jobs/isInFuture /jobs/isPastJob /jobs/remainingPayPeriodsRational /jobs/tentativeWithholdingAmount
+/jobs/*/retirementPlanContributions,jobs.xml,derived,,,,Pre-tax deductions from a specific job,/jobs/remainingPayPeriodsInteger /jobs/retirementPlanContributionsPerPayPeriod /jobs/retirementPlanContributionsToDate
+/jobs/*/retirementPlanContributionsPerPayPeriod,jobs.xml,writable,Dollar,,,,
+/jobs/*/retirementPlanContributionsToDate,jobs.xml,writable,Dollar,,,,
+/jobs/*/semimonthlyEarlierPayDate,payPeriodCalculations.xml,derived,,,,"For semimonthly pay periods, determines the earlier pay date, we assume pay dates of the 16 correspond to pay dates on the 1st",/jobs/effectiveMostRecentPayDate /jobs/effectiveMostRecentPayDate/day
+/jobs/*/semimonthlyEarlierPeriodEnd,payPeriodCalculations.xml,derived,,,,"For semimonthly pay periods, determines the earlier pay period ending date",/jobs/mostRecentPayPeriodEnd /jobs/mostRecentPayPeriodEnd/day
+/jobs/*/semimonthlyLaterPayDate,payPeriodCalculations.xml,derived,,,,"For semimonthly pay periods, determines the later pay date",/jobs/effectiveMostRecentPayDate /jobs/effectiveMostRecentPayDate/day /jobs/effectiveMostRecentPayDate/month
+/jobs/*/semimonthlyLaterPeriodEnd,payPeriodCalculations.xml,derived,,,,"For semimonthly pay periods, determines the later pay period ending date",/jobs/mostRecentPayPeriodEnd /jobs/mostRecentPayPeriodEnd/day /jobs/mostRecentPayPeriodEnd/month
+/jobs/*/shouldLeaveW4Line3Blank,w4.xml,derived,,,,,/jobs/w4Line3WithSplitWithholdingStrategy
+/jobs/*/shouldLeaveW4Line4aBlank,w4.xml,derived,,,,,/jobs/w4Line4aWithSplitWithholdingStrategy
+/jobs/*/shouldLeaveW4Line4bBlank,w4.xml,derived,,,,,/jobs/w4Line4bWithSplitWithholdingStrategy
+/jobs/*/shouldLeaveW4Line4cBlank,w4.xml,derived,,,,,/jobs/w4Line4cWithSplitWithholdingStrategy
+/jobs/*/showTipAndOvertime,income.xml,derived,,,,,/isFilingStatusMFS /jobs/flowInitialQuestionsComplete
+/jobs/*/standardAnnualWithholdingAmount,withholdingCalculations.xml,derived,,2026,,Standard withholding rate schedules for use when Form W-4 Step 2 box is not checked. Line 2g of Pub. 15-T Worksheet 1A. These amounts are generally a base withholding amount plus a percentage of the excess of Annual Adjusted Wages Amount. The base withholding captures the total withholding for all the brackets below the one that the AAWA falls into.,/isFilingStatusHOH /isFilingStatusMFJ /isFilingStatusMFS /isFilingStatusQSS /isFilingStatusSingle /jobs/adjustedAnnualWageAmount
+/jobs/*/startDate,jobs.xml,derived,,2026,,The first date the job was held in the current calendar year.,/jobs/isAllYear /jobs/writableStartDate /yearStartDate
+/jobs/*/tentativeAnnualWithholdingAmount,withholdingCalculations.xml,derived,,,,Annualized tentative withholding amount. Line 2g of Pub. 15-T Worksheet 1A,/jobs/payPeriodsPerYear /jobs/tentativeWithholdingAmount
+/jobs/*/tentativeRemainingPayPeriods,payPeriodCalculations.xml,derived,,,,"A preliminary calculation of remaining pay periods for weekly and biweekly frequencies, to be adjusted because it may extend past the end of the year.",/daysInPriorYear /jobs/endDate/ordinal /jobs/hasLaggingPaymentsFromPriorYear /jobs/isPayFrequencyBiWeekly /jobs/isPayFrequencyWeekly /jobs/mostRecentPayPeriodEnd/ordinal /jobs/payPeriodLength
+/jobs/*/tentativeWithholdingAmount,withholdingCalculations.xml,derived,,,,Line 2h of Pub. 15-T Worksheet 1A. The amount from the Annual Method Percentage table.,/jobs/payPeriodsPerYear /jobs/standardAnnualWithholdingAmount
+/jobs/*/totalBonusReceived,jobs.xml,derived,,,,"The total amount of bonus per year for a specific job. The following simplifying assumption was made for user convenience: if there were bonuses earlier than this period, such as last year's end-of-year bonus being paid out in early January, then those aren't accounted for here",/jobs/mostRecentPayPeriodBonusAmount /jobs/totalFutureBonus
+/jobs/*/totalFutureBonus,jobs.xml,writable,Dollar,,,The total amount of bonus per year you expect to recieve in the future,
+/jobs/*/unboundedDefaultMostRecentPayDate,jobs.xml,derived,,,,"Calculates the default for the most recent pay date, which is determined to be 7 days after the most recent pay period end. This value is not bounded by the year end.",/jobs/mostRecentPayPeriodEnd
+/jobs/*/w4Line3,w4.xml,derived,,,,W-4 Line 3. Pub. 15-T Worksheet 1A Line 3a,/jobSelectedForExtraWithholding /jobs /jobs/creditsNeededToFullyBridgeTaxGap /jobs/tentativeAnnualWithholdingAmount /taxGap
+/jobs/*/w4Line3WithSplitWithholdingStrategy,splitWithholdingCalculations.xml,derived,,,,,/jobs/creditsNeededToFullyBridgeTaxGap /jobs/futureTentativeIncome /jobs/tentativeAnnualWithholdingAmount /taxGap /totalFutureIncomeAllSourcesForSplitWithholding
+/jobs/*/w4Line4a,w4.xml,derived,,,,Form W-4 Line 4(a); also Pub 15-T Worksheet 1A Line 1d.,/jobSelectedForExtraWithholding /jobs /w4Line4NetChange
+/jobs/*/w4Line4aWithSplitWithholdingStrategy,splitWithholdingCalculations.xml,derived,,,,"1. Consider jobs/pensions that go to December 31. If all jobs/pensions end before December 31, jump to step (2). 1. Add annualized income and calculate percentages for each continuing job. 2. Allocate 4a to the job/pension with the highest percentage. If all jobs/pensions are the same, apply to the first. 2. If all jobs/pensions end earlier, use different proportions based on income left in the year, similarly to 3/4c 1. Allocate 4a to the job/pension with highest percentage of income for the rest of the year End",/continuingSourcesExist /jobSelectedForExtraSplitWithholdingBasedOnAnnualizedIncomeShare /jobSelectedForExtraSplitWithholdingBasedOnFutureIncomeShare /jobs /net4aOr4bIsIncomeIncrease /net4aOr4bNetAmount
+/jobs/*/w4Line4b,w4.xml,derived,,,,Form W-4 Line 4(b); also Pub 15-T Worksheet 1A Line 1f.,/jobSelectedForExtraWithholding /jobs /w4Line4NetChange
+/jobs/*/w4Line4bWithSplitWithholdingStrategy,splitWithholdingCalculations.xml,derived,,,,"1. Consider jobs/pensions that go to December 31. If all jobs/pensions end before December 31, jump to step (2). 1. Add annualized income and calculate percentages for each continuing job/pension 3. Allocate 4b proportionally to total annualized income. End 2. If all jobs/pensions end earlier – use different proportions based on income left in the year 1. Allocate 4b according to proportions for income for the rest of the year End",/continuingSourcesExist /jobs/continuingAnnualizedIncomeShare /jobs/futureIncomeShare /net4aOr4bIsIncomeIncrease /w4Line4NetChange
+/jobs/*/w4Line4c,w4.xml,derived,,,,,/jobSelectedForExtraWithholding /jobs /jobs/fullPayPeriods /jobs/payPeriodsBeforeW4ChangesAppear /taxGap
+/jobs/*/w4Line4cWithSplitWithholdingStrategy,splitWithholdingCalculations.xml,derived,,,,"W-4 Line 4(c) under split withholding strategy. Distributed proportionally across total job income, divided by each job's own effective pay periods. Uses taxGap consistent with the original w4Line4c fact.",/jobs/futureTentativeIncome /jobs/payPeriodsWithW4Changes /taxGap /totalFutureIncomeAllSourcesForSplitWithholding
+/jobs/*/withholdingAmountPerPayPeriod,withholdingCalculations.xml,derived,,,,"""The amount to withhold from the employee's wages this pay period"", also Pub 15-T Worksheet 1A, Line 4b Employers will calculate this based off of the employee's W-4. We also calculate it for its usefulness in determining whether the taxpayer may need to make estimated tax payments. Defined as the sum of Pub-15 Worksheet 1A, Lines 3c and 4a.",/jobs/pub15TWorksheet1aLine3c /jobs/w4Line4cWithSplitWithholdingStrategy
+/jobs/*/withholdingsFromTotalBonusReceived,withholdingCalculations.xml,derived,,,,"Bonus withholdings are 22% if less than 1,000,000 and 37% on the sum exceeding 1,000,000. Ref: Pub 15, Section 7.",/bonusWithholdingExcessRate /bonusWithholdingPrimaryRate /jobs/mostRecentPayPeriodBonusAmount /jobs/totalBonusReceived /jobs/totalFutureBonus /totalBonusReceivedThreshold
+/jobs/*/writableEndDate,jobs.xml,writable,Day,2026,,"The last date the job was held in the current calendar year, if not an all year job.",/yearEndDate
+/jobs/*/writableStartDate,jobs.xml,writable,Day,2026,,"The first date the job was held in the current calendar year, if not an all year job.",/yearEndDate
+/jobs/*/yearToDateIncome,jobs.xml,writable,Dollar,,,,/jobs/isInFuture
+/jobs/*/yearToDateWithholding,jobs.xml,writable,Dollar,,,The year-to-date withholding from a specific job,/jobs/isInFuture
+/jobs/*/zeroIndexedStartDay,jobs.xml,derived,,,,,/jobs/startDate/day
+/jobsAssignedToSelf,jobs.xml,derived,,,,,/filerAssignment /filerAssignmentOption
+/jobsAssignedToSpouse,jobs.xml,derived,,,,,/filerAssignment /filerAssignmentOption
+/jobsAvailableForExtraWithholding,withholdingCalculations.xml,derived,,,,Jobs that are ended or end too soon are not candidates for extra withholding on a new W4.,/conditionForPossibleW4Jobs
+/jobsAvailableForExtraWithholdingAssignedToSelf,jobs.xml,derived,,,,,/filerAssignment /filerAssignmentOption
+/jobsAvailableForExtraWithholdingAssignedToSpouse,jobs.xml,derived,,,,,/filerAssignment /filerAssignmentOption
+/jobsAvailableForExtraWithholdingContinuingToDecember31,splitWithholdingCalculations.xml,derived,,,,Eligible jobs that continue to December 31. Used to scope totalAnnualizedIncomeContinuingJobs to continuing jobs only.,/jobContinuesToDecember31
+/jobsIncomeSelf,income.xml,derived,,,,Total income for all jobs,/jobsAssignedToSelf/*/income
+/jobsIncomeSpouse,income.xml,derived,,,,Total income for all jobs for spouse,/isFilingStatusMFJ /jobsAssignedToSpouse/*/income
+/jobsIncomeTotal,income.xml,derived,,,,Total income for all jobs for both self and spouse,/jobsIncomeSelf /jobsIncomeSpouse
+/jobsTotalCommittedWithholding,withholdingCalculations.xml,derived,,,,,/jobs/*/committedWithholding
+/lastTaxYear,constants.xml,derived,,,,Previous tax year,/taxYear
+/lifetimeLearningCredit,educationCredits.xml,derived,,,,,/educationCreditLimitWorksheetLine7 /isEligibleForEducationCredits /maxLlcAmountForTaxYear
+/line16Pub915TaxablePortionFor85,socialSecurity.xml,derived,,,,"Taxable amount for 85% bracket. Pub 915 Worksheet 1, Line 16",/pub915Bracket50Line11 /pub915IncomeExceedingBracketZeroLine10
+/llcAdjustedQualifiedEducationExpenses,educationCredits.xml,derived,,,,Form 8863 Line 31. The following simplifying assumption was made for user convenience: do not calculate adjusted AOTC expenses based on part 3 of Form 8863,/llcQualifiedEducationExpenses
+/llcCappedExpenses,educationCredits.xml,derived,,,,"Form 8863 Line 11. Lesser of total LLC expenses for all students and $10,000",/llcAdjustedQualifiedEducationExpenses
+/llcQualifiedEducationExpenses,educationCredits.xml,writable,Dollar,,,"Tuition and required enrollment fees (including amounts required to be paid to the institution for course-related books, supplies, and equipment)",
+/llcTentativeMaxCredit,educationCredits.xml,derived,,,,Form 8863 Line 12,/llcCappedExpenses
+/longTermCapitalGainsIncome,income.xml,writable,Dollar,,,Long term capital gains income,
+/longTermCapitalLoss,income.xml,writable,Dollar,,,Long term capital losses. Losses are captured as positive amounts,
+/lowerOfCdccEarnedIncome,cdcc.xml,derived,,,,Lower of earned income (regardless of filing status). Lesser of Form 2441 Line 4 and Line 5,/earnedIncomeSelf /isFilingStatusMFJ /lowerOfCdccEarnedIncomeMfj
+/lowerOfCdccEarnedIncomeMfj,cdcc.xml,derived,,,,Lowest of Earned income of MFJ filers. Form 2441 Line 5,/earnedIncomeSelf /earnedIncomeSpouse
+/magiForOB3BelowLineDeductions,taxCalculations.xml,derived,,,Modified Adjusted Gross Income for OB3 Below Line Deductions,"Adjusted gross income of the taxpayer for the taxable year increased by any amount excluded from gross income under section 911, 931, or 933.",/agi /incomeToIncludeForOB3MAGI
+/magiForStudentLoanInterestDeduction,taxCalculations.xml,derived,,,Modified Adjusted Gross Income for Student Loan Interest Deduction,"This is AGI, but without student loan interest deduction.",/adjustmentsToIncomeExcludingStudentLoanInterest /incomeTotal
+/maxAGIForElderlyAndDisabledTaxCredit,elderlyAndDisabled.xml,derived,,2025,,,/isFilingStatusMFJ /isFilingStatusMFS /isMFSLivedTogether
+/maxActcAmount,ctcOdc.xml,derived,,2026,Maximum additional child tax credit amount,The maximum additional tax credit per child Rev Proc .05 Child Tax Credit §24(d)(1)(A),
+/maxAdoptionCreditPerChild,adoptionCredit.xml,derived,,2026,,,
+/maxAotcAdjustedQualifiedExpenseCap,educationCredits.xml,derived,,2026,,,
+/maxAotcAmountForTaxYear,educationCredits.xml,derived,,,,,/maxAotcPerQualifyingStudent /qualifyingStudents
+/maxAotcPerQualifyingStudent,educationCredits.xml,derived,,,,"Form 8863 Line 1, for all qualifying students",
+/maxCtcAmount,ctcOdc.xml,derived,,2026,Maximum child tax credit amount,The maximum child tax credit per child,
+/maxEducatorExpensesLimit,educatorExpenseAdjustment.xml,derived,,2026,Maximum Deduction for educator expenses,The maximum deduction an individual can take for educator expense,/isFilingStatusMFJ /maxEducatorExpensesMFJ /maxEducatorExpensesNotMFJ
+/maxEducatorExpensesMFJ,educatorExpenseAdjustment.xml,derived,,2026,Maximum Deduction for educator expenses,The maximum deduction an individual can take for educator expense and is MFJ,
+/maxEducatorExpensesNotMFJ,educatorExpenseAdjustment.xml,derived,,2026,Maximum Deduction for educator expenses,The maximum deduction an individual can take for educator expense and is not MFJ,
+/maxEitcFromAGI,eitc.xml,derived,,,,The maximum amount of EITC that can be received based on the taxpayer's AGI.,/eitcMaxCredit /eitcPhaseOutRate /eitcPhaseOutThreshold /eitcRoundedAGI
+/maxEitcWith0QualifyingChildren,eitc.xml,derived,,,Maximum EITC amount with 0 children,The maximum earned income tax credit with 0 qualifying children,/phaseInEndsFor0QualifyingChildren /phaseInRatesFor0Qc
+/maxEitcWith1QualifyingChild,eitc.xml,derived,,,Maximum EITC amount with 1 child,The maximum earned income tax credit with 1 qualifying child,/phaseInEndsFor1QualifyingChild /phaseInRatesFor1Qc
+/maxEitcWith2QualifyingChildren,eitc.xml,derived,,,Maximum EITC amount with 2 children,The maximum earned income tax credit with 2 qualifying children,/phaseInEndsFor2OrMoreQualifyingChildren /phaseInRatesFor2Qc
+/maxEitcWith3OrMoreQualifyingChildren,eitc.xml,derived,,,Maximum EITC amount with 3 or more children,The maximum earned income tax credit with 3 or more qualifying children,/phaseInEndsFor2OrMoreQualifyingChildren /phaseInRatesFor3OrMoreQc
+/maxElderlyAndDisabledTaxCredit,elderlyAndDisabled.xml,derived,,2025,,,/isFilingStatusMFJ /isFilingStatusMFS /isMFSLivedTogether
+/maxIncomeForStudentLoanInterestDeduction,studentLoanInterestDeduction.xml,derived,,2026,Max income for an MFJ filer student loan interest deduction,The maximum MAGI that a taxpayer can have and still receive the Student Loan Interest Deduction,/isFilingStatusMFJ
+/maxIncomeSubjectToSocialSecurityTax,taxCalculations.xml,derived,,2026,,Schedule SE Line 7. Maximum amount of combined wages and self-employment earnings subject to social security tax or the 6.2% portion of the 7.65% railroad retirement (tier 1) tax for 2026. See https://www.ssa.gov/oact/cola/cbb.html,
+/maxLlcAmountForTaxYear,educationCredits.xml,derived,,,,,
+/maxOdcAmount,ctcOdc.xml,derived,,2026,Maximum credit amount for other dependents,"The maximum credit for other dependents, per dependent",
+/maxOvertimeCompensationDeductionAmountMFJ,overtimeCompensationDeduction.xml,derived,,2026,Maximum overtime compensation deduction for MFJ filers,,
+/maxOvertimeCompensationDeductionAmountNonMFJ,overtimeCompensationDeduction.xml,derived,,2026,Maximum overtime compensation deduction for non MFJ filers,,
+/maxPotentialOdcAfterPhaseOut,ctcOdc.xml,derived,,,Max potential ODC amount after phase out,The max potential odc amount accounting for phase out if applicable,/dependentCreditPhaseout /totalPotentialOdc
+/maxQPVLIDAmount,qualifiedPersonalVehicleLoanInterestDeduction.xml,derived,,2026,Maximum qualified personal vehicle loan deduction,,
+/maxQualifiedTipDeductionAmount,qualifiedTipDeduction.xml,derived,,2026,Maximum qualified tip deduction,,
+/maxRefundableAdoptionCreditAmount,adoptionCredit.xml,derived,,2026,,,/adoptionEligibleChildren
+/maxSchedule3Line6g,schedule3.xml,derived,,2025,,,
+/maxSeniorDeductionAmount,seniorDeduction.xml,derived,,,,Max senior deduction amount. Doesn't account for for income limits,/couldPrimaryTaxpayerBeEligibleForSeniorDeduction /couldSecondaryTaxpayerBeEligibleForSeniorDeduction /maxSeniorDeductionAmountPerEligibleTaxpayer
+/maxSeniorDeductionAmountPerEligibleTaxpayer,seniorDeduction.xml,derived,,2026,Maximum senior deduction amount,The maximum amount a single taxpayer can deduct. Doubled for MFJ if both taxpayers are eligible,
+/maxStudentLoanDeduction,studentLoanInterestDeduction.xml,derived,,2026,Maximum student loan deduction,The maximum amount one is allowed to deduct because of student loan interest payments,
+/maximumActc,ctcOdc.xml,derived,,,Maximum additional child tax credit,The maximum amount of the additional child tax credit that could be refunded to you. Schedule 8812 Line 26,/ficaAndSETaxDeductionExcessOverEITC /regularMaximumActc /threeOrMoreCtcEligibleDependents
+/mayBeSubjectToUnderpaymentPenalty,withholdingCalculations.xml,derived,,,,"Taxpayers may be subject to penalties if they owe * $1,000 (or more), AND * the withholding gap is more than 10% of total tax bill https://www.irs.gov/taxtopics/tc306 https://www.irs.gov/payments/underpayment-of-estimated-tax-by-individuals-penalty",/owesAtleast1000Dollars /owesAtleast10PercentOfTotalTax
+/mayNeedToMakeEstimatedPayments,withholdingCalculations.xml,derived,,,,"Whether the taxpayer needs to make estimated payments to make up the balance. In short, if the amount that needs to be withheld per pay period is greater than (or equal to, being conservative with the calculation is helpful to the taxpayer here) than the amount of money available.",/jobsAvailableForExtraWithholding/*/averageTaxablePayPerPayPeriod /pensionsAvailableForExtraWithholding/*/averagePayPerPayPeriodForWithholding /withholdingAmountPerPayPeriodTotalForJobsAndPensions
+/maybeEligibleForCtc,ctcOdc.xml,derived,,,Whether the TP may be eligible to receive CTC based on dependents,Whether there are dependents who are eligible for the Child Tax Credit.,/ctcEligibleDependents
+/maybeEligibleForEitcBase,eitc.xml,derived,,,Whether the TP may be eligible for the EITC Base,Base rules that define whether the TP passes various tests to be eligible for the Earned Income Tax Credit (EITC) before running child-specific tests,/belowEitcAgiLimit /belowEitcEarnedIncomeLimit /belowEitcInvestmentIncomeLimit /hasEarnedIncome
+/maybeEligibleForEitcBaseDependingOnNumberOfQualifyingChildren,eitc.xml,derived,,,,"Similar to `/maybeEligibleForEitcBase`, however we need taxpayer input to further evaluate eligibility, so we more broadly check that the taxpayer could be eligible based on maximum possible thresholds first",/belowEitcInvestmentIncomeLimit /belowHighestEitcAgiLimit /belowHighestEitcEarnedIncomeLimit /hasEarnedIncome
+/maybeEligibleForEitcWithQc,eitc.xml,derived,,,,,/eitcQualifyingChildren
+/maybeEligibleForEitcWithoutQc,eitc.xml,derived,,,Whether the TP may be eligible for the EITC,Whether the TP passes various tests to be eligible for the Earned Income Tax Credit (EITC),/filersOver25AgeTestForEitcWithNoQC /maybeEligibleForEitcWithoutQcWithoutOver25AgeTest
+/maybeEligibleForEitcWithoutQcWithoutOver25AgeTest,eitc.xml,derived,,,Whether the TP may be eligible for the EITC,Whether the TP passes various tests to be eligible for the Earned Income Tax Credit (EITC),/eitcQualifyingChildren /filersUnder65AgeTestForEitcWithNoQC /treatFilersAsDependents
+/maybeEligibleForOdc,ctcOdc.xml,derived,,,Whether the TP may be eligible for ODC based on dependents,Whether there are dependents who are eligible for the Credit for Other Dependents.,/odcEligibleDependents
+/medicalAndDentalExpenses,itemizedDeduction.xml,writable,Dollar,,Total of all medical and dental expenses,"Total expenses that exceed 7.5% of your adjusted gross income. Can include the total estimated amount paid for health insurance premiums, not including any amount the employer pays",
+/medicalAndDentalExpensesFloor,itemizedDeduction.xml,derived,,2026,,,/agi /medicalAndDentalExpensesRate
+/medicalAndDentalExpensesRate,itemizedDeduction.xml,derived,,,,,
+/medicalAndDentalExpensesTotal,itemizedDeduction.xml,derived,,,Total of all medical and dental expenses,"Total expenses that exceed 7.5% of your adjusted gross income. Can include the total estimated amount paid for health insurance premiums, not including any amount the employer pays",/medicalAndDentalExpenses /medicalAndDentalExpensesFloor
+/medicareEmployeeTaxRate,taxCalculations.xml,derived,,2026,,,
+/medicareSelfEmploymentTaxPortion,selfEmployment.xml,derived,,2026,,,
+/medicareTaxesWithheld,taxCalculations.xml,derived,,,,,/earnedIncomeSelf /earnedIncomeSpouse /isFilingStatusMFJ /medicareEmployeeTaxRate
+/medicareWagesAndTipsForm8959Line1,additionalMedicareTax.xml,derived,,,,"Form 8959 Part I Line 1. Per the Form instructions, this should include the total Medicare wages and tips plus your self-employment income, if any (including the Medicare wages and tips and self-employment income of your spouse, if married filing jointly), are greater than the threshold amount for your filing status. See example 5 https://www.irs.gov/instructions/i8959",/jobsIncomeTotal
+/minimumDeductionForActiveQBIAmount,qualifiedBusinessIncomeDeduction.xml,derived,,2026,Minimum Deduction for Active QBI,,
+/minimumQBIThresholdForApplicableTaxpayer,qualifiedBusinessIncomeDeduction.xml,derived,,2026,Minimum QBI for Base Deduction,,
+/minimumStandardDeduction,standardDeduction.xml,derived,,,,The alternative amount to use as the standard deduction if a filer can be claimed as a dependent. This amount is not used if it exceeds the normal amount of the standard deduction.,/additionalStandardDeduction /earnedIncomeBump /incomeTotal /tentativeMinimumStandardDeduction
+/moreThanOneOdcEligibleDependent,ctcOdc.xml,derived,,,More than one ODC-eligible dependent,Whether the taxpayer has more than one ODC-eligible dependent.,/odcEligibleDependents
+/movingExpensesForArmedServicesMembers,adjustments.xml,writable,Dollar,,,Moving expenses for members of armed services,
+/neitherFilerIsClaimedOnAnotherReturn,filers.xml,derived,,,,,/primaryFilerIsClaimedOnAnotherReturn /secondaryFilerIsClaimedOnAnotherReturn
+/net4aOr4bIsIncomeIncrease,splitWithholdingCalculations.xml,derived,,,,,/w4Line4NetChange
+/net4aOr4bNetAmount,splitWithholdingCalculations.xml,derived,,,,"The absolute value of the net W-4 4a/4b adjustment. Uses /w4Line4NetChange directly, consistent with the original per-job facts.",/net4aOr4bIsIncomeIncrease /w4Line4NetChange
+/netCapitalGainOrLoss,income.xml,derived,,,,Form 1040 Line 7,/capitalLossLimit /scheduleDLine16
+/netCapitalGains,income.xml,derived,,,,Qualified Dividends + lesser of long term and gross capital gains. Used in QBI Deduction,/netCapitalGainsWithoutQualifiedDividends /qualifiedDividendsIncome
+/netCapitalGainsWithoutQualifiedDividends,income.xml,derived,,,,,/netCapitalGainOrLoss /netLongTermGainOrLoss /scheduleDLine16
+/netGainTaxAmountWith15PercentTax,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,Tax withholding based on 15% tax of eligible qualified dividends. Line 18 - Qualified Dividends and Capital Gain Worksheet,/fifteenPercentTaxRate /qdcgWorksheetLine17
+/netGainTaxAmountWith20PercentTax,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,Tax withholding based on 20% tax of eligible qualified dividends. Line 21 -Qualified Dividends and Capital Gain Worksheet,/remainingTaxableFor20 /twentyPercentTaxRate
+/netInvestmentIncomeTax,netInvestmentIncomeTax.xml,derived,,,,Form 8960 Line 17,/form8960Line16 /netInvestmentIncomeTaxRate
+/netInvestmentIncomeTaxRate,netInvestmentIncomeTax.xml,derived,,2026,,,
+/netLongTermGainOrLoss,income.xml,derived,,,,,/longTermCapitalGainsIncome /longTermCapitalLoss
+/netSelfEmploymentIncomeSelf,selfEmployment.xml,derived,,,,"Net profit loss, reported as Line 31 on Schedule C and line 2 of Schedule SE for self.",/selfEmploymentSourcesAssignedToSelf/*/netIncome
+/netSelfEmploymentIncomeSpouse,selfEmployment.xml,derived,,,,"Net profit loss, reported as Line 31 on Schedule C and line 2 of Schedule SE for spouse.",/isFilingStatusMFJ /selfEmploymentSourcesAssignedToSpouse/*/netIncome
+/netSelfEmploymentIncomeTotal,selfEmployment.xml,derived,,,,,/isFilingStatusMFJ /netSelfEmploymentIncomeSelf /netSelfEmploymentIncomeSpouse
+/netShortTermGainOrLoss,income.xml,derived,,,,,/shortTermCapitalGainsIncome /shortTermCapitalLoss
+/netSocialSecurityBenefitsIncome,socialSecurity.xml,derived,,,,,/socialSecurityBenefitsIncome /totalTaxesPaidOnSocialSecurityIncome
+/nextTaxYear,constants.xml,derived,,,,Next tax year,/taxYear
+/nonCashCharitableContributions,itemizedDeduction.xml,writable,Dollar,,Non-cash Charitable Contributions,"Schedule A Line 12. Both this fact and /cashCharitableContributions are simple writables, so they are functionally equivalent. The reason we split them out is to match certain testing scenarios",
+/nonItemizerCharitableContributionDeduction,nonItemizerCharitableDeduction.xml,derived,,,Non-itemizer charitable deduction,"We only expect this deduction to be taken if the filer's standard deduction is greater than their itemized deduction, keeping in line with the logic in ""/standardOrItemizedDeduction""",/contributionsForNonItemizerCharitableContributionDeduction /isFilingStatusMFJ /nonItemizerCharitableContributionDeductionMFJMax /nonItemizerCharitableContributionDeductionNonMFJMax /tentativelyEligibleForNonItemizerCharitableContributionDeduction
+/nonItemizerCharitableContributionDeductionAmount,nonItemizerCharitableDeduction.xml,writable,Dollar,,Amount a non-itemizer taxpayer contributed to charitable causes during the tax year,,
+/nonItemizerCharitableContributionDeductionMFJMax,nonItemizerCharitableDeduction.xml,derived,,2026,Maximum non itemizer charitable deduction cap for MFJ filer,,
+/nonItemizerCharitableContributionDeductionNonMFJMax,nonItemizerCharitableDeduction.xml,derived,,2026,Maximum non itemizer charitable deduction cap for non-MFJ filer,,
+/nonJobsIncomeTotal,income.xml,derived,,,,,/incomeTotal /jobsIncomeSelf /netSelfEmploymentIncomeSelf
+/nonRentalRoyaltyScheduleEIncome,income.xml,writable,Dollar,,,Net Schedule E income. Input is not accessible in the Flow and not accessible for taxpayers to provide values.Used for backwards compatibility with certain test scenarios where Net Schedule E was a separate input than Rentals and Royalties,
+/nonSpecificOtherIncome,income.xml,writable,Dollar,,,Non-specific other income,
+/nonTaxableCombatPay,income.xml,derived,,,,,
+/normalStandardDeduction,standardDeduction.xml,derived,,,,The amount to use as the standard deduction if a filer cannot be claimed as a dependent.,/additionalStandardDeduction /filingStatusStandardDeduction
+/oB3Deductions,deductions.xml,derived,,,OB3 Deductions,Sum of all OB3 below the line deductions,/nonItemizerCharitableContributionDeduction /oB3DeductionsExcludingNonItemizerCharity
+/oB3DeductionsExcludingNonItemizerCharity,deductions.xml,derived,,,,"OB3 Deductions excluding the non-itemizer charity deduction, to avoid circularity when calculating itemized deduction caps.",/overtimeCompensationDeduction /qualifiedPersonalVehicleLoanInterestDeduction /qualifiedTipDeduction /seniorDeduction
+/odcDependentGrossIncomeThreshold,ctcOdc.xml,derived,,2025,,Dependent income threshold to for odc qualification,
+/odcEligibleDependents,ctcOdc.xml,writable,Int,,Number of ODC-eligible dependents,The number of dependents who are eligible for the Credit for Other Dependents. Reported on line 6 of Schedule 8812.,
+/onlyPrimaryFilerAge65OrOlder,filers.xml,derived,,,,,/primaryFilerAge65OrOlder /secondaryFilerAge65OrOlder
+/onlyPrimaryFilerIsBlind,filers.xml,derived,,,,,/primaryFilerIsBlind /secondaryFilerIsBlind
+/onlyPrimaryFilerIsClaimedOnAnotherReturn,filers.xml,derived,,,,,/primaryFilerIsClaimedOnAnotherReturn /secondaryFilerIsClaimedOnAnotherReturn
+/onlySecondaryFilerAge65OrOlder,filers.xml,derived,,,,,/primaryFilerAge65OrOlder /secondaryFilerAge65OrOlder
+/onlySecondaryFilerIsBlind,filers.xml,derived,,,,,/primaryFilerIsBlind /secondaryFilerIsBlind
+/onlySecondaryFilerIsClaimedOnAnotherReturn,filers.xml,derived,,,,,/primaryFilerIsClaimedOnAnotherReturn /secondaryFilerIsClaimedOnAnotherReturn
+/ordinaryDividendsIncome,income.xml,writable,Dollar,,,Form 1040 Line 3b. Ordinary dividends income,
+/otherDeductionsTotal,itemizedDeduction.xml,writable,Dollar,,Total of all other itemized deductions,,
+/otherIncomeTotal,income.xml,derived,,,,Used for W-4 calculations,/otherIncomeWithoutSSABenefitsTaxableAmountTotal /ssaBenefitsTaxableAmount
+/otherIncomeWithholding,income.xml,writable,Dollar,,,Federal taxes withheld from other income so far in the tax year,
+/otherIncomeWithoutSSABenefitsTaxableAmountTotal,income.xml,derived,,,,Other sources of income. Taxable portion of SSA benefits not included. Used to calculate taxable portion onf SSA benefits,/netCapitalGainOrLoss /netSelfEmploymentIncomeTotal /nonRentalRoyaltyScheduleEIncome /nonSpecificOtherIncome /ordinaryDividendsIncome /qualifiedDividendsIncome /rentalIncome /royaltyIncome /sCorpNonPassiveIncome /sCorpPassiveIncome /taxableInterestIncome /unemploymentIncome
+/overrideDate,utils.xml,writable,Day,,,,
+/overseasTerritoryIncome,income.xml,derived,,,"§ 931 - Income from sources within Guam, American Samoa, or the Northern Mariana Islands",,
+/overtimeCompensationDeduction,overtimeCompensationDeduction.xml,derived,,,Overtime Compensation Deduction,"Example: Single filer with 160k MAGI and 10k deductible overtime compensations. 150k applicable overtime compensation threshold (20,000 excess/1000)*100 = 2,000 phase out 10,000 overtime comp - 2,000 phase out = 8,000 applicable deduction",/isEligibleForOvertimeCompensationDeduction /overtimeCompensationDeductionMax /overtimeCompensationDeductionPhaseOut /totalDeductibleOvertimeCompensation
+/overtimeCompensationDeductionExcessOverThreshold,overtimeCompensationDeduction.xml,derived,,,,,/magiForOB3BelowLineDeductions /overtimeCompensationDeductionPhaseOutThreshold
+/overtimeCompensationDeductionMax,overtimeCompensationDeduction.xml,derived,,,,,/isFilingStatusMFJ /maxOvertimeCompensationDeductionAmountMFJ /maxOvertimeCompensationDeductionAmountNonMFJ
+/overtimeCompensationDeductionPhaseOut,overtimeCompensationDeduction.xml,derived,,,Qualified Overtime Deduction Phase Out,"The amount allowable as a deduction under shall be reduced (but not below zero) by $100 for each $1,000 by which the taxpayer’s MAGI exceeds $150,000 ($300,000 in the case of a joint return).",/overtimeCompensationDeductionExcessOverThreshold
+/overtimeCompensationDeductionPhaseOutThreshold,overtimeCompensationDeduction.xml,derived,,2026,,,/isFilingStatusMFJ
+/overtimeCompensationRateOptions,jobs.xml,derived,,,,,
+/owesAtleast1000Dollars,withholdingCalculations.xml,derived,,,,,/withholdingGap
+/owesAtleast10PercentOfTotalTax,withholdingCalculations.xml,derived,,,,Withholding gap is more than 10% of total tax bill. Used for underpayment penalty.,/10PercentOfTotalTax /withholdingGap
+/payFrequencyOptions,jobs.xml,derived,,,Pay Frequency Options,Options for pay frequency,
+/penaltyForEarlySavingsWithdrawal,adjustments.xml,writable,Dollar,,,Penalty for early withdrawal of savings,
+/pensionSelectedForExtraSplitWithholdingBasedOnAnnualizedIncomeShare,splitWithholdingCalculations.xml,derived,,,,,/jobWithHighestAnnualizedIncomeShare /jobWithHighestAnnualizedIncomeShare/continuingAnnualizedIncomeShare /pensionWithHighestAnnualizedIncomeShare /pensionWithHighestAnnualizedIncomeShare/continuingAnnualizedIncomeShare
+/pensionSelectedForExtraSplitWithholdingBasedOnFutureIncomeShare,splitWithholdingCalculations.xml,derived,,,,,/jobWithHighestFutureIncomeShare /jobWithHighestFutureIncomeShare/futureIncomeShare /pensionWithHighestFutureIncomeShare /pensionWithHighestFutureIncomeShare/futureIncomeShare
+/pensionSelectedForExtraWithholding,pensions.xml,derived,,,,Logic dictating which pension will be assigned additional or reduced withholding.,/highestPayingJob /highestPayingJob/income /highestPayingPension /highestPayingPension/income
+/pensionWithHighestAnnualizedIncomeShare,splitWithholdingCalculations.xml,derived,,,,,/continuingAnnualizedIncomeShare /pensionsAvailableForExtraWithholdingContinuingToDecember31/*/continuingAnnualizedIncomeShare
+/pensionWithHighestFutureIncomeShare,splitWithholdingCalculations.xml,derived,,,,,/futureIncomeShare /pensionsAvailableForExtraWithholding/*/futureIncomeShare
+/pensions,pensions.xml,writable,Collection,,,,
+/pensions/*/adjustedAnnualPaymentAmount,pensionForms.xml,derived,,,,Projected yearly pay with deductions removed. Line 1i of Pub 15-T Worksheet 1B,/pensions/pub15TWorksheet1bLine1e /pensions/pub15TWorksheet1bLine1h
+/pensions/*/averagePayPerPayPeriodForWithholding,pensions.xml,writable,Dollar,,,,
+/pensions/*/averageWithholdingPerPayPeriod,pensions.xml,writable,Dollar,,,Average withholding from a specific pension per pay-period.,/pensions/expectedWithholdingPerPayPeriodForFutureJob /pensions/isInFuture
+/pensions/*/committedWithholding,pensions.xml,derived,,,,"The total amount that will be withheld from the paycheck if the W-4 is submitted today with no additional withholdings. This is also referred to as the ""do-nothing withholding.""",/pensions/futureTentativeWithholding /pensions/lagWithholding /pensions/yearToDateWithholding
+/pensions/*/continuingAnnualizedIncomeShare,splitWithholdingCalculations.xml,derived,,,,"Note: Only precise to two decimal places, resulting in slight differences in 4b Scenario values",/pensions/pensionContinuesToDecember31 /pensions/pub15TWorksheet1bAnnualIncome /totalContinuingAnnualizedIncomeAllSources
+/pensions/*/creditsNeededToFullyBridgeTaxGap,pensionForms.xml,derived,,,,,/pensions/fullPayPeriods /pensions/payPeriodsBeforeW4ChangesAppear /pensions/payPeriodsPerYear /taxGap
+/pensions/*/currentPartialPayPeriods,pensionPayPeriodCalculations.xml,derived,,,,Rationale representing the fractional pay period that is paid,/pensions/endDate/ordinal /pensions/hasPartialPayPeriod /pensions/lastFullPaymentOrdinalEndDate /pensions/payPeriodLength
+/pensions/*/effectiveEndDate,pensionPayPeriodCalculations.xml,derived,,,,"The month in which the user last worked as far as income counting towards this year is concerned, used for semi-monthly and monthly",/pensions/isPayFrequencyMonthly /pensions/isPayFrequencySemiMonthly /pensions/mostRecentPayDate /pensions/remainingPayPeriodsInteger /pensions/semimonthlyEarlierPeriodEnd /pensions/semimonthlyLaterPeriodEnd
+/pensions/*/endDate,pensions.xml,writable,Day,,,The end date of the pension this year,/pensions/isAllYear /yearEndDate
+/pensions/*/endOfYearProjectedWithholding,pensions.xml,derived,,,,The end of year amount withheld for this job if nothing is changed.,/pensions/restOfYearWithholding /pensions/yearToDateWithholding
+/pensions/*/expectedWithholdingPerPayPeriodForFutureJob,pensions.xml,derived,,,,,/pensions/payPeriodsPerYear /pensions/tentativeAnnualWithholdingAmount
+/pensions/*/extraDaysInLastPeriodForSemiMonthly,pensionPayPeriodCalculations.xml,derived,,,,"For future pensions, helper fact to reduce duplication",/pensions/endDate /pensions/payPeriodLength /pensions/payrollMonthsBetweenStartAndEndMinus1 /pensions/startDate
+/pensions/*/filerAssignment,pensions.xml,writable,Enum(/filerAssignmentOption),,,Whether this pension is attributed to the primary filer or spouse if MFJ,/filerAssignmentOption /isFilingStatusMFJ
+/pensions/*/flowInitialQuestionsComplete,pensions.xml,derived,,,,,/pensions/endDate /pensions/filerAssignment /pensions/payFrequency /pensions/startDate
+/pensions/*/fullPayPeriods,pensionPayPeriodCalculations.xml,derived,,,,# of full pay periods that are left to be paid this year,/pensions/hasPartialPayPeriod /pensions/remainingPayPeriodsInteger
+/pensions/*/fullPayPeriodsWithW4pChanges,splitWithholdingCalculations.xml,derived,,,,,/pensions/fullPayPeriods /pensions/payPeriodsBeforeW4ChangesAppear
+/pensions/*/futureIncomeShare,splitWithholdingCalculations.xml,derived,,,,,/pensions/futureTentativeIncome /totalFutureIncomeAllSourcesForSplitWithholding
+/pensions/*/futureTentativeIncome,splitWithholdingCalculations.xml,derived,,,,The income this pension will pay after the W-4P takes effect — after the lag periods.,/pensions/averagePayPerPayPeriodForWithholding /pensions/payPeriodsWithW4pChanges
+/pensions/*/futureTentativeWithholding,pensions.xml,derived,,,,"Future tentative withholding: result from Pub 15-T Worksheet 1A For now, we treat this as a ""given"" that won't change. Probably will need to revisit this when we get to reducing below tentative withholding.",/pensions/isInFuture /pensions/isPastJob /pensions/payPeriodsBeforeW4ChangesAppear /pensions/payPeriodsPerYear /pensions/remainingPayPeriodsRational /pensions/tentativeAnnualWithholdingAmount
+/pensions/*/grossIncome,pensions.xml,derived,,,,"The pension income before pretax deductions. This is usually not the fact you want in tax calculations, it's used for displaying a pension's total income in a way that matches taxpayer expectations.",/pensions/income /pensions/preTaxDeductions
+/pensions/*/hasPartialPayPeriod,pensionPayPeriodCalculations.xml,derived,,,,Is paid for a partial partial period,/pensions/endDate /pensions/endDate/ordinal /pensions/extraDaysInLastPeriodForSemiMonthly /pensions/isInFuture /pensions/isPayFrequencyMonthly /pensions/isPayFrequencySemiMonthly /pensions/ordinalEffectiveEndDate /pensions/payPeriodLength /pensions/remainingPayPeriodsInteger /pensions/startDate /pensions/startDate/ordinal
+/pensions/*/healthInsuranceContributions,pensions.xml,derived,,,,,/pensions/healthInsuranceContributionsPerPayPeriod /pensions/healthInsuranceContributionsToDate /pensions/remainingPayPeriodsInteger
+/pensions/*/healthInsuranceContributionsPerPayPeriod,pensions.xml,writable,Dollar,,,,
+/pensions/*/healthInsuranceContributionsToDate,pensions.xml,writable,Dollar,,,,
+/pensions/*/hsaOrFsaContributions,pensions.xml,derived,,,,,/pensions/hsaOrFsaContributionsPerPayPeriod /pensions/hsaOrFsaContributionsToDate /pensions/remainingPayPeriodsInteger
+/pensions/*/hsaOrFsaContributionsPerPayPeriod,pensions.xml,writable,Dollar,,,,
+/pensions/*/hsaOrFsaContributionsToDate,pensions.xml,writable,Dollar,,,,
+/pensions/*/income,pensions.xml,derived,,,,,/pensions/preTaxDeductions /pensions/restOfYearIncome /pensions/yearToDateIncome
+/pensions/*/isAllYear,pensions.xml,writable,Boolean,,,,
+/pensions/*/isCurrentJob,pensions.xml,derived,,,,,/pensions/endDate /pensions/startDate /today
+/pensions/*/isFilerAssignmentSelf,pensions.xml,derived,,,,,/filerAssignmentOption /pensions/filerAssignment
+/pensions/*/isInFuture,pensions.xml,derived,,,,,/pensions/startDate /today
+/pensions/*/isPastJob,pensions.xml,derived,,,,,/pensions/endDate /today
+/pensions/*/isPayFrequencyBiWeekly,pensions.xml,derived,,,,,/payFrequencyOptions /pensions/payFrequency
+/pensions/*/isPayFrequencyMonthly,pensions.xml,derived,,,,,/payFrequencyOptions /pensions/payFrequency
+/pensions/*/isPayFrequencySemiMonthly,pensions.xml,derived,,,,,/payFrequencyOptions /pensions/payFrequency
+/pensions/*/isPayFrequencyWeekly,pensions.xml,derived,,,,,/payFrequencyOptions /pensions/payFrequency
+/pensions/*/lagWithholding,pensions.xml,derived,,,,The amount that will be withheld in the time between today and when the W-4 is expected to be processed.,/pensions/averageWithholdingPerPayPeriod /pensions/isCurrentJob /pensions/payPeriodsBeforeW4ChangesAppear /pensions/remainingPayPeriodsRational
+/pensions/*/lastFullPaymentEffectiveEndDate,pensionPayPeriodCalculations.xml,derived,,,,similar to jobs/*/effectiveEndDate but only up to the last full pay period,/pensions/fullPayPeriods /pensions/isPayFrequencyMonthly /pensions/isPayFrequencySemiMonthly /pensions/mostRecentPayDate /pensions/semimonthlyEarlierPeriodEnd /pensions/semimonthlyLaterPeriodEnd
+/pensions/*/lastFullPaymentOrdinalEndDate,pensionPayPeriodCalculations.xml,derived,,,,Similar to jobs/*/ordinalEffectiveEndDate but only until the end of the last full payment,/pensions/fullPayPeriods /pensions/isPayFrequencyMonthly /pensions/isPayFrequencySemiMonthly /pensions/lastFullPaymentEffectiveEndDate/ordinal /pensions/mostRecentPayDate/ordinal /pensions/payPeriodLength
+/pensions/*/mostRecentPayDate,pensions.xml,writable,Day,,,,
+/pensions/*/mostRecentPayDateIsOnLastDayOfMonth,pensionPayPeriodCalculations.xml,derived,,,,mostRecentPayDate is on the last day of the month,/pensions/mostRecentPayDate
+/pensions/*/nextPayDay,pensions.xml,derived,,,,,/pensions/mostRecentPayDate /pensions/semimonthlyEarlierPayDate /pensions/semimonthlyLaterPayDate
+/pensions/*/notSpouses,pensions.xml,derived,,,,The income doesn't belong to the spouse,/filerAssignmentOption /pensions/filerAssignment
+/pensions/*/ordinalEffectiveEndDate,pensionPayPeriodCalculations.xml,derived,,,,The date that is effectively the user's last day worked for this job as far as income counting towards this year is concerned,/pensions/effectiveEndDate/ordinal /pensions/isPayFrequencyMonthly /pensions/isPayFrequencySemiMonthly /pensions/mostRecentPayDate/ordinal /pensions/payPeriodLength /pensions/remainingPayPeriodsInteger
+/pensions/*/otherPreTaxContributions,pensions.xml,derived,,,,,/pensions/otherPreTaxContributionsPerPayPeriod /pensions/otherPreTaxContributionsToDate /pensions/remainingPayPeriodsInteger
+/pensions/*/otherPreTaxContributionsPerPayPeriod,pensions.xml,writable,Dollar,,,,
+/pensions/*/otherPreTaxContributionsToDate,pensions.xml,writable,Dollar,,,,
+/pensions/*/partialPayPeriods,pensionPayPeriodCalculations.xml,derived,,,,"The fractional amount of remaining pay periods, for use in calculating resulting eoy total income.",/pensions/currentPartialPayPeriods /pensions/endDate /pensions/endDate/ordinal /pensions/extraDaysInLastPeriodForSemiMonthly /pensions/fullPayPeriods /pensions/hasPartialPayPeriod /pensions/isInFuture /pensions/isPastJob /pensions/isPayFrequencyMonthly /pensions/isPayFrequencySemiMonthly /pensions/payPeriodLength /pensions/startDate /pensions/startDate/ordinal
+/pensions/*/payFrequency,pensions.xml,writable,Enum(/payFrequencyOptions),,,,/payFrequencyOptions
+/pensions/*/payPeriodLength,pensionPayPeriodCalculations.xml,derived,,,,Length of pay periods matching the average period length.,/pensions/isPayFrequencyBiWeekly /pensions/isPayFrequencyMonthly /pensions/isPayFrequencySemiMonthly /pensions/isPayFrequencyWeekly
+/pensions/*/payPeriodsBeforeW4ChangesAppear,pensions.xml,derived,,,,,/pensions/isInFuture /pensions/isPayFrequencyBiWeekly /pensions/isPayFrequencyMonthly /pensions/isPayFrequencySemiMonthly /pensions/isPayFrequencyWeekly /pensions/mostRecentPayDate /pensions/nextPayDay /projectedW4EffectDate
+/pensions/*/payPeriodsPerYear,pensionForms.xml,derived,,,,Also Pub 15-T Worksheet 1B Line 1b,/pensions/isPayFrequencyBiWeekly /pensions/isPayFrequencyMonthly /pensions/isPayFrequencySemiMonthly /pensions/isPayFrequencyWeekly
+/pensions/*/payPeriodsWithW4pChanges,splitWithholdingCalculations.xml,derived,,,,,/pensions/endDate /pensions/fullPayPeriodsWithW4pChanges /pensions/hasPartialPayPeriod /pensions/payPeriodsWithW4pChangesRational /yearEndDate
+/pensions/*/payPeriodsWithW4pChangesRational,splitWithholdingCalculations.xml,derived,,,,,/pensions/payPeriodsBeforeW4ChangesAppear /pensions/remainingPayPeriodsRational
+/pensions/*/payrollMonthsBetweenStartAndEndMinus1,pensionPayPeriodCalculations.xml,derived,,,,Helper fact to reduce duplication,/pensions/endDate /pensions/startDate
+/pensions/*/pensionContinuesToDecember31,splitWithholdingCalculations.xml,derived,,,,"The pension's end date is December 31 (i.e., it continues through the end of the tax year). Mirrors jobContinuesToDecember31.",/pensions/endDate /pensions/isPastJob /yearEndDate
+/pensions/*/preTaxDeductions,pensions.xml,derived,,,,,/pensions/healthInsuranceContributions /pensions/hsaOrFsaContributions /pensions/otherPreTaxContributions
+/pensions/*/predictedOrdinalFinalPayDate,pensionPayPeriodCalculations.xml,derived,,,,"For weekly and biweekly jobs, the final pay date predicted by the tentative calculation of remaining pay periods-- which may be past the end of year.",/pensions/isPayFrequencyBiWeekly /pensions/isPayFrequencyWeekly /pensions/mostRecentPayDate/ordinal /pensions/payPeriodLength /pensions/tentativeRemainingPayPeriods
+/pensions/*/pub15TWorksheet1bAnnualIncome,pensionForms.xml,derived,,,,Line 1c of Pub 15-T Worksheet 1B,/pensions/averagePayPerPayPeriodForWithholding /pensions/payPeriodsPerYear
+/pensions/*/pub15TWorksheet1bLine1e,pensionForms.xml,derived,,,,Line 1e of Pub 15-T Worksheet 1B,/pensions/pub15TWorksheet1bAnnualIncome /pensions/w4pLine4aWithSplitWithholdingStrategy
+/pensions/*/pub15TWorksheet1bLine1g,pensionForms.xml,derived,,,,,/isFilingStatusMFJ /isFilingStatusQSS
+/pensions/*/pub15TWorksheet1bLine1h,pensionForms.xml,derived,,,,Line 1h of Pub 15-T Worksheet 1B,/pensions/pub15TWorksheet1bLine1g /pensions/w4pLine4bWithSplitWithholdingStrategy
+/pensions/*/pub15TWorksheet1bLine2d,pensionForms.xml,derived,,,,Adjusted annual payment amount (2d).,/pensions/adjustedAnnualPaymentAmount
+/pensions/*/pub15TWorksheet1bLine3b,pensionForms.xml,derived,,,,"Pub. 15-T Worksheet 1B Line 3b Subtract line 3a from line 2u. If zero or less, enter -0-",/pensions/tentativeAnnualWithholdingAmount /pensions/w4pLine3WithSplitWithholdingStrategy
+/pensions/*/pub15TWorksheet1bLine4a,pensionForms.xml,derived,,,,Pub. 15-T Worksheet 1B Line 4a Divide the amount on line 3b by the number of payment periods from line 1b,/pensions/payPeriodsPerYear /pensions/pub15TWorksheet1bLine3b
+/pensions/*/remainingPayPeriodsInteger,pensionPayPeriodCalculations.xml,derived,,,,"The number of pay periods remaining in the year. If the taxpayer is only working for part of their final pay period, that pay period is included Monthly and semimonthly are computed directly. Weekly and biweekly are computed using `../tentativeRemainingPayPeriods` and `../predictedOrdinalFinalPayDate` to make any necessary adjustment when the tentative calculation overflows the end of year. For example, let's say you are paid weekly every Friday for the previous week, and you're working through EOY. Then (in 2025) you will be paid on the 2nd of January 2026 for 12/21-27, and on the 9th of January 2026 for 12/28-01/03. That's two pay periods that are in 2025 that will be paid for (and taxed in) 2026.",/daysInYear /pensions/endDate /pensions/endDate/day /pensions/endDate/month /pensions/endDate/ordinal /pensions/isInFuture /pensions/isPastJob /pensions/isPayFrequencyMonthly /pensions/isPayFrequencySemiMonthly /pensions/mostRecentPayDate /pensions/mostRecentPayDate/day /pensions/mostRecentPayDate/month /pensions/mostRecentPayDateIsOnLastDayOfMonth /pensions/payPeriodLength /pensions/payrollMonthsBetweenStartAndEndMinus1 /pensions/predictedOrdinalFinalPayDate /pensions/semimonthlyEarlierPeriodEnd /pensions/semimonthlyEarlierPeriodEnd/day /pensions/semimonthlyLaterPeriodEnd /pensions/semimonthlyLaterPeriodEnd/day /pensions/startDate /pensions/startDate/ordinal /pensions/tentativeRemainingPayPeriods
+/pensions/*/remainingPayPeriodsRational,pensionPayPeriodCalculations.xml,derived,,,,"# of full pay periods that are left to be paid this year, including as a decimal the last, partial pay period (if there is one). For instance, if the taxpayer has three weeks of work left, and they are paid biweekly: /pensions/*/fullPayPeriods = 1 /pensions/*/remainingPayPeriodsRational = 1.5 /pensions/*/remainingPayPeriodsInteger = 2",/pensions/fullPayPeriods /pensions/partialPayPeriods
+/pensions/*/restOfYearIncome,pensions.xml,derived,,,,,/pensions/averagePayPerPayPeriodForWithholding /pensions/isPastJob /pensions/remainingPayPeriodsRational
+/pensions/*/restOfYearWithholding,pensions.xml,derived,,,,,/pensions/averageWithholdingPerPayPeriod /pensions/isPastJob /pensions/remainingPayPeriodsRational
+/pensions/*/semimonthlyEarlierPayDate,pensions.xml,derived,,,,"For semimonthly pay periods, determines the earlier pay date, we assume pay dates of the 16 correspond to pay dates on the 1st",/pensions/mostRecentPayDate /pensions/mostRecentPayDate/day
+/pensions/*/semimonthlyEarlierPeriodEnd,pensionPayPeriodCalculations.xml,derived,,,,"For semimonthly pay periods, determines the earlier pay period ending date",/pensions/mostRecentPayDate /pensions/mostRecentPayDate/day
+/pensions/*/semimonthlyLaterPayDate,pensions.xml,derived,,,,"For semimonthly pay periods, determines the later pay date",/pensions/mostRecentPayDate /pensions/mostRecentPayDate/day /pensions/mostRecentPayDate/month
+/pensions/*/semimonthlyLaterPeriodEnd,pensionPayPeriodCalculations.xml,derived,,,,"For semimonthly pay periods, determines the later pay period ending date",/pensions/mostRecentPayDate /pensions/mostRecentPayDate/day /pensions/mostRecentPayDate/month
+/pensions/*/shouldLeaveW4pLine3Blank,pensionForms.xml,derived,,,,,/pensions/w4pLine3WithSplitWithholdingStrategy
+/pensions/*/shouldLeaveW4pLine4aBlank,pensionForms.xml,derived,,,,,/pensions/w4pLine4aWithSplitWithholdingStrategy
+/pensions/*/shouldLeaveW4pLine4bBlank,pensionForms.xml,derived,,,,,/pensions/w4pLine4bWithSplitWithholdingStrategy
+/pensions/*/shouldLeaveW4pLine4cBlank,pensionForms.xml,derived,,,,,/pensions/w4pLine4cWithSplitWithholdingStrategy
+/pensions/*/startDate,pensions.xml,writable,Day,,,The start date of the pension this year,/pensions/isAllYear /yearEndDate /yearStartDate
+/pensions/*/tentativeAnnualWithholdingAmount,pensionForms.xml,derived,,2026,,"Standard withholding rate schedules for the form W-4P. Line 2j of Pub. 15-T Worksheet 1B. These amounts are generally a base withholding amount plus a percentage of the excess of Annual Adjusted Wages Amount. The base withholding captures the total withholding for all the brackets below the one that the AAWA falls into. Since we don't enter Part II of Step 2, this is effectively also representing Line 2u of Pub. 15-T Worksheet 1B.",/isFilingStatusHOH /isFilingStatusMFJ /isFilingStatusMFS /isFilingStatusQSS /isFilingStatusSingle /pensions/pub15TWorksheet1bLine2d
+/pensions/*/tentativeRemainingPayPeriods,pensionPayPeriodCalculations.xml,derived,,,,"A preliminary calculation of remaining pay periods for weekly and biweekly frequencies, to be adjusted because it may extend past the end of the year.",/pensions/endDate/ordinal /pensions/isPayFrequencyBiWeekly /pensions/isPayFrequencyWeekly /pensions/mostRecentPayDate/ordinal /pensions/payPeriodLength
+/pensions/*/w4pLine3,pensionForms.xml,derived,,,,"Line 3 of the W-4P, also used on pub 15-T worksheet 1B, Line 3a",/pensionSelectedForExtraWithholding /pensions /pensions/creditsNeededToFullyBridgeTaxGap /pensions/tentativeAnnualWithholdingAmount /taxGap
+/pensions/*/w4pLine3WithSplitWithholdingStrategy,splitWithholdingCalculations.xml,derived,,,,W-4P Line 3 under split withholding strategy.,/pensions/creditsNeededToFullyBridgeTaxGap /pensions/futureTentativeIncome /pensions/tentativeAnnualWithholdingAmount /taxGap /totalFutureIncomeAllSourcesForSplitWithholding
+/pensions/*/w4pLine4a,pensionForms.xml,derived,,,,Total non-job or pension/annuity income. Also line 1d of Pub 15-T Worksheet 1B,/pensionSelectedForExtraWithholding /pensions /w4Line4NetChange
+/pensions/*/w4pLine4aWithSplitWithholdingStrategy,splitWithholdingCalculations.xml,derived,,,,"1. Consider jobs/pensions that go to December 31. If all jobs/pensions end before December 31, jump to step (2). 1. Add annualized income and calculate percentages for each continuing job. 2. Allocate 4a to the job/pension with the highest percentage. If all jobs/pensions are the same, apply to the first. 2. If all jobs/pensions end earlier, use different proportions based on income left in the year, similarly to 3/4c 1. Allocate 4a to the job/pension with highest percentage of income for the rest of the year End",/continuingSourcesExist /net4aOr4bIsIncomeIncrease /net4aOr4bNetAmount /pensionSelectedForExtraSplitWithholdingBasedOnAnnualizedIncomeShare /pensionSelectedForExtraSplitWithholdingBasedOnFutureIncomeShare /pensions
+/pensions/*/w4pLine4b,pensionForms.xml,derived,,,,Other deductions to income. Also line 1f of Pub 15-T Worksheet 1B,/pensionSelectedForExtraWithholding /pensions /w4Line4NetChange
+/pensions/*/w4pLine4bWithSplitWithholdingStrategy,splitWithholdingCalculations.xml,derived,,,,"1. Consider jobs/pensions that go to December 31. If all jobs/pensions end before December 31, jump to step (2). 1. Add annualized income and calculate percentages for each continuing job/pension 3. Allocate 4b proportionally to total annualized income. End 2. If all jobs/pensions end earlier – use different proportions based on income left in the year 1. Allocate 4b according to proportions for income for the rest of the year End",/continuingSourcesExist /net4aOr4bIsIncomeIncrease /pensions/continuingAnnualizedIncomeShare /pensions/futureIncomeShare /w4Line4NetChange
+/pensions/*/w4pLine4c,pensionForms.xml,derived,,,,,/pensionSelectedForExtraWithholding /pensions /pensions/fullPayPeriods /pensions/payPeriodsBeforeW4ChangesAppear /taxGap
+/pensions/*/w4pLine4cWithSplitWithholdingStrategy,splitWithholdingCalculations.xml,derived,,,,"W-4P Line 4(c) under split withholding strategy. Distributed proportionally across all eligible jobs and pensions by each pension's income share of the combined total, divided by each pension's own effective pay periods.",/pensions/futureTentativeIncome /pensions/payPeriodsWithW4pChanges /taxGap /totalFutureIncomeAllSourcesForSplitWithholding
+/pensions/*/withholdingAmountPerPayPeriod,pensionForms.xml,derived,,,,"""The amount to withhold from the payee's wages this pay period"", also Pub 15-T Worksheet 1B, Line 4c Payers will calculate this based off of the payee's W-4P. We also calculate it for its usefulness in determining whether the taxpayer may need to make estimated tax payments. Defined as the sum of Pub-15 Worksheet 1B, Lines 4a and 4b.",/pensions/pub15TWorksheet1bLine4a /pensions/w4pLine4cWithSplitWithholdingStrategy
+/pensions/*/yearToDateIncome,pensions.xml,writable,Dollar,,,,/pensions/isInFuture
+/pensions/*/yearToDateWithholding,pensions.xml,writable,Dollar,,,,/pensions/isInFuture
+/pensionsAssignedToSelf,pensions.xml,derived,,,,,/filerAssignment /filerAssignmentOption
+/pensionsAssignedToSpouse,pensions.xml,derived,,,,,/filerAssignment /filerAssignmentOption
+/pensionsAvailableForExtraWithholding,pensions.xml,derived,,,,Pensions that are ended or end too soon are not candidates for extra withholding on a new W4.,/isPastJob /payPeriodsBeforeW4ChangesAppear /remainingPayPeriodsInteger
+/pensionsAvailableForExtraWithholdingAssignedToSelf,pensions.xml,derived,,,,,/filerAssignment /filerAssignmentOption
+/pensionsAvailableForExtraWithholdingAssignedToSpouse,pensions.xml,derived,,,,,/filerAssignment /filerAssignmentOption
+/pensionsAvailableForExtraWithholdingContinuingToDecember31,splitWithholdingCalculations.xml,derived,,,,Eligible pensions that continue to December 31.,/pensionContinuesToDecember31
+/pensionsIncomeSelf,income.xml,derived,,,,Total income for all pensions,/pensionsAssignedToSelf/*/income
+/pensionsIncomeSpouse,income.xml,derived,,,,Total income for all pensions for spouse,/isFilingStatusMFJ /pensionsAssignedToSpouse/*/income
+/pensionsIncomeTotal,income.xml,derived,,,,Total income from all pensions for both self and spouse,/pensionsIncomeSelf /pensionsIncomeSpouse
+/pensionsTotalCommittedWithholding,pensions.xml,derived,,,,,/pensions/*/committedWithholding
+/pensionsTotalEndOfYearProjectedWithholding,pensions.xml,derived,,,,,/pensions/*/endOfYearProjectedWithholding
+/percentageOfSEIncomeSubjectToTax,selfEmployment.xml,derived,,2026,,,
+/personalVehicleLoanInterestAmount,qualifiedPersonalVehicleLoanInterestDeduction.xml,writable,Dollar,,Interest paid on passenger vehicle loan,,
+/phaseInEndsFor0QualifyingChildren,eitc.xml,derived,,2026,Maximum phase in amount with 0 children,The earned income amount which provides the max EITC with 0 qualifying children Rev Proc .06 Earned Income Credit §32(b),
+/phaseInEndsFor1QualifyingChild,eitc.xml,derived,,2026,Maximum phase in amount with 1 child,The earned income amount which provides the max EITC with 1 qualifying child Rev Proc .06 Earned Income Credit §32(b),
+/phaseInEndsFor2OrMoreQualifyingChildren,eitc.xml,derived,,2026,Maximum phase in amount with 2 or more children,The earned income amount which provides the max EITC with 2 or more qualifying children Rev Proc .06 Earned Income Credit §32(b),
+/phaseInRatesFor0Qc,eitc.xml,derived,,2026,Phase in rate for 0 qualifying children,,
+/phaseInRatesFor1Qc,eitc.xml,derived,,2026,Phase in rate for 1 qualifying child,,
+/phaseInRatesFor2Qc,eitc.xml,derived,,2026,Phase in rate for 2 qualifying children,,
+/phaseInRatesFor3OrMoreQc,eitc.xml,derived,,2026,Phase in rate for 3 or more qualifying children,,
+/phaseOutAmountQPVLID,qualifiedPersonalVehicleLoanInterestDeduction.xml,derived,,2026,Qualified Personal Vehicle Loan Amount Phase Out,Phaseout amount for the QPVLID,/excessOverThresholdQPVLID
+/phaseOutAmountSeniorDeduction,seniorDeduction.xml,derived,,,Senior Deduction Amount Phase Out,Phaseout amount for the senior deduction. phaseOutAmount = excess * 0.06.,/eligibleTaxpayersForSeniorDeduction /excessOverThresholdSeniorDeduction
+/preTaxDeductionsTotal,income.xml,derived,,,,"Pretax deductions, summed separately from the income. This is usually not the fact you want in tax calculations; it's used for displaying a taxpayer's deductions income in a way that matches their expectations.",/jobs/*/preTaxDeductions /pensions/*/preTaxDeductions
+/preTaxRetirementAccountIncome,income.xml,writable,Dollar,,,Form 1040 line 4b. Total taxable distributions from pre-tax retirement accounts.,
+/primaryAndSecondaryFilersAge65OrOlder,filers.xml,derived,,,,,/primaryFilerAge65OrOlder /secondaryFilerAge65OrOlder
+/primaryAndSecondaryFilersAreBlind,filers.xml,derived,,,,,/primaryFilerIsBlind /secondaryFilerIsBlind
+/primaryAndSecondaryFilersAreClaimedOnAnotherReturn,filers.xml,derived,,,,,/primaryFilerIsClaimedOnAnotherReturn /secondaryFilerIsClaimedOnAnotherReturn
+/primaryFilerAge25OrOlderForEitc,eitc.xml,writable,Boolean,,,Whether the primary filer will be greater than or equal to 25 at the end of the tax year.,
+/primaryFilerAge65OrOlder,filers.xml,writable,Boolean,,,Whether the filer is 65 or older at the end of the tax year.,
+/primaryFilerAndSpouseHaveJobsOrPensionsAvailableForExtraWithholding,income.xml,derived,,,,,/isFilingStatusMFJ /primaryFilerHasJobsOrPensionsAvailableForExtraWithholding /spouseHasJobsOrPensionsAvailableForExtraWithholding
+/primaryFilerHasJobsAvailableForExtraWithholding,jobs.xml,derived,,,,,/jobsAvailableForExtraWithholdingAssignedToSelf
+/primaryFilerHasJobsOrPensionsAvailableForExtraWithholding,income.xml,derived,,,,,/primaryFilerHasJobsAvailableForExtraWithholding /primaryFilerHasPensionsAvailableForExtraWithholding
+/primaryFilerHasPensionsAvailableForExtraWithholding,pensions.xml,derived,,,,,/pensionsAvailableForExtraWithholdingAssignedToSelf
+/primaryFilerIsBlind,filers.xml,writable,Boolean,,,,
+/primaryFilerIsClaimedOnAnotherReturn,filers.xml,writable,Boolean,,,,
+/primaryFilerIsClaimingDependents,filers.xml,writable,Boolean,,,,
+/primaryHasSelfEmploymentIncome,selfEmployment.xml,derived,,,,,/netSelfEmploymentIncomeSelf
+/primaryTaxpayerElectsForSeniorDeduction,seniorDeduction.xml,writable,Boolean,,,Primary taxpayer self-certifies their eligibility for the senior deduction,
+/projectedW4EffectDate,withholdingCalculations.xml,derived,,,,Date when we expect the W4 chagnes to take effect. 14 days after the current date,/today
+/pub915Bracket50Line11,socialSecurity.xml,derived,,,,"Income bracket where taxable portion is 50%. Pub 915 Worksheet 1, Line 11",/isFilingStatusMFJ /isFilingStatusMFS /isMFSLivedTogether
+/pub915BracketZeroLine9,socialSecurity.xml,derived,,,,"Threshold when taxable portion of SSA Benefits changes from 0% to 50%. Pub 915 Worksheet 1, Line 9. If SSA MAGI (Line 8) is less than $32K for MFJ and $25K for anybody else, 0% of SSA benefits are taxed. This is our bracket zero. Taxable portion of SSA MAGI which is more than bracket zero but less than $32K + $12K for MFJ and $25K + $9K for everyone else, is 50%, not to exceed 50% of SSA Benefits total. Taxable portion of SSA MAGI which is more than $32K + $12K for MFJ and $25K + $9K for everyone else, is 85%, not to exceed 85% of SSA Benefits total. If TP is MFS which lived together for any part of the year, all SSA Benefits are taxed at 85%.",/isFilingStatusMFJ /isFilingStatusMFS /isMFSLivedTogether
+/pub915IncomeExceedingBracketZeroLine10,socialSecurity.xml,derived,,,,"MAGI which exceeds zero threshold. Pub 915 Worksheet 1, Line 10",/pub915BracketZeroLine9 /pub915MAGIForBenefitsTaxableAmountLine8
+/pub915IncomeTaxableAt50Line13,socialSecurity.xml,derived,,,,"Amount of MAGI with taxable portion 50%. Pub 915 Worksheet 1, Line 13",/pub915Bracket50Line11 /pub915IncomeExceedingBracketZeroLine10
+/pub915MAGIForBenefitsTaxableAmountLine8,socialSecurity.xml,derived,,,,"Modifed AGI used to determine taxable amount of SSA benefits. IRS Pub 915 Worksheet 1, Line 8.",/pub915Worksheet1Line6 /pub915Worksheet1Line7
+/pub915TaxablePortionFor50Line15,socialSecurity.xml,derived,,,,"Taxable amount for 50% bracket. Should not exceed 50% of total SSA Benefits. Pub 915 Worksheet 1, Line 15",/pub915IncomeTaxableAt50Line13 /socialSecurityBenefitsIncome
+/pub915Worksheet1Line1,socialSecurity.xml,derived,,,,"Total amount from box 5 of ALL your Forms SSA-1099 and RRB-1099. Form 1040 line 6a. Pub 915 Worksheet 1, Line 1.",/netSocialSecurityBenefitsIncome
+/pub915Worksheet1Line2,socialSecurity.xml,derived,,,,"Pub 915 Worksheet 1, Line 2.",/pub915Worksheet1Line1
+/pub915Worksheet1Line3,socialSecurity.xml,derived,,,,"Pub 915 Worksheet 1, Line 3. Combine the amounts from Form 1040 or 1040 SR lines 1z, 2b, 3b, 4b, 5b, 7, and 8'. This includes job wages, tips, Medicaid waiver payments, taxable dependent care benefits, employer-provided adoption benefits, taxable interest (2b), ordinary dividends (3b), IRA distributions taxable amounts (4b), pensions and annuities taxable amount (5b), capital gain or loss (7), additional income from Schedule 1 line 10 (8)",/incomeTotalMinusTaxableSSABenefits
+/pub915Worksheet1Line4,socialSecurity.xml,derived,,,,"Pub 915 Worksheet 1, Line 4. Enter the amount from Form 1040 or Form 1040-SR 2a. Non-taxable interest income, such as interest on municipal bonds",/taxExemptInterestIncome
+/pub915Worksheet1Line5,socialSecurity.xml,derived,,,,"Pub 915 Worksheet 1, Line 5. Enter the total of any exclusions/adjustments for: • Adoption benefits (Form 8839, line 30), • Foreign earned income or housing (Form 2555, lines 45 and 50), and • Certain income of bona fide residents of American Samoa (Form 4563, line 15) or Puerto Rico",
+/pub915Worksheet1Line6,socialSecurity.xml,derived,,,,"Pub 915 Worksheet 1, Line 6.",/pub915Worksheet1Line2 /pub915Worksheet1Line3 /pub915Worksheet1Line4 /pub915Worksheet1Line5
+/pub915Worksheet1Line7,socialSecurity.xml,derived,,,,"Sum of adjustments from Form 1044 Schedule 1. Student loan interest deduction should not be included. IRS Pub 915 Worksheet 1, Line 7.",/adjustmentsToIncomeExcludingStudentLoanInterest
+/puertoRicoEarnedIncome,income.xml,derived,,,§ 933. Income from sources within Puerto Rico,,
+/qBIDeductionOverrideAmount,qualifiedBusinessIncomeDeduction.xml,writable,Dollar,,,,
+/qbiComponentMultiplier,qualifiedBusinessIncomeDeduction.xml,derived,,2026,,,
+/qbiPhaseInRange,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/qbiPhaseInThreshold /qbiPhaseOutThreshold
+/qbiPhaseInThreshold,qualifiedBusinessIncomeDeduction.xml,derived,,2026,,,/isFilingStatusMFJ /isFilingStatusMFS
+/qbiPhaseOutThreshold,qualifiedBusinessIncomeDeduction.xml,derived,,2026,,,/isFilingStatusMFJ /isFilingStatusMFS
+/qdcgTier1UpperLimit,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,2026,,Choose correct upper income limit for 0% calculations based on filing status. Line 6 - Qualified Dividends and Capital Gain Worksheet,/isFilingStatusHOH /isFilingStatusMFJ /isFilingStatusMFS /isFilingStatusQSS /isFilingStatusSingle
+/qdcgTier2UpperLimit,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,2026,,Choose correct upper income limit for 15% calculations based on filing status. Line 13 - Qualified Dividends and Capital Gain Worksheet,/isFilingStatusHOH /isFilingStatusMFJ /isFilingStatusMFS /isFilingStatusQSS /isFilingStatusSingle
+/qdcgWorksheetLine10,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,The lesser of either /taxableIncome or /qualifiedDividendsAndLongTermCapitalGain. Line 10 - Qualified Dividends and Capital Gain Worksheet,/qdcgWorksheetLine4 /taxableIncome
+/qdcgWorksheetLine12,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,Subtract /amountOfNetGainsTaxedAt0 from /qdcgWorksheetLine10. Line 12 - Qualified Dividends and Capital Gain Worksheet,/amountOfNetGainsTaxedAt0 /qdcgWorksheetLine10
+/qdcgWorksheetLine14,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,Lesser of Lines 1 and 13 Line 14 - Qualified Dividends and Capital Gain Worksheet,/qdcgTier2UpperLimit /taxableIncome
+/qdcgWorksheetLine15,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,,/amountOfNetGainsTaxedAt0 /taxableIncomeMinusQDAndNetGainsQDCGWorkSheetLine5
+/qdcgWorksheetLine17,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,"Lesser amount when comparing /qdcgWorksheetLine12 and /remainingTaxableFor15, Line 12 vs Line 16 Line 17 - Qualified Dividends and Capital Gain Worksheet",/qdcgWorksheetLine12 /remainingTaxableFor15
+/qdcgWorksheetLine19,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,,/amountOfNetGainsTaxedAt0 /qdcgWorksheetLine17
+/qdcgWorksheetLine2,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,,/qualifiedDividendsIncome
+/qdcgWorksheetLine3,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,,/netLongTermGainOrLoss /scheduleDLine16
+/qdcgWorksheetLine4,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,The sum of Qualified Dividends and Long-Term Capital Gains. Line 4 - Qualified Dividends and Capital Gain Worksheet,/qdcgWorksheetLine2 /qdcgWorksheetLine3
+/qdcgWorksheetLine7,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,The smaller value of taxable income vs tier 1 upper limit. Line 7 - Qualified Dividends and Capital Gain Worksheet,/qdcgTier1UpperLimit /taxableIncome
+/qdcgWorksheetLine8,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,The smaller value of taxable income vs [taxable income minus qualified dividends]. Line 8 - Qualified Dividends and Capital Gain Worksheet,/qdcgWorksheetLine7 /taxableIncomeMinusQDAndNetGainsQDCGWorkSheetLine5
+/qualifiedBusinessIncome,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/eligibleIncomeForQualifiedBusinessIncomeDeduction /selfEmploymentHealthInsuranceDeduction
+/qualifiedBusinessIncomeComponent,qualifiedBusinessIncomeDeduction.xml,derived,,,,Form 8995-A Line 15 (aggregated) and Line 16,/form8995aLine13 /form8995aLine14
+/qualifiedBusinessIncomeDeduction,qualifiedBusinessIncomeDeduction.xml,derived,,,Qualified Business Income Deduction,"Taxpayer provided QBID if they want to override the derived amount, else the derived amount",/derivedQualifiedBusinessIncomeDeduction /qBIDeductionOverrideAmount /wantsQBIDeductionOverride
+/qualifiedDividendsIncome,income.xml,writable,Dollar,,,Form 1040 Line 3a. Amount of qualified dividends estimated by tax payer.,
+/qualifiedMortgageInsurancePremiumDeductionTotal,mortgageInsurancePremiumDeduction.xml,derived,,,,Calculates the final deductible PMI after applying the phaseout percentage to the total premiums paid.,/qualifiedMortgageInsurancePremiumPhaseOut /qualifiedMortgageInsurancePremiums
+/qualifiedMortgageInsurancePremiumExcessOverThreshold,mortgageInsurancePremiumDeduction.xml,derived,,,,,/agi /qualifiedMortgageInsurancePremiumPhaseInThreshold
+/qualifiedMortgageInsurancePremiumPhaseInLimit,mortgageInsurancePremiumDeduction.xml,derived,,2026,,,
+/qualifiedMortgageInsurancePremiumPhaseInThreshold,mortgageInsurancePremiumDeduction.xml,derived,,,,,/isFilingStatusMFS /qualifiedMortgageInsurancePremiumPhaseInLimit
+/qualifiedMortgageInsurancePremiumPhaseOut,mortgageInsurancePremiumDeduction.xml,derived,,,,,/qualifiedMortgageInsurancePremiumReductionRate
+/qualifiedMortgageInsurancePremiumPhaseOutMultiplier,mortgageInsurancePremiumDeduction.xml,derived,,,,,/qualifiedMortgageInsurancePremiumExcessOverThreshold /qualifiedMortgageInsurancePremiumPhaseOutRate
+/qualifiedMortgageInsurancePremiumPhaseOutRate,mortgageInsurancePremiumDeduction.xml,derived,,2026,,,/isFilingStatusMFS
+/qualifiedMortgageInsurancePremiumReductionRate,mortgageInsurancePremiumDeduction.xml,derived,,,,,/qualifiedMortgageInsurancePremiumPhaseOutMultiplier
+/qualifiedMortgageInsurancePremiums,itemizedDeduction.xml,writable,Dollar,,Qualified mortgage insurance premiums,,
+/qualifiedMortgageInterestAndInvestmentInterestExpenses,itemizedDeduction.xml,writable,Dollar,,Qualified mortgage interest and investment interest expenses,Qualified mortgage interest including points (if you're the buyer) and Investment interest (limited to your net investment income),
+/qualifiedMortgageInterestAndInvestmentInterestExpensesTotal,itemizedDeduction.xml,derived,,,,,/qualifiedMortgageInterestAndInvestmentInterestExpenses
+/qualifiedPersonalVehicleLoanInterestDeduction,qualifiedPersonalVehicleLoanInterestDeduction.xml,derived,,,Actual amount of the personal vehicle loan interest deduction,Defaults to 0 if QPVLID section is not complete,/isEligibleForQualifiedPassengerVehicleLoanInterestDeduction /tentativeQualifiedPersonalVehicleLoanInterestDeduction
+/qualifiedTipDeduction,qualifiedTipDeduction.xml,derived,,,Qualified tip deduction,"Qualified tip deductions Example: Single filer with 160k MAGI and 20k qualified tips. 150k applicable tip deduction threshold (20,000 excess/1000)*100 = 2,000 phase out 20,000 tip - 2,000 phase out = 18,000 applicable deduction",/isEligibleForQualifiedTipDeduction /maxQualifiedTipDeductionAmount /qualifiedTipDeductionPhaseOut /qualifiedTipIncome
+/qualifiedTipDeductionExcessOverThreshold,qualifiedTipDeduction.xml,derived,,,,,/magiForOB3BelowLineDeductions /qualifiedTipDeductionPhaseOutThreshold
+/qualifiedTipDeductionPhaseOut,qualifiedTipDeduction.xml,derived,,2026,Qualified Tip Deduction Phase Out,"The amount allowable as a deduction under shall be reduced (but not below zero) by $100 for each $1,000 by which the taxpayer’s MAGI exceeds $150,000 ($300,000 in the case of a joint return).",/qualifiedTipDeductionExcessOverThreshold
+/qualifiedTipDeductionPhaseOutThreshold,qualifiedTipDeduction.xml,derived,,2026,,,/isFilingStatusMFJ
+/qualifiedTipIncome,qualifiedTipDeduction.xml,derived,,,Qualified Tip Income,,/jobs/*/qualifiedTipIncome
+/qualifyingStudents,educationCredits.xml,writable,Int,,Number of qualifying students,,
+/reducedAotcAfterPhaseout,educationCredits.xml,derived,,,,Form 8863 Line 7,/educationCreditApplicableRatiox10 /tentativeMaximumAotcAmount
+/reducedLlcAfterPhaseout,educationCredits.xml,derived,,,,Form 8863 Line 18,/educationCreditApplicableRatiox10 /llcTentativeMaxCredit
+/regularMaximumActc,ctcOdc.xml,derived,,,Regular maximum additional child tax credit,"The maximum amount of the additional child tax credit that could be refunded to you, absent provisions for taxpayers with three or more children. Schedule 8812 Line 20",/actcLine20Multiplier /earnedIncomeAboveActcRefundabilityThreshold
+/remainingCtcAndOdc,ctcOdc.xml,derived,,,Remaining CTC and ODC,The amount of dependent credits left to claim after crediting the total tentative tax. Reported on line 16a of Form 8812.,/dependentCreditLessPhaseout /totalCtcAndOdc
+/remainingPotentialActc,ctcOdc.xml,derived,,,Remaining potential additional CTC,The remaining amount of the Additional Child Tax Credit that could be claimed after crediting the total tentative tax. Schedule 8812 Line 17,/remainingCtcAndOdc /totalPotentialActc
+/remainingTaxableFor15,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,Subtract Line 15 from Line 14 to calculate remaining amount eligible to be taxed at 15%. Line 16 - Qualified Dividends and Capital Gain Worksheet,/qdcgWorksheetLine14 /qdcgWorksheetLine15
+/remainingTaxableFor20,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,Subtract Line 19 from Line 10 to calculate remaining amount eligible to be taxed at 20%. Line 20 - Qualified Dividends and Capital Gain Worksheet,/qdcgWorksheetLine10 /qdcgWorksheetLine19
+/rentalIncome,income.xml,writable,Dollar,,,Schedule E Line 21,
+/retirementSavingsAgiLimitForFiftyPercent,retirementSavingsContributionsTaxCredit.xml,derived,,2026,,Maximum income at which the applicable percentage is 50%,/isFilingStatusHOH /isFilingStatusMFJ
+/retirementSavingsAgiLimitForTwentyPercent,retirementSavingsContributionsTaxCredit.xml,derived,,2026,,Maximum income at which the applicable percentage is 20%,/isFilingStatusHOH /isFilingStatusMFJ
+/retirementSavingsContributionsCredit,retirementSavingsContributionsTaxCredit.xml,derived,,,,The following simplifying assumption was made for user convenience: do not apply AGI phaseout,/retirementSavingsContributionsMaximumAmount /retirementSavingsContributionsTaxCreditAmount
+/retirementSavingsContributionsMaximumAmount,retirementSavingsContributionsTaxCredit.xml,derived,,,,,/isFilingStatusMFJ /retirementSavingsMaximumAmountMFJ /retirementSavingsMaximumAmountNonMFJ
+/retirementSavingsContributionsTaxCreditAmount,retirementSavingsContributionsTaxCredit.xml,writable,Dollar,,,,
+/retirementSavingsContributionsTaxCreditIncomeThreshold,retirementSavingsContributionsTaxCredit.xml,derived,,2026,,The maximum income limit to be eligible for the savers credit,/isFilingStatusHOH /isFilingStatusMFJ /retirementSavingsContributionsTaxCreditIncomeThresholdHOH /retirementSavingsContributionsTaxCreditIncomeThresholdMFJ /retirementSavingsContributionsTaxCreditIncomeThresholdSingle
+/retirementSavingsContributionsTaxCreditIncomeThresholdHOH,retirementSavingsContributionsTaxCredit.xml,derived,,2026,,,
+/retirementSavingsContributionsTaxCreditIncomeThresholdMFJ,retirementSavingsContributionsTaxCredit.xml,derived,,2026,,,
+/retirementSavingsContributionsTaxCreditIncomeThresholdSingle,retirementSavingsContributionsTaxCredit.xml,derived,,2026,,,
+/retirementSavingsMaximumAmountMFJ,retirementSavingsContributionsTaxCredit.xml,derived,,2026,,,
+/retirementSavingsMaximumAmountNonMFJ,retirementSavingsContributionsTaxCredit.xml,derived,,2026,,,
+/retirementSavingsMultiplier,retirementSavingsContributionsTaxCredit.xml,derived,,,,"Content representation of the mulitiplier used on Form 8880, line 9",/agi /retirementSavingsAgiLimitForFiftyPercent /retirementSavingsAgiLimitForTwentyPercent /retirementSavingsContributionsTaxCreditIncomeThreshold
+/roundedDependentCreditMagiAboveThreshold,ctcOdc.xml,derived,,,Rounded dependent credit MAGI above threshold,"In whole $1,000s, the amount of excess income above the threshold. Per §24(b)(2), any fraction of $1,000 is rounded to $1,000. Reported on line 10 of Form 8812.",/dependentCreditMagiAboveThreshold
+/roundedEarnedIncome,eitc.xml,derived,,,Rounded earned income for EITC without combat pay,"In order to match the EITC table from Publication 596, we must round the income to match the rows, which use increments of $50, calculating the amount of the credit for the midpoint of row (i.e. $25, $75, $125, etc.).",/earnedIncomeTotal
+/roundedTaxableIncome,taxCalculations.xml,derived,,,Rounded taxable income,"Income less than $100,000 uses the tax tables from the Instructions for Form 1040. This fact selects the ""midpoint"" that corresponds to each entry in the tax tables, for use in calculating tentative tax.",/taxableIncome
+/roundedTaxableIncomeMinusQDAndNetGains,taxCalculations.xml,derived,,,Rounded taxable income minus net gains,,/taxableIncomeMinusQDAndNetGainsQDCGWorkSheetLine5
+/royaltyIncome,income.xml,writable,Dollar,,,Schedule E Line 23b,
+/sCorpNonPassiveIncome,income.xml,writable,Dollar,,,Non-passive income from S-corporations or partnerships,
+/sCorpPassiveIncome,income.xml,writable,Dollar,,,Passive income from S-corporations or partnerships,
+/saltWorksheetLine1,stateAndLocalTaxDeduction.xml,derived,,2026,,Instructions for Schedule A (Form 1040) SALT Worksheet Line 1.,
+/saltWorksheetLine2,stateAndLocalTaxDeduction.xml,derived,,,,"SALT Worksheet Line 2. Enter the amount from Form 1040 or 1040-SR, line 11b",/agi
+/saltWorksheetLine3e,stateAndLocalTaxDeduction.xml,derived,,,,SALT Worksheet Line 3e. Add lines 3a through 3d (Excluded Income),
+/saltWorksheetLine4,stateAndLocalTaxDeduction.xml,derived,,,,SALT Worksheet Line 4. Add lines 2 and 3e,/saltWorksheetLine2 /saltWorksheetLine3e
+/saltWorksheetLine5,stateAndLocalTaxDeduction.xml,derived,,,,SALT Worksheet Line 5.,/isFilingStatusMFS
+/saltWorksheetLine6,stateAndLocalTaxDeduction.xml,derived,,,,"SALT Worksheet Line 6. Subtract line 5 from line 4. If zero or less, enter 0.",/saltWorksheetLine4 /saltWorksheetLine5
+/saltWorksheetLine7,stateAndLocalTaxDeduction.xml,derived,,,,SALT Worksheet Line 7. Multiply line 6 by 30% (0.30),/saltWorksheetLine6
+/saltWorksheetLine8,stateAndLocalTaxDeduction.xml,derived,,,,SALT Worksheet Line 8. Subtract line 7 from line 1,/saltWorksheetLine1 /saltWorksheetLine7
+/saltWorksheetLine9,stateAndLocalTaxDeduction.xml,derived,,,,"SALT Worksheet Line 9. Enter the larger of the amount on line 8 or $10,000 if non MFS and $5,000 if MFS",/saltWorksheetLine8 /stateAndLocalTaxPaymentsDeductionLowerThreshold
+/schedule3Line1,schedule3.xml,writable,Dollar,,,Foreign tax credit. Form 1116,
+/schedule3Line10,schedule3.xml,derived,,,,Amount paid with request for extension to file,
+/schedule3Line11,schedule3.xml,derived,,,,Excess social security and tier 1 RRTA tax withheld,
+/schedule3Line12,schedule3.xml,derived,,,,Credit for federal tax on fuels. Form 4136,
+/schedule3Line13,schedule3.xml,derived,,,,Other payments or refundable credits,
+/schedule3Line2,schedule3.xml,derived,,,,"Credit for child and dependent care expenses from Form 2441, line 11.",/creditForChildAndDependentCareExpenses
+/schedule3Line3,schedule3.xml,derived,,,,"Education credits from Form 8863, line 19",/lifetimeLearningCredit
+/schedule3Line4,schedule3.xml,derived,,,,Retirement savings contributions credit. Form 8880,/retirementSavingsContributionsCredit
+/schedule3Line5a,schedule3.xml,derived,,,,"Residential clean energy credit from Form 5695, line 15",
+/schedule3Line5b,schedule3.xml,derived,,,,"Energy efficient home improvement credit from Form 5695, line 32",
+/schedule3Line6a,schedule3.xml,writable,Dollar,,,General business credit. Form 3800,
+/schedule3Line6b,schedule3.xml,derived,,,,Credit for prior year minimum tax. Form 8801,
+/schedule3Line6c,schedule3.xml,derived,,,,Non-refundable portion of Adoption credit. Form 8839,/adoptionCreditNonRefundable
+/schedule3Line6d,schedule3.xml,derived,,,,Credit for the elderly or disabled. Schedule R,/totalEdc
+/schedule3Line6e,schedule3.xml,derived,,,,Reserved for future use,
+/schedule3Line6f,schedule3.xml,derived,,,,Clean vehicle credit. Form 8936,
+/schedule3Line6g,schedule3.xml,derived,,,,Mortgage interest credit. Form 8396,/maxSchedule3Line6g /tentativeSchedule3Line6g
+/schedule3Line6h,schedule3.xml,derived,,,,District of Columbia first-time homebuyer credit. Form 8859,
+/schedule3Line6i,schedule3.xml,derived,,,,Qualified electric vehicle credit. Form 8834,
+/schedule3Line6j,schedule3.xml,derived,,,,Alternative fuel vehicle refueling property credit. Form 8911,
+/schedule3Line6k,schedule3.xml,derived,,,,Credit to holders of tax credit bonds. Form 8912,
+/schedule3Line6l,schedule3.xml,derived,,,,"Form 8978, line 14.",
+/schedule3Line6m,schedule3.xml,derived,,,,Credit for previously owned clean vehicles. Form 8936,
+/schedule3Line6z,schedule3.xml,derived,,,,Other nonrefundable credits.,/alternativeMinimumTaxCreditAmount
+/schedule3Line7,schedule3.xml,derived,,,,Total other nonrefundable credits.,/schedule3Line6a /schedule3Line6b /schedule3Line6c /schedule3Line6d /schedule3Line6e /schedule3Line6f /schedule3Line6g /schedule3Line6h /schedule3Line6i /schedule3Line6j /schedule3Line6k /schedule3Line6l /schedule3Line6m /schedule3Line6z
+/schedule3Line9,schedule3.xml,derived,,,,Net premium tax credit. Form 8962,
+/schedule3NonRefundableCreditsTotal,schedule3.xml,derived,,,,Schedule 3 Line 8. Total of all non-refundable credits,/schedule3Line1 /schedule3Line2 /schedule3Line3 /schedule3Line4 /schedule3Line5a /schedule3Line5b /schedule3Line7
+/schedule3OtherPaymentsAndRefundableCreditsTotal,schedule3.xml,derived,,,,Schedule 3 Line 5. Total of all other payments and refundable credits,/schedule3Line10 /schedule3Line11 /schedule3Line12 /schedule3Line13 /schedule3Line9
+/schedule8812CreditLimit,ctcOdc.xml,derived,,,Credit Limit for Credits for Qualifying Children and Other Dependents,The credit limit per Credit Limit Worksheet A Line 5 from Schedule 8812. Reported on line 13.,/creditLimitWorksheetALine3 /creditLimitWorksheetALine4
+/scheduleDLine16,income.xml,derived,,,,,/netLongTermGainOrLoss /netShortTermGainOrLoss
+/scheduleSELine10Self,selfEmployment.xml,derived,,,,"Self-employment tax multiplied by the Social Security tax rate from line 10 on Schedule SE (Form 1040). 12.4 * MIN(line6,line9)",/scheduleSELine6Self /scheduleSELine9Self /socialSecuritySelfEmploymentTaxPortion
+/scheduleSELine10Spouse,selfEmployment.xml,derived,,,,"Self-employment tax multiplied by the Social Security tax rate from line 10 on Schedule SE (Form 1040). 12.4 * MIN(line6,line9)",/scheduleSELine6Spouse /scheduleSELine9Spouse /socialSecuritySelfEmploymentTaxPortion
+/scheduleSELine11Self,selfEmployment.xml,derived,,,,Line 10 * 2.9% (medicare self employment tax portion),/medicareSelfEmploymentTaxPortion /scheduleSELine6Self
+/scheduleSELine11Spouse,selfEmployment.xml,derived,,,,Line 10 *2.9% (medicare self employment tax portion),/medicareSelfEmploymentTaxPortion /scheduleSELine6Spouse
+/scheduleSELine12Self,selfEmployment.xml,derived,,,,"Self employment tax (line 10 + line 11) Enter here and on Schedule 2 (Form 1040), line 4, or Form 1040-SS, Part I, line 3",/scheduleSELine10Self /scheduleSELine11Self
+/scheduleSELine12Spouse,selfEmployment.xml,derived,,,,"Self employment tax (line 10 + line 11) Enter here and on Schedule 2 (Form 1040), line 4, or Form 1040-SS, Part I, line 3",/scheduleSELine10Spouse /scheduleSELine11Spouse
+/scheduleSELine13Self,selfEmployment.xml,derived,,,,"Self Employment Tax Deduction. Multiply line 12 by 50% (0.50). Schedule SE line 13, Schedule 1 (Form 1040), line 15",/scheduleSELine12Self /selfEmploymentTaxDeductionMultiplier
+/scheduleSELine13Spouse,selfEmployment.xml,derived,,,,"Self Employment Tax Deduction. Multiply line 12 by 50% (0.50). Schedule SE line 13, Schedule 1 (Form 1040), line 15",/scheduleSELine12Spouse /selfEmploymentTaxDeductionMultiplier
+/scheduleSELine2Self,selfEmployment.xml,derived,,,,,/netSelfEmploymentIncomeSelf
+/scheduleSELine2Spouse,selfEmployment.xml,derived,,,,,/netSelfEmploymentIncomeSpouse
+/scheduleSELine4aSelf,selfEmployment.xml,derived,,,,Specific calculation on line 4a of Schedule SE (Form 1040) to multiply net self employment income by 92.35%.,/netSelfEmploymentIncomeSelf /percentageOfSEIncomeSubjectToTax /scheduleSELine2Self
+/scheduleSELine4aSpouse,selfEmployment.xml,derived,,,,Specific calculation on line 4a of Schedule SE (Form 1040) to multiply net self employment income by 92.35%.,/netSelfEmploymentIncomeSpouse /percentageOfSEIncomeSubjectToTax
+/scheduleSELine4bSelf,selfEmployment.xml,derived,,,,,
+/scheduleSELine4bSpouse,selfEmployment.xml,derived,,,,,
+/scheduleSELine4cSelf,selfEmployment.xml,derived,,,,"Combine lines 4a and 4b. If less than $400, 0 and no self-employment tax.",/scheduleSELine4aSelf /scheduleSELine4bSelf /seIncomeThreshold
+/scheduleSELine4cSpouse,selfEmployment.xml,derived,,,,"Combine lines 4a and 4b. If less than $400, 0 and no self-employment tax.",/scheduleSELine4aSpouse /scheduleSELine4bSpouse /seIncomeThreshold
+/scheduleSELine5aSelf,selfEmployment.xml,derived,,,,5a) Enter your church employee income from Form W-2. See instructions for definition of church employee income.,
+/scheduleSELine5aSpouse,selfEmployment.xml,derived,,,,5a) Enter your church employee income from Form W-2. See instructions for definition of church employee income.,
+/scheduleSELine5bSelf,selfEmployment.xml,derived,,,,"5b) Multiply line 5a by 92.35% (0.9235). If less than $100, enter -0-",/percentageOfSEIncomeSubjectToTax /scheduleSELine5aSelf
+/scheduleSELine5bSpouse,selfEmployment.xml,derived,,,,"5b) Multiply line 5a by 92.35% (0.9235). If less than $100, enter -0-",/percentageOfSEIncomeSubjectToTax /scheduleSELine5aSpouse
+/scheduleSELine6Self,selfEmployment.xml,derived,,,,Line 4c + Line 5b,/scheduleSELine4cSelf /scheduleSELine5bSelf
+/scheduleSELine6Spouse,selfEmployment.xml,derived,,,,Add line 4c and 5b for spouse,/scheduleSELine4cSpouse /scheduleSELine5bSpouse
+/scheduleSELine8dSelf,selfEmployment.xml,derived,,,,"Sum of 8a + 8b + 8c 8a) Total social security wages and tips (total of boxes 3 and 7 on Form(s) W-2) and railroad retirement (tier 1) compensation. 8b) Unreported tips subject to social security tax from Form 4137, line 10 8c) Wages subject to social security tax from Form 8919, line 10",/jobsIncomeSelf
+/scheduleSELine8dSpouse,selfEmployment.xml,derived,,,,"Sum of 8a + 8b + 8c 8a) Total social security wages and tips (total of boxes 3 and 7 on Form(s) W-2) and railroad retirement (tier 1) compensation. 8b) Unreported tips subject to social security tax from Form 4137, line 10 8c) Wages subject to social security tax from Form 8919, line 10",/jobsIncomeSpouse
+/scheduleSELine9Self,selfEmployment.xml,derived,,,,Greater of zero or Line 7 - Line 8d,/maxIncomeSubjectToSocialSecurityTax /scheduleSELine8dSelf
+/scheduleSELine9Spouse,selfEmployment.xml,derived,,,,Greater of zero or Line 7 - Line 8d,/maxIncomeSubjectToSocialSecurityTax /scheduleSELine8dSpouse
+/seIncomeThreshold,selfEmployment.xml,derived,,2026,,,
+/secondaryFilerAdditionalStandardDeductionItems,standardDeduction.xml,derived,,,Secondary Filer Additional Standard Deduction Items,Additional Standard Deduction Items from the secondary filer,/isFilingStatusMFJ /secondaryFilerAge65OrOlder /secondaryFilerIsBlind
+/secondaryFilerAge25OrOlderForEitc,eitc.xml,writable,Boolean,,,Whether the secondary filer will be greater than or equal to 25 at the end of the tax year.,
+/secondaryFilerAge65OrOlder,filers.xml,writable,Boolean,,,Whether the filer is 65 or older at the end of the tax year.,
+/secondaryFilerIsBlind,filers.xml,writable,Boolean,,,,
+/secondaryFilerIsClaimedOnAnotherReturn,filers.xml,writable,Boolean,,,,
+/secondaryTaxpayerElectsForSeniorDeduction,seniorDeduction.xml,writable,Boolean,,,Secondary taxpayer self-certifies their eligibility for the senior deduction,
+/selfEmploymentHealthInsuranceContributions,adjustments.xml,writable,Dollar,,,Self-employed health insurance contributions for both self and spouse. Implements Form 7206,/eitherTPHasSelfEmploymentIncome
+/selfEmploymentHealthInsuranceDeduction,selfEmployment.xml,derived,,,,Form 7206 line 14. Self-employed health insurance deduction.,/eitherTPHasSelfEmploymentIncome /selfEmploymentHealthInsuranceDeductionForm7206Line14
+/selfEmploymentHealthInsuranceDeductionForm7206Line1,selfEmployment.xml,derived,,,,"Total amount paid for health insurance coverage established under your business(or the S corporation in which you were a more-than-2% shareholder) for you, your spouse,and your dependents. Excludes: 1) Amounts for any month you were eligible to participate in a health plan subsidized by your employer or your spouse’s employer or the employer of either your dependent or your child who was under the age of 27 at the end of 2024. 2) Any amounts paid, not to exceed $3,000, from retirement plan distributions that were non taxable because you are a retired public safety officer. 3) Any payments for qualified long-term care insurance (see line 2)",/selfEmploymentHealthInsuranceContributions
+/selfEmploymentHealthInsuranceDeductionForm7206Line10,selfEmployment.xml,derived,,,,,/selfEmploymentHealthInsuranceDeductionForm7206Line8 /selfEmploymentHealthInsuranceDeductionForm7206Line9
+/selfEmploymentHealthInsuranceDeductionForm7206Line11,selfEmployment.xml,derived,,,,Medicare wages from an S corp in which you are >2% shareholder in which the insurance plan is established,
+/selfEmploymentHealthInsuranceDeductionForm7206Line12,selfEmployment.xml,derived,,,,"Form 2555, line 45",
+/selfEmploymentHealthInsuranceDeductionForm7206Line13,selfEmployment.xml,derived,,,,Medicare wages from an S corp in which you are >2% shareholder in which the insurance plan is established,/selfEmploymentHealthInsuranceDeductionForm7206Line10 /selfEmploymentHealthInsuranceDeductionForm7206Line12
+/selfEmploymentHealthInsuranceDeductionForm7206Line14,selfEmployment.xml,derived,,,,Final self employment health insurance deduction amount,/selfEmploymentHealthInsuranceDeductionForm7206Line13 /selfEmploymentHealthInsuranceDeductionForm7206Line3
+/selfEmploymentHealthInsuranceDeductionForm7206Line2,selfEmployment.xml,derived,,,,Qualified long-term care insurance contract payments or premiums. Included in Line 1 per content,
+/selfEmploymentHealthInsuranceDeductionForm7206Line3,selfEmployment.xml,derived,,,,Total SE health insurance and long term care premiums,/selfEmploymentHealthInsuranceDeductionForm7206Line1 /selfEmploymentHealthInsuranceDeductionForm7206Line2
+/selfEmploymentHealthInsuranceDeductionForm7206Line4,selfEmployment.xml,derived,,,,Net profit and any other earned income from the trade or business under which the insurance plan is established. Don’t include Conservation Reserve Program payments exempt from self-employment tax.,/scheduleSELine2Self /scheduleSELine2Spouse
+/selfEmploymentHealthInsuranceDeductionForm7206Line5,selfEmployment.xml,derived,,,,"Schedule C line 31, Schedule SE line 2. Total net profit of self-employment income combined for both self and spouse",/scheduleSELine2Self /scheduleSELine2Spouse
+/selfEmploymentHealthInsuranceDeductionForm7206Line6,selfEmployment.xml,derived,,,,Percentage of profit allocated to the business under which the insurance plan is established,/selfEmploymentHealthInsuranceDeductionForm7206Line4 /selfEmploymentHealthInsuranceDeductionForm7206Line5
+/selfEmploymentHealthInsuranceDeductionForm7206Line7,selfEmployment.xml,derived,,,,Line 6 multiplied by deductible portion of SE tax,/selfEmploymentHealthInsuranceDeductionForm7206Line6 /selfEmploymentTaxDeduction
+/selfEmploymentHealthInsuranceDeductionForm7206Line8,selfEmployment.xml,derived,,,,Net profit - applicable portion of SE tax deduction,/selfEmploymentHealthInsuranceDeductionForm7206Line4 /selfEmploymentHealthInsuranceDeductionForm7206Line7
+/selfEmploymentHealthInsuranceDeductionForm7206Line9,selfEmployment.xml,derived,,,,SE SEP SIMPLE or qualified plans under the insurance plan is established,/selfEmploymentRetirementPlanDeduction
+/selfEmploymentIncomeForm8959Line8,additionalMedicareTax.xml,derived,,,,"Form 8959 Part I Line 8. Per the Form instructions, this should include the total Medicare wages and tips plus your self-employment income, if any (including the Medicare wages and tips and self-employment income of your spouse, if married filing jointly), are greater than the threshold amount for your filing status The following simplifying assumption was made for user convenience: we derive Form 8959 Line 8 from /netSelfEmploymentIncomeSelf and/or Spouse instead of /scheduleSELine6Self and/or Spouse",/isFilingStatusMFJ /scheduleSELine6Self /scheduleSELine6Spouse
+/selfEmploymentRetirementPlanContributions,adjustments.xml,writable,Dollar,,,Self-employed contributions to eligible retirement plans.,/eitherTPHasSelfEmploymentIncome
+/selfEmploymentRetirementPlanDeduction,selfEmployment.xml,derived,,,,"Self-employed retirement plan deduction. SEP SIMPLE or other qualified plan (Schedule C net profit - deductible portion of SE tax) x (plan contribution rate/ 100% + plan contribution rate) Because we don't know what the plan contribution rate is, for all intents and purposes, the max SE retirement plan deduction is net self-employment profit - SE tax deduction",/netSelfEmploymentIncomeTotal /selfEmploymentRetirementPlanContributions /selfEmploymentTaxDeduction
+/selfEmploymentSources,selfEmployment.xml,writable,Collection,,,The taxpayer's self-employment income sources,
+/selfEmploymentSources/*/filerAssignment,selfEmployment.xml,writable,Enum(/filerAssignmentOption),,,Whether this self-employment income is attributed to the primary filer or spouse if MFJ,/filerAssignmentOption /isFilingStatusMFJ
+/selfEmploymentSources/*/grossIncome,selfEmployment.xml,writable,Dollar,,,Gross self-employment income for this source,
+/selfEmploymentSources/*/netIncome,selfEmployment.xml,derived,,,,Net profit or loss for this self-employment source (gross income - expenses),/selfEmploymentSources/grossIncome /selfEmploymentSources/workRelatedExpenses
+/selfEmploymentSources/*/notSpouses,selfEmployment.xml,derived,,,,The income doesn't belong to the spouse (i.e. is for primary filer or unset),/filerAssignmentOption /selfEmploymentSources/filerAssignment
+/selfEmploymentSources/*/workRelatedExpenses,selfEmployment.xml,writable,Dollar,,,Work-related business expenses for this self-employment source,
+/selfEmploymentSourcesAssignedToSelf,selfEmployment.xml,derived,,,,,/filerAssignment /filerAssignmentOption
+/selfEmploymentSourcesAssignedToSpouse,selfEmployment.xml,derived,,,,,/filerAssignment /filerAssignmentOption
+/selfEmploymentTax,selfEmployment.xml,derived,,,,"Self employment tax combined for both self and spouse. Entered on Schedule 2 line 4 and Form 1040-SS Part I, line 3",/scheduleSELine12Self /scheduleSELine12Spouse
+/selfEmploymentTaxDeduction,selfEmployment.xml,derived,,,,Self Employment Tax Deduction combined for both self and spouse. Form 1040 Schedule 1 Line 15,/scheduleSELine13Self /scheduleSELine13Spouse
+/selfEmploymentTaxDeductionMultiplier,selfEmployment.xml,derived,,2026,,,
+/seniorDeduction,seniorDeduction.xml,derived,,,Actual Amount of Senior Deduction,Actual amount of senior deduction that can be applied against MAGI. amount = (max amount based on eligibility)- (excess * 0.06),/applicableMaxSeniorDeductionAmount /phaseOutAmountSeniorDeduction
+/seniorDeductionAdditionalIncomeCap,seniorDeduction.xml,derived,,2026,,The amount of income above the phaseout amount that leads to being completely phased out,
+/seniorDeductionPhaseOutStart,seniorDeduction.xml,derived,,,,,/isFilingStatusMFJ /seniorDeductionPhaseOutStartThresholdMFJ /seniorDeductionPhaseOutStartThresholdNonMFJ
+/seniorDeductionPhaseOutStartThresholdMFJ,seniorDeduction.xml,derived,,2026,,,
+/seniorDeductionPhaseOutStartThresholdNonMFJ,seniorDeduction.xml,derived,,2026,,,
+/shortTermCapitalGainsIncome,income.xml,writable,Dollar,,,Short term capital gains income,
+/shortTermCapitalLoss,income.xml,writable,Dollar,,,Short term capital losses. Losses are captured as positive amounts,
+/singleOrMFSStandardDeduction,standardDeduction.xml,derived,,2026,Single or Married Filing Separately Standard Deduction,Standard Deduction for filers who are married filing separately or single. Rev Proc .15 Standard Deduction §1(j)(2)(C) §1(j)(2)(D),
+/socialSecurityBenefitsIncome,socialSecurity.xml,derived,,,,Gross SSA Income from forms SSA-1099 and RRB-1099,/socialSecuritySources/*/totalIncome
+/socialSecurityEmployeeTaxRate,taxCalculations.xml,derived,,2026,,,
+/socialSecuritySelfEmploymentTaxPortion,selfEmployment.xml,derived,,2026,,,
+/socialSecuritySources,socialSecurity.xml,writable,Collection,,,,
+/socialSecuritySources/*/endDate,socialSecurity.xml,writable,Day,,,,/socialSecuritySources/isAllYear /yearEndDate
+/socialSecuritySources/*/filerAssignment,socialSecurity.xml,writable,Enum(/filerAssignmentOption),,,Whether this is attributed to the primary filer or spouse if MFJ,/filerAssignmentOption /isFilingStatusMFJ
+/socialSecuritySources/*/flowInitialQuestionsComplete,socialSecurity.xml,derived,,,,,/socialSecuritySources/endDate /socialSecuritySources/filerAssignment /socialSecuritySources/startDate
+/socialSecuritySources/*/isAllYear,socialSecurity.xml,writable,Boolean,,,,
+/socialSecuritySources/*/isInFuture,socialSecurity.xml,derived,,,,Whether the social security income begins in the future,/socialSecuritySources/startDate /today
+/socialSecuritySources/*/isInPast,socialSecurity.xml,derived,,,,Whether the social security income is in the past,/socialSecuritySources/endDate /today
+/socialSecuritySources/*/monthlyIncome,socialSecurity.xml,writable,Dollar,,,,
+/socialSecuritySources/*/notSpouses,socialSecurity.xml,derived,,,,The income doesn't belong to the spouse,/filerAssignmentOption /socialSecuritySources/filerAssignment
+/socialSecuritySources/*/startDate,socialSecurity.xml,writable,Day,,,,/socialSecuritySources/isAllYear /yearEndDate /yearStartDate
+/socialSecuritySources/*/totalFederalTaxesPaid,socialSecurity.xml,derived,,,,,/socialSecuritySources/totalIncome /socialSecuritySources/withheldRateAsRationale
+/socialSecuritySources/*/totalIncome,socialSecurity.xml,derived,,,,,/socialSecuritySources/endDate /socialSecuritySources/monthlyIncome /socialSecuritySources/startDate
+/socialSecuritySources/*/withheldRate,socialSecurity.xml,writable,Enum(/socialSecurityWithheldTaxesOptions),,,The rate at which taxes are withheld,/socialSecurityWithheldTaxesOptions
+/socialSecuritySources/*/withheldRateAsRationale,socialSecurity.xml,derived,,,,The rate at which taxes are withheld as a rationale,/socialSecuritySources/withheldRate /socialSecurityWithheldTaxesOptions
+/socialSecurityTaxesWithheld,taxCalculations.xml,derived,,,,,/earnedIncomeSelf /earnedIncomeSpouse /isFilingStatusMFJ /maxIncomeSubjectToSocialSecurityTax /socialSecurityEmployeeTaxRate
+/socialSecurityWithheldTaxesOptions,socialSecurity.xml,derived,,,,Options for social security federal taxes withheld,
+/specialTransitionEitcAmounts,eitc.xml,derived,,,Special transition EITC amounts,The amount EITC given when the user is close to the phaseout amount for their filing status and number of QC,/eitcQualifyingChildren /isFilingStatusMFJ
+/spouseHasJobsAvailableForExtraWithholding,jobs.xml,derived,,,,,/jobsAvailableForExtraWithholdingAssignedToSpouse
+/spouseHasJobsOrPensionsAvailableForExtraWithholding,income.xml,derived,,,,,/isFilingStatusMFJ /spouseHasJobsAvailableForExtraWithholding /spouseHasPensionsAvailableForExtraWithholding
+/spouseHasPensionsAvailableForExtraWithholding,pensions.xml,derived,,,,,/pensionsAvailableForExtraWithholdingAssignedToSpouse
+/spouseHasSelfEmploymentIncome,selfEmployment.xml,derived,,,,,/isFilingStatusMFJ /netSelfEmploymentIncomeSpouse
+/ssaBenefitsTaxableAmount,socialSecurity.xml,derived,,,,Taxable amount of Social Security benefits to enter in Form 1040 line 6b. Ranges from 0% to up to 50% to up to 85% of total SSA benefits,/line16Pub915TaxablePortionFor85 /pub915TaxablePortionFor50Line15 /socialSecurityBenefitsIncome
+/standardDeduction,standardDeduction.xml,derived,,,,The amount of the standard deduction,/minimumStandardDeduction /normalStandardDeduction /treatFilersAsDependents
+/standardDeductionOverridesItemizedDeduction,deductions.xml,derived,,,,"Whether the taxpayer wanted to itemize, but the standard deduction was determined to be of greater benefit",/isFilingStatusMFS /standardDeductionWillBeUsed /wantsItemizedDeduction
+/standardDeductionWillBeUsed,deductions.xml,derived,,,,"Whether the standard deduction is used, based on the taxpayer's choice and net benefit. Effectively, the only time we will *not* use the standard deduction is when non-MFS taxpayer wants to itemize, and their itemized deduction amount is greater than the standard deduction amount that they are eligible for. In all other cases, the standard deduction will be used.",/isFilingStatusMFS /itemizedDeduction /nonItemizerCharitableContributionDeduction /standardDeduction /wantsStandardDeduction
+/standardOrItemizedDeduction,deductions.xml,derived,,,Standard or itemized deductions,The taxpayer's choice of standard or itemized deductions as reported on line 12 of Form 1040.,/itemizedDeduction /standardDeduction /standardDeductionWillBeUsed
+/standardOrItemizedDeductionForQBIDeduction,deductions.xml,derived,,,,Ignores /amountOfItemizedDeductionsToSubtract when computing /itemizedDeduction as this has a circular dependency on QBI deduction that is explicitly ignored when calculation QBID,/itemizedDeductionTotalForQBI /standardDeduction /wantsItemizedDeduction
+/stateAndLocalTaxApplicableLimitationAmount,stateAndLocalTaxDeduction.xml,derived,,,,Line 10 Comparator. The amount on line 9 (half the amount on line 9 if married filing separately),/isFilingStatusMFS /saltWorksheetLine9 /stateAndLocalTaxPaymentsDeductionLowerThreshold
+/stateAndLocalTaxDeduction,stateAndLocalTaxDeduction.xml,derived,,,,"SALT Worksheet Line 10. Enter the smaller of the amount on line 9 (adjusted for MFS) or the amount from Schedule A, line 5d",/stateAndLocalTaxApplicableLimitationAmount /stateAndLocalTaxPayments
+/stateAndLocalTaxDeductionLimit,stateAndLocalTaxDeduction.xml,derived,,,,This fact is purely informational for the user interface.,/isFilingStatusMFS /saltWorksheetLine1
+/stateAndLocalTaxPayments,itemizedDeduction.xml,writable,Dollar,,State and Local Taxes,"There are four types of deductible nonbusiness SALT taxes: 1) State, local, and foreign income taxes; 2) State and local general sales taxes; 3) State and local real estate taxes; 4) State and local personal property taxes",
+/stateAndLocalTaxPaymentsDeductionLowerThreshold,stateAndLocalTaxDeduction.xml,derived,,2026,,"Boundary under the SALT deduction is not limited and the worksheet is not needed and over which the worksheet line 1 is set to $40,000",/isFilingStatusMFS
+/studentLoanAmountPhaseOutAmount,studentLoanInterestDeduction.xml,derived,,,Student Loan Amount Phase Out Multiplier,"Phaseout amount for the student loan deduction. Described in instructions for 1040, schedule 1, line 21. Corresponds with Line 8 of the Student Loan Interest Deduction Worksheet. Returns 0 if there is no phaseout",/magiForStudentLoanInterestDeduction /maxStudentLoanDeduction /studentLoanInterestAmount /studentLoanPhaseOutRange /studentLoanPhaseOutStart
+/studentLoanInterestAmount,studentLoanInterestDeduction.xml,writable,Dollar,,Student loan interest amount,The amount of interest that the TP affirms that they or their spouse paid on qualify student loans,
+/studentLoanInterestDeduction,studentLoanInterestDeduction.xml,derived,,,Student Loan Interest Deduction Amount,"The amount of the student loan interest deduction. Line 21 of Form 1040 Schedule 1, Line 33 Calculated per requirements on Student Loan Interest Deduction Worksheet",/isEligibleForStudentLoanInterestDeduction /maxStudentLoanDeduction /studentLoanAmountPhaseOutAmount /studentLoanInterestAmount
+/studentLoanPhaseOutRange,studentLoanInterestDeduction.xml,derived,,,Student Loan Phase Out Range,The denominator of the phaseout calculation for the student loan deduction for non-MFJ filers,/maxIncomeForStudentLoanInterestDeduction /studentLoanPhaseOutStart
+/studentLoanPhaseOutStart,studentLoanInterestDeduction.xml,derived,,2026,Student Loan Phase Out Start for MFJ filers,The MAGI at which the student loan interest deduction begins to phase out for MFJ filers. Rev Proc 30 Interest on Education Loans §221(b)(2)(B),/isFilingStatusMFJ
+/taxExemptInterestIncome,income.xml,writable,Dollar,,,Form 1040 Line 2a. Non-taxable interest,
+/taxGap,withholdingCalculations.xml,derived,,,,The tax gap once W-4s are updated and we account for the remaining pay periods. Effectively 1040 Line 37 - Lines 25d,/totalCommittedWithholding /totalOwed
+/taxYear,constants.xml,derived,,2026,,The tax year of the return.,
+/taxYearMinusTwo,constants.xml,derived,,,,Tax year minus two years,/taxYear
+/taxableIncome,taxCalculations.xml,derived,,,,Taxable income as reported on line 15 of Form 1040. Should not be negative.,/agi /totalDeductions
+/taxableIncomeExcludingItemizedDeductions,taxCalculations.xml,derived,,,,"Taxable income for calculating itemized deduction cap for itemizers. By default excludes standard deduction because the taxpayer is itemizing, as well as itemized deduction to avoid circular dependency.",/agi /oB3DeductionsExcludingNonItemizerCharity
+/taxableIncomeForQBIDeduction,taxCalculations.xml,derived,,,,"Taxable income without the QBI Deduction, with coordination with limitation on itemized deduction",/agi /totalDeductionsForQBIDeduction
+/taxableIncomeMinusQDAndNetGainsQDCGWorkSheetLine5,taxCalculations.xml,derived,,,,Line 5 - Qualified Dividends and Capital Gain Worksheet,/qdcgWorksheetLine4 /taxableIncome
+/taxableInterestIncome,income.xml,writable,Dollar,,,Form 1040 Line 2b. Interest income excluding non-taxable interest,
+/tentativeAdoptionCreditAmount,adoptionCredit.xml,derived,,,,Form 8839 Line 10,/adoptionCreditMultiplier /tentativeMaximumAdoptionCredit
+/tentativeLimitationOnLosses,excessBusinessLossAdjustment.xml,derived,,,,,/excessBusinessLossThreshold /form461Line14
+/tentativeMaximumAdoptionCredit,adoptionCredit.xml,derived,,,,"Form 8839 Line 6, aggregated",/estimatedTotalQualifiedAdoptionExpenses /totalMaxAdoptionCredit
+/tentativeMaximumAotcAmount,educationCredits.xml,derived,,,,"Form 8863 Line 1, for all qualifying students",/aotcQualifiedEducationExpenses /maxAotcAmountForTaxYear
+/tentativeMinimumStandardDeduction,standardDeduction.xml,derived,,2026,,,
+/tentativeNonRefundableAdoptionCreditAmountWithCarryforward,adoptionCredit.xml,derived,,,,Form 8839 Line 16,/adoptionCreditCarryforward /tentativeNonRefundableAdoptionCreditAmountWithoutCarryforward
+/tentativeNonRefundableAdoptionCreditAmountWithoutCarryforward,adoptionCredit.xml,derived,,,,Form 8839 Line 14,/adoptionCreditRefundable /tentativeRefundableAdoptionCreditAmount
+/tentativeQualifiedBusinessIncomeComponent,qualifiedBusinessIncomeDeduction.xml,derived,,,,Form 8995-A Line 3,/qbiComponentMultiplier /qualifiedBusinessIncome
+/tentativeQualifiedBusinessIncomeDeduction,qualifiedBusinessIncomeDeduction.xml,derived,,,,Form 8895-A Line 39.,/form8995aLine37 /form8995aLine38
+/tentativeQualifiedPersonalVehicleLoanInterestDeduction,qualifiedPersonalVehicleLoanInterestDeduction.xml,derived,,,Tentative amount of the personal vehicle loan interest deduction,,/maxQPVLIDAmount /personalVehicleLoanInterestAmount /phaseOutAmountQPVLID
+/tentativeRefundableAdoptionCreditAmount,adoptionCredit.xml,derived,,,,Form 8839 Line 12 and 11a (aggregated),/tentativeAdoptionCreditAmount /tentativeMaximumAdoptionCredit
+/tentativeSchedule3Line6g,schedule3.xml,writable,Dollar,,,Mortgage interest credit. Form 8396,
+/tentativeTaxFromTaxableIncome,taxCalculations.xml,derived,,,,"Lesser of tentative tax without net capital gains and tentative tax with capital gains. /tentativeTaxFromTaxableIncomeWithNetCapitalGains will be smaller than /tentativeTaxFromTaxableIncomeWithoutNetGains if net capital gains is negative (net capital loss), in which case we want to tax the taxpayer at a lower rate based on the loss. Line 16 Form 1040 Line 25 - Qualified Dividends and Capital Gain Worksheet",/tentativeTaxFromTaxableIncomeWithNetCapitalGains /tentativeTaxFromTaxableIncomeWithoutNetGains
+/tentativeTaxFromTaxableIncomeMinusNetGains,taxCalculations.xml,derived,,2026,,Line 22 Qualified Dividends Capital Gains Worksheet. Required to calculate Form 1040 line 16 when qualified dividends and capital gains are present,/isFilingStatusHOH /isFilingStatusMFJ /isFilingStatusMFS /isFilingStatusQSS /isFilingStatusSingle /roundedTaxableIncomeMinusQDAndNetGains
+/tentativeTaxFromTaxableIncomeWithNetCapitalGains,taxCalculations.xml,derived,,,,Tentative tax for all taxable income + QDCGs Line 23 - Qualified Dividends and Capital Gain Worksheet,/netGainTaxAmountWith15PercentTax /netGainTaxAmountWith20PercentTax /tentativeTaxFromTaxableIncomeMinusNetGains
+/tentativeTaxFromTaxableIncomeWithoutNetGains,taxCalculations.xml,derived,,2026,,"Tentative tax as reported on line 16 of Form 1040, excluding any qualified dividends or capital gains. Rev Proc .01 Tax Rate Tables §1(j)(2)(A|B|C|D)",/isFilingStatusHOH /isFilingStatusMFJ /isFilingStatusMFS /isFilingStatusQSS /isFilingStatusSingle /roundedTaxableIncome
+/tentativeTaxNetNonRefundableCredits,taxCalculations.xml,derived,,,"Total tentative tax after applying non-refundable credits, but before applying refundable credits.",Form 1040 Line 22.,/totalNonRefundableCredits /totalTentativeTax
+/tentativelyEligibleForCtcOdc,ctcOdc.xml,derived,,,,,/neitherFilerIsClaimedOnAnotherReturn /primaryFilerIsClaimingDependents
+/tentativelyEligibleForNonItemizerCharitableContributionDeduction,nonItemizerCharitableDeduction.xml,derived,,,,"They are tentatively eligible only if they will take the standard deduction, which we derived by comparing if standard deduction is greater than itemized deduction total",/hypotheticalNonItemizerCharitableContributionDeduction /itemizedDeductionTotal /standardDeduction
+/threeOrMoreCtcEligibleDependents,ctcOdc.xml,derived,,,Three or more CTC-eligible dependents,Whether the taxpayer has three or more CTC-eligible dependents.,/ctcEligibleDependents
+/today,utils.xml,derived,,,,Overwritable today fact,/overrideDate
+/topTaxRateBracketThresholdByFilingStatus,taxCalculations.xml,derived,,2026,,Threshold at which the top tax bracket (37%) applies by filing status. https://www.irs.gov/pub/irs-drop/rp-25-32.pdf,/isFilingStatusHOH /isFilingStatusMFJ /isFilingStatusMFS /isFilingStatusQSS /isFilingStatusSingle
+/totalAdditionalTaxesOwed,taxCalculations.xml,derived,,,,"Schedule 2 Line 3. Form 1040 line 17. Summation of Lines 1a-z and 2, all of which are not supported in TWE today",
+/totalBonusReceivedThreshold,jobs.xml,derived,,2026,,Threshold for changing bonus withholdings from 22% to 37%,
+/totalCommittedWithholding,withholdingCalculations.xml,derived,,,,,/jobsTotalCommittedWithholding /otherIncomeWithholding /pensionsTotalCommittedWithholding
+/totalContinuingAnnualizedIncomeAllSources,splitWithholdingCalculations.xml,derived,,,,,/totalContinuingAnnualizedIncomeJobs /totalContinuingAnnualizedIncomePensions
+/totalContinuingAnnualizedIncomeJobs,splitWithholdingCalculations.xml,derived,,,,,/jobsAvailableForExtraWithholdingContinuingToDecember31/*/annualizedIncome
+/totalContinuingAnnualizedIncomePensions,splitWithholdingCalculations.xml,derived,,,,,/pensionsAvailableForExtraWithholdingContinuingToDecember31/*/pub15TWorksheet1bAnnualIncome
+/totalCredits,credits.xml,derived,,,,Total sum of non-refundable and refundable credits.,/totalNonRefundableCredits /totalRefundableCredits
+/totalCtc,ctcOdc.xml,derived,,,Total CTC from the CTC/ODC,"Total amount of CTC the TP will receive after the phaseout. It is derived and used for us to help the taxpayer make sense of how much of their credit comes from ctc, but it does not exist directly on schedule 8812. CTC credits are applied after ODC credits as per the IRM and when there is a phase out are reduced after ODC credits.",/totalCtcAndOdc /totalOdc
+/totalCtcAndOdc,ctcOdc.xml,derived,,,Total CTC and ODC,The total amount of the child tax credit and credit for other dependents. Reported on line 14 of Form 8812 and line 19 of Form 1040.,/dependentCreditLessPhaseout /schedule8812CreditLimit
+/totalDeductibleOvertimeCompensation,overtimeCompensationDeduction.xml,derived,,,Total deductible overtime from all jobs,,/jobs/*/deductibleOvertimeCompensation
+/totalDeductions,deductions.xml,derived,,,,Total deductions as reported on the Form 1040,/additionalDeductions /standardOrItemizedDeduction
+/totalDeductionsForQBIDeduction,deductions.xml,derived,,,,"OB3 deductions + Standard or Itemized, with coordination from OB3 70111 to remove limitation on top bracket for itemizers From Form 8995A: Form 1040 or 1040-SR filers: Form 1040 or 1040-SR, line 11a, minus Schedule 1-A (Form 1040), Part II, line 13, and then minus Form 1040 or 1040-SR, line 12e",/qualifiedTipDeduction /standardOrItemizedDeductionForQBIDeduction
+/totalDeductionsNetQBI,deductions.xml,derived,,,,,/oB3Deductions /standardOrItemizedDeduction
+/totalEdc,elderlyAndDisabled.xml,derived,,,,,/elderlyAndDisabledTaxCreditAmount /maxElderlyAndDisabledTaxCredit
+/totalEndOfYearProjectedWithholding,withholdingCalculations.xml,derived,,,,The amount withheld for all jobs if nothing is changed.,/jobs/*/endOfYearProjectedWithholding /otherIncomeWithholding /pensionsTotalEndOfYearProjectedWithholding
+/totalEstimatedTaxesPaid,taxCalculations.xml,writable,Dollar,,,Form 1040 Line 26. The taxpayer's estimated taxes paid for the entire tax year.,
+/totalFutureIncomeAllSourcesForSplitWithholding,splitWithholdingCalculations.xml,derived,,,,,/jobsAvailableForExtraWithholding/*/futureTentativeIncome /pensionsAvailableForExtraWithholding/*/futureTentativeIncome
+/totalInvestmentIncomeForm8960Line8,netInvestmentIncomeTax.xml,derived,,,,,/netCapitalGainOrLoss /nonRentalRoyaltyScheduleEIncome /ordinaryDividendsIncome /pensionsIncomeTotal /rentalIncome /royaltyIncome /sCorpPassiveIncome /taxableInterestIncome
+/totalMaxAdoptionCredit,adoptionCredit.xml,derived,,,,Maximum total adoption credit = max per child * number of children,/adoptionEligibleChildren /maxAdoptionCreditPerChild
+/totalMedicareWagesForm8959Line4,additionalMedicareTax.xml,derived,,,,Form 8959 Part I Line 4,/medicareWagesAndTipsForm8959Line1 /uncollectedSSWagesForm8959Line3 /unreportedTipsForm8959Line2
+/totalNonRefundableCredits,credits.xml,derived,,,,Form 1040 Line 21. Schedule 3 Line 8 + CTC/ODC nonrefundable portion.,/schedule3NonRefundableCreditsTotal /totalCtcAndOdc
+/totalOdc,ctcOdc.xml,derived,,,Total ODC from the CTC/ODC,"Total amount of ODC the TP will receive after the phaseout. It is derived and used for us to help the taxpayer make sense of how much of their credit comes from odc, but it does not exist directly on schedule 8812. ODC credits are applied before CTC credits as per the IRM and is also reduced first if there is a phase out.",/maxPotentialOdcAfterPhaseOut /totalCtcAndOdc
+/totalOtherTaxes,taxCalculations.xml,derived,,,,Schedule 2 Line 21. Form 1040 line 23.,/additionalMedicareTax /netInvestmentIncomeTax /selfEmploymentTax
+/totalOwed,taxCalculations.xml,derived,,,,Form 1040 Line 37. Estimated total taxes owed. The tax liability minus the total credits and total advance payments made during the tax year. Negative value = overpayment = refund Positive value = underpayment = balance due,/totalPayments /totalTax
+/totalPayments,taxCalculations.xml,derived,,,,Form 1040 Line 33. Does not include taxes withheld from W-2 Jobs or Pensions,/totalEstimatedTaxesPaid /totalRefundableCredits /totalTaxesPaidOnSocialSecurityIncome
+/totalPotentialActc,ctcOdc.xml,derived,,,Total potential additional CTC,The maximum amount of the Additional Child Tax Credit that could be claimed. Reported on line 16b of Schedule 8812.,/ctcEligibleDependents /maxActcAmount /maybeEligibleForCtc
+/totalPotentialCtc,ctcOdc.xml,derived,,,Total potential CTC,The maximum amount of the Child Tax Credit that could be claimed. Reported on line 5 of Schedule 8812.,/ctcEligibleDependents /maxCtcAmount /maybeEligibleForCtc
+/totalPotentialDependentCredits,ctcOdc.xml,derived,,,Total potential dependent credits,The combined amount of the maximum Child Tax Credit and Credit for Other Dependents. Reported on line 8 of Schedule 8812.,/totalPotentialCtc /totalPotentialOdc
+/totalPotentialOdc,ctcOdc.xml,derived,,,Total potential ODC,The maximum amount of the Credit for Other Dependents that could be claimed. Reported on line 7 of Schedule 8812.,/maxOdcAmount /maybeEligibleForOdc /odcEligibleDependents
+/totalRefund,taxCalculations.xml,derived,,,,"The inverse of ""/totalOwed"" when you need the refund amount to be positive. Positive value = overpayment = refund Negative value = underpayment = balance due",/totalOwed
+/totalRefundableCredits,credits.xml,derived,,,,"Form 1040 Line 32. Schedule 3 Line 15 + EITC,ACTC, AOTC, refundable portion of Adoption",/additionalCtc /adoptionCreditRefundable /americanOpportunityCredit /earnedIncomeCredit /schedule3OtherPaymentsAndRefundableCreditsTotal
+/totalTax,taxCalculations.xml,derived,,,,"Form 1040 Line 24. Taxes from taxable income minus non-refundable credits plus other taxes, including self-employment tax.",/tentativeTaxNetNonRefundableCredits /totalOtherTaxes
+/totalTaxNetRefundableCredits,taxCalculations.xml,derived,,,,Total Tax - total payments + estimated tax,/totalEstimatedTaxesPaid /totalPayments /totalTax
+/totalTaxObligationBeforeCreditsAndDeductions,taxCalculations.xml,derived,,,,"Total federal tax obligations without taking into account any credits or estimated payments. This does not follow any 1040 calculation steps, its purely to be able to show the taxpayer this value.",/totalOtherTaxes /totalTentativeTax
+/totalTaxesPaidOnSocialSecurityIncome,socialSecurity.xml,derived,,,,,/socialSecuritySources/*/totalFederalTaxesPaid
+/totalTentativeTax,taxCalculations.xml,derived,,,Total tentative tax,Form 1040 Line 18. Total tentative tax,/tentativeTaxFromTaxableIncome /totalAdditionalTaxesOwed
+/traditionalIRAContributionDeduction,adjustments.xml,derived,,,,Deduction for contributions to traditional IRAs (excluding payroll deductions),/deductionForTraditionalIRAContribution /deductionForTraditionalIRAContributionMax
+/treatFilersAsDependents,filers.xml,derived,,,,,/isFilingStatusMFJ /primaryFilerIsClaimedOnAnotherReturn /secondaryFilerIsClaimedOnAnotherReturn
+/twentyPercentTaxRate,qualifiedDividendsCapitalGainsWorksheet.xml,derived,,,,,
+/uncollectedSSWagesForm8959Line3,additionalMedicareTax.xml,derived,,,,Form 8959 Part I Line 3,
+/unemploymentIncome,income.xml,writable,Dollar,,,Unemployment income,
+/unemploymentIncomeWithholding,income.xml,writable,Boolean,,,Whether the taxpayer chose to withhold federal tax from unemployment income,
+/unreportedTipsForm8959Line2,additionalMedicareTax.xml,derived,,,,Form 8959 Part I Line 2,
+/w4Line4NetChange,w4.xml,derived,,,,Total other income minus adjustments to income; the net change to be entered on Forms W4 Lines 4a (when positive) or 4b (when negative; use absolute value). This will not necessarily align with the value that would be produced by filling out the worksheets manually.,/adjustmentsToIncome /excessDeductionsOverStandard /otherIncomeTotal /qualifiedBusinessIncomeDeduction
+/wantsDerivedQBIDeduction,qualifiedBusinessIncomeDeduction.xml,writable,Boolean,,,,
+/wantsItemizedDeduction,deductions.xml,derived,,,Wants itemized deduction,Will the taxpayer take the itemized deduction?,/wantsStandardDeduction
+/wantsQBIDeductionOverride,qualifiedBusinessIncomeDeduction.xml,derived,,,,,/wantsDerivedQBIDeduction
+/wantsStandardDeduction,deductions.xml,writable,Boolean,,Wants standard deduction,Will the taxpayer take the standard deduction?,
+/withheldFICA,taxCalculations.xml,derived,,,,,/medicareTaxesWithheld /socialSecurityTaxesWithheld
+/withholdingAmountPerPayPeriodTotalForJobsAndPensions,withholdingCalculations.xml,derived,,,,The total amount to withhold from the employee's wages this pay period for all jobs and pensions.,/jobsAvailableForExtraWithholding/*/withholdingAmountPerPayPeriod /pensionsAvailableForExtraWithholding/*/withholdingAmountPerPayPeriod
+/withholdingGap,withholdingCalculations.xml,derived,,,,The rest-of-year withholding gap: taxes owed if nothing is changed. Positive value = underpayment = balance due Negative value = overpayment = refund,/totalEndOfYearProjectedWithholding /totalOwed
+/withholdingSurplus,withholdingCalculations.xml,derived,,,,The rest-of-year withholding surplus: refund gained if nothing is changed. Positive value = overpayment = refund Negative value = underpayment = balance due Used when you need a positive value for projected refund amount,/withholdingGap
+/yearEndDate,constants.xml,derived,,2026,,,
+/yearStartDate,constants.xml,derived,,2026,,,
