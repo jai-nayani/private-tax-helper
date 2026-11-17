@@ -2,7 +2,7 @@
 
 Updated 2026-11-16 by the architect after the review and the owner's answers. `DECISIONS.md` wins over this file where they differ. Task cards are files in `docs/cards/`.
 
-Roles: **A** architect, **I** implementer (Codex), **V** verifier (Sonnet 5.5 in a separate session; must follow D-66), **AU** auditor (a separate session that may read the IRS rules, and is never the session that writes fixtures), **S** small-task model, **O** owner. Size: S under two hours of agent work, M half a day, L a day or more. Status: **done**, **card** (card written, not yet delivered), **todo**, **deferred** (not in v1).
+Roles: **A** architect, **I** implementer (Claude in the architect's session since 2026-11-17, D-91; Codex before that), **V** verifier (Sonnet 5.5 in a separate session; must follow D-66), **AU** auditor (a separate session that may read the IRS rules, and is never the session that writes fixtures), **S** small-task model, **O** owner. Size: S under two hours of agent work, M half a day, L a day or more. Status: **done**, **card** (card written, not yet delivered), **todo**, **deferred** (not in v1).
 
 ## Order of attack
 

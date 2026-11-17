@@ -58,6 +58,12 @@ The owner asked about four models listed on Ollama, then asked for a wide search
 | D-90 | T-RT-01 works in two stages. Stage 1, automatic: Codex runs every candidate in the tier on the 30 traces in Node, with greedy decoding and the same instruction and guard, and records the guard's pass count. Stage 2, measured: the owner runs only the two smallest candidates that passed stage 1 in Chrome on the Mac. A phone-browser run of the winner is optional (D-89). Only stage-2 browser outputs count for D-82 criteria 2 to 5. Why: it saves the owner's time and keeps the two-day time box. Proven wrong if stage-1 and browser pass counts differ by more than three traces for the same model. | Architect | |
 | D-87 | Model runtime packages are pinned to exact versions published at least 14 days before install, and recorded in the T-RT-01 report. WebLLM's compiled model libraries (`.wasm`) are runtime code: they are served from our origin, never from `raw.githubusercontent.com` (D-81). | Architect | |
 
+## Process change (2026-11-17)
+
+| ID | Decision | Status | Replaces |
+|---|---|---|---|
+| D-91 | Claude, in the architect's session, now implements every implementer card. Codex is no longer used. Safeguards, because one session now writes and reviews the code: (a) the answer key stays independent. The T-VER cards run in a separate Claude session on Sonnet 5.5 that never sees engine code (D-66, D-79), and the implementing session never writes an expected value (AGENTS.md, Never 12). (b) The independent checks of Claude's code are the IRS's own scenarios (G1) and the verifier's fixtures (G2). Before accepting its own card, Claude reruns everything from a clean checkout with the network blocked, works through `PROMPTS/04_REVIEW_CHECKLIST.md`, and writes the fixed-format report. (c) Each card is built on its own branch and merged into main only after that report. (d) The owner still runs whatever needs the owner's machine or documents: the Chrome measurement for T-RT-01 (D-82) and the real-document trial (G4, D-80). Codex's unfinished T-RT-01 work, left uncommitted in the `pth-t-rt-01` folder, is reviewed before any of it is reused. | Owner (2026-11-17: "u do everything no codex. just you"); safeguards (a) to (d) are Architect | The implementer role in `TASKS.md` and `START_HERE.md` |
+
 ## Architect decisions, 2026-11-16
 
 A-1 to A-12 are the items in `BLUEPRINT.md` section 17.
