@@ -54,13 +54,14 @@ Later    T-MOB-01 store app for iPhone and Android (D-89)
 | ID | Task | Role | Size | Status | Done when |
 |---|---|---|---|---|---|
 | T-VER-01 | 40 hand-worked returns with worksheets and citations | V | L | **card** | See `docs/cards/T-VER-01.md` |
-| T-VER-02 | Independent 2026 tax function (Tax Table, Tax Computation Worksheet, Qualified Dividends and Capital Gain Tax Worksheet) | V | M | **card** | See `docs/cards/T-VER-02.md` |
+| T-VER-02 | Independent 2026 tax function (Tax Table, Tax Computation Worksheet, Qualified Dividends and Capital Gain Tax Worksheet) | V | M | **done** 2026-11-17: accepted by the architect (merge 57b7685); Node 43, Python 27, cross-check 124,026 calls with 0 differences; review in `reports/T-VER-02-review.md`; D-97, D-98 | See `docs/cards/T-VER-02.md` |
 | T-VER-03 **Gate G2** | Differential harness against PolicyEngine US, stratified sampling | V | L | todo | Zero unexplained mismatch classes on at least 5,000 households; each feature, bracket edge and phase-out hit at least 50 times |
 | T-VER-04 | Known-difference catalogue with the instruction that allows each | V | S | todo | Used by the harness |
 | T-VER-05 | Open every tax-year-2026 ATS scenario; record forms used and whether computed lines are filled | V | M | todo | Table completed in `RESEARCH/FORM_1040_2026_LINES.md` |
 | T-VER-06 | Third opinion: OpenTax CLI on simple 2026 cases, run as a separate program | V | S | todo | Results logged; no code or cases copied |
 | T-VER-07 | Gemini reviews every fixture marked `newLaw` against the primary sources (D-48) | O relays, Gemini | M | todo | Each such fixture is confirmed or disputed with a citation |
 | T-VER-08 | Holdout document set for gate G3, made by a seat that has not seen the parser | S or V | M | todo | Held back from the implementer until scoring |
+| T-VER-09 | When the final 2026 Instructions for Form 1040 are published: re-extract the Tax Table and diff it against `tests/reference/tax2026/data/tax_table_2026_draft.json`; compare the Tax Computation Worksheet, the Qualified Dividends and Capital Gain Tax Worksheet and the rounding sentence (D-97, D-98) | V | S | todo (on publication) | Diff recorded; DRAFT-BASED labels removed, or each disagreement reported with its page |
 
 ## Scope and tax-content checks
 

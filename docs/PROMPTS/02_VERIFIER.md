@@ -35,7 +35,8 @@ that depends on it DRAFT-BASED.
 
 KNOWN FACTS YOU SHOULD NOT REDISCOVER
 - For taxable income under $100,000 a return uses the Tax Table: tax is computed at the
-  midpoint of the $50 band. PolicyEngine US does not do this, so it is $0 to about $6 lower.
+  midpoint of the $50 band. PolicyEngine US does not do this, so it differs by up to about $6
+  either way, depending on where the income falls in its band (T-VER-02, D-98).
 - A W-2's box 1 is already net of pre-tax deductions.
 - 1099-DIV box 1b is part of box 1a.
 - The 2026 Form 1040 line numbering differs from 2024; take line ids from the form.
