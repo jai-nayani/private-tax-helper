@@ -56,6 +56,16 @@ FILES: <added / changed>
 RULES ADDED OR CHANGED: <fact path, citation>
 QUESTIONS FOR THE ARCHITECT: <numbered>
 
+ADDED 2026-11-17 BY THE ARCHITECT
+- docs/DECISIONS.md wins over every other document, this prompt included. The task card wins
+  over this prompt where they differ. Nothing overrides the Never list in AGENTS.md.
+- "No third-party origins" has one exception, and only where the card allows it: model
+  weight, tokenizer and config files from the model host, fetched only after the user presses
+  a download button (AGENTS.md Never 14, decision D-83).
+- Installing development packages from the npm registry is allowed. Pin exact versions.
+- Work only inside the folder you were started in. If it is already on the branch your card
+  names, stay on it: do not create or switch branches. Commit there. Never push or merge.
+
 The task card follows.
 ```
 

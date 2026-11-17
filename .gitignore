@@ -20,3 +20,6 @@ venv/
 # Never commit real tax documents or personal data (AGENTS.md, Never 11)
 private/
 *.real.pdf
+
+# Ready-to-paste prompts for agent sessions (regenerated from docs/; not the source of truth)
+paste/
