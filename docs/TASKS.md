@@ -47,13 +47,13 @@ Later    T-MOB-01 store app for iPhone and Android (D-89)
 | T-ENG-13 | Overtime patch (D-52) in `rules-patches.json`; lifts D-45 together with T-SCOPE-02 | A then I | S | T-SCOPE-02 | todo | Patch recorded with the Schedule 1-A citation; fixtures pass |
 | T-ENG-14 | `packages/engine/closure-inputs.json` (D-53): I generates the list of closure inputs with a tool; A fills the value, source and direction of error for each, using the verifier's citations; I adds the test that fails on an unlisted input | I, A | M | T-ENG-01, T-ENG-04 | todo | 125 rows (D-94), each reviewed, starting from `tools/audit/v1-input-plan.json`; test in place |
 | T-ENG-15 | Refundable child credit with three or more children: decide patch (read W-2 boxes 4 and 6) or refuse, once the verifier has cited Schedule 8812 Part II-B. The affected case looks narrow (earned income under roughly $5,100 and no earned income credit) [ASSUMED] | A then I | S | T-SCOPE-03, T-VER-01 | todo | Decision in `DECISIONS.md`; fixture passes or the case is refused |
-| T-ENG-16 | Standard deduction of a filer who can be claimed as a dependent: patch `/minimumStandardDeduction` to start from earned income if T-SCOPE-01 cites the 2026 worksheet that way; otherwise reclassify it as fine (T-ENG-04 finding) | A then I | S | T-SCOPE-01 | todo | Patch in `rules-patches.json` with the citation and a fixture, or a recorded reclassification |
+| T-ENG-16 | Standard deduction of a filer who can be claimed as a dependent: patch `/minimumStandardDeduction` to use earned income + $450 (T-ENG-04 finding). Citation: Rev. Proc. 2025-32 p.18, §3.14(2), final, found in the T-VER-01 review | A then I | S | | todo | Patch in `rules-patches.json` with the citation and a fixture, or a recorded reclassification |
 
 ## Verification (independent of the implementer; D-66 applies)
 
 | ID | Task | Role | Size | Status | Done when |
 |---|---|---|---|---|---|
-| T-VER-01 | 40 hand-worked returns with worksheets and citations | V | L | **card** | See `docs/cards/T-VER-01.md` |
+| T-VER-01 | 40 hand-worked returns with worksheets and citations | V | L | **delivered** 2026-11-17: 67 fixtures, all DRAFT-BASED; accepted in review (`reports/T-VER-01-review.md`); merge of branch `claude/t-ver-01-f0a936` pending the owner; one more fixture requested (dependent filer with interest) | See `docs/cards/T-VER-01.md` |
 | T-VER-02 | Independent 2026 tax function (Tax Table, Tax Computation Worksheet, Qualified Dividends and Capital Gain Tax Worksheet) | V | M | **done** 2026-11-17: accepted by the architect (merge 57b7685); Node 43, Python 27, cross-check 124,026 calls with 0 differences; review in `reports/T-VER-02-review.md`; D-97, D-98 | See `docs/cards/T-VER-02.md` |
 | T-VER-03 **Gate G2** | Differential harness against PolicyEngine US, stratified sampling | V | L | todo | Zero unexplained mismatch classes on at least 5,000 households; each feature, bracket edge and phase-out hit at least 50 times |
 | T-VER-04 | Known-difference catalogue with the instruction that allows each | V | S | todo | Used by the harness |

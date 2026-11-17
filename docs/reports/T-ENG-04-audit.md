@@ -20,7 +20,7 @@ Every one of the **741 facts** in the closure of `/totalTax`, `/totalOwed`, `/to
 
 - **Patches: 2** (`/jobs/*/deductibleOvertimeCompensation`, `/minimumStandardDeduction`), plus at most one more if T-ENG-15 chooses a patch over a refusal for Schedule 8812 Part II-B. D-50 expects about ten at most.
 - **Overlay facts: 3** (`/totalOwed`, `/totalPayments`, `/totalRefund`), as planned in D-51.
-- Open checks for the verifier or other cards: 7 (listed below). Decisions that may change a class: 1.
+- Open checks for the verifier or other cards: 6 (listed below). Decisions that may change a class: 1.
 
 ## Method
 
@@ -61,7 +61,7 @@ Every one of the **741 facts** in the closure of `/totalTax`, `/totalOwed`, `/to
 
 | Group | Facts | Class | Why | Pending or check |
 |---|---|---|---|---|
-| 6 | `/minimumStandardDeduction` | needs patch | For a filer who can be claimed as a dependent the engine uses the greater of 1,350 and (/incomeTotal + 450). As we read the dependent standard deduction worksheet it uses earned income + 450, so a dependent with interest or dividends would get a larger deduction than the return allows. Not yet cited, so no patch is written. | Verifier: quote the 2026 Form 1040 instructions, standard deduction worksheet for dependents, line 1 (T-SCOPE-01). If it says earned income, patch this fact to use /earnedIncomeTotal; otherwise reclassify as fine. |
+| 6 | `/minimumStandardDeduction` | needs patch | For a filer who can be claimed as a dependent the engine uses the greater of 1,350 and (/incomeTotal + 450). Rev. Proc. 2025-32 p.18, section 3.14(2) (final) limits it to the greater of $1,350 or the sum of $450 and the individual's earned income, so a dependent with interest or dividends gets a larger deduction than the law allows. The patch is T-ENG-16. |  |
 | 12 | `/jobs/*/deductibleOvertimeCompensation` | needs patch | Takes 1/3 (or 1/4) of total overtime pay. W-2 box 12 code TT reports the qualified amount itself, so the patch reads it directly (D-52, T-ENG-13). |  |
 | 19 | `/ficaAndSETaxDeductionExcessOverEITC`, `/withheldFICA`, `/socialSecurityTaxesWithheld`, `/medicareTaxesWithheld`, `/additionalMedicareTaxAndFICA`, `/additionalMedicareTaxAndFICAAndSETaxDeduction` | refused | Social Security and Medicare tax are estimated as the employee rates times W-2 box 1, not read from boxes 4 and 6. They are used only by Schedule 8812 Part II-B (three or more children), which takes the larger of Part II-A and this estimate less the earned income credit; with the credit switched off (D-53) nothing is subtracted. The case where Part II-B wins looks narrow (earned income under roughly 5,100). | T-ENG-15 decides: refuse the households where Part II-B can exceed Part II-A, or patch these facts to read W-2 boxes 4 and 6 (one patch). |
 | 23 | `/totalPayments`, `/totalOwed`, `/totalRefund` | needs overlay | Upstream payments are estimated payments + Social Security withholding + refundable credits, without W-2 or 1099 withholding; amount owed and refund follow from it. The overlay replaces all three (D-51, T-ENG-06). |  |
@@ -70,7 +70,6 @@ Every one of the **741 facts** in the closure of `/totalTax`, `/totalOwed`, `/to
 
 | Group | Facts | Check |
 |---|---|---|
-| 6 | `/minimumStandardDeduction` | Verifier: quote the 2026 Form 1040 instructions, standard deduction worksheet for dependents, line 1 (T-SCOPE-01). If it says earned income, patch this fact to use /earnedIncomeTotal; otherwise reclassify as fine. |
 | 10 | `/isEligibleForQualifiedTipDeduction`, `/qualifiedTipDeduction`, `/qualifiedTipDeductionExcessOverThreshold`, `/qualifiedTipDeductionPhaseOut`, `/qualifiedTipDeductionPhaseOutThreshold`, `/qualifiedTipIncome` | T-SCOPE-02: confirm from the 2026 Schedule 1-A instructions that a partial 1,000 of excess MAGI does not reduce the deduction (the engine rounds the excess down to whole thousands). |
 | 11 | `/isEligibleForOvertimeCompensationDeduction`, `/overtimeCompensationDeduction`, `/overtimeCompensationDeductionExcessOverThreshold`, `/overtimeCompensationDeductionMax`, `/overtimeCompensationDeductionPhaseOut`, `/overtimeCompensationDeductionPhaseOutThreshold`, `/totalDeductibleOvertimeCompensation` | T-SCOPE-02: the same phase-out question as for tips. |
 | 15 | `/totalOtherTaxes` | T-SCOPE-01: confirm that list against the 2026 Schedule 2 instructions. |
@@ -244,9 +243,7 @@ Basic standard deduction by filing status plus the additional amount per age-65 
 
 ### Group 6: needs patch
 
-For a filer who can be claimed as a dependent the engine uses the greater of 1,350 and (/incomeTotal + 450). As we read the dependent standard deduction worksheet it uses earned income + 450, so a dependent with interest or dividends would get a larger deduction than the return allows. Not yet cited, so no patch is written.
-
-Check: Verifier: quote the 2026 Form 1040 instructions, standard deduction worksheet for dependents, line 1 (T-SCOPE-01). If it says earned income, patch this fact to use /earnedIncomeTotal; otherwise reclassify as fine.
+For a filer who can be claimed as a dependent the engine uses the greater of 1,350 and (/incomeTotal + 450). Rev. Proc. 2025-32 p.18, section 3.14(2) (final) limits it to the greater of $1,350 or the sum of $450 and the individual's earned income, so a dependent with interest or dividends gets a larger deduction than the law allows. The patch is T-ENG-16.
 
 `/minimumStandardDeduction`
 

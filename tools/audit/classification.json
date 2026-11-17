@@ -28,8 +28,7 @@
     },
     {
       "class": "needs patch",
-      "why": "For a filer who can be claimed as a dependent the engine uses the greater of 1,350 and (/incomeTotal + 450). As we read the dependent standard deduction worksheet it uses earned income + 450, so a dependent with interest or dividends would get a larger deduction than the return allows. Not yet cited, so no patch is written.",
-      "check": "Verifier: quote the 2026 Form 1040 instructions, standard deduction worksheet for dependents, line 1 (T-SCOPE-01). If it says earned income, patch this fact to use /earnedIncomeTotal; otherwise reclassify as fine.",
+      "why": "For a filer who can be claimed as a dependent the engine uses the greater of 1,350 and (/incomeTotal + 450). Rev. Proc. 2025-32 p.18, section 3.14(2) (final) limits it to the greater of $1,350 or the sum of $450 and the individual's earned income, so a dependent with interest or dividends gets a larger deduction than the law allows. The patch is T-ENG-16.",
       "facts": ["/minimumStandardDeduction"]
     },
     {
