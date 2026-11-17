@@ -198,3 +198,12 @@ QUESTIONS FOR THE ARCHITECT: <numbered>
 
 Size: L
 ```
+
+## Addendum, 2026-11-17 (after the T-VER-02 review)
+
+These points win over the card where they differ.
+
+1. **Branch.** T-VER-02 is merged into `main` (merge `57b7685`). Create `t-ver-01` from `main`, not from the T-VER-02 branch.
+2. **Rounding (D-97).** Every fixture's expected values follow a filer who rounds to whole dollars. Use the reference function's `rounding: 'dollars'` mode as the second route. Where a line adds several amounts, add them with their cents and round only the total (I1040-2025 p.23). In row G, give each result the instructions permit, and mark the whole-dollar one as the expected value.
+3. **Draft sources (D-98).** The 2026 Tax Table and Tax Computation Worksheet are the draft Publication 1040 (2026). A fixture whose tax depends on them is DRAFT-BASED, settled by the final 2026 Instructions for Form 1040 (T-VER-09).
+4. **Running the reference function.** `corepack pnpm test:reference` runs its Node tests, Python tests and cross-check. Vitest no longer picks up `tests/reference/`.
