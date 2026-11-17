@@ -64,6 +64,13 @@ The owner asked about four models listed on Ollama, then asked for a wide search
 |---|---|---|---|
 | D-91 | Claude, in the architect's session, now implements every implementer card. Codex is no longer used. Safeguards, because one session now writes and reviews the code: (a) the answer key stays independent. The T-VER cards run in a separate Claude session on Sonnet 5.5 that never sees engine code (D-66, D-79), and the implementing session never writes an expected value (AGENTS.md, Never 12). (b) The independent checks of Claude's code are the IRS's own scenarios (G1) and the verifier's fixtures (G2). Before accepting its own card, Claude reruns everything from a clean checkout with the network blocked, works through `PROMPTS/04_REVIEW_CHECKLIST.md`, and writes the fixed-format report. (c) Each card is built on its own branch and merged into main only after that report. (d) The owner still runs whatever needs the owner's machine or documents: the Chrome measurement for T-RT-01 (D-82) and the real-document trial (G4, D-80). Codex's unfinished T-RT-01 work, left uncommitted in the `pth-t-rt-01` folder, is reviewed before any of it is reused. | Owner (2026-11-17: "u do everything no codex. just you"); safeguards (a) to (d) are Architect | The implementer role in `TASKS.md` and `START_HERE.md` |
 
+## Architect decisions, 2026-11-17 (T-ENG-02)
+
+| ID | Decision | Status | Replaces |
+|---|---|---|---|
+| D-92 | In the IRS scenario port, a sheet cell is read with the IRS's own Dollar parser, which the vendored bundle exports as `DollarFactory`. It is the same `Dollar.apply` the Scala test calls through `Dollar(inputValue)`; the only difference is that `DollarFactory` passes allowRounding = false where the Scala default is true. That matters only for cells with more than two decimals, which are still recorded as unreadable sheet cells. Why: 512 of the 957 assertion cells use thousands separators ("156,000") or a bracketed negative ("(10,240)"). The card said not to guess how the IRS code reads them; running the IRS's own parser is not a guess. Evidence: the bundle's `Dollar$package$Dollar$.apply(String, Boolean)` and its two default-argument call sites. | Architect | Card T-ENG-02 step 5, "unreadable sheet cell" for separators and brackets |
+| D-93 | The scenario port replays each test body in source order, not only its assertEquals and assertOffset calls. Four tests call `scenario.graph.set("/wantsStandardDeduction", false)` before or between their assertions, and twelve make plain ScalaTest `assert(...)` checks on graph values. The converter records all three statement kinds and stops on any other form, so nothing is skipped silently. The card's counts (957; 500 + 22 return-level, 389 + 46 withholding) are unchanged; the 12 plain asserts are reported separately. Why: without the four sets, three married-filing-separately scenarios diverged on 11 return-level and 10 withholding assertions. That was a gap in the port, not in the rules. | Architect | Card T-ENG-02 step 3 schema (assertions only) |
+
 ## Architect decisions, 2026-11-16
 
 A-1 to A-12 are the items in `BLUEPRINT.md` section 17.
@@ -159,7 +166,11 @@ Cut order if behind: "compare with my return" (D-77) → PDF text layer → 1099
 
 ## Gate results
 
-None yet. Each gate decision is recorded here with its numbers.
+Each gate decision is recorded here with its numbers.
+
+| Gate | Date | Numbers | Decision |
+|---|---|---|---|
+| G1, IRS baseline | 2026-11-17 | 522 of 522 return-level assertions reproduce exactly (500 assertEquals, 22 assertOffset); 435 of 435 withholding assertions; 12 of 12 plain asserts in the test bodies; 86 of 86 scenarios built; 0 sets rejected by the engine. Converter counts match the card. Rerun from a clean checkout with the network blocked; fixtures and report regenerate byte-identical. Report: `reports/T-ENG-02-results.md`. Port choices: D-92, D-93. | **Go.** The JavaScript bundle, driven by a faithful port of the IRS's own mapping, gives every value the IRS's own tests expect. Limits: these are the IRS estimator's scenarios, run at their mid-year DateRun dates with estimator inputs. Whether those formulas hold for a completed 2026 return is gate G1b (T-ENG-04). The IRS wrote both the rules and these expected values, so G1 is not an independent check of the law; that is the verifier's fixtures (G2). |
 
 ## Superseded statements (kept so nobody re-litigates them)
 
