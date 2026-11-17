@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The 67 synthetic households of T-VER-01, as short definitions. build.mjs turns each into
+ * The 68 synthetic households of T-VER-01, as short definitions. build.mjs turns each into
  * Hnn.json and Hnn.worksheet.md using rules.mjs. Everything here is invented: no real person,
  * employer, payer, number or document. Amounts are dollars (an integer, or a string with cents).
  *
@@ -258,6 +258,13 @@ export const FIXTURES = [
   F('H67', 'Single, both 65 or older and blind: two additional standard deduction amounts, taxable income $30,000', { f: 's', p: { age65: true, blind: true }, rows: 'B', ti: 3000000, tags: ['age65', 'blind', 'both-age65-and-blind', 'tax-table'],
     desc: 'A single filer born before January 2, 1962 who is also blind: both boxes on line 12d are checked, so the standard deduction is $16,100 plus two amounts of $2,050, and the $6,000 senior deduction applies.',
     w2: [w2(1, 'primary', { wages: 56200, withheld: 3200 })] }),
+
+  // ---------- B and C. A dependent filer with unearned income below the Form 8615 threshold (added after review) ----------
+  F('H68', 'Single filer who can be claimed as a dependent, wages $9,000 plus interest $1,200 and dividends $700: standard deduction is earned income plus $450, taxable income $1,450', { f: 's', p: { dep: true }, rows: 'B,C', ti: 145000, tags: ['dependent-filer', 'dependent-branch-earned-plus-450', 'unearned-income', 'interest', 'dividends', 'no-qualified-dividends', 'lowest-table-rows', 'tax-table'],
+    desc: 'A student claimed as a dependent on a parent\'s return, with a W-2 of $9,000, a Form 1099-INT with $1,200 in box 1 and a Form 1099-DIV with $700 of ordinary dividends (none qualified). Worksheet line 2 (earned income + $450 = $9,450) is below the $16,100 basic amount, so the standard deduction is $9,450 and the $1,900 of unearned income, less the $450, is taxable.',
+    notes: ['Unearned income is $1,900 ($1,200 interest + $700 ordinary dividends), not more than $2,700, so Form 8615 (tax on a dependent child\'s unearned income) does not apply (I1040-2025 p.36, condition 1; the 2026 kiddie-tax amount is $1,350, RP-2025-32 p.12 sec. 3.02, and the $2,700 filing threshold is twice that, 2026 wording unverified). A dependent with unearned income above that threshold is outside the fixtures.'],
+    unv: ['The Form 8615 threshold for 2026 ($2,700) is the 2025 figure in I1040-2025 p.36, which is twice the 2026 kiddie-tax amount of $1,350 in RP-2025-32 p.12 sec. 3.02; the 2026 instruction text is not published. Settled by: the final Instructions for Form 1040 (2026) (T-VER-09).'],
+    w2: [w2(1, 'primary', { wages: 9000, withheld: 200 })], int: [int(1, 'primary', { b1: 1200 })], div: [div(1, 'primary', { a: 700, q: 0 })] }),
 
   // ---------- G. Rounding (cents in the inputs) ----------
   F('H64', 'Single, two W-2s with cents: add with cents, then round, moves taxable income into the next Tax Table row', { f: 's', rows: 'G,F', ti: 3400000, alt: true, tags: ['rounding', 'cents-in-inputs', 'two-w2s', 'tax-table', 'row-edge'],

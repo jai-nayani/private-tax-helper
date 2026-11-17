@@ -1,6 +1,6 @@
 # Hand-worked 2026 returns (T-VER-01): the answer key
 
-67 synthetic households (`H01` to `H67`), each with the inputs, the amounts a correctly prepared 2026 federal return shows, and a worksheet that derives every amount from the IRS documents in `tests/sources/`. Read `INDEX.md` first (coverage by row A to G, what is not covered and why).
+68 synthetic households (`H01` to `H68`), each with the inputs, the amounts a correctly prepared 2026 federal return shows, and a worksheet that derives every amount from the IRS documents in `tests/sources/`. Read `INDEX.md` first (coverage by row A to G, what is not covered and why).
 
 ```bash
 node tests/fixtures/hand/check.mjs          # validates every file; exit 1 on any problem
@@ -15,7 +15,7 @@ node tests/fixtures/hand/tools/build.mjs    # regenerates Hnn.json, Hnn.workshee
 | `Hnn.worksheet.md` | The household in two sentences, the documents, every arithmetic step with its source and page, the second route through `tests/reference/tax2026`, the statements the card requires (no earned income credit, no class R or class C item, income ceiling), the sentences relied on for 2026 law, and what is draft-based. |
 | `INDEX.md` | Fixtures against coverage rows A to G, status counts, rows not covered. |
 | `check.mjs` | The checker (Node built-ins and `tests/reference/tax2026` only). |
-| `tools/rules.mjs`, `spec.mjs`, `quotes.mjs`, `build.mjs` | How the fixtures were produced: the rules as code with their citations, the 67 household definitions, the quoted sentences, and the generator. The generator refuses to write a fixture unless its taxable income is the targeted one, its tax equals `tests/reference/tax2026`, and its earned income credit argument holds. |
+| `tools/rules.mjs`, `spec.mjs`, `quotes.mjs`, `build.mjs` | How the fixtures were produced: the rules as code with their citations, the 68 household definitions, the quoted sentences, and the generator. The generator refuses to write a fixture unless its taxable income is the targeted one, its tax equals `tests/reference/tax2026`, and its earned income credit argument holds. |
 
 Extra fields beyond the card, all optional for a reader: `coverageRows` (A to G), `earnedIncomeCredit` (`eligible: false` and the test that proves it: `investmentIncome`, `incomeAtOrAboveLimit`, `claimedAsDependent`, `ageOver64`), and `alternatives` (rounding fixtures only: the other result the instructions permit).
 

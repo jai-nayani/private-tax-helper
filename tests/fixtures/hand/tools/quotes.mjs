@@ -45,6 +45,10 @@ export const Q = {
   dependent: [
     ['RP-2025-32', 18, 'For taxable years beginning in 2026, the standard deduction amount under § 63(c)(5) for an individual who may be claimed as a dependent by another taxpayer cannot exceed the greater of (1) $1,350, or (2) the sum of $450 and the individual\'s earned income.', 'final Rev. Proc., sec. 3.14(2)'],
   ],
+  kiddie: [
+    ['I1040-2025', 36, 'You must file Form 8615 if you meet all of the following conditions. 1. You had more than $2,700 of unearned income (such as taxable interest, ordinary dividends, or capital gains (including capital gain distributions)).', '2025 text'],
+    ['RP-2025-32', 12, 'For taxable years beginning in 2026, the amount in § 1(g)(4)(A)(ii)(I), which is used to reduce the net unearned income reported on the child\'s return that is subject to the "kiddie tax," is $1,350.', 'final Rev. Proc., sec. 3.02'],
+  ],
   addl: [
     ['RP-2025-32', 18, 'For taxable years beginning in 2026, the additional standard deduction amount under § 63(f) for the aged or the blind is $1,650. The additional standard deduction amount is increased to $2,050 if the individual is also unmarried and not a surviving spouse.', 'final Rev. Proc., sec. 3.14(3)'],
   ],
