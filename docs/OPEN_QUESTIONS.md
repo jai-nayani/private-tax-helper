@@ -41,6 +41,6 @@ Listed in `BLUEPRINT.md` section 17 (A-1 to A-12).
 | U-10 | Phone performance of the engine and of any model | T-ENG-11, T-RT-01 |
 | U-11 | Gemma licence terms for hosting weights | T-LCH-05 |
 | U-12 | 2027 filing-season opening date and filing deadline | T-SCOPE-05 |
-| U-13 | Why the engine reports 1,013 paths when the files define 1,012 facts | T-ENG-01 (note it) |
+| U-13 | Why the engine reports 1,013 paths when the files define 1,012 facts | **Answered 2026-11-17** in the T-ENG-01 review: the extra path is the graph root `/`. All 1,012 `<Fact>` paths in the merged dictionary are present in the engine, none missing. |
 | U-14 | Why `explainAndSolve('/totalTax')` did not return | optional |
 | U-15 | Whether Direct File's 2024 XML loads in the 3.1 engine | optional |
