@@ -17,6 +17,7 @@ Week 3   widen: T-APP-04, T-APP-11, 1099-DIV, T-ENG-13 and T-APP-05 (only if D-4
 Week 4   T-PRV-*, T-APP-07..09, code complete
          Weeks 3-4, only if G-RT and G2 passed: T-EXP-04, T-EXP-05, T-APP-12 (explain feature, D-70)
 January  T-LCH-03, T-LCH-04 (gate G4), T-VER-07, T-LCH-06, T-LCH-07, then the private trial
+Later    T-MOB-01 store app for iPhone and Android (D-89)
 ```
 
 ## Setup
@@ -77,7 +78,7 @@ January  T-LCH-03, T-LCH-04 (gate G4), T-VER-07, T-LCH-06, T-LCH-07, then the pr
 
 | ID | Task | Role | Size | Status |
 |---|---|---|---|---|
-| T-RT-01 **Gate G-RT** | Runtime test for the optional explain feature: a Gemma-family text model of at most 1 GB in the browser, on a laptop | I, measured by O | M (two days at most) | **card**: `docs/cards/T-RT-01.md` |
+| T-RT-01 **Gate G-RT** | Runtime test for the optional explain feature: the smallest open text model that passes, any family, at most 1 GB first (up to 2 GB in tiers), in the browser on a laptop (phone-browser run optional) | I, measured by O | M (two days at most) | **card**: `docs/cards/T-RT-01.md`, with the addendum of 2026-11-17 (size tiers, two-stage test; D-84 to D-90) |
 | T-RT-02 | Photo and scan reading with a vision model (D-71 "next") | I | L | **deferred** to after v1 |
 | T-RT-03 | Fine-tune the explain model for format and style, synthetic data only (D-72) | I | M | todo, only after G2 and only if T-RT-01 or T-EXP-05 shows the base model cannot keep the format |
 
@@ -144,3 +145,9 @@ January  T-LCH-03, T-LCH-04 (gate G4), T-VER-07, T-LCH-06, T-LCH-07, then the pr
 | T-LCH-06 | A human tax preparer spot-checks ten hand fixtures and the disclaimer (D-47) | O | S | todo | Before the trial |
 | T-LCH-07 | Model licence terms: the verifier summarises them with citations, then a lawyer confirms (D-76) | V, O | S | todo, only if G-RT passed | Before any model reaches trial users |
 | T-LCH-08 | Revisit self-hosting the model files: licence result and bandwidth cost (D-75) | O | S | todo | Before public launch |
+
+## After v1
+
+| ID | Task | Role | Size | Status | Done when |
+|---|---|---|---|---|---|
+| T-MOB-01 | Store app for iPhone and Android (D-89): architecture review covering how the rules engine and the explain model run in a native app, the store privacy and review rules, and the model size limit on phones measured with native runtimes. The model, instruction and guard chosen by T-RT-01 carry over where they can. | A, then O decides | M | deferred, after the private trial | A written plan the owner approves |

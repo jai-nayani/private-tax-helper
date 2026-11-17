@@ -157,3 +157,78 @@ within the time box.
 
 Size: M, hard cap two working days
 ```
+
+## Addendum, 2026-11-17 (paste after the card; if a session already has the card, paste this into it)
+
+```text
+ADDENDUM TO T-RT-01, issued 2026-11-17 by the architect. Where it differs from the card, the
+addendum wins. Read docs/DECISIONS.md D-84 to D-90 and
+docs/RESEARCH/MODEL_CANDIDATES_2026-11.md first.
+
+Step 1 (candidates) starts from MODEL_CANDIDATES_2026-11.md. Do not search from scratch.
+Re-check each size on its model page, record it in CANDIDATES.md with the link, and spend at
+most two hours on step 1. Any family is allowed (D-86).
+For each candidate, also record whether a native phone build exists, with its link: llama.cpp
+GGUF, LiteRT-LM (.litertlm), MLC, Apple MLX. Look only; do not download or test them. The
+owner plans a store app for iPhone and Android later (D-89), and the chosen model should
+carry over to it.
+
+Candidates by tier (D-88). Work tier 1 fully; go to tier 2 only if no tier-1 model passes
+stage 1, and to tier 3 only if no tier-2 model passes.
+ Tier 1, at most 1 GB, in size order:
+  a. LFM2.5-350M           LiquidAI/LFM2.5-350M-ONNX
+  b. Gemma 3 270M IT       onnx-community/gemma-3-270m-it-ONNX
+  c. Qwen3.5-0.8B          onnx-community/Qwen3.5-0.8B-Text-ONNX (text-only build). If its
+                           chat template has a "thinking" switch, turn it off and say so.
+  d. LFM2.5-1.2B-Instruct  LiquidAI/LFM2.5-1.2B-Instruct-ONNX (its model card says Q8 is not
+                           supported on WebGPU; use q4f16 or q4)
+  e. Gemma 3 1B IT         onnx-community/gemma-3-1b-it-ONNX; if q4f16 output is garbled in
+                           the browser, use q4
+ Tier 2, at most 1.5 GB: LFM3-1.7B (LiquidAI/LFM3-1.7B-ONNX); Qwen3.5-2B
+   (onnx-community/Qwen3.5-2B-ONNX, text files only); MiniCPM5-2B (WebLLM
+   MiniCPM5-2B-q4f16_1-MLC only, so browser only, with no stage-1 screen).
+ Tier 3, at most 2 GB: LFM2.5-2.6B (LiquidAI/LFM2.5-2.6B-ONNX).
+
+Stage 1, automatic screen (D-90). Run each candidate in the tier in Node with Transformers.js
+(CPU; use the q4 build if q4f16 does not run on CPU), greedy decoding (no sampling), the same
+prompt.txt, the same 30 traces and the same guard. Record for each model: guard pass count,
+every output, the reason for each rejection, and seconds per output. A model passes stage 1
+with at least 27 of 30. Write the results to spikes/model-runtime/results/stage1.json and a
+table in the report.
+
+Stage 2, the owner's browser run. RUN.md covers only the two smallest candidates (by browser
+download, D-84) that passed stage 1. Transformers.js first, WebLLM second (where the model
+has a WebLLM build), LiteRT-LM Web only if both fail. Only these browser outputs count for
+D-82 criteria 2 to 5.
+
+Stage 3, a phone-browser run: OPTIONAL, never gating, and done only if the time box has
+room after stage 2 (D-89; the phone product will be a store app, built later). Do not build
+anything extra for it. If the harness already works on a phone, RUN.md may give the
+owner these steps for the stage-2 winner: open the page on the phone, "Download and load",
+"Run 5 (warm)", "Save results"; record the phone model, browser and version, whether the tab
+survived, and the times. WebGPU needs a secure page (https or http://localhost); use only
+Android `adb reverse` or a self-signed certificate made on the laptop. No tunnels, hosting
+services or third-party origins.
+
+Selection (D-86): the smallest total download that meets every D-82 criterion. D-82
+criterion 1 uses the cap of the tier being tested (D-88).
+
+Not candidates (do not spend time on them): Gemma 4 E2B (smallest web build 2,008,432,640
+bytes, over 2 GB); Gemma 3n E2B; MiniCPM5-1B (no browser build); Granite; Llama 3.2;
+Phi-4-mini; Ministral 3; EmbeddingGemma 2, tev1 and d1-omni (they write no sentences);
+anything run through Ollama or another separately installed program (D-85).
+
+Size rule (D-84): 1 GB = 1,000,000,000 bytes, counted over every file the page fetches for
+the model, measured from the runtime's progress events and the resource timing entries.
+
+Versions (D-87): pin every runtime package to an exact version published at least 14 days
+before you install it. Record name, version and publish date in CANDIDATES.md. WebLLM's
+model library .wasm files are runtime code: copy them into the harness and serve them from
+localhost, never from raw.githubusercontent.com.
+
+Time box: still two working days in total. If time runs short, finish tier 1 through
+stage 2 and report; do not start a new tier.
+
+Everything else in the card is unchanged: the 30 traces, the guard, the harness, RUN.md,
+the report and its tables.
+```
