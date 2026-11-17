@@ -56,12 +56,16 @@ Steps:
    docs/RESEARCH/generated/v1_closure_audit.json, with no timestamps.
 9. Extend docs/RESEARCH/IRS_ENGINE_NOTES.md section 7 with the findings.
 
-Tests (packages/engine/tests/closure-audit.test.mjs, in `pnpm test`, offline):
-- parser and path resolution; agreement with the old inventory; closure counts
-- empty collections; a household with no W-2; pins that must not matter and pins that must
-- plan coverage; completeness; job income equals box 1; no amount fails to evaluate
-- every fact has one of the five classes and the classes match the committed audit file
-- the patch list and the overlay list
+Tests (offline, deterministic):
+- packages/engine/tests/closure-audit.test.mjs, in `pnpm test`: parser and path resolution;
+  agreement with the old inventory; closure counts; empty collections; a household with no
+  W-2; pins that must not matter and pins that must; the plan names exactly the closure
+  inputs; classification.json uses the five classes and names each closure fact once
+- packages/engine/tests/closure-audit.audit.mjs, in `pnpm test:audit` (300 households; kept
+  out of `pnpm test` because sharing the CPU pushed the vendor test past its timeout): plan
+  coverage; completeness; job income equals box 1; no amount fails to evaluate; every fact
+  has one of the five classes and the classes match the committed audit file; the patch list
+  and the overlay list
 
 Done when: every closure fact has a class, the patch count is known, the tests pass from a
 clean checkout with the network blocked, and the architect records gate G1b in

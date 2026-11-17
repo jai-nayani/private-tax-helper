@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { AMOUNTS, CLASSES, ROOTS, runAudit } from '../../../tools/audit/audit.mjs';
+import { AMOUNTS, CLASSES, ROOTS, loadClassification } from '../../../tools/audit/audit.mjs';
 import { closure, loadGraph, parseXml, repoRoot, resolvePath } from '../../../tools/audit/dictionary-graph.mjs';
 import {
   buildHousehold, centsToString, household, loadAuditEngine, loadPlan, readAll, setEmptyCollection,
@@ -125,43 +125,29 @@ describe('synthetic households', () => {
   });
 });
 
-describe('classification (gate G1b)', () => {
-  const audit = runAudit({ sensitivity: false });
-  const committed = JSON.parse(readFileSync(join(repoRoot, 'docs/RESEARCH/generated/v1_closure_audit.json'), 'utf8'));
+describe('plan and classification files', () => {
+  const all = closure(graph, ROOTS);
+  const plan = loadPlan();
 
-  it('covers every closure input with the plan and nothing else', () => {
-    expect(audit.coverage).toEqual({ missing: [], extra: [] });
+  it('the plan names every closure input and nothing else', () => {
+    const inputs = writable(all).sort();
+    expect(Object.keys(plan.inputs).sort()).toEqual(inputs);
+    for (const [path, entry] of Object.entries(plan.inputs)) {
+      expect(['live', 'candidate', 'pinned', 'absent'], path).toContain(entry.role);
+      if (entry.role === 'pinned') expect(['policy', 'device', 'classC', 'refused', 'unlisted'], path).toContain(entry.basis);
+    }
   });
 
-  it('runs every household complete, with job income equal to box 1 and no amount failing', () => {
-    expect([...audit.incomplete]).toEqual([]);
-    expect(audit.jobIncomeMismatches).toEqual([]);
-    expect([...audit.erroring.keys()].filter((p) => AMOUNTS.includes(p))).toEqual([]);
+  it('classification.json uses the five classes, names only closure facts, and names each fact once', () => {
+    const seen = new Set();
+    for (const group of loadClassification().groups) {
+      expect(CLASSES).toContain(group.class);
+      expect(group.why.length).toBeGreaterThan(0);
+      for (const path of group.facts) {
+        expect(all.has(path), path).toBe(true);
+        expect(seen.has(path), path).toBe(false);
+        seen.add(path);
+      }
+    }
   });
-
-  it('finds no varying fact outside the static live set', () => {
-    expect([...audit.varying].filter((p) => !audit.staticLive.has(p))).toEqual([]);
-  });
-
-  it('has a manual class for every effective fact, gate, hard-coded zero and non-2026 tag', () => {
-    expect(audit.manualErrors).toEqual([]);
-    expect(audit.unclassifiedManual).toEqual([]);
-  });
-
-  it('gives every closure fact one of the five classes', () => {
-    expect(audit.rows.length).toBe(741);
-    expect(audit.rows.filter((r) => !CLASSES.includes(r.class)).map((r) => r.path)).toEqual([]);
-  });
-
-  it('matches the committed audit file (rerun `corepack pnpm audit:closure` after any change)', () => {
-    const now = audit.rows.map(({ path, status, class: klass }) => ({ path, status, class: klass }));
-    expect(now).toEqual(committed.facts.map(({ path, status, class: klass }) => ({ path, status, class: klass })));
-  });
-
-  it('knows the patch count and the overlay', () => {
-    expect(audit.rows.filter((r) => r.class === 'needs patch').map((r) => r.path).sort())
-      .toEqual(['/jobs/*/deductibleOvertimeCompensation', '/minimumStandardDeduction']);
-    expect(audit.rows.filter((r) => r.class === 'needs overlay').map((r) => r.path).sort())
-      .toEqual(['/totalOwed', '/totalPayments', '/totalRefund']);
-  });
-}, 120000);
+});
