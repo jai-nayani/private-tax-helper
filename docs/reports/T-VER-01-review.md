@@ -1,6 +1,6 @@
 # Review of T-VER-01 (hand-worked 2026 returns)
 
-Reviewed 2026-11-17 by the architect (Claude). Delivery: commit `b8d899d` on branch `claude/t-ver-01-f0a936`, from the verifier session (Sonnet 5.5, D-79). **Accepted.** Not yet merged into main: the owner decides when.
+Reviewed 2026-11-17 by the architect (Claude). Delivery: commit `b8d899d` on branch `claude/t-ver-01-f0a936`, from the verifier session (Sonnet 5.5, D-79). **Accepted** and merged into main (`b44f8da`) on the owner's go-ahead.
 
 ## What was delivered
 

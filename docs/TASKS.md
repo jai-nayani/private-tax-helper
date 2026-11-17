@@ -53,7 +53,7 @@ Later    T-MOB-01 store app for iPhone and Android (D-89)
 
 | ID | Task | Role | Size | Status | Done when |
 |---|---|---|---|---|---|
-| T-VER-01 | 40 hand-worked returns with worksheets and citations | V | L | **delivered** 2026-11-17: 67 fixtures, all DRAFT-BASED; accepted in review (`reports/T-VER-01-review.md`); merge of branch `claude/t-ver-01-f0a936` pending the owner; one more fixture requested (dependent filer with interest) | See `docs/cards/T-VER-01.md` |
+| T-VER-01 | 40 hand-worked returns with worksheets and citations | V | L | **done** 2026-11-17: 67 fixtures, all DRAFT-BASED; accepted (`reports/T-VER-01-review.md`) and merged (`b44f8da`); `pnpm test:hand`; fixture H68 (dependent filer with interest) requested from the verifier | See `docs/cards/T-VER-01.md` |
 | T-VER-02 | Independent 2026 tax function (Tax Table, Tax Computation Worksheet, Qualified Dividends and Capital Gain Tax Worksheet) | V | M | **done** 2026-11-17: accepted by the architect (merge 57b7685); Node 43, Python 27, cross-check 124,026 calls with 0 differences; review in `reports/T-VER-02-review.md`; D-97, D-98 | See `docs/cards/T-VER-02.md` |
 | T-VER-03 **Gate G2** | Differential harness against PolicyEngine US, stratified sampling | V | L | todo | Zero unexplained mismatch classes on at least 5,000 households; each feature, bracket edge and phase-out hit at least 50 times |
 | T-VER-04 | Known-difference catalogue with the instruction that allows each | V | S | todo | Used by the harness |
