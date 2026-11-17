@@ -146,3 +146,41 @@ you could not port (with its line number), and the result for the scenario named
 
 Size: L
 ```
+
+## Addendum, 2026-11-17 (after T-ENG-01 was accepted and merged)
+
+```text
+ADDENDUM TO T-ENG-02, issued 2026-11-17 by the architect. Where it differs from the card, the
+addendum wins. It aligns the card with what T-ENG-01 actually built (merged into main as
+a2d1f48).
+
+1. Folder. T-ENG-01 keeps engine tests in packages/engine/tests/ (plural). Put the port there:
+   packages/engine/tests/irs-uat/mapping.ts and the IRS test files next to it, not in a new
+   test/ folder. Every new .ts file under packages/engine must be covered by
+   `pnpm typecheck`: extend the "include" in packages/engine/tsconfig.json, and keep the
+   strict settings.
+
+2. Keep the IRS suites out of `pnpm test`. They run only through `pnpm test:irs` and
+   `pnpm test:irs:withholding`. Their failures are findings, not breakages, and `pnpm test`
+   must stay green and offline.
+
+3. /overrideDate. loadEngine().newGraph() sets /overrideDate to 2026-12-31 on every graph
+   (AGENTS.md, Always 3). The IRS port is the one exception (D-68). Do not change loadEngine
+   or its public API. In tests/irs-uat, build graphs directly from the bundle's
+   FactDictionaryFactory and GraphFactory, the same way src/load.ts does but without the
+   automatic date, so /overrideDate is set only where Scenario.scala sets it: through the
+   "DateRun" row of SHEET_ROW_TO_WRITABLE_FACT and the special case on Scala line 295. Add a
+   test that such a graph has no /overrideDate before mapping. Report how many of the 86
+   scenarios have an empty DateRun cell.
+
+4. Graph methods. Use setFact, getFact and addItem from src/facts.ts. If the port needs a
+   graph method they do not wrap (for example delete or save), add it to src/facts.ts with
+   the same error pattern (code and path) and a test, and declare it in
+   src/irs-factgraph.d.ts without `any`.
+
+5. Commands. Add `test:irs` and `test:irs:withholding` to the Commands section of the root
+   AGENTS.md. Change nothing else in that file.
+
+6. Branch. Your folder is a git worktree already on branch t-eng-02, created from main after
+   the T-ENG-01 merge. Stay on it. Commit there. Never push or merge.
+```
