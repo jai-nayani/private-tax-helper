@@ -60,8 +60,10 @@ ADDED 2026-11-17 BY THE ARCHITECT
 - docs/DECISIONS.md wins over every other document, this prompt included. The task card wins
   over this prompt where they differ. Nothing overrides the Never list in AGENTS.md.
 - "No third-party origins" has one exception, and only where the card allows it: model
-  weight, tokenizer and config files from the model host, fetched only after the user presses
-  a download button (AGENTS.md Never 14, decision D-83).
+  weight, tokenizer and config files from the model host (AGENTS.md Never 14, decision
+  D-83). In a page, they are fetched only after the user presses a download button. A card
+  may also let test scripts you run during development download them. Nothing else comes
+  from the model host, and no data is ever sent to it.
 - Installing development packages from the npm registry is allowed. Pin exact versions.
 - Work only inside the folder you were started in. If it is already on the branch your card
   names, stay on it: do not create or switch branches. Commit there. Never push or merge.
