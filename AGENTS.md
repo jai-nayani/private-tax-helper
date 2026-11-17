@@ -63,6 +63,7 @@ corepack pnpm snapshot:engine   # regenerate labelled engine snapshot (Node 24)
 corepack pnpm test:irs          # IRS UAT scenarios, return-level assertions (gate G1)
 corepack pnpm test:irs:withholding  # IRS UAT scenarios, withholding assertions (reported, not gating)
 corepack pnpm test:audit      # T-ENG-04 closure audit checks over 300 synthetic households
+corepack pnpm test:reference  # verifier's independent tax function (T-VER-02): Node, Python, cross-check
 corepack pnpm audit:closure   # T-ENG-04 closure audit; rewrites docs/reports/T-ENG-04-audit.md
 ```
 
