@@ -1,0 +1,469 @@
+{
+  "label": "regression snapshot of engine output, not an answer key (D-65)",
+  "cases": {
+    "A": {
+      "/incomeTotal": {
+        "value": "60000.00",
+        "complete": false
+      },
+      "/agi": {
+        "value": "60000.00",
+        "complete": false
+      },
+      "/standardDeduction": {
+        "value": "16100.00",
+        "complete": true
+      },
+      "/seniorDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/qualifiedTipDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/overtimeCompensationDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/taxableIncome": {
+        "value": "43900.00",
+        "complete": false
+      },
+      "/roundedTaxableIncome": {
+        "value": "43925.00",
+        "complete": false
+      },
+      "/tentativeTaxFromTaxableIncome": {
+        "value": "5023.00",
+        "complete": false
+      },
+      "/totalNonRefundableCredits": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalRefundableCredits": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalTax": {
+        "value": "5023.00",
+        "complete": false
+      },
+      "/totalPayments": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalOwed": {
+        "value": "5023.00",
+        "complete": false
+      }
+    },
+    "B": {
+      "/incomeTotal": {
+        "value": "85000.00",
+        "complete": false
+      },
+      "/agi": {
+        "value": "85000.00",
+        "complete": false
+      },
+      "/standardDeduction": {
+        "value": "16100.00",
+        "complete": true
+      },
+      "/seniorDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/qualifiedTipDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/overtimeCompensationDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/taxableIncome": {
+        "value": "68900.00",
+        "complete": false
+      },
+      "/roundedTaxableIncome": {
+        "value": "68925.00",
+        "complete": false
+      },
+      "/tentativeTaxFromTaxableIncome": {
+        "value": "9876.00",
+        "complete": false
+      },
+      "/totalNonRefundableCredits": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalRefundableCredits": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalTax": {
+        "value": "9876.00",
+        "complete": false
+      },
+      "/totalPayments": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalOwed": {
+        "value": "9876.00",
+        "complete": false
+      }
+    },
+    "C": {
+      "/incomeTotal": {
+        "value": "100000.00",
+        "complete": false
+      },
+      "/agi": {
+        "value": "100000.00",
+        "complete": false
+      },
+      "/standardDeduction": {
+        "value": "32200.00",
+        "complete": true
+      },
+      "/seniorDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/qualifiedTipDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/overtimeCompensationDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/taxableIncome": {
+        "value": "67800.00",
+        "complete": false
+      },
+      "/roundedTaxableIncome": {
+        "value": "67825.00",
+        "complete": false
+      },
+      "/tentativeTaxFromTaxableIncome": {
+        "value": "7643.00",
+        "complete": false
+      },
+      "/totalNonRefundableCredits": {
+        "value": "4400.00",
+        "complete": false
+      },
+      "/totalRefundableCredits": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalTax": {
+        "value": "3243.00",
+        "complete": false
+      },
+      "/totalPayments": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalOwed": {
+        "value": "3243.00",
+        "complete": false
+      }
+    },
+    "D": {
+      "/incomeTotal": {
+        "value": "50000.00",
+        "complete": false
+      },
+      "/agi": {
+        "value": "50000.00",
+        "complete": false
+      },
+      "/standardDeduction": {
+        "value": "16100.00",
+        "complete": true
+      },
+      "/seniorDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/qualifiedTipDeduction": {
+        "value": "10000.00",
+        "complete": false
+      },
+      "/overtimeCompensationDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/taxableIncome": {
+        "value": "23900.00",
+        "complete": false
+      },
+      "/roundedTaxableIncome": {
+        "value": "23925.00",
+        "complete": false
+      },
+      "/tentativeTaxFromTaxableIncome": {
+        "value": "2623.00",
+        "complete": false
+      },
+      "/totalNonRefundableCredits": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalRefundableCredits": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalTax": {
+        "value": "2623.00",
+        "complete": false
+      },
+      "/totalPayments": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalOwed": {
+        "value": "2623.00",
+        "complete": false
+      }
+    },
+    "E-naive": {
+      "/incomeTotal": {
+        "value": "50000.00",
+        "complete": false
+      },
+      "/agi": {
+        "value": "50000.00",
+        "complete": false
+      },
+      "/standardDeduction": {
+        "value": "16100.00",
+        "complete": true
+      },
+      "/seniorDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/qualifiedTipDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/overtimeCompensationDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/taxableIncome": {
+        "value": "33900.00",
+        "complete": false
+      },
+      "/roundedTaxableIncome": {
+        "value": "33925.00",
+        "complete": false
+      },
+      "/tentativeTaxFromTaxableIncome": {
+        "value": "3223.00",
+        "complete": false
+      },
+      "/totalNonRefundableCredits": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalRefundableCredits": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalTax": {
+        "value": "3223.00",
+        "complete": false
+      },
+      "/totalPayments": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalOwed": {
+        "value": "3223.00",
+        "complete": false
+      }
+    },
+    "E-correct": {
+      "/incomeTotal": {
+        "value": "45000.00",
+        "complete": false
+      },
+      "/agi": {
+        "value": "45000.00",
+        "complete": false
+      },
+      "/standardDeduction": {
+        "value": "16100.00",
+        "complete": true
+      },
+      "/seniorDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/qualifiedTipDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/overtimeCompensationDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/taxableIncome": {
+        "value": "28900.00",
+        "complete": false
+      },
+      "/roundedTaxableIncome": {
+        "value": "28925.00",
+        "complete": false
+      },
+      "/tentativeTaxFromTaxableIncome": {
+        "value": "2623.00",
+        "complete": false
+      },
+      "/totalNonRefundableCredits": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalRefundableCredits": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalTax": {
+        "value": "2623.00",
+        "complete": false
+      },
+      "/totalPayments": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalOwed": {
+        "value": "2623.00",
+        "complete": false
+      }
+    },
+    "F": {
+      "/incomeTotal": {
+        "value": "60000.00",
+        "complete": false
+      },
+      "/agi": {
+        "value": "60000.00",
+        "complete": false
+      },
+      "/standardDeduction": {
+        "value": "16100.00",
+        "complete": true
+      },
+      "/seniorDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/qualifiedTipDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/overtimeCompensationDeduction": {
+        "value": "2000.00",
+        "complete": false
+      },
+      "/taxableIncome": {
+        "value": "41900.00",
+        "complete": false
+      },
+      "/roundedTaxableIncome": {
+        "value": "41925.00",
+        "complete": false
+      },
+      "/tentativeTaxFromTaxableIncome": {
+        "value": "4783.00",
+        "complete": false
+      },
+      "/totalNonRefundableCredits": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalRefundableCredits": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalTax": {
+        "value": "4783.00",
+        "complete": false
+      },
+      "/totalPayments": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalOwed": {
+        "value": "4783.00",
+        "complete": false
+      }
+    },
+    "G": {
+      "/incomeTotal": {
+        "value": "40000.00",
+        "complete": false
+      },
+      "/agi": {
+        "value": "40000.00",
+        "complete": false
+      },
+      "/standardDeduction": {
+        "value": "18150.00",
+        "complete": true
+      },
+      "/seniorDeduction": {
+        "value": "6000.00",
+        "complete": false
+      },
+      "/qualifiedTipDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/overtimeCompensationDeduction": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/taxableIncome": {
+        "value": "15850.00",
+        "complete": false
+      },
+      "/roundedTaxableIncome": {
+        "value": "15875.00",
+        "complete": false
+      },
+      "/tentativeTaxFromTaxableIncome": {
+        "value": "1657.00",
+        "complete": false
+      },
+      "/totalNonRefundableCredits": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalRefundableCredits": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalTax": {
+        "value": "1657.00",
+        "complete": false
+      },
+      "/totalPayments": {
+        "value": "0.00",
+        "complete": false
+      },
+      "/totalOwed": {
+        "value": "1657.00",
+        "complete": false
+      }
+    }
+  }
+}
