@@ -1,0 +1,7 @@
+{
+  "name": "tax2026-reference",
+  "private": true,
+  "type": "module",
+  "main": "tax.test.mjs",
+  "description": "Independent 2026 tax function (T-VER-02). No dependencies. The main entry lets `node --test tests/reference/tax2026/` find the tests: Node 24 treats a directory argument as a module, not as a folder to search."
+}
