@@ -1,0 +1,125 @@
+{
+  "fixtureId": "H52",
+  "title": "Single age 65 or older, senior deduction below the phase-out (AGI $60,000)",
+  "tags": [
+    "single",
+    "newLaw",
+    "senior-deduction",
+    "below-phase-out",
+    "age65",
+    "tax-table"
+  ],
+  "coverageRows": [
+    "B",
+    "E"
+  ],
+  "status": "DRAFT-BASED",
+  "unverified": [
+    "Form 1040 (2026) is a draft (F1040-2026-DFT, \"Created 8/19/26\"): every line id in formLines may change in the final form. Settled by: the final Form 1040 (2026).",
+    "The 2026 Instructions for Form 1040 are not published: the rounding rule, the dependent standard deduction worksheet and the earned income credit rules are read from the final 2025 instructions (I1040-2025) with 2026 amounts from RP-2025-32. Settled by: the final Instructions for Form 1040 (2026) (T-VER-09).",
+    "Tax Table / Tax Computation Worksheet figures come from the draft Publication 1040 (2026) (PUB1040-2026-DFT, D-98). Settled by: the final Instructions for Form 1040 (2026) (T-VER-09). The rate schedules in RP-2025-32 (final) agree with every figure used.",
+    "Schedule 1-A (2026) is a draft (SCH1A-2026-DFT, \"Created 6/16/26\") and the 2026 Instructions for Schedule 1-A are not published: the rules are read from the final 2025 instructions (I1040-2025 pp.101-110, tax year 2025). Settled by: the final 2026 Schedule 1-A and its instructions."
+  ],
+  "sources": [
+    "F1040-2026-DFT",
+    "PUB1040-2026-DFT",
+    "RP-2025-32",
+    "I1040-2025",
+    "W2-2026",
+    "SCH1A-2026-DFT"
+  ],
+  "input": {
+    "schemaVersion": 1,
+    "taxYear": 2026,
+    "filingStatus": "single",
+    "primary": {
+      "age65OrOlder": true,
+      "blind": false,
+      "claimedOnAnotherReturn": false,
+      "hasValidSsn": true,
+      "seniorDeductionEligible": true
+    },
+    "dependents": {
+      "childTaxCreditChildren": 0,
+      "otherDependents": 0
+    },
+    "w2s": [
+      {
+        "id": "w2-1",
+        "owner": "primary",
+        "box1Wages": 6000000,
+        "box2FederalWithheld": 500000,
+        "box3SsWages": 6000000,
+        "box4SsWithheld": 372000,
+        "box5MedicareWages": 6000000,
+        "box6MedicareWithheld": 87000,
+        "box12": [],
+        "box13": {
+          "statutoryEmployee": false,
+          "retirementPlan": false,
+          "thirdPartySickPay": false
+        }
+      }
+    ],
+    "f1099Int": [],
+    "f1099Div": []
+  },
+  "expected": {
+    "wages": 6000000,
+    "taxableInterest": 0,
+    "taxExemptInterest": 0,
+    "ordinaryDividends": 0,
+    "qualifiedDividends": 0,
+    "capitalGainDistributions": 0,
+    "totalIncome": 6000000,
+    "adjustments": 0,
+    "agi": 6000000,
+    "standardDeduction": 1815000,
+    "tipsDeduction": 0,
+    "overtimeDeduction": 0,
+    "seniorDeduction": 600000,
+    "totalDeductions": 2415000,
+    "taxableIncome": 3585000,
+    "taxBeforeCredits": 405700,
+    "nonrefundableChildAndDependentCredits": 0,
+    "totalTax": 405700,
+    "withholdingW2": 500000,
+    "withholding1099": 0,
+    "additionalChildTaxCredit": 0,
+    "totalPayments": 500000,
+    "refund": 94300,
+    "amountOwed": 0,
+    "formLines": {
+      "wages": "Form 1040 line 1a (and line 1z)",
+      "taxableInterest": "Form 1040 line 2b",
+      "taxExemptInterest": "Form 1040 line 2a",
+      "ordinaryDividends": "Form 1040 line 3b",
+      "qualifiedDividends": "Form 1040 line 3a",
+      "capitalGainDistributions": "Form 1040 line 7a",
+      "totalIncome": "Form 1040 line 9",
+      "adjustments": "Form 1040 line 10",
+      "agi": "Form 1040 line 11a (line 11b repeats it)",
+      "standardDeduction": "Form 1040 line 12e",
+      "tipsDeduction": "Schedule 1-A line 15",
+      "overtimeDeduction": "Schedule 1-A line 27",
+      "seniorDeduction": "Schedule 1-A line 43",
+      "totalDeductions": "Form 1040 line 14 (12e + 12f + 13a + 13b; 13a is Schedule 1-A line 44)",
+      "taxableIncome": "Form 1040 line 15",
+      "taxBeforeCredits": "Form 1040 line 16 (line 18 repeats it; Schedule 2 line 3 is zero)",
+      "nonrefundableChildAndDependentCredits": "Form 1040 line 19 (Schedule 8812 line 14)",
+      "totalTax": "Form 1040 line 24a (line 24c equals it: line 24b, from Form 1062, is zero)",
+      "withholdingW2": "Form 1040 line 25a",
+      "withholding1099": "Form 1040 line 25b",
+      "additionalChildTaxCredit": "Form 1040 line 28 (Schedule 8812 line 27)",
+      "totalPayments": "Form 1040 line 33",
+      "refund": "Form 1040 line 34 (the amount overpaid; line 35a when all of it is refunded)",
+      "amountOwed": "Form 1040 line 37"
+    }
+  },
+  "earnedIncomeCredit": {
+    "eligible": false,
+    "test": "incomeAtOrAboveLimit",
+    "value": 6000000,
+    "limit": 1954000
+  }
+}
