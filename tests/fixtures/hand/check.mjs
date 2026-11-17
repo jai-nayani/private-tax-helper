@@ -128,6 +128,15 @@ function checkAllowed(f, where) {
     if (w.box13.statutoryEmployee || w.box13.thirdPartySickPay) fail(where, `W-2 ${w.id}: box 13 statutory employee or third-party sick pay`);
   }
   for (const [o, v] of Object.entries(box5)) if (v > 20_000_000) fail(where, `${o}'s Medicare wages ${dollars(v)} are above $200,000 (D-60)`);
+  // a filer who can be claimed as a dependent must stay under the Form 8615 threshold ($2,700 of unearned income), SCOPE.md section 3
+  if (i.primary.claimedOnAnotherReturn) {
+    const unearned = sum(i.f1099Int.map((n) => n.box1Interest + (n.box3TreasuryInterest ?? 0))) + sum(i.f1099Div.map((d) => d.box1aOrdinary + (d.box2aCapGainDistributions ?? 0)));
+    if (unearned > 270_000) fail(where, `a dependent filer has ${dollars(unearned)} of unearned income, above the $2,700 Form 8615 threshold`);
+    if (f.tags.includes('dependent-branch-earned-plus-450')) {
+      const w = sum(i.w2s.map((x) => x.box1Wages));
+      if (!(w + 45_000 > 135_000 && w + 45_000 < BASE[i.filingStatus])) fail(where, 'tagged dependent-branch-earned-plus-450 but earned income + $450 is not between $1,350 and the basic standard deduction');
+    }
+  }
   // the earned income credit must not be possible, and the stated reason must be true
   const eic = f.earnedIncomeCredit;
   if (!isObj(eic) || eic.eligible !== false) fail(where, 'earnedIncomeCredit.eligible must be false');

@@ -1,6 +1,6 @@
 # T-VER-01 hand-worked 2026 returns: index
 
-67 fixtures. Every one is **DRAFT-BASED**: the 2026 Form 1040 is a draft (line ids), the 2026 Instructions for Form 1040 are not published (rounding text, standard deduction worksheet, earned income credit rules come from the 2025 final instructions), and the 2026 Tax Table and Tax Computation Worksheet are the draft Publication 1040 (D-98). Nothing here is VERIFIED. **0 VERIFIED, 67 DRAFT-BASED, 0 UNVERIFIED.** Each worksheet ends with the list of what is draft-based and which document settles it (the final Instructions for Form 1040 (2026), T-VER-09, and for Schedule 1-A the final 2026 Schedule 1-A and instructions).
+68 fixtures. Every one is **DRAFT-BASED**: the 2026 Form 1040 is a draft (line ids), the 2026 Instructions for Form 1040 are not published (rounding text, standard deduction worksheet, earned income credit rules come from the 2025 final instructions), and the 2026 Tax Table and Tax Computation Worksheet are the draft Publication 1040 (D-98). Nothing here is VERIFIED. **0 VERIFIED, 68 DRAFT-BASED, 0 UNVERIFIED.** Each worksheet ends with the list of what is draft-based and which document settles it (the final Instructions for Form 1040 (2026), T-VER-09, and for Schedule 1-A the final 2026 Schedule 1-A and instructions).
 
 Tags: **newLaw** on 18 fixtures; **scopePending** on 9 fixtures (tips and overtime codes TP and TT, and 1099-DIV box 2a).
 
@@ -73,18 +73,19 @@ Convention: whole-dollar filer (D-97). Every expected value is in integer cents 
 | [H61](H61.worksheet.md) | Single, qualified overtime at the $12,500 cap: W-2 box 12 code TT $12,500 | E | DRAFT-BASED | newLaw, scopePending |
 | [H62](H62.worksheet.md) | Married filing jointly, qualified overtime on a joint return: both spouses have code TT, combined $29,000 limited to $25,000 | E,F | DRAFT-BASED | newLaw, scopePending |
 | [H63](H63.worksheet.md) | Single, qualified tips and qualified overtime on the same return | E | DRAFT-BASED | newLaw, scopePending |
-| [H67](H67.worksheet.md) | Single, both 65 or older and blind: two additional standard deduction amounts, taxable income $30,000 | B | DRAFT-BASED | newLaw |
 | [H64](H64.worksheet.md) | Single, two W-2s with cents: add with cents, then round, moves taxable income into the next Tax Table row | G,F | DRAFT-BASED |  |
 | [H65](H65.worksheet.md) | Married filing jointly, two W-2s with cents, total wages $57,499.50: the published Sample Table example, whole-dollar $2,543 against un-rounded $2,537 | G,F | DRAFT-BASED |  |
 | [H66](H66.worksheet.md) | Single, half-dollar rounding edges: $0.49 interest rounds down, $0.50 dividends round up, withholding $2,658.50 rounds up to equal the tax | G,C | DRAFT-BASED |  |
+| [H67](H67.worksheet.md) | Single, both 65 or older and blind: two additional standard deduction amounts, taxable income $30,000 | B | DRAFT-BASED | newLaw |
+| [H68](H68.worksheet.md) | Single filer who can be claimed as a dependent, wages $9,000 plus interest $1,200 and dividends $700: standard deduction is earned income plus $450, taxable income $1,450 | B,C | DRAFT-BASED |  |
 
 ## Coverage by row
 
 **A. The tax line (bracket edges, top of the Tax Table, lowest rows, zero taxable income)**: H01, H02, H03, H04, H05, H06, H07, H08, H09, H10, H11, H12, H13, H14, H15, H16, H17, H18, H19, H20, H21, H22, H23, H24, H25, H26, H27, H28, H29, H30, H31, H32, H33, H34, H35, H36, H37, H38, H39, H40
 
-**B. The person (65 or older, blind, both, one spouse 65+, claimed as a dependent)**: H02, H03, H13, H24, H34, H35, H36, H37, H38, H39, H52, H53, H54, H55, H56, H67
+**B. The person (65 or older, blind, both, one spouse 65+, claimed as a dependent)**: H02, H03, H13, H24, H34, H35, H36, H37, H38, H39, H52, H53, H54, H55, H56, H67, H68
 
-**C. Income (interest, tax-exempt interest, dividends, qualified dividends, box 2a)**: H04, H06, H41, H42, H43, H44, H45, H46, H47, H48, H50, H51, H66
+**C. Income (interest, tax-exempt interest, dividends, qualified dividends, box 2a)**: H04, H06, H41, H42, H43, H44, H45, H46, H47, H48, H50, H51, H66, H68
 
 **D. Credits (child tax credit, additional child tax credit, credit for other dependents)**: H14, H19, H20, H21, H22, H23, H24, H25, H26, H27, H28, H29, H30, H31, H32, H33, H49, H50, H51
 
@@ -105,6 +106,7 @@ Detail, in the order of the card:
 | A. lowest Tax Table rows (rows $0-5, $5-15, $15-25, $25-50) | H34 (taxable income $0, row 0-5), H36 ($12), H37 ($22), H38 ($30) |
 | A. zero taxable income; income below the standard deduction with tax withheld | H34 H35 H39 H40 H41 |
 | B. age 65 or older; blind; both; one spouse 65+ | age 65+: H02 H39 H41 H42 H52-H54; blind: H03 H24 H37; one filer both 65+ and blind: H67; one spouse 65+: H13 H55; both spouses 65+: H56 |
+| B and C. a dependent filer with wages, interest and dividends, unearned income below the Form 8615 threshold | H68 (earned income + $450 branch, taxable income $1,450) |
 | B. claimed as a dependent, three branches of the worksheet | line 2 "No" ($1,350): H34; earned income + $450: H35; capped at the basic amount: H36 H38; capped + additional for blindness (line 4b): H37 |
 | C. interest only (1099-INT boxes 1 and 3); wages with tax-exempt interest (box 8) | H41 H42; H04 H43 |
 | C. wages with dividends, none qualified | H06 H43 H66 |
@@ -118,7 +120,7 @@ Detail, in the order of the card:
 | E. qualified tips: below the cap, at the cap, inside the phase-out | H57; H58; H59 |
 | E. qualified overtime: below the cap, at the cap, joint | H60; H61; H62 |
 | E. tips and overtime on the same return | H63 |
-| F. withholding larger than the tax (refund); smaller (amount owed); equal | refund: 52 fixtures (for example H01, H04, H05, H07); owed: 10 fixtures (for example H02, H06, H08, H10); exactly equal: H03, H18, H35, H38, H66 |
+| F. withholding larger than the tax (refund); smaller (amount owed); equal | refund: 53 fixtures (for example H01, H04, H05, H07); owed: 10 fixtures (for example H02, H06, H08, H10); exactly equal: H03, H18, H35, H38, H66 |
 | F. federal withholding on a 1099 (box 4) | H41 H42 H46 |
 | F. two W-2s for one person; a joint return with one W-2 each | H05 H64; every joint fixture (H12-H22 H40 H48 H55 H56 H62 H65) |
 | G. rounding with cents in the inputs (three fixtures) | H64 (add with cents, round the total); H65 (the published $25,300 example: $2,543 against $2,537); H66 (half-dollar edges) |

@@ -126,6 +126,7 @@ function quotesFor(fx, L) {
   if (L.depLines) out.push(...Q.dependent);
   if (L.boxes) out.push(...Q.addl);
   if (t.has('rounding')) out.push(...Q.rounding);
+  if (t.has('unearned-income')) out.push(...Q.kiddie);
   return out;
 }
 
@@ -258,7 +259,7 @@ function flags(p) {
 // Build
 // ------------------------------------------------------------------------------------------------
 const index = [];
-for (const fx of FIXTURES) {
+for (const fx of [...FIXTURES].sort((a, b) => a.id.localeCompare(b.id))) {
   const r = work(fx.input);
   const { L, x } = r;
   if (fx.ti !== undefined && L.l15 !== fx.ti) throw new Error(`${fx.id}: taxable income ${L.l15} is not the target ${fx.ti}`);
@@ -336,6 +337,7 @@ const detail = [
   ['A. lowest Tax Table rows (rows $0-5, $5-15, $15-25, $25-50)', 'H34 (taxable income $0, row 0-5), H36 ($12), H37 ($22), H38 ($30)'],
   ['A. zero taxable income; income below the standard deduction with tax withheld', 'H34 H35 H39 H40 H41'],
   ['B. age 65 or older; blind; both; one spouse 65+', 'age 65+: H02 H39 H41 H42 H52-H54; blind: H03 H24 H37; one filer both 65+ and blind: H67; one spouse 65+: H13 H55; both spouses 65+: H56'],
+  ['B and C. a dependent filer with wages, interest and dividends, unearned income below the Form 8615 threshold', 'H68 (earned income + $450 branch, taxable income $1,450)'],
   ['B. claimed as a dependent, three branches of the worksheet', 'line 2 "No" ($1,350): H34; earned income + $450: H35; capped at the basic amount: H36 H38; capped + additional for blindness (line 4b): H37'],
   ['C. interest only (1099-INT boxes 1 and 3); wages with tax-exempt interest (box 8)', 'H41 H42; H04 H43'],
   ['C. wages with dividends, none qualified', 'H06 H43 H66'],
