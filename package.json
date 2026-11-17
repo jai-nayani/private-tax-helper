@@ -15,7 +15,9 @@
     "uat:convert": "node tools/uat/convert-scenarios.mjs && node tools/uat/extract-tables.mjs && node tools/uat/convert-assertions.mjs",
     "test:irs": "node packages/engine/scripts/build-dictionary.mjs && IRS_GROUP=return vitest run --config vitest.irs.config.mjs",
     "test:irs:withholding": "node packages/engine/scripts/build-dictionary.mjs && IRS_GROUP=withholding vitest run --config vitest.irs.config.mjs",
-    "report:irs": "node packages/engine/scripts/build-dictionary.mjs && node tools/uat/report.mjs"
+    "test:audit": "node packages/engine/scripts/build-dictionary.mjs && vitest run --config vitest.audit.config.mjs",
+    "report:irs": "node packages/engine/scripts/build-dictionary.mjs && node tools/uat/report.mjs",
+    "audit:closure": "node packages/engine/scripts/build-dictionary.mjs && node tools/audit/run-audit.mjs"
   },
   "devDependencies": {
     "typescript": "5.9.3",

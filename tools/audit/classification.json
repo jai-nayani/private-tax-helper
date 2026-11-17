@@ -1,0 +1,178 @@
+{
+  "about": "T-ENG-04 manual classification. The audit requires an entry here for every fact in the closure that (a) varies across the synthetic households and reaches a v1 total through varying facts, (b) is constant but has a varying dependency (a gate), (c) is a hard-coded zero with no dependencies, or (d) carries a tax-year tag other than 2026. Every other fact is classified automatically from the input plan; see the report. Classes: fine = the formula as written is a completed-year formula (law values are checked separately, by gate G2); handled by adapter = correct only because of how the adapter writes inputs; needs overlay = replaced by our own fact (D-51); needs patch = an upstream fact must be replaced (D-50); refused = only matters for households the scope guard refuses. 'check' names an open verification and its owner; 'pending' names a decision that may change the class.",
+  "groups": [
+    {
+      "class": "fine",
+      "why": "Sums and per-person splits of the year's amounts. Nothing is projected or dated. Wages enter through /jobs/*/income.",
+      "facts": ["/earnedIncomeSelf", "/earnedIncomeSpouse", "/earnedIncomeTotal", "/incomeTotalMinusTaxableSSABenefits", "/jobsIncomeSelf", "/jobsIncomeSpouse", "/jobsIncomeTotal", "/jobsAssignedToSelf", "/jobsAssignedToSpouse", "/netCapitalGainOrLoss", "/netLongTermGainOrLoss", "/scheduleDLine16"]
+    },
+    {
+      "class": "fine",
+      "why": "Whole-dollar rounding of completed-year sums. Adjustments to income and the MAGI add-backs (foreign and territory income) are pinned at zero. Where the rounding happens is audited by T-ENG-05.",
+      "facts": ["/incomeTotal", "/agi", "/taxableIncome", "/magiForOB3BelowLineDeductions"]
+    },
+    {
+      "class": "handled by adapter",
+      "why": "Adds ordinary and qualified dividends. Correct only with ordinary = 1099-DIV box 1a minus box 1b and qualified = box 1b (AGENTS.md Always 4; IRS_ENGINE_NOTES section 7, row 1).",
+      "facts": ["/otherIncomeWithoutSSABenefitsTaxableAmountTotal"]
+    },
+    {
+      "class": "fine",
+      "why": "Filing-status tests and the rule that a joint return uses the dependent standard deduction when either spouse can be claimed.",
+      "facts": ["/isFilingStatusHOH", "/isFilingStatusMFJ", "/isFilingStatusSingle", "/treatFilersAsDependents"]
+    },
+    {
+      "class": "fine",
+      "why": "Basic standard deduction by filing status plus the additional amount per age-65 or blindness box. Amounts are tagged 2026; their values are checked by G2.",
+      "facts": ["/additionalStandardDeduction", "/additionalStandardDeductionItems", "/additionalStandardDeductionMultiplier", "/filingStatusStandardDeduction", "/normalStandardDeduction", "/secondaryFilerAdditionalStandardDeductionItems", "/standardDeduction"]
+    },
+    {
+      "class": "needs patch",
+      "why": "For a filer who can be claimed as a dependent the engine uses the greater of 1,350 and (/incomeTotal + 450). As we read the dependent standard deduction worksheet it uses earned income + 450, so a dependent with interest or dividends would get a larger deduction than the return allows. Not yet cited, so no patch is written.",
+      "check": "Verifier: quote the 2026 Form 1040 instructions, standard deduction worksheet for dependents, line 1 (T-SCOPE-01). If it says earned income, patch this fact to use /earnedIncomeTotal; otherwise reclassify as fine.",
+      "facts": ["/minimumStandardDeduction"]
+    },
+    {
+      "class": "fine",
+      "why": "Standard deduction plus the 2026 below-the-line deductions (tips, overtime, senior, vehicle loan interest, non-itemizer charity) and the business income deduction; the pinned ones are zero.",
+      "facts": ["/additionalDeductions", "/oB3Deductions", "/oB3DeductionsExcludingNonItemizerCharity", "/standardOrItemizedDeduction", "/totalDeductions"]
+    },
+    {
+      "class": "handled by adapter",
+      "why": "The fifth case counts the secondary filer's age and election for any filing status. The adapter must write the secondary filer's age, blindness, election and dependent flags as false unless the status is married filing jointly.",
+      "facts": ["/eligibleTaxpayersForSeniorDeduction"]
+    },
+    {
+      "class": "fine",
+      "why": "6,000 per eligible person less 6% of MAGI over the threshold, per eligible person. Eligibility is the user's self-certification (D-63). Values checked by G2.",
+      "facts": ["/applicableMaxSeniorDeductionAmount", "/excessOverThresholdSeniorDeduction", "/phaseOutAmountSeniorDeduction", "/seniorDeduction", "/seniorDeductionPhaseOutStart"]
+    },
+    {
+      "class": "fine",
+      "why": "Tips deduction: the year's qualified tips, capped, less a phase-out of 100 per full 1,000 of MAGI over the threshold; denied for married filing separately. /jobs/*/eligibleForNoTaxOnTips is declared upstream but no rule reads it. Code TP stays refused until D-45 is lifted.",
+      "check": "T-SCOPE-02: confirm from the 2026 Schedule 1-A instructions that a partial 1,000 of excess MAGI does not reduce the deduction (the engine rounds the excess down to whole thousands).",
+      "facts": ["/isEligibleForQualifiedTipDeduction", "/qualifiedTipDeduction", "/qualifiedTipDeductionExcessOverThreshold", "/qualifiedTipDeductionPhaseOut", "/qualifiedTipDeductionPhaseOutThreshold", "/qualifiedTipIncome"]
+    },
+    {
+      "class": "fine",
+      "why": "Overtime deduction: the year's deductible overtime, capped, less the same phase-out. Code TT stays refused until D-45 is lifted.",
+      "check": "T-SCOPE-02: the same phase-out question as for tips.",
+      "facts": ["/isEligibleForOvertimeCompensationDeduction", "/overtimeCompensationDeduction", "/overtimeCompensationDeductionExcessOverThreshold", "/overtimeCompensationDeductionMax", "/overtimeCompensationDeductionPhaseOut", "/overtimeCompensationDeductionPhaseOutThreshold", "/totalDeductibleOvertimeCompensation"]
+    },
+    {
+      "class": "needs patch",
+      "why": "Takes 1/3 (or 1/4) of total overtime pay. W-2 box 12 code TT reports the qualified amount itself, so the patch reads it directly (D-52, T-ENG-13).",
+      "facts": ["/jobs/*/deductibleOvertimeCompensation"]
+    },
+    {
+      "class": "handled by adapter",
+      "why": "income = rest-of-year projection + year-to-date pay + future bonus - pre-tax deductions. With the job dated 2026-01-01 to 2026-12-31 and /overrideDate 2026-12-31 the projection is zero; bonus and pre-tax fields are pinned at zero. The audit checks that income equals box 1 in every household.",
+      "facts": ["/jobs/*/income"]
+    },
+    {
+      "class": "fine",
+      "why": "Tax Table midpoints below 100,000 of taxable income and the bracket formula above, then the smaller of regular tax and the qualified dividends and capital gain tax worksheet, then credits. Nothing projected. Brackets are tagged 2026 and checked by G2; rounding by T-ENG-05.",
+      "facts": ["/roundedTaxableIncome", "/roundedTaxableIncomeMinusQDAndNetGains", "/taxableIncomeMinusQDAndNetGainsQDCGWorkSheetLine5", "/tentativeTaxFromTaxableIncome", "/tentativeTaxFromTaxableIncomeMinusNetGains", "/tentativeTaxFromTaxableIncomeWithNetCapitalGains", "/tentativeTaxFromTaxableIncomeWithoutNetGains", "/totalTentativeTax", "/tentativeTaxNetNonRefundableCredits", "/totalTax"]
+    },
+    {
+      "class": "fine",
+      "why": "Other taxes are only self-employment tax, Additional Medicare Tax and net investment income tax. Every other Schedule 2 tax a W-2 filer could owe comes from an item SCOPE.md refuses (W-2 codes A, B, M, N; household employees; HSA; retirement distributions).",
+      "check": "T-SCOPE-01: confirm that list against the 2026 Schedule 2 instructions.",
+      "facts": ["/totalOtherTaxes"]
+    },
+    {
+      "class": "fine",
+      "why": "Qualified dividends and capital gain tax worksheet, line by line. Tier limits are tagged 2026 and checked by G2. The 20% tier is zero below the D-60 ceiling.",
+      "facts": ["/amountOfNetGainsTaxedAt0", "/netGainTaxAmountWith15PercentTax", "/qdcgTier1UpperLimit", "/qdcgTier2UpperLimit", "/qdcgWorksheetLine10", "/qdcgWorksheetLine12", "/qdcgWorksheetLine14", "/qdcgWorksheetLine15", "/qdcgWorksheetLine17", "/qdcgWorksheetLine2", "/qdcgWorksheetLine3", "/qdcgWorksheetLine4", "/qdcgWorksheetLine7", "/qdcgWorksheetLine8", "/remainingTaxableFor15", "/remainingTaxableFor20"]
+    },
+    {
+      "class": "fine",
+      "why": "Schedule 8812: potential credits from the counts, phase-out of 5% per 1,000 (rounded up) of MAGI over the threshold, credit limit from tax, refundable part limited by 15% of earned income over 2,500. Earned income is W-2 box 1. Values checked by G2.",
+      "facts": ["/additionalCtc", "/creditLimitWorksheetALine3", "/dependentCreditLessPhaseout", "/dependentCreditMagi", "/dependentCreditMagiAboveThreshold", "/dependentCreditPhaseout", "/dependentCreditPhaseoutThreshold", "/earnedIncomeAboveActcRefundabilityThreshold", "/maybeEligibleForCtc", "/maybeEligibleForOdc", "/regularMaximumActc", "/remainingCtcAndOdc", "/remainingPotentialActc", "/roundedDependentCreditMagiAboveThreshold", "/threeOrMoreCtcEligibleDependents", "/totalCtcAndOdc", "/totalPotentialActc", "/totalPotentialCtc", "/totalPotentialDependentCredits", "/totalPotentialOdc", "/maximumActc", "/totalNonRefundableCredits"]
+    },
+    {
+      "class": "fine",
+      "why": "Credit limit = tax less Credit Limit Worksheet A lines 2 and 4. Line 2 sums Schedule 3 credits that are pinned at zero; line 4 is hard-coded zero upstream.",
+      "check": "T-SCOPE-03: quote Credit Limit Worksheet A line 4 from the 2026 Schedule 8812 instructions and confirm it is zero for v1 households.",
+      "facts": ["/schedule8812CreditLimit", "/creditLimitWorksheetALine4"]
+    },
+    {
+      "class": "refused",
+      "why": "Social Security and Medicare tax are estimated as the employee rates times W-2 box 1, not read from boxes 4 and 6. They are used only by Schedule 8812 Part II-B (three or more children), which takes the larger of Part II-A and this estimate less the earned income credit; with the credit switched off (D-53) nothing is subtracted. The case where Part II-B wins looks narrow (earned income under roughly 5,100).",
+      "pending": "T-ENG-15 decides: refuse the households where Part II-B can exceed Part II-A, or patch these facts to read W-2 boxes 4 and 6 (one patch).",
+      "facts": ["/ficaAndSETaxDeductionExcessOverEITC", "/withheldFICA", "/socialSecurityTaxesWithheld", "/medicareTaxesWithheld", "/additionalMedicareTaxAndFICA", "/additionalMedicareTaxAndFICAAndSETaxDeduction"]
+    },
+    {
+      "class": "handled by adapter",
+      "why": "Sum of the earned income credit (switched off by D-53), the refundable child credit, the refundable education and adoption credits (pinned at zero) and Schedule 3 other payments (hard-coded zero).",
+      "facts": ["/totalRefundableCredits"]
+    },
+    {
+      "class": "refused",
+      "why": "Additional Medicare Tax takes Form 8959 line 1 from W-2 box 1 (/jobsIncomeTotal), not box 5 Medicare wages (IRS_ENGINE_NOTES section 7, row 9). Refused by the D-60 ceiling. As written, D-60 tests one person's box 5 against 200,000. If, as we read Form 8959, the joint threshold applies to the couple's combined box 5, a couple over it with AGI under 250,000 (large pre-tax deferrals) would get through.",
+      "check": "T-SCOPE-05: cite the 2026 Form 8959 thresholds; D-60 to add a combined box 5 test for married filing jointly.",
+      "facts": ["/additionalMedicareTax", "/additionalMedicareTaxOnMedicareWagesForm5969Line7", "/additionalMedicareTaxThreshold", "/excessAdditionalMedicareTaxForm5969Line6", "/medicareWagesAndTipsForm8959Line1", "/totalMedicareWagesForm8959Line4"]
+    },
+    {
+      "class": "refused",
+      "why": "Net investment income tax is zero when AGI is at or under the Form 8960 threshold, so the D-60 ceiling refuses every household where it applies. Line 8 adds taxable interest and /ordinaryDividendsIncome but not /qualifiedDividendsIncome; with our dividend mapping box 1b would be left out, so a patch is needed before the ceiling could be lifted (IRS_ENGINE_NOTES section 7, row 10).",
+      "facts": ["/form8960Line12", "/form8960Line13", "/form8960Line14", "/form8960Line15", "/form8960Line16", "/netInvestmentIncomeTax", "/totalInvestmentIncomeForm8960Line8"]
+    },
+    {
+      "class": "needs overlay",
+      "why": "Upstream payments are estimated payments + Social Security withholding + refundable credits, without W-2 or 1099 withholding; amount owed and refund follow from it. The overlay replaces all three (D-51, T-ENG-06).",
+      "facts": ["/totalPayments", "/totalOwed", "/totalRefund"]
+    },
+    {
+      "class": "handled by adapter",
+      "why": "Constant because the earned income credit is switched off: no qualifying children and both age-25 flags false (D-46, D-53). Zero in every household.",
+      "facts": ["/earnedIncomeCredit", "/filersOver25AgeTestForEitcWithNoQC", "/isEitcQualified", "/maybeEligibleForEitcWithoutQc"]
+    },
+    {
+      "class": "handled by adapter",
+      "why": "Constant because a class C item is pinned at zero (SCOPE.md section 3): child care, education, itemized deductions, mortgage insurance, SALT, student loan interest, vehicle loan interest, non-itemizer charity, saver's credit.",
+      "facts": ["/cdccLowerOfEarnedIncomeAndExpenses", "/cdccTentativeExpenseAmount", "/creditForChildAndDependentCareExpenses", "/americanOpportunityCredit", "/educationCreditLimitWorksheetLine7", "/lifetimeLearningCredit", "/reducedAotcAfterPhaseout", "/reducedLlcAfterPhaseout", "/charitableContributionsTotal", "/medicalAndDentalExpensesTotal", "/qualifiedMortgageInsurancePremiumDeductionTotal", "/saltWorksheetLine6", "/studentLoanAmountPhaseOutAmount", "/studentLoanInterestDeduction", "/tentativeQualifiedPersonalVehicleLoanInterestDeduction", "/hypotheticalNonItemizerCharitableContributionDeduction", "/nonItemizerCharitableContributionDeduction", "/tentativelyEligibleForNonItemizerCharitableContributionDeduction", "/retirementSavingsContributionsCredit", "/cdccCreditForPriorYearExpenses"]
+    },
+    {
+      "class": "handled by adapter",
+      "why": "Always true: itemized deductions are pinned at zero, so the standard deduction is never smaller (D-53 also pins /wantsStandardDeduction, which this rule reads only for married filing separately).",
+      "facts": ["/standardDeductionWillBeUsed"]
+    },
+    {
+      "class": "fine",
+      "why": "Excess of taxable income over the top bracket, used only by the itemized deduction limit; zero below the D-60 ceiling.",
+      "facts": ["/excessTaxableIncomeOverTopTaxBracket"]
+    },
+    {
+      "class": "refused",
+      "why": "Constant because a refused or unlisted feature is pinned at zero or left empty: self-employment, pensions, Social Security benefits, business income, adoption, educator expenses, the elderly or disabled credit, married filing separately and qualifying surviving spouse (D-44).",
+      "facts": ["/excessSelfEmploymentIncomeOfExcessMedicareTaxForm5969Line12", "/selfEmploymentIncomeForm8959Line8", "/adoptionCreditLimitWorksheetLine5", "/tentativeAdoptionCreditAmount", "/educatorExpensesAdjustment", "/totalEdc", "/excessBusinessLossAdjustment", "/isFilingStatusMFS", "/isFilingStatusQSS", "/pensionsIncomeSpouse", "/pensions/*/filerAssignment", "/form8995aLine25", "/form8995aLine26", "/form8995aLine37", "/netSelfEmploymentIncomeSpouse", "/netSelfEmploymentIncomeTotal", "/scheduleSELine10Self", "/scheduleSELine10Spouse", "/selfEmploymentSources/*/filerAssignment", "/spouseHasSelfEmploymentIncome", "/pub915TaxablePortionFor50Line15", "/ssaBenefitsTaxableAmount"]
+    },
+    {
+      "class": "refused",
+      "why": "Hard-coded zero for a form or line that only applies to an item SCOPE.md refuses or does not list: self-employment, business losses, the business income deduction, adoption carryforward, foreign and territory income, nontaxable combat pay (W-2 code Q), Railroad Retirement, unreported tips and uncollected tax (codes A, B, M, N; box 8), premium tax credit (1095-A), energy and vehicle credits, prior-year minimum tax, other Schedule 3 credits and payments.",
+      "facts": ["/additionalMedicareTaxOnRRTAForm8959Line17", "/adoptionCreditCarryforward", "/foreignEarnedIncome", "/form461Line11", "/form461Line4", "/form461Line6", "/form461Line8", "/form8995aLine14", "/form8995aLine28", "/form8995aLine29", "/form8995aLine38", "/form8995aLine4", "/form8995aLine7", "/nonTaxableCombatPay", "/overseasTerritoryIncome", "/pub915Worksheet1Line5", "/puertoRicoEarnedIncome", "/saltWorksheetLine3e", "/schedule3Line10", "/schedule3Line12", "/schedule3Line13", "/schedule3Line5a", "/schedule3Line5b", "/schedule3Line6b", "/schedule3Line6e", "/schedule3Line6f", "/schedule3Line6h", "/schedule3Line6i", "/schedule3Line6j", "/schedule3Line6k", "/schedule3Line6l", "/schedule3Line6m", "/schedule3Line9", "/scheduleSELine4bSelf", "/scheduleSELine4bSpouse", "/scheduleSELine5aSelf", "/scheduleSELine5aSpouse", "/selfEmploymentHealthInsuranceDeductionForm7206Line12", "/selfEmploymentHealthInsuranceDeductionForm7206Line2", "/uncollectedSSWagesForm8959Line3", "/unreportedTipsForm8959Line2"]
+    },
+    {
+      "class": "handled by adapter",
+      "why": "Hard-coded zero: excess Social Security tax withheld by two or more employers is not calculated. SCOPE.md section 4 makes it class C, flagged when one person's box 4 total is over the cap.",
+      "facts": ["/schedule3Line11"]
+    },
+    {
+      "class": "refused",
+      "why": "Hard-coded zero for Schedule 2 line 3 (alternative minimum tax and excess advance premium tax credit repayment). The premium tax credit is refused (1095-A). The engine never computes the alternative minimum tax, so v1 is only right where it cannot apply.",
+      "check": "T-SCOPE-01: from the 2026 Form 6251 instructions, state whether a filer with only W-2 wages, interest and dividends, the standard deduction and AGI under the D-60 ceiling can owe the alternative minimum tax, and if so the screening question that refuses them.",
+      "facts": ["/totalAdditionalTaxesOwed"]
+    },
+    {
+      "class": "fine",
+      "why": "Tagged 2025 and equal to 365: the number of days in 2025, the year before the tax year. Used only by pay-period projections, which are zero for a job that has ended.",
+      "facts": ["/daysInPriorYear"]
+    },
+    {
+      "class": "refused",
+      "why": "Tagged 2025 instead of 2026, but used only by credits SCOPE.md does not list (elderly or disabled credit; mortgage interest credit), which are pinned at zero.",
+      "facts": ["/maxElderlyAndDisabledTaxCredit", "/maxSchedule3Line6g"]
+    }
+  ]
+}
