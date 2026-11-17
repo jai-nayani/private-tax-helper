@@ -48,3 +48,13 @@ One more fixture: a single filer who can be claimed as a dependent, with wages a
 - Every fixture is DRAFT-BASED: the 2026 Form 1040 is a draft, and the 2026 instructions for Form 1040 and Schedule 1-A are not published (T-VER-09).
 - The mapping of W-2 codes TP, TT and box 14b to Schedule 1-A rests on the 2026 form headings and W-2 instructions; those fixtures stay `scopePending` until T-SCOPE-02.
 - Gemini's review of the 18 `newLaw` fixtures (D-48, T-VER-07) has not happened.
+
+## Addition: H68 (reviewed 2026-11-17)
+
+Requested above and delivered as commit `92725b3` on the same branch; merged into main.
+
+- **Household.** Single filer who can be claimed as a dependent: W-2 box 1 $9,000, 1099-INT box 1 $1,200, 1099-DIV box 1a $700 (none qualified). Unearned income $1,900, under the Form 8615 threshold.
+- **Reworked by hand.** Standard deduction = the greater of $1,350 and $9,000 + $450, which is $9,450, under the $16,100 basic amount (Rev. Proc. 2025-32 §3.14(2)). Taxable income $10,900 − $9,450 = $1,450. Tax Table row $1,450 to $1,475, midpoint $1,462.50 at 10%, is $146. Withholding $200, refund $54. All match the fixture.
+- **Checks.** `check.mjs` passes on 68 fixtures from a clean clone with the network blocked; regenerating gives identical files; H01 to H67 are unchanged; only `tests/fixtures/hand/` changed. The checker now also fails a dependent filer with unearned income above $2,700. The verifier's 3 tool calls for this addition touched nothing outside its allowed files.
+- **Not verified.** The 2026 Form 8615 threshold text (the $2,700 is from the 2025 instructions; the 2026 instructions are unpublished).
+
