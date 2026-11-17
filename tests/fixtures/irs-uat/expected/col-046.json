@@ -1,0 +1,107 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/incomeTotal",
+    "expected": "186000",
+    "line": 744,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "181000",
+    "line": 745,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/taxableIncome",
+    "expected": "134950",
+    "line": 746,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalNonRefundableCredits",
+    "expected": "4400",
+    "line": 747,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalRefundableCredits",
+    "expected": "0",
+    "line": 748,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/additionalMedicareTax",
+    "expected": "0",
+    "line": 749,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/selfEmploymentTax",
+    "expected": "0",
+    "line": 750,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/netInvestmentIncomeTax",
+    "expected": "0",
+    "line": 751,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/qualifiedTipDeduction",
+    "expected": "21900",
+    "line": 752,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "11481",
+    "line": 753,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 754,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "26900",
+    "line": 755,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 756,
+    "group": "withholding"
+  },
+  {
+    "kind": "set",
+    "factPath": "/wantsStandardDeduction",
+    "value": "false",
+    "valueType": "boolean",
+    "line": 759
+  },
+  {
+    "kind": "assert",
+    "factPath": "/standardOrItemizedDeductionForQBIDeduction",
+    "accessor": "hasValue",
+    "line": 760,
+    "group": "return"
+  }
+]

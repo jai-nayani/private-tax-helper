@@ -1,0 +1,72 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/incomeTotal",
+    "expected": "186000",
+    "line": 684,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "186000",
+    "line": 685,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/taxableIncome",
+    "expected": "153500",
+    "line": 686,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalNonRefundableCredits",
+    "expected": "0",
+    "line": 687,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalRefundableCredits",
+    "expected": "0",
+    "line": 688,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/qualifiedTipDeduction",
+    "expected": "16400",
+    "line": 689,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 690,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 691,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "16400",
+    "line": 692,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "167",
+    "line": 693,
+    "group": "withholding"
+  }
+]

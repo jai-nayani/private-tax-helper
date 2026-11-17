@@ -1,0 +1,58 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "138000",
+    "line": 381,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/taxableIncome",
+    "expected": "121900",
+    "line": 382,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/standardOrItemizedDeduction",
+    "expected": "16100",
+    "line": 383,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalTaxNetRefundableCredits",
+    "expected": "21584",
+    "line": 384,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 385,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "34000",
+    "line": 386,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 387,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "68",
+    "line": 388,
+    "group": "withholding"
+  }
+]

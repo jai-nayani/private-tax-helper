@@ -1,0 +1,59 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "49328",
+    "line": 319,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/qualifiedBusinessIncomeDeduction",
+    "expected": "3346",
+    "line": 320,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/tentativeTaxFromTaxableIncome",
+    "expected": "3337",
+    "line": 321,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/selfEmploymentTax",
+    "expected": "2543",
+    "line": 322,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 323,
+    "group": "withholding"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "12182",
+    "offset": "1",
+    "line": 324,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 325,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "147",
+    "line": 326,
+    "group": "withholding"
+  }
+]

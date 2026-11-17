@@ -1,0 +1,86 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/incomeTotal",
+    "expected": "119000",
+    "line": 470,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "119000",
+    "line": 471,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/taxableIncome",
+    "expected": "102900",
+    "line": 472,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalNonRefundableCredits",
+    "expected": "5000",
+    "line": 473,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalRefundableCredits",
+    "expected": "0",
+    "line": 474,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/additionalMedicareTax",
+    "expected": "0",
+    "line": 475,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/selfEmploymentTax",
+    "expected": "0",
+    "line": 476,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/netInvestmentIncomeTax",
+    "expected": "0",
+    "line": 477,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "4415",
+    "line": 478,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "15000",
+    "line": 479,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 480,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 481,
+    "group": "withholding"
+  }
+]

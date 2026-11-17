@@ -1,0 +1,44 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "100800",
+    "line": 592,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/tentativeTaxFromTaxableIncome",
+    "expected": "11911",
+    "line": 593,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/pensions/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4pLine3WithSplitWithholdingStrategy",
+    "expected": "2494",
+    "line": 594,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/pensions/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4pLine4aWithSplitWithholdingStrategy",
+    "expected": "34298",
+    "line": 595,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/pensions/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4pLine4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 596,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/pensions/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4pLine4cWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 597,
+    "group": "withholding"
+  }
+]

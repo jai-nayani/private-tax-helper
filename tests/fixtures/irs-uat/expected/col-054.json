@@ -1,0 +1,58 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "156000",
+    "line": 854,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/overtimeCompensationDeduction",
+    "expected": "0",
+    "line": 855,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/taxableIncome",
+    "expected": "139900",
+    "line": 857,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalTaxNetRefundableCredits",
+    "expected": "24253",
+    "line": 858,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "820",
+    "line": 859,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 860,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 861,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 862,
+    "group": "withholding"
+  }
+]

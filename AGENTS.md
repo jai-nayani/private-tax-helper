@@ -60,6 +60,8 @@ corepack pnpm typecheck         # strict engine TypeScript checks
 corepack pnpm check:vendor      # payload checksums against the spike manifest
 corepack pnpm build:dictionary  # deterministic dictionary and metadata
 corepack pnpm snapshot:engine   # regenerate labelled engine snapshot (Node 24)
+corepack pnpm test:irs          # IRS UAT scenarios, return-level assertions (gate G1)
+corepack pnpm test:irs:withholding  # IRS UAT scenarios, withholding assertions (reported, not gating)
 ```
 
 ## Known traps (each cost time to find)

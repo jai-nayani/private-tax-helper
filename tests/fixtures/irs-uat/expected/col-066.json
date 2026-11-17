@@ -1,0 +1,58 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "52000",
+    "line": 988,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/tentativeTaxFromTaxableIncome",
+    "expected": "4063",
+    "line": 989,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalCtcAndOdc",
+    "expected": "0",
+    "line": 990,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalRefundableCredits",
+    "expected": "0",
+    "line": 991,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 992,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 993,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 994,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "10",
+    "line": 995,
+    "group": "withholding"
+  }
+]

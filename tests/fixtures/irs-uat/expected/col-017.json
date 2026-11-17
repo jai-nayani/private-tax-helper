@@ -1,0 +1,93 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "820000",
+    "line": 114,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/stateAndLocalTaxDeduction",
+    "expected": "10000",
+    "line": 115,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/medicalAndDentalExpensesTotal",
+    "expected": "3500",
+    "line": 116,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/standardOrItemizedDeduction",
+    "expected": "41527",
+    "line": 117,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/taxableIncome",
+    "expected": "778473",
+    "line": 118,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/additionalMedicareTax",
+    "expected": "5130",
+    "line": 119,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalNonRefundableCredits",
+    "expected": "5000",
+    "line": 120,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalEndOfYearProjectedWithholding",
+    "expected": "154000",
+    "line": 121,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalTaxNetRefundableCredits",
+    "expected": "210330",
+    "line": 122,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 123,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 124,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "9327",
+    "line": 125,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "3052",
+    "line": 126,
+    "group": "withholding"
+  }
+]

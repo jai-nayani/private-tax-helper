@@ -1,0 +1,1446 @@
+{
+  "column": 12,
+  "name": "Single, wages + tip income",
+  "rows": [
+    [
+      "﻿",
+      "Spreadsheet"
+    ],
+    [
+      "Key scenario feature:",
+      "Single, wages + tip income"
+    ],
+    [
+      "General Topic:",
+      "Wages, OB3 – No Tax on Tips, Withholding"
+    ],
+    [
+      "Scenario:",
+      "12. Parameters"
+    ],
+    [
+      "DateRun",
+      "2/1/2026"
+    ],
+    [
+      "About You",
+      ""
+    ],
+    [
+      "F-Status (1=S; 2=MJ; 3=MS; 4=HH; 5=QW)",
+      "1"
+    ],
+    [
+      "Job or pension?",
+      ""
+    ],
+    [
+      "65 or Older (1=yes)",
+      "0"
+    ],
+    [
+      "Spouse 65 or Older (1=yes)",
+      "0"
+    ],
+    [
+      "Blind (1=yes)",
+      "0"
+    ],
+    [
+      "Spouse Blind (1=yes)",
+      "0"
+    ],
+    [
+      "Valid SSN (self)",
+      "1"
+    ],
+    [
+      "Valid SSN (spouse)",
+      "0"
+    ],
+    [
+      "Claimed as a Dependent",
+      "0"
+    ],
+    [
+      "Plan to claim dependents?",
+      "0"
+    ],
+    [
+      "Number of jobs",
+      "0"
+    ],
+    [
+      "Income",
+      ""
+    ],
+    [
+      "Previous job income-User",
+      "$0"
+    ],
+    [
+      "Withholding from previous job-User",
+      "$0"
+    ],
+    [
+      "401KYTD0-User",
+      "$0"
+    ],
+    [
+      "HSAYTD0-User",
+      "$0"
+    ],
+    [
+      "Tip Income on previous job self",
+      "$0"
+    ],
+    [
+      "Overtime income on previous job self",
+      "$0"
+    ],
+    [
+      "Overtime factor on previous job self",
+      "0"
+    ],
+    [
+      "Previous job income-Spouse",
+      "$0"
+    ],
+    [
+      "Withholding from previous job-Spouse",
+      "$0"
+    ],
+    [
+      "401KYTD0-Spouse",
+      "$0"
+    ],
+    [
+      "HSAYTD0-Spouse",
+      "$0"
+    ],
+    [
+      "Tip income on previous job - spouse",
+      "$0"
+    ],
+    [
+      "Overtime income on previous job - spouse",
+      "$0"
+    ],
+    [
+      "Overtime factor on previous job -spouse",
+      "0"
+    ],
+    [
+      "\"Job\" 1",
+      ""
+    ],
+    [
+      "Pension? (1=yes)",
+      "0"
+    ],
+    [
+      "What best describes when you earn?",
+      ""
+    ],
+    [
+      "Job start1",
+      "1/1/2026"
+    ],
+    [
+      "Job end1",
+      "12/31/2026"
+    ],
+    [
+      "payFrequency1 (1=W; 2=BW; 3=SM; 4=M)",
+      "2"
+    ],
+    [
+      "recentPPd End1",
+      "1/30/2026"
+    ],
+    [
+      "recentPayDate1",
+      "2/1/2026"
+    ],
+    [
+      "paymentPerPPd1",
+      "$4,000"
+    ],
+    [
+      "paymentYTD1",
+      "$12,000"
+    ],
+    [
+      "Is this correct?",
+      ""
+    ],
+    [
+      "annualPayment1",
+      "$104,000"
+    ],
+    [
+      "taxWhPerPPd1",
+      "$400"
+    ],
+    [
+      "taxWhYTD1",
+      "$1,200"
+    ],
+    [
+      "Present",
+      ""
+    ],
+    [
+      "Past",
+      ""
+    ],
+    [
+      "Start Date",
+      ""
+    ],
+    [
+      "End Date",
+      ""
+    ],
+    [
+      "Enter wages or salary year-to-date",
+      ""
+    ],
+    [
+      "Enter taxes paid year-to-date",
+      ""
+    ],
+    [
+      "Future",
+      ""
+    ],
+    [
+      "Start Date",
+      ""
+    ],
+    [
+      "End Date",
+      ""
+    ],
+    [
+      "Select any that apply 1",
+      ""
+    ],
+    [
+      "401k",
+      ""
+    ],
+    [
+      "401kPerPPd1",
+      "$200"
+    ],
+    [
+      "401kYTD1",
+      "$600"
+    ],
+    [
+      "HSAPerPPd1",
+      "$0"
+    ],
+    [
+      "HSAYTD1",
+      "$0"
+    ],
+    [
+      "FutureBonusAmount1",
+      "$0"
+    ],
+    [
+      "PastBonusAmount1",
+      "$0"
+    ],
+    [
+      "Annual Tip Income from Job 1",
+      "$30,000"
+    ],
+    [
+      "Annual Overtime Income from Job1",
+      "$0"
+    ],
+    [
+      "Overtime factor Job 1",
+      "0.0"
+    ],
+    [
+      "\"Job\" 2",
+      ""
+    ],
+    [
+      "Pension? (1=yes)",
+      "0"
+    ],
+    [
+      "What best describes when you earn?",
+      ""
+    ],
+    [
+      "Job start2",
+      "1/1/2026"
+    ],
+    [
+      "Job end2",
+      "12/31/2026"
+    ],
+    [
+      "payFrequency2 (1=W; 2=BW; 3=SM; 4=M)",
+      "1"
+    ],
+    [
+      "recentPPd End2",
+      "1/0/1900"
+    ],
+    [
+      "recentPayDate2",
+      "1/0/1900"
+    ],
+    [
+      "paymentPerPPd2",
+      "$0"
+    ],
+    [
+      "paymentYTD2",
+      "$0"
+    ],
+    [
+      "Is this correct?",
+      ""
+    ],
+    [
+      "annualPayment2",
+      "$0"
+    ],
+    [
+      "taxWhPerPPd2",
+      "$0"
+    ],
+    [
+      "taxWhYTD2",
+      "$0"
+    ],
+    [
+      "Present",
+      ""
+    ],
+    [
+      "Past",
+      ""
+    ],
+    [
+      "Start Date",
+      ""
+    ],
+    [
+      "End Date",
+      ""
+    ],
+    [
+      "Enter wages or salary year-to-date",
+      ""
+    ],
+    [
+      "Enter taxes paid year-to-date",
+      ""
+    ],
+    [
+      "Future",
+      ""
+    ],
+    [
+      "Start Date",
+      ""
+    ],
+    [
+      "End Date",
+      ""
+    ],
+    [
+      "Select any that apply 2",
+      ""
+    ],
+    [
+      "401k",
+      ""
+    ],
+    [
+      "401kPerPPd2",
+      "$0"
+    ],
+    [
+      "401kYTD2",
+      "$0"
+    ],
+    [
+      "HSAPerPPd2",
+      "$0"
+    ],
+    [
+      "HSAYTD2",
+      "$0"
+    ],
+    [
+      "FutureBonusAmount2",
+      "$0"
+    ],
+    [
+      "PastBonusAmount2",
+      "$0"
+    ],
+    [
+      "Annual Tip Income from Job 2",
+      "$0"
+    ],
+    [
+      "Annual Overtime Income from Job 2",
+      "$0"
+    ],
+    [
+      "Overtime factor Job 2",
+      "0.0"
+    ],
+    [
+      "\"Job\" 3 (Spouse)",
+      ""
+    ],
+    [
+      "Pension? (1=yes)",
+      "0"
+    ],
+    [
+      "What best describes when you earn?",
+      ""
+    ],
+    [
+      "Job start3",
+      "1/1/2026"
+    ],
+    [
+      "Job end3",
+      "12/31/2026"
+    ],
+    [
+      "payFrequency3 (1=W; 2=BW; 3=SM; 4=M)",
+      "1"
+    ],
+    [
+      "recentPPd End3",
+      "1/0/1900"
+    ],
+    [
+      "recentPayDate3",
+      "1/0/1900"
+    ],
+    [
+      "paymentPerPPd3",
+      "$0"
+    ],
+    [
+      "paymentYTD3",
+      "$0"
+    ],
+    [
+      "Is this correct?",
+      ""
+    ],
+    [
+      "annualPayment3",
+      "$0"
+    ],
+    [
+      "taxWhPerPPd3",
+      "$0"
+    ],
+    [
+      "taxWhYTD3",
+      "$0"
+    ],
+    [
+      "Present",
+      ""
+    ],
+    [
+      "Past",
+      ""
+    ],
+    [
+      "Start Date",
+      ""
+    ],
+    [
+      "End Date",
+      ""
+    ],
+    [
+      "Enter wages or salary year-to-date",
+      ""
+    ],
+    [
+      "Enter taxes paid year-to-date",
+      ""
+    ],
+    [
+      "Future",
+      ""
+    ],
+    [
+      "Start Date",
+      ""
+    ],
+    [
+      "End Date",
+      ""
+    ],
+    [
+      "Select any that apply 3",
+      ""
+    ],
+    [
+      "401k",
+      ""
+    ],
+    [
+      "401kPerPPd3",
+      "$0"
+    ],
+    [
+      "401kYTD3",
+      "$0"
+    ],
+    [
+      "HSAPerPPd3",
+      "$0"
+    ],
+    [
+      "HSAYTD3",
+      "$0"
+    ],
+    [
+      "FutureBonusAmount3",
+      "$0"
+    ],
+    [
+      "PastBonusAmount3",
+      "$0"
+    ],
+    [
+      "Annual Tip Income from Job 3",
+      "$0"
+    ],
+    [
+      "Annual Overtime Income from Job 3",
+      "$0"
+    ],
+    [
+      "Overtime factor Job 3",
+      "0.0"
+    ],
+    [
+      "\"Job\" 4 (Spouse)",
+      ""
+    ],
+    [
+      "Pension? (1=yes)",
+      "0"
+    ],
+    [
+      "What best describes when you earn?",
+      ""
+    ],
+    [
+      "Job start4",
+      "1/1/2026"
+    ],
+    [
+      "Job end4",
+      "12/31/2026"
+    ],
+    [
+      "payFrequency4 (1=W; 2=BW; 3=SM; 4=M)",
+      "1"
+    ],
+    [
+      "recentPPd End4",
+      "1/0/1900"
+    ],
+    [
+      "recentPayDate4",
+      "1/0/1900"
+    ],
+    [
+      "paymentPerPPd4",
+      "$0"
+    ],
+    [
+      "paymentYTD4",
+      "$0"
+    ],
+    [
+      "Is this correct?",
+      ""
+    ],
+    [
+      "annualPayment4",
+      "$0"
+    ],
+    [
+      "taxWhPerPPd4",
+      "$0"
+    ],
+    [
+      "taxWhYTD4",
+      "$0"
+    ],
+    [
+      "Present",
+      ""
+    ],
+    [
+      "Past",
+      ""
+    ],
+    [
+      "Start Date",
+      ""
+    ],
+    [
+      "End Date",
+      ""
+    ],
+    [
+      "Enter wages or salary year-to-date",
+      ""
+    ],
+    [
+      "Enter taxes paid year-to-date",
+      ""
+    ],
+    [
+      "Future",
+      ""
+    ],
+    [
+      "Start Date",
+      ""
+    ],
+    [
+      "End Date",
+      ""
+    ],
+    [
+      "Select any that apply 4",
+      ""
+    ],
+    [
+      "401k",
+      ""
+    ],
+    [
+      "401kPerPPd4",
+      "$0"
+    ],
+    [
+      "401kYTD4",
+      "$0"
+    ],
+    [
+      "HSAPerPPd4",
+      "$0"
+    ],
+    [
+      "HSAYTD4",
+      "$0"
+    ],
+    [
+      "FutureBonusAmount4",
+      "$0"
+    ],
+    [
+      "PastBonusAmount4",
+      "$0"
+    ],
+    [
+      "Annual Tip Income from Job 4",
+      "$0"
+    ],
+    [
+      "Annual Overtime Income from Job 4",
+      "$0"
+    ],
+    [
+      "Overtime factor Job 4",
+      "0.0"
+    ],
+    [
+      "Social Security: User",
+      ""
+    ],
+    [
+      "Start date",
+      "1/0/1900"
+    ],
+    [
+      "End date",
+      "1/0/1900"
+    ],
+    [
+      "SS monthly benefit",
+      "$0"
+    ],
+    [
+      "SS benefit YTD",
+      "$0"
+    ],
+    [
+      "SS monthly withholding",
+      "$0"
+    ],
+    [
+      "SS withholding YTD",
+      "$0"
+    ],
+    [
+      "Social Security: Spouse",
+      ""
+    ],
+    [
+      "Start date",
+      "1/0/1900"
+    ],
+    [
+      "End date",
+      "1/0/1900"
+    ],
+    [
+      "SS monthly benefit",
+      "$0"
+    ],
+    [
+      "SS benefit YTD",
+      "$0"
+    ],
+    [
+      "SS monthly withholding",
+      "$0"
+    ],
+    [
+      "SS withholding YTD",
+      "$0"
+    ],
+    [
+      "Other",
+      ""
+    ],
+    [
+      "scholarshipAmount",
+      "0"
+    ],
+    [
+      "scholarshipTaxPaid",
+      "0"
+    ],
+    [
+      "unemploymentTaxPaid",
+      "0"
+    ],
+    [
+      "selfEmploymentAmount-User",
+      "$0"
+    ],
+    [
+      "Past estimated payments-User",
+      "$0"
+    ],
+    [
+      "Planned estimated payments-User",
+      "$0"
+    ],
+    [
+      "selfEmploymentAmount-Spouse",
+      "$0"
+    ],
+    [
+      "Past estimated payments-Spouse",
+      "$0"
+    ],
+    [
+      "Planned estimated payments-Spouse",
+      "$0"
+    ],
+    [
+      "InterestOrdinaryDividends",
+      "$0"
+    ],
+    [
+      "QualifiedDividends",
+      "$0"
+    ],
+    [
+      "CapitalGainsDistns",
+      ""
+    ],
+    [
+      "ShortTermGains(or losses)",
+      "$0"
+    ],
+    [
+      "OtherLongTermGains(or losses)",
+      "$0"
+    ],
+    [
+      "RentsRoyalties (or losses)",
+      "$0"
+    ],
+    [
+      "SchedEpassive",
+      "$0"
+    ],
+    [
+      "S-CorpNonPassive",
+      "$0"
+    ],
+    [
+      "unemploymentAmount",
+      "$0"
+    ],
+    [
+      "otherTaxableIncome",
+      "$0"
+    ],
+    [
+      "WithholdingOther",
+      "$0"
+    ],
+    [
+      "EstdTaxPymntsToDate",
+      "$0"
+    ],
+    [
+      "Adjustments",
+      ""
+    ],
+    [
+      "studentLoanInterest",
+      "$0"
+    ],
+    [
+      "educatorExpense",
+      "$0"
+    ],
+    [
+      "IRAcontribution",
+      "$0"
+    ],
+    [
+      "HSAdeduction",
+      "$0"
+    ],
+    [
+      "movingExpense",
+      "$0"
+    ],
+    [
+      "alimonyPaid",
+      "$0"
+    ],
+    [
+      "penaltyEarlyWithdrawal",
+      "$0"
+    ],
+    [
+      "businessCredits",
+      "$0"
+    ],
+    [
+      "Total Adjustments entered",
+      ""
+    ],
+    [
+      "Deductions",
+      ""
+    ],
+    [
+      "Interest you Paid",
+      "$0"
+    ],
+    [
+      "Mortgage Insurance Premium",
+      "$0"
+    ],
+    [
+      "SALT you paid",
+      "$0"
+    ],
+    [
+      "MedicalExpenses",
+      "$0"
+    ],
+    [
+      "Gifts to Charity",
+      "$0"
+    ],
+    [
+      "Cash gift to charity",
+      "$0"
+    ],
+    [
+      "Casualty Lossess",
+      "$0"
+    ],
+    [
+      "Other Itemized Deductions",
+      "$0"
+    ],
+    [
+      "Car loan interest",
+      "$0"
+    ],
+    [
+      "Itemize even if smaller (1=yes)",
+      "0"
+    ],
+    [
+      "Tax Credits",
+      ""
+    ],
+    [
+      "User Age",
+      "50"
+    ],
+    [
+      "Spouse Age",
+      "0"
+    ],
+    [
+      "Child1Age",
+      "0"
+    ],
+    [
+      "Child2Age",
+      "0"
+    ],
+    [
+      "Child3Age",
+      "0"
+    ],
+    [
+      "Child4Age",
+      "0"
+    ],
+    [
+      "qualChildrenCDCC",
+      "0"
+    ],
+    [
+      "ChildCareExpenses",
+      "$0"
+    ],
+    [
+      "How many QC for EITC",
+      "0"
+    ],
+    [
+      "Adoption Tax Credit",
+      "$0"
+    ],
+    [
+      "QualifiedChildrenAdoptionCredit",
+      "0"
+    ],
+    [
+      "Foreign Tax Credit",
+      "$0"
+    ],
+    [
+      "Number of students",
+      "0"
+    ],
+    [
+      "AOTC",
+      "$0"
+    ],
+    [
+      "LLC",
+      "$0"
+    ],
+    [
+      "Retirement Savings Credit",
+      "$0"
+    ],
+    [
+      "Residental Energy Credit",
+      "$0"
+    ],
+    [
+      "Mortgage Interest Credit",
+      "$0"
+    ],
+    [
+      "Elderly or Disabled Credit",
+      "$0"
+    ],
+    [
+      "General Business Credit",
+      "$0"
+    ],
+    [
+      "AMT Credit",
+      "$0"
+    ],
+    [
+      "AltMotorVehicleCredit",
+      "$0"
+    ],
+    [
+      "AltFuelVehicleCredit",
+      "$0"
+    ],
+    [
+      "Plug-inElectricVehicleCredit",
+      "$0"
+    ],
+    [
+      "Results",
+      "Spreadsheet"
+    ],
+    [
+      "do-nothingTaxWithholding",
+      "$10,400 "
+    ],
+    [
+      "anticipatedTaxB4RefundableCredits",
+      "$7,412 "
+    ],
+    [
+      "Refundable credits",
+      "$0 "
+    ],
+    [
+      "do-nothingRefund (Baldue)",
+      "$2,988 "
+    ],
+    [
+      "Slider Position (0, 5, or 15)",
+      "1"
+    ],
+    [
+      "\"Job\" 1",
+      "$2,988 "
+    ],
+    [
+      "WhNeedPerPPd1",
+      ""
+    ],
+    [
+      "standardWhAmountPerPPd1",
+      "$496.38 "
+    ],
+    [
+      "StandardWHAmountPerPPd1_4ab",
+      "$284.85 "
+    ],
+    [
+      "W4-P Allowances1",
+      ""
+    ],
+    [
+      "W-4 Line3Amount1",
+      "$537 "
+    ],
+    [
+      "W-4 Line4aAmount1",
+      "$0 "
+    ],
+    [
+      "W-4 Line4bAmount1",
+      "$25,000 "
+    ],
+    [
+      "W-4 Line4cAmount1",
+      "$0 "
+    ],
+    [
+      "\"Job\" 2",
+      ""
+    ],
+    [
+      "WhNeedPerPPd2",
+      ""
+    ],
+    [
+      "standardWhAmount2",
+      "$0.00 "
+    ],
+    [
+      "StandardWHAmountPerPPd2_4ab",
+      "$0.00 "
+    ],
+    [
+      "W4-P Allowances2",
+      ""
+    ],
+    [
+      "W-4 Line3Amount2",
+      "$0 "
+    ],
+    [
+      "W-4 Line4aAmount2",
+      "$0 "
+    ],
+    [
+      "W-4 Line4bAmount2",
+      "$0 "
+    ],
+    [
+      "W-4 Line4cAmount2",
+      "$0 "
+    ],
+    [
+      "\"Job\" 3",
+      ""
+    ],
+    [
+      "WhNeedPerPPd3",
+      ""
+    ],
+    [
+      "standardWhAmount3",
+      "$0 "
+    ],
+    [
+      "",
+      "$0 "
+    ],
+    [
+      "W4-P Allowances3",
+      ""
+    ],
+    [
+      "W-4 Line3Amount3",
+      "$0 "
+    ],
+    [
+      "W-4 Line4aAmount3",
+      "$0 "
+    ],
+    [
+      "W-4 Line4bAmount3",
+      "$0 "
+    ],
+    [
+      "W-4 Line4cAmount3",
+      "$0 "
+    ],
+    [
+      "\"Job\" 4",
+      ""
+    ],
+    [
+      "WhNeedPerPPd4",
+      "$0 "
+    ],
+    [
+      "standardWhAmount4",
+      "$0 "
+    ],
+    [
+      "",
+      ""
+    ],
+    [
+      "W4-P Allowances4",
+      ""
+    ],
+    [
+      "W-4 Line3Amount4",
+      "$0 "
+    ],
+    [
+      "W-4 Line4aAmount4",
+      "$0 "
+    ],
+    [
+      "W-4 Line4bAmount4",
+      "$0 "
+    ],
+    [
+      "W-4 Line4cAmount4",
+      "$0 "
+    ],
+    [
+      "Summary Table",
+      ""
+    ],
+    [
+      "Net pre-tax income",
+      "$98,800 "
+    ],
+    [
+      "Expected total prepaid this yr",
+      "$10,400 "
+    ],
+    [
+      "Adjustments",
+      ""
+    ],
+    [
+      "studentLoanInterest allowed",
+      "$0 "
+    ],
+    [
+      "educatorExpense allowed",
+      "$0 "
+    ],
+    [
+      "Total Adjustments",
+      "$0 "
+    ],
+    [
+      "AGI",
+      "$98,800 "
+    ],
+    [
+      "Deductions",
+      ""
+    ],
+    [
+      "medicalExpenses allowed",
+      "$0 "
+    ],
+    [
+      "SALT deduction allowed",
+      "$0 "
+    ],
+    [
+      "Additional Elder Deduction (70103)",
+      "$0 "
+    ],
+    [
+      "Total standard or itemized deductions",
+      "$41,100 "
+    ],
+    [
+      "QBI deduction",
+      "$0 "
+    ],
+    [
+      "No tax on tips deduction",
+      "$25,000 "
+    ],
+    [
+      "No tax on overtime deduction",
+      "$0 "
+    ],
+    [
+      "No tax on car loan interest deduction",
+      "$0 "
+    ],
+    [
+      "Mortgate insurance premium deduction",
+      "$0 "
+    ],
+    [
+      "Tax Before Credits",
+      ""
+    ],
+    [
+      "Taxable income",
+      "$57,700 "
+    ],
+    [
+      "Income tax before credits",
+      "$7,412 "
+    ],
+    [
+      "Tax Credits",
+      ""
+    ],
+    [
+      "CTC + Credit for Other Dep",
+      "$0 "
+    ],
+    [
+      "C&DCC",
+      "$0 "
+    ],
+    [
+      "Non-Ref Edn credits",
+      "$0 "
+    ],
+    [
+      "Non-Ref Adoption credit",
+      "$0 "
+    ],
+    [
+      "Total non-refundable credits",
+      "$0 "
+    ],
+    [
+      "Addl CTC",
+      "$0 "
+    ],
+    [
+      "EITC",
+      "$0 "
+    ],
+    [
+      "Refundable Edn credits",
+      "$0 "
+    ],
+    [
+      "Refundable Adoption credit",
+      "$0 "
+    ],
+    [
+      "Total refundable credits",
+      "$0 "
+    ],
+    [
+      "Final Summary",
+      ""
+    ],
+    [
+      "Income tax before refundable credits",
+      "$7,412 "
+    ],
+    [
+      "Additional Medicare Tax:",
+      "$0 "
+    ],
+    [
+      "Self-Employment Tax",
+      "$0 "
+    ],
+    [
+      "NetInvestmentIncomeTax",
+      "$0 "
+    ],
+    [
+      "Refundable credits",
+      "$0 "
+    ],
+    [
+      "Total tax after refundable credits",
+      "$7,412 "
+    ],
+    [
+      "RecommTaxPaid",
+      "$7,412 "
+    ],
+    [
+      "Recommended refund excl. ref. credits",
+      "$0 "
+    ],
+    [
+      "Other intermediate values",
+      "$0 "
+    ],
+    [
+      "Projected refund after credits",
+      "$0 "
+    ],
+    [
+      "\"Job\" 1",
+      ""
+    ],
+    [
+      "Partial first paycheck (%)",
+      "0.00%"
+    ],
+    [
+      "Full paychecks to date",
+      "3"
+    ],
+    [
+      "Additional paychecks before new W-4",
+      "1"
+    ],
+    [
+      "Ppaychecks remaining with new W-4",
+      "22"
+    ],
+    [
+      "Partial last paycheck (%)",
+      "0.00%"
+    ],
+    [
+      "\"Job\" 2",
+      ""
+    ],
+    [
+      "Partial first paycheck (%)",
+      "0.00%"
+    ],
+    [
+      "Full paychecks to date",
+      "5"
+    ],
+    [
+      "Additional paychecks before new W-4",
+      "2"
+    ],
+    [
+      "Full paychecks remaining with new W-4",
+      "46"
+    ],
+    [
+      "Partial last paycheck (%)",
+      "0.00%"
+    ],
+    [
+      "\"Job\" 3",
+      ""
+    ],
+    [
+      "Partial first paycheck (%)",
+      "0.00%"
+    ],
+    [
+      "Full paychecks to date",
+      ""
+    ],
+    [
+      "Additional paychecks before new W-4",
+      ""
+    ],
+    [
+      "Full paychecks remaining with new W-4",
+      ""
+    ],
+    [
+      "Partial last paycheck (%)",
+      "0.00%"
+    ],
+    [
+      "\"Job\" 4",
+      ""
+    ],
+    [
+      "Partial first paycheck (%)",
+      "0.00%"
+    ],
+    [
+      "Full paychecks to date",
+      ""
+    ],
+    [
+      "Additional paychecks before new W-4",
+      ""
+    ],
+    [
+      "Full paychecks remaining with new W-4",
+      ""
+    ],
+    [
+      "Partial last paycheck (%)",
+      "0.00%"
+    ],
+    [
+      "Notes:",
+      ""
+    ]
+  ]
+}

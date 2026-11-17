@@ -1,0 +1,81 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "357330",
+    "line": 1137,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/taxableIncome",
+    "expected": "340830",
+    "line": 1138,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/qualifiedBusinessIncomeDeduction",
+    "expected": "400",
+    "line": 1139,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/additionalMedicareTax",
+    "expected": "1163",
+    "line": 1140,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/selfEmploymentTax",
+    "expected": "1339",
+    "line": 1141,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/netInvestmentIncomeTax",
+    "expected": "3800",
+    "line": 1142,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/tentativeTaxNetNonRefundableCredits",
+    "expected": "88060",
+    "line": 1143,
+    "group": "return"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/totalTaxNetRefundableCredits",
+    "expected": "94362",
+    "offset": "-1",
+    "line": 1144,
+    "group": "return"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "48471",
+    "offset": "1",
+    "line": 1145,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "148930",
+    "line": 1146,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1147,
+    "group": "withholding"
+  }
+]

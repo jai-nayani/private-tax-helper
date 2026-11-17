@@ -2,14 +2,20 @@
   "name": "private-tax-helper",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "packageManager": "pnpm@10.11.0",
   "scripts": {
     "test": "node packages/engine/scripts/build-dictionary.mjs && vitest run",
     "typecheck": "tsc --noEmit -p packages/engine/tsconfig.json",
     "check:vendor": "node packages/engine/scripts/check-vendor.mjs",
     "build:dictionary": "node packages/engine/scripts/build-dictionary.mjs",
-    "snapshot:engine": "node packages/engine/scripts/build-dictionary.mjs && node packages/engine/scripts/snapshot-engine.mjs"
+    "snapshot:engine": "node packages/engine/scripts/build-dictionary.mjs && node packages/engine/scripts/snapshot-engine.mjs",
+    "uat:convert": "node tools/uat/convert-scenarios.mjs && node tools/uat/extract-tables.mjs && node tools/uat/convert-assertions.mjs",
+    "test:irs": "node packages/engine/scripts/build-dictionary.mjs && IRS_GROUP=return vitest run --config vitest.irs.config.mjs",
+    "test:irs:withholding": "node packages/engine/scripts/build-dictionary.mjs && IRS_GROUP=withholding vitest run --config vitest.irs.config.mjs",
+    "report:irs": "node packages/engine/scripts/build-dictionary.mjs && node tools/uat/report.mjs"
   },
   "devDependencies": {
     "typescript": "5.9.3",

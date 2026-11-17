@@ -1,0 +1,725 @@
+{
+  "source": "docs/SPIKE/vendor/irs-twe/tests/Scenario.scala",
+  "ids": {
+    "PREVIOUS_SELF_JOB_ID": "9A21FD95-1CE1-4AEE-957C-109443A646BC",
+    "PREVIOUS_SPOUSE_JOB_ID": "78CCB2A9-6A0C-4918-B88C-8A1A87CE1FC8",
+    "JOB_1_ID": "A3006AF1-A040-4235-9D31-68C5830C55FD",
+    "JOB_2_ID": "8955625F-6317-451B-BCE9-48893D60E766",
+    "JOB_3_ID": "20B48125-6DB6-4719-8FD3-96C9DAA17E57",
+    "JOB_4_ID": "9141223F-AF3D-42EF-8AA7-3EC454D5CCBC",
+    "SE_SELF_ID": "9f5e25b9-5f6c-4c93-b327-27b1c21a4ff3",
+    "SE_SPOUSE_ID": "2e4b8107-f72b-4ea0-8081-8012d256373f",
+    "SS_ID": "9f5e25b9-5f6c-4c93-b327-27b1c21a4ff3",
+    "SS_SPOUSE_ID": "2e4b8107-f72b-4ea0-8081-8012d256373f"
+  },
+  "sheetRowToWritableFact": [
+    [
+      "DateRun",
+      "/overrideDate"
+    ],
+    [
+      "F-Status (1=S; 2=MJ; 3=MS; 4=HH; 5=QW)",
+      "/filingStatus"
+    ],
+    [
+      "65 or Older (1=yes)",
+      "/primaryFilerAge65OrOlder"
+    ],
+    [
+      "Spouse 65 or Older (1=yes)",
+      "/secondaryFilerAge65OrOlder"
+    ],
+    [
+      "Blind (1=yes)",
+      "/primaryFilerIsBlind"
+    ],
+    [
+      "Spouse Blind (1=yes)",
+      "/secondaryFilerIsBlind"
+    ],
+    [
+      "Claimed as a Dependent",
+      "/primaryFilerIsClaimedOnAnotherReturn"
+    ],
+    [
+      "Plan to claim dependents?",
+      "/primaryFilerIsClaimingDependents"
+    ],
+    [
+      "Previous job income-User",
+      "/jobs/#9A21FD95-1CE1-4AEE-957C-109443A646BC/yearToDateIncome"
+    ],
+    [
+      "Withholding from previous job-User",
+      "/jobs/#9A21FD95-1CE1-4AEE-957C-109443A646BC/yearToDateWithholding"
+    ],
+    [
+      "Tip Income on previous job self",
+      "/jobs/#9A21FD95-1CE1-4AEE-957C-109443A646BC/qualifiedTipIncome"
+    ],
+    [
+      "Overtime income on previous job self",
+      "/jobs/#9A21FD95-1CE1-4AEE-957C-109443A646BC/overtimeCompensationTotal"
+    ],
+    [
+      "Overtime factor on previous job self",
+      "/jobs/#9A21FD95-1CE1-4AEE-957C-109443A646BC/overtimeCompensationRate"
+    ],
+    [
+      "Previous job income-Spouse",
+      "/jobs/#78CCB2A9-6A0C-4918-B88C-8A1A87CE1FC8/yearToDateIncome"
+    ],
+    [
+      "Withholding from previous job-Spouse",
+      "/jobs/#78CCB2A9-6A0C-4918-B88C-8A1A87CE1FC8/yearToDateWithholding"
+    ],
+    [
+      "Tip income on previous job - spouse",
+      "/jobs/#78CCB2A9-6A0C-4918-B88C-8A1A87CE1FC8/qualifiedTipIncome"
+    ],
+    [
+      "Overtime income on previous job - spouse",
+      "/jobs/#78CCB2A9-6A0C-4918-B88C-8A1A87CE1FC8/overtimeCompensationTotal"
+    ],
+    [
+      "Overtime factor on previous job -spouse",
+      "/jobs/#78CCB2A9-6A0C-4918-B88C-8A1A87CE1FC8/overtimeCompensationRate"
+    ],
+    [
+      "Job start1",
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/writableStartDate"
+    ],
+    [
+      "Job end1",
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/writableEndDate"
+    ],
+    [
+      "payFrequency1 (1=W; 2=BW; 3=SM; 4=M)",
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/payFrequency"
+    ],
+    [
+      "recentPPd End1",
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/mostRecentPayPeriodEnd"
+    ],
+    [
+      "recentPayDate1",
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/mostRecentPayDate"
+    ],
+    [
+      "paymentPerPPd1",
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/amountLastPaycheck"
+    ],
+    [
+      "paymentYTD1",
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/yearToDateIncome"
+    ],
+    [
+      "taxWhPerPPd1",
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/amountWithheldLastPaycheck"
+    ],
+    [
+      "taxWhYTD1",
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/yearToDateWithholding"
+    ],
+    [
+      "401kYTD1",
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/retirementPlanContributionsToDate"
+    ],
+    [
+      "401kPerPPd1",
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/retirementPlanContributionsPerPayPeriod"
+    ],
+    [
+      "HSAYTD1",
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/hsaOrFsaContributionsToDate"
+    ],
+    [
+      "HSAPerPPd1",
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/hsaOrFsaContributionsPerPayPeriod"
+    ],
+    [
+      "Annual Tip Income from Job 1",
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/qualifiedTipIncome"
+    ],
+    [
+      "Annual Overtime Income from Job1",
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/overtimeCompensationTotal"
+    ],
+    [
+      "Overtime factor Job 1",
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/overtimeCompensationRate"
+    ],
+    [
+      "Job start2",
+      "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/writableStartDate"
+    ],
+    [
+      "Job end2",
+      "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/writableEndDate"
+    ],
+    [
+      "payFrequency2 (1=W; 2=BW; 3=SM; 4=M)",
+      "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/payFrequency"
+    ],
+    [
+      "recentPPd End2",
+      "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/mostRecentPayPeriodEnd"
+    ],
+    [
+      "recentPayDate2",
+      "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/mostRecentPayDate"
+    ],
+    [
+      "paymentPerPPd2",
+      "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/amountLastPaycheck"
+    ],
+    [
+      "paymentYTD2",
+      "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/yearToDateIncome"
+    ],
+    [
+      "taxWhPerPPd2",
+      "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/amountWithheldLastPaycheck"
+    ],
+    [
+      "taxWhYTD2",
+      "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/yearToDateWithholding"
+    ],
+    [
+      "Annual Tip Income from Job 2",
+      "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/qualifiedTipIncome"
+    ],
+    [
+      "Annual Overtime Income from Job 2",
+      "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/overtimeCompensationTotal"
+    ],
+    [
+      "Overtime factor Job 2",
+      "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/overtimeCompensationRate"
+    ],
+    [
+      "Job start3",
+      "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/writableStartDate"
+    ],
+    [
+      "Job end3",
+      "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/writableEndDate"
+    ],
+    [
+      "payFrequency3 (1=W; 2=BW; 3=SM; 4=M)",
+      "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/payFrequency"
+    ],
+    [
+      "recentPPd End3",
+      "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/mostRecentPayPeriodEnd"
+    ],
+    [
+      "recentPayDate3",
+      "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/mostRecentPayDate"
+    ],
+    [
+      "paymentPerPPd3",
+      "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/amountLastPaycheck"
+    ],
+    [
+      "paymentYTD3",
+      "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/yearToDateIncome"
+    ],
+    [
+      "taxWhPerPPd3",
+      "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/amountWithheldLastPaycheck"
+    ],
+    [
+      "taxWhYTD3",
+      "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/yearToDateWithholding"
+    ],
+    [
+      "Annual Tip Income from Job 3",
+      "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/qualifiedTipIncome"
+    ],
+    [
+      "Annual Overtime Income from Job 3",
+      "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/overtimeCompensationTotal"
+    ],
+    [
+      "Overtime factor Job 3",
+      "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/overtimeCompensationRate"
+    ],
+    [
+      "Job start4",
+      "/jobs/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/writableStartDate"
+    ],
+    [
+      "Job end4",
+      "/jobs/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/writableEndDate"
+    ],
+    [
+      "payFrequency4 (1=W; 2=BW; 3=SM; 4=M)",
+      "/jobs/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/payFrequency"
+    ],
+    [
+      "recentPPd End4",
+      "/jobs/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/mostRecentPayPeriodEnd"
+    ],
+    [
+      "recentPayDate4",
+      "/jobs/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/mostRecentPayDate"
+    ],
+    [
+      "paymentPerPPd4",
+      "/jobs/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/amountLastPaycheck"
+    ],
+    [
+      "paymentYTD4",
+      "/jobs/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/yearToDateIncome"
+    ],
+    [
+      "taxWhPerPPd4",
+      "/jobs/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/amountWithheldLastPaycheck"
+    ],
+    [
+      "taxWhYTD4",
+      "/jobs/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/yearToDateWithholding"
+    ],
+    [
+      "Annual Tip Income from Job 4",
+      "/jobs/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/qualifiedTipIncome"
+    ],
+    [
+      "Annual Overtime Income from Job 4",
+      "/jobs/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/overtimeCompensationTotal"
+    ],
+    [
+      "Overtime factor Job 4",
+      "/jobs/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/overtimeCompensationRate"
+    ],
+    [
+      "selfEmploymentAmount-User",
+      "/selfEmploymentSources/#9f5e25b9-5f6c-4c93-b327-27b1c21a4ff3/grossIncome"
+    ],
+    [
+      "selfEmploymentAmount-Spouse",
+      "/selfEmploymentSources/#2e4b8107-f72b-4ea0-8081-8012d256373f/grossIncome"
+    ],
+    [
+      "Start date",
+      "/socialSecuritySources/#9f5e25b9-5f6c-4c93-b327-27b1c21a4ff3/startDate"
+    ],
+    [
+      "End date",
+      "/socialSecuritySources/#9f5e25b9-5f6c-4c93-b327-27b1c21a4ff3/endDate"
+    ],
+    [
+      "SS monthly benefit",
+      "/socialSecuritySources/#9f5e25b9-5f6c-4c93-b327-27b1c21a4ff3/monthlyIncome"
+    ],
+    [
+      "Start date2",
+      "/socialSecuritySources/#2e4b8107-f72b-4ea0-8081-8012d256373f/startDate"
+    ],
+    [
+      "End date2",
+      "/socialSecuritySources/#2e4b8107-f72b-4ea0-8081-8012d256373f/endDate"
+    ],
+    [
+      "SS monthly benefit2",
+      "/socialSecuritySources/#2e4b8107-f72b-4ea0-8081-8012d256373f/monthlyIncome"
+    ],
+    [
+      "InterestOrdinaryDividends",
+      "/ordinaryDividendsIncome"
+    ],
+    [
+      "QualifiedDividends",
+      "/qualifiedDividendsIncome"
+    ],
+    [
+      "ShortTermGains(or losses)",
+      "/shortTermCapitalGainsIncome"
+    ],
+    [
+      "OtherLongTermGains(or losses)",
+      "/longTermCapitalGainsIncome"
+    ],
+    [
+      "HSAdeduction",
+      "/hsaContributionAmount"
+    ],
+    [
+      "studentLoanInterest",
+      "/studentLoanInterestAmount"
+    ],
+    [
+      "Car loan interest",
+      "/personalVehicleLoanInterestAmount"
+    ],
+    [
+      "qualChildrenCDCC",
+      "/cdccQualifyingPersons"
+    ],
+    [
+      "ChildCareExpenses",
+      "/cdccQualifyingExpenses"
+    ],
+    [
+      "How many QC for EITC",
+      "/eitcQualifyingChildren"
+    ],
+    [
+      "movingExpense",
+      "/movingExpensesForArmedServicesMembers"
+    ],
+    [
+      "educatorExpense",
+      "/educatorExpenses"
+    ],
+    [
+      "IRAcontribution",
+      "/deductionForTraditionalIRAContribution"
+    ],
+    [
+      "AMT Credit",
+      "/alternativeMinimumTaxCreditAmount"
+    ],
+    [
+      "Foreign Tax Credit",
+      "/schedule3Line1"
+    ],
+    [
+      "Number of students",
+      "/qualifyingStudents"
+    ],
+    [
+      "AOTC",
+      "/aotcQualifiedEducationExpenses"
+    ],
+    [
+      "LLC",
+      "/llcQualifiedEducationExpenses"
+    ],
+    [
+      "Elderly or Disabled Credit",
+      "/elderlyAndDisabledTaxCreditAmount"
+    ],
+    [
+      "Adoption Tax Credit",
+      "/estimatedTotalQualifiedAdoptionExpenses"
+    ],
+    [
+      "QualifiedChildrenAdoptionCredit",
+      "/adoptionEligibleChildren"
+    ],
+    [
+      "Interest you Paid",
+      "/qualifiedMortgageInterestAndInvestmentInterestExpenses"
+    ],
+    [
+      "Mortgage Insurance Premium",
+      "/qualifiedMortgageInsurancePremiums"
+    ],
+    [
+      "SALT you paid",
+      "/stateAndLocalTaxPayments"
+    ],
+    [
+      "MedicalExpenses",
+      "/medicalAndDentalExpenses"
+    ],
+    [
+      "Gifts to Charity",
+      "/nonCashCharitableContributions"
+    ],
+    [
+      "Cash gift to charity",
+      "/cashCharitableContributions"
+    ],
+    [
+      "Casualty Lossess",
+      "/casualtyLossesTotal"
+    ],
+    [
+      "Other Itemized Deductions",
+      "/otherDeductionsTotal"
+    ],
+    [
+      "alimonyPaid",
+      "/alimonyPaid"
+    ],
+    [
+      "RentsRoyalties (or losses)",
+      "/rentalIncome"
+    ],
+    [
+      "SchedEpassive",
+      "/nonRentalRoyaltyScheduleEIncome"
+    ],
+    [
+      "S-CorpNonPassive",
+      "/sCorpNonPassiveIncome"
+    ],
+    [
+      "EstdTaxPymntsToDate",
+      "/totalEstimatedTaxesPaid"
+    ],
+    [
+      "Itemize even if smaller (1=yes)",
+      "/wantsStandardDeduction"
+    ]
+  ],
+  "derivedFactToSheetRow": [
+    [
+      "/agi",
+      "AGI"
+    ],
+    [
+      "/tentativeTaxFromTaxableIncome",
+      "Income tax before credits"
+    ],
+    [
+      "/standardOrItemizedDeduction",
+      "Total standard or itemized deductions"
+    ],
+    [
+      "/taxableIncome",
+      "Taxable income"
+    ],
+    [
+      "/tentativeTaxNetNonRefundableCredits",
+      "Income tax before refundable credits"
+    ],
+    [
+      "/totalTaxNetRefundableCredits",
+      "Total tax after refundable credits"
+    ],
+    [
+      "/earnedIncomeCredit",
+      "EITC"
+    ],
+    [
+      "/qualifiedPersonalVehicleLoanInterestDeduction",
+      "No tax on car loan interest deduction"
+    ],
+    [
+      "/seniorDeduction",
+      "Additional Elder Deduction (70103)"
+    ],
+    [
+      "/qualifiedBusinessIncomeDeduction",
+      "QBI deduction"
+    ],
+    [
+      "/studentLoanInterestDeduction",
+      "studentLoanInterest allowed"
+    ],
+    [
+      "/stateAndLocalTaxDeduction",
+      "SALT deduction allowed"
+    ],
+    [
+      "/additionalMedicareTax",
+      "Additional Medicare Tax:"
+    ],
+    [
+      "/selfEmploymentTax",
+      "Self-Employment Tax"
+    ],
+    [
+      "/netInvestmentIncomeTax",
+      "NetInvestmentIncomeTax"
+    ],
+    [
+      "/totalEndOfYearProjectedWithholding",
+      "do-nothingTaxWithholding"
+    ],
+    [
+      "/totalCtcAndOdc",
+      "CTC + Credit for Other Dep"
+    ],
+    [
+      "/additionalCtc",
+      "Addl CTC"
+    ],
+    [
+      "/totalRefundableCredits",
+      "Total refundable credits"
+    ],
+    [
+      "/qualifiedBusinessIncomeDeduction",
+      "QBI deduction"
+    ],
+    [
+      "/incomeTotal",
+      "Net pre-tax income"
+    ],
+    [
+      "/qualifiedTipDeduction",
+      "No tax on tips deduction"
+    ],
+    [
+      "/overtimeCompensationDeduction",
+      "No tax on overtime deduction"
+    ],
+    [
+      "/medicalAndDentalExpensesTotal",
+      "medicalExpenses allowed"
+    ],
+    [
+      "/totalNonRefundableCredits",
+      "Total non-refundable credits"
+    ],
+    [
+      "/lifetimeLearningCredit",
+      "Non-Ref Edn credits"
+    ],
+    [
+      "/americanOpportunityCredit",
+      "Refundable Edn credits"
+    ],
+    [
+      "/adoptionCreditRefundable",
+      "Refundable Adoption credit"
+    ],
+    [
+      "/adoptionCreditNonRefundable",
+      "Non-Ref Adoption credit"
+    ],
+    [
+      "/qualifiedMortgageInsurancePremiumDeductionTotal",
+      "Mortgate insurance premium deduction"
+    ],
+    [
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+      "W-4 Line3Amount1"
+    ],
+    [
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+      "W-4 Line4aAmount1"
+    ],
+    [
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+      "W-4 Line4bAmount1"
+    ],
+    [
+      "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+      "W-4 Line4cAmount1"
+    ],
+    [
+      "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line3WithSplitWithholdingStrategy",
+      "W-4 Line3Amount2"
+    ],
+    [
+      "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line4aWithSplitWithholdingStrategy",
+      "W-4 Line4aAmount2"
+    ],
+    [
+      "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line4bWithSplitWithholdingStrategy",
+      "W-4 Line4bAmount2"
+    ],
+    [
+      "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line4cWithSplitWithholdingStrategy",
+      "W-4 Line4cAmount2"
+    ],
+    [
+      "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/w4Line3WithSplitWithholdingStrategy",
+      "W-4 Line3Amount3"
+    ],
+    [
+      "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/w4Line4aWithSplitWithholdingStrategy",
+      "W-4 Line4aAmount3"
+    ],
+    [
+      "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/w4Line4bWithSplitWithholdingStrategy",
+      "W-4 Line4bAmount3"
+    ],
+    [
+      "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/w4Line4cWithSplitWithholdingStrategy",
+      "W-4 Line4cAmount3"
+    ],
+    [
+      "/jobs/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/w4Line3WithSplitWithholdingStrategy",
+      "W-4 Line3Amount4"
+    ],
+    [
+      "/jobs/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/w4Line4aWithSplitWithholdingStrategy",
+      "W-4 Line4aAmount4"
+    ],
+    [
+      "/jobs/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/w4Line4bWithSplitWithholdingStrategy",
+      "W-4 Line4bAmount4"
+    ],
+    [
+      "/jobs/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/w4Line4cWithSplitWithholdingStrategy",
+      "W-4 Line4cAmount4"
+    ],
+    [
+      "/pensions/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4pLine3WithSplitWithholdingStrategy",
+      "W-4 Line3Amount1"
+    ],
+    [
+      "/pensions/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4pLine4aWithSplitWithholdingStrategy",
+      "W-4 Line4aAmount1"
+    ],
+    [
+      "/pensions/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4pLine4bWithSplitWithholdingStrategy",
+      "W-4 Line4bAmount1"
+    ],
+    [
+      "/pensions/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4pLine4cWithSplitWithholdingStrategy",
+      "W-4 Line4cAmount1"
+    ],
+    [
+      "/pensions/#8955625F-6317-451B-BCE9-48893D60E766/w4pLine3WithSplitWithholdingStrategy",
+      "W-4 Line3Amount2"
+    ],
+    [
+      "/pensions/#8955625F-6317-451B-BCE9-48893D60E766/w4pLine4aWithSplitWithholdingStrategy",
+      "W-4 Line4aAmount2"
+    ],
+    [
+      "/pensions/#8955625F-6317-451B-BCE9-48893D60E766/w4pLine4bWithSplitWithholdingStrategy",
+      "W-4 Line4bAmount2"
+    ],
+    [
+      "/pensions/#8955625F-6317-451B-BCE9-48893D60E766/w4pLine4cWithSplitWithholdingStrategy",
+      "W-4 Line4cAmount2"
+    ],
+    [
+      "/pensions/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/w4pLine3WithSplitWithholdingStrategy",
+      "W-4 Line3Amount3"
+    ],
+    [
+      "/pensions/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/w4pLine4aWithSplitWithholdingStrategy",
+      "W-4 Line4aAmount3"
+    ],
+    [
+      "/pensions/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/w4pLine4bWithSplitWithholdingStrategy",
+      "W-4 Line4bAmount3"
+    ],
+    [
+      "/pensions/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/w4pLine4cWithSplitWithholdingStrategy",
+      "W-4 Line4cAmount3"
+    ],
+    [
+      "/pensions/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/w4pLine3WithSplitWithholdingStrategy",
+      "W-4 Line3Amount4"
+    ],
+    [
+      "/pensions/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/w4pLine4aWithSplitWithholdingStrategy",
+      "W-4 Line4aAmount4"
+    ],
+    [
+      "/pensions/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/w4pLine4bWithSplitWithholdingStrategy",
+      "W-4 Line4bAmount4"
+    ],
+    [
+      "/pensions/#9141223F-AF3D-42EF-8AA7-3EC454D5CCBC/w4pLine4cWithSplitWithholdingStrategy",
+      "W-4 Line4cAmount4"
+    ]
+  ],
+  "repeatedKeys": {
+    "sheetRowToWritableFact": [],
+    "derivedFactToSheetRow": [
+      "/qualifiedBusinessIncomeDeduction"
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+[
+  {
+    "kind": "set",
+    "factPath": "/wantsStandardDeduction",
+    "value": "false",
+    "valueType": "boolean",
+    "line": 1342
+  },
+  {
+    "kind": "equals",
+    "factPath": "/incomeTotal",
+    "expected": "52000",
+    "line": 1343,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "52000",
+    "line": 1344,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/stateAndLocalTaxDeduction",
+    "expected": "9500",
+    "line": 1345,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/medicalAndDentalExpensesTotal",
+    "expected": "3100",
+    "line": 1346,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalEndOfYearProjectedWithholding",
+    "expected": "2600",
+    "line": 1347,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalNonRefundableCredits",
+    "expected": "2200",
+    "line": 1348,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalCtcAndOdc",
+    "expected": "2200",
+    "line": 1349,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/qualifiedMortgageInsurancePremiumDeductionTotal",
+    "expected": "1320",
+    "line": 1350,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/taxableIncome",
+    "expected": "30840",
+    "line": 1351,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/tentativeTaxFromTaxableIncome",
+    "expected": "3451",
+    "line": 1352,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalTaxNetRefundableCredits",
+    "expected": "1251",
+    "line": 1353,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/tentativeTaxNetNonRefundableCredits",
+    "expected": "1251",
+    "line": 1354,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "2447",
+    "line": 1355,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1356,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "5060",
+    "line": 1357,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1358,
+    "group": "withholding"
+  }
+]
