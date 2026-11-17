@@ -1,0 +1,60 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "52000",
+    "line": 930,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/tentativeTaxFromTaxableIncome",
+    "expected": "4063",
+    "line": 931,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalCtcAndOdc",
+    "expected": "2200",
+    "line": 932,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "4060",
+    "line": 933,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 934,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 935,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 936,
+    "group": "withholding"
+  },
+  {
+    "kind": "assert",
+    "factPath": "/cannotZeroOutRefundDueToExcessWithholding",
+    "accessor": "get",
+    "operator": "==",
+    "expected": "true",
+    "line": 938,
+    "group": "withholding"
+  }
+]

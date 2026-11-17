@@ -1,0 +1,58 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "172587",
+    "line": 917,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/tentativeTaxFromTaxableIncome",
+    "expected": "25520",
+    "line": 918,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/qualifiedPersonalVehicleLoanInterestDeduction",
+    "expected": "0",
+    "line": 919,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/qualifiedBusinessIncomeDeduction",
+    "expected": "3717",
+    "line": 920,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 921,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "14870",
+    "line": 922,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 923,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "260",
+    "line": 924,
+    "group": "withholding"
+  }
+]

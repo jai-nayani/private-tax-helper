@@ -1,0 +1,88 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1493,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "59146",
+    "line": 1494,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1495,
+    "group": "withholding"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "799",
+    "offset": "-1",
+    "line": 1496,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1498,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1499,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1500,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "635",
+    "line": 1501,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1503,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1504,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1505,
+    "group": "withholding"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/jobs/#20B48125-6DB6-4719-8FD3-96C9DAA17E57/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "908",
+    "offset": "-1",
+    "line": 1506,
+    "group": "withholding"
+  }
+]

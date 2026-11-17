@@ -1,0 +1,51 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "98800",
+    "line": 369,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalTaxNetRefundableCredits",
+    "expected": "7412",
+    "line": 370,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/qualifiedTipDeduction",
+    "expected": "25000",
+    "line": 371,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "537",
+    "line": 372,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 373,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "25000",
+    "line": 374,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 375,
+    "group": "withholding"
+  }
+]

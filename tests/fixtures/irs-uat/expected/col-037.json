@@ -1,0 +1,88 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/pensions/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4pLine3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 232,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/pensions/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4pLine4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 233,
+    "group": "withholding"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/pensions/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4pLine4bWithSplitWithholdingStrategy",
+    "expected": "5320",
+    "offset": "-16",
+    "line": 234,
+    "group": "withholding"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/pensions/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4pLine4cWithSplitWithholdingStrategy",
+    "expected": "266",
+    "offset": "8",
+    "line": 235,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/incomeTotal",
+    "expected": "162000",
+    "line": 236,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "162000",
+    "line": 237,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/taxableIncome",
+    "expected": "119570",
+    "line": 238,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalNonRefundableCredits",
+    "expected": "0",
+    "line": 239,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalRefundableCredits",
+    "expected": "0",
+    "line": 240,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/additionalMedicareTax",
+    "expected": "0",
+    "line": 241,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/selfEmploymentTax",
+    "expected": "0",
+    "line": 242,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/netInvestmentIncomeTax",
+    "expected": "0",
+    "line": 243,
+    "group": "return"
+  }
+]

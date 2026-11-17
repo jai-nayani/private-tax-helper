@@ -1,0 +1,95 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "299732",
+    "line": 1078,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/standardOrItemizedDeduction",
+    "expected": "16100",
+    "line": 1079,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/taxableIncome",
+    "expected": "283232",
+    "line": 1080,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/qualifiedBusinessIncomeDeduction",
+    "expected": "400",
+    "line": 1081,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/selfEmploymentTax",
+    "expected": "536",
+    "line": 1082,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/additionalMedicareTax",
+    "expected": "436",
+    "line": 1083,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/netInvestmentIncomeTax",
+    "expected": "0",
+    "line": 1084,
+    "group": "return"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/tentativeTaxNetNonRefundableCredits",
+    "expected": "67900",
+    "offset": "1",
+    "line": 1085,
+    "group": "return"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/totalTaxNetRefundableCredits",
+    "expected": "68872",
+    "offset": "1",
+    "line": 1086,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1088,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "69332",
+    "line": 1089,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1090,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "417",
+    "line": 1091,
+    "group": "withholding"
+  }
+]

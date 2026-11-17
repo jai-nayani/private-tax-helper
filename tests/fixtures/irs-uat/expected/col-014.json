@@ -1,0 +1,114 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/incomeTotal",
+    "expected": "131000",
+    "line": 394,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "131000",
+    "line": 395,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/taxableIncome",
+    "expected": "109500",
+    "line": 396,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalTaxNetRefundableCredits",
+    "expected": "18878",
+    "line": 397,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalEndOfYearProjectedWithholding",
+    "expected": "15600",
+    "line": 398,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/tentativeTaxNetNonRefundableCredits",
+    "expected": "18878",
+    "line": 399,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/tentativeTaxFromTaxableIncome",
+    "expected": "18878",
+    "line": 400,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/standardOrItemizedDeduction",
+    "expected": "16100",
+    "line": 401,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/qualifiedBusinessIncomeDeduction",
+    "expected": "5400",
+    "line": 402,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/selfEmploymentTax",
+    "expected": "0",
+    "line": 403,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/netInvestmentIncomeTax",
+    "expected": "0",
+    "line": 404,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/additionalMedicareTax",
+    "expected": "0",
+    "line": 405,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 406,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "21600",
+    "line": 407,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 408,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "23",
+    "line": 409,
+    "group": "withholding"
+  }
+]

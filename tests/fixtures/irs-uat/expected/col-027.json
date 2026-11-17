@@ -1,0 +1,61 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "13000",
+    "line": 532,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/tentativeTaxNetNonRefundableCredits",
+    "expected": "0",
+    "line": 533,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 534,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 535,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 536,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 537,
+    "group": "withholding"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/earnedIncomeCredit",
+    "expected": "498",
+    "offset": "2",
+    "line": 539,
+    "group": "return"
+  },
+  {
+    "kind": "assert",
+    "factPath": "/cannotZeroOutRefundDueToExcessWithholding",
+    "accessor": "get",
+    "operator": "==",
+    "expected": "true",
+    "line": 541,
+    "group": "withholding"
+  }
+]

@@ -1,0 +1,88 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "634000",
+    "line": 1209,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/stateAndLocalTaxDeduction",
+    "expected": "10000",
+    "line": 1210,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/taxableIncome",
+    "expected": "601800",
+    "line": 1211,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/standardOrItemizedDeduction",
+    "expected": "32200",
+    "line": 1212,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1214,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1215,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1216,
+    "group": "withholding"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "451",
+    "offset": "20",
+    "line": 1217,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1219,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1220,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1221,
+    "group": "withholding"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "180",
+    "offset": "-10",
+    "line": 1222,
+    "group": "withholding"
+  }
+]

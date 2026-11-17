@@ -1,0 +1,45 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "269714",
+    "line": 559,
+    "group": "return"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/totalTaxNetRefundableCredits",
+    "expected": "31597",
+    "offset": "1",
+    "line": 560,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 561,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 562,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "36622",
+    "line": 563,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "39",
+    "line": 564,
+    "group": "withholding"
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "530000",
+    "line": 1153,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/stateAndLocalTaxDeduction",
+    "expected": "9000",
+    "line": 1154,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/taxableIncome",
+    "expected": "513900",
+    "line": 1156,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1157,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "1601",
+    "line": 1158,
+    "group": "withholding"
+  }
+]

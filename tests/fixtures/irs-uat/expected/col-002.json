@@ -1,0 +1,179 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/incomeTotal",
+    "expected": "156000",
+    "line": 81,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "154587",
+    "line": 82,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/taxableIncome",
+    "expected": "120870",
+    "line": 83,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/standardOrItemizedDeduction",
+    "expected": "30000",
+    "line": 84,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/stateAndLocalTaxDeduction",
+    "expected": "30000",
+    "line": 85,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/tentativeTaxFromTaxableIncome",
+    "expected": "21607",
+    "line": 86,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalTaxNetRefundableCredits",
+    "expected": "24433",
+    "line": 87,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/tentativeTaxNetNonRefundableCredits",
+    "expected": "21607",
+    "line": 89,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/qualifiedTipDeduction",
+    "expected": "0",
+    "line": 90,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalNonRefundableCredits",
+    "expected": "0",
+    "line": 91,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalCtcAndOdc",
+    "expected": "0",
+    "line": 92,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/overtimeCompensationDeduction",
+    "expected": "0",
+    "line": 93,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/qualifiedBusinessIncomeDeduction",
+    "expected": "3717",
+    "line": 94,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/selfEmploymentTax",
+    "expected": "2826",
+    "line": 95,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalRefundableCredits",
+    "expected": "0",
+    "line": 96,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/qualifiedPersonalVehicleLoanInterestDeduction",
+    "expected": "0",
+    "line": 97,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/additionalMedicareTax",
+    "expected": "0",
+    "line": 98,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 100,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 101,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 102,
+    "group": "withholding"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "113",
+    "offset": "22",
+    "line": 103,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 105,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "970",
+    "line": 106,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 107,
+    "group": "withholding"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "56",
+    "offset": "-17",
+    "line": 108,
+    "group": "withholding"
+  }
+]

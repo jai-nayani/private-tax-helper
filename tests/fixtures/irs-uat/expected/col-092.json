@@ -1,0 +1,221 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/incomeTotal",
+    "expected": "286200",
+    "line": 1400,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "282314",
+    "line": 1401,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/taxableIncome",
+    "expected": "225503",
+    "line": 1402,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/standardOrItemizedDeduction",
+    "expected": "42588",
+    "line": 1403,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/tentativeTaxFromTaxableIncome",
+    "expected": "39317",
+    "line": 1404,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/stateAndLocalTaxDeduction",
+    "expected": "28000",
+    "line": 1405,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/qualifiedBusinessIncomeDeduction",
+    "expected": "14223",
+    "line": 1406,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/selfEmploymentTax",
+    "expected": "7771",
+    "line": 1407,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalCtcAndOdc",
+    "expected": "6600",
+    "line": 1408,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/netInvestmentIncomeTax",
+    "expected": "1228",
+    "line": 1409,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/studentLoanInterestDeduction",
+    "expected": "0",
+    "line": 1410,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/seniorDeduction",
+    "expected": "0",
+    "line": 1411,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/qualifiedTipDeduction",
+    "expected": "0",
+    "line": 1412,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/qualifiedPersonalVehicleLoanInterestDeduction",
+    "expected": "0",
+    "line": 1413,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/overtimeCompensationDeduction",
+    "expected": "0",
+    "line": 1414,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/medicalAndDentalExpensesTotal",
+    "expected": "0",
+    "line": 1415,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/earnedIncomeCredit",
+    "expected": "0",
+    "line": 1416,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/adoptionCreditRefundable",
+    "expected": "10240",
+    "line": 1417,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/adoptionCreditNonRefundable",
+    "expected": "5696",
+    "line": 1418,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalNonRefundableCredits",
+    "expected": "12296",
+    "line": 1419,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalRefundableCredits",
+    "expected": "10240",
+    "line": 1420,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/tentativeTaxNetNonRefundableCredits",
+    "expected": "27021",
+    "line": 1421,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/totalTaxNetRefundableCredits",
+    "expected": "25780",
+    "line": 1422,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1424,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "70503",
+    "line": 1425,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1426,
+    "group": "withholding"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "17",
+    "offset": "1",
+    "line": 1427,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line3WithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1429,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1430,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1431,
+    "group": "withholding"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/jobs/#8955625F-6317-451B-BCE9-48893D60E766/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "14",
+    "offset": "-1",
+    "line": 1432,
+    "group": "withholding"
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "kind": "equals",
+    "factPath": "/agi",
+    "expected": "81500",
+    "line": 623,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/tentativeTaxNetNonRefundableCredits",
+    "expected": "4505",
+    "line": 624,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/pensions/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4pLine3WithSplitWithholdingStrategy",
+    "expected": "296",
+    "line": 625,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/pensions/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4pLine4aWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 626,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/pensions/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4pLine4bWithSplitWithholdingStrategy",
+    "expected": "10150",
+    "line": 627,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/pensions/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4pLine4cWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 628,
+    "group": "withholding"
+  }
+]

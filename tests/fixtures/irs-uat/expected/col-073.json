@@ -1,0 +1,97 @@
+[
+  {
+    "kind": "offset",
+    "factPath": "/agi",
+    "expected": "254467",
+    "offset": "1",
+    "line": 1098,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/taxableIncome",
+    "expected": "212974",
+    "line": 1099,
+    "group": "return"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/qualifiedBusinessIncomeDeduction",
+    "expected": "9293",
+    "offset": "1",
+    "line": 1100,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/standardOrItemizedDeduction",
+    "expected": "32200",
+    "line": 1101,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/tentativeTaxNetNonRefundableCredits",
+    "expected": "29710",
+    "line": 1102,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/selfEmploymentTax",
+    "expected": "7065",
+    "line": 1103,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/netInvestmentIncomeTax",
+    "expected": "0",
+    "line": 1104,
+    "group": "return"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/additionalMedicareTax",
+    "expected": "38",
+    "line": 1105,
+    "group": "return"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/totalTaxNetRefundableCredits",
+    "expected": "36813",
+    "offset": "-1",
+    "line": 1106,
+    "group": "return"
+  },
+  {
+    "kind": "offset",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line3WithSplitWithholdingStrategy",
+    "expected": "864",
+    "offset": "1",
+    "line": 1107,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4aWithSplitWithholdingStrategy",
+    "expected": "37174",
+    "line": 1108,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4bWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1109,
+    "group": "withholding"
+  },
+  {
+    "kind": "equals",
+    "factPath": "/jobs/#A3006AF1-A040-4235-9D31-68C5830C55FD/w4Line4cWithSplitWithholdingStrategy",
+    "expected": "0",
+    "line": 1110,
+    "group": "withholding"
+  }
+]

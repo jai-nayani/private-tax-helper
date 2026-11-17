@@ -1,0 +1,364 @@
+{
+  "sources": {
+    "csv": {
+      "file": "docs/SPIKE/vendor/irs-twe/tests/twe-uat-split-withholdings-2026-04-30.csv",
+      "sha256": "957acad45353ca60b61dfed2293b50d07bb9055e3b2ee4d8f9f6986e3fbc14a3"
+    },
+    "scenarioScala": {
+      "file": "docs/SPIKE/vendor/irs-twe/tests/Scenario.scala",
+      "sha256": "237ce20b811901b887bd3efd6b7bb328296c0ca2e21eb7b9d9cfcfad3d77bab0"
+    },
+    "specScala": {
+      "file": "docs/SPIKE/vendor/irs-twe/tests/UatScenariosSpec.scala",
+      "sha256": "821f741fa0de14a8958cb364d83bf97f8346c8bc35ce3960fe0a8dc42e958830"
+    }
+  },
+  "csvRows": 360,
+  "csvColumns": 98,
+  "scenarios": [
+    {
+      "column": 1,
+      "name": "Single, OB3, itemized"
+    },
+    {
+      "column": 2,
+      "name": "Single, OB3, itemized, no SSN"
+    },
+    {
+      "column": 3,
+      "name": "Married filing jointly, salary, 1 child, multiple incomes, car loan interest"
+    },
+    {
+      "column": 4,
+      "name": "Single filer, new job"
+    },
+    {
+      "column": 5,
+      "name": "Single, low wages, 2 dependents"
+    },
+    {
+      "column": 6,
+      "name": "Head of Household, wages only"
+    },
+    {
+      "column": 7,
+      "name": "Single, Social Security + part-time wages, senior deduction"
+    },
+    {
+      "column": 8,
+      "name": "Single, self-employed income, IRA contributions"
+    },
+    {
+      "column": 9,
+      "name": "Single, wages + dividends + interest + student loan interest"
+    },
+    {
+      "column": 10,
+      "name": "Single, low wages, no dependents, EITC eligible"
+    },
+    {
+      "column": 11,
+      "name": "Single, wages + overtime income"
+    },
+    {
+      "column": 12,
+      "name": "Single, wages + tip income"
+    },
+    {
+      "column": 13,
+      "name": "Single, wages + short term gains + investment income"
+    },
+    {
+      "column": 14,
+      "name": "Single, wages + rental income"
+    },
+    {
+      "column": 15,
+      "name": "Single, high wages +Cap Gains + Investment"
+    },
+    {
+      "column": 16,
+      "name": "Single, high wages +Cap Gains + Investment, overall limitation"
+    },
+    {
+      "column": 17,
+      "name": "MFJ, high itemized deductions (mortgage interest, SALT, charity, medical)"
+    },
+    {
+      "column": 18,
+      "name": "Single, wages + tips + overtime + car loan interest"
+    },
+    {
+      "column": 19,
+      "name": "Single, wages + HSA + IRA + educator expenses"
+    },
+    {
+      "column": 20,
+      "name": "MFJ, college student dependent + tuition payments"
+    },
+    {
+      "column": 21,
+      "name": "Single, wages + foreign investment income"
+    },
+    {
+      "column": 22,
+      "name": "Self-employed filer with business credit-eligible expenses"
+    },
+    {
+      "column": 23,
+      "name": "MFS, No tax on tips, No tax on overtime, SALT, phased out"
+    },
+    {
+      "column": 25,
+      "name": "MFJ, High Income, 1 child, Multi, Car loan"
+    },
+    {
+      "column": 26,
+      "name": "Single, SS, part time, senior deduction"
+    },
+    {
+      "column": 27,
+      "name": "Single, low wages, EITC, no dependents"
+    },
+    {
+      "column": 28,
+      "name": "SE, Wages, QBI"
+    },
+    {
+      "column": 29,
+      "name": "MFJ, high itemized deductions (mortgage, SALT, charity, medical)"
+    },
+    {
+      "column": 31,
+      "name": "Single, salary, full deduction"
+    },
+    {
+      "column": 32,
+      "name": "Single, salary, partial deduction, standard"
+    },
+    {
+      "column": 33,
+      "name": "Single, pension, SS, partial deduction, standard"
+    },
+    {
+      "column": 34,
+      "name": "Single, salary, full deduction, itemized"
+    },
+    {
+      "column": 35,
+      "name": "MFJ, salary, full deduction, standard"
+    },
+    {
+      "column": 36,
+      "name": "MFJ,  salary, pension, zero deduction, itemized"
+    },
+    {
+      "column": 37,
+      "name": "MFJ,  salary, pension, phased out deduction, one SSN"
+    },
+    {
+      "column": 38,
+      "name": "HH, pension, partial deduction, standard"
+    },
+    {
+      "column": 39,
+      "name": "MFS, wage, partial deduction, itemized"
+    },
+    {
+      "column": 41,
+      "name": "Single, full tip deduction"
+    },
+    {
+      "column": 42,
+      "name": "Single, partial deduction"
+    },
+    {
+      "column": 43,
+      "name": "Single, two tipped jobs"
+    },
+    {
+      "column": 44,
+      "name": "MFJ, two tipped jobs, no SSN user"
+    },
+    {
+      "column": 45,
+      "name": "MFJ, three tipped jobs, max"
+    },
+    {
+      "column": 46,
+      "name": "HH, two tipped jobs, itemized"
+    },
+    {
+      "column": 48,
+      "name": "Single, 1 job, factor 2, partial deduction"
+    },
+    {
+      "column": 49,
+      "name": "Single, 1 job, factor 1.5, partial deduction"
+    },
+    {
+      "column": 50,
+      "name": "Single, 2 jobs,  partial deduction"
+    },
+    {
+      "column": 51,
+      "name": "MFj, 2 jobs, maximum deduction"
+    },
+    {
+      "column": 52,
+      "name": "MFj, 2 jobs, phased out deduction, no SSN spouse"
+    },
+    {
+      "column": 53,
+      "name": "HH, 1 job, tips and OT"
+    },
+    {
+      "column": 54,
+      "name": "MFS, 1 job, tips and OT"
+    },
+    {
+      "column": 56,
+      "name": "Single, phasedout deduction"
+    },
+    {
+      "column": 57,
+      "name": "Single, zero deduction"
+    },
+    {
+      "column": 58,
+      "name": "MFS, phased out, no SSN, CTC"
+    },
+    {
+      "column": 59,
+      "name": "MFJ, max amount deduction"
+    },
+    {
+      "column": 60,
+      "name": "HH,  phased out deduction, CTC, QBI"
+    },
+    {
+      "column": 62,
+      "name": "Single, one child, non-refundable"
+    },
+    {
+      "column": 63,
+      "name": "Single, one child, refundable partial"
+    },
+    {
+      "column": 64,
+      "name": "MFJ, 3 children, one SSN, full refundable"
+    },
+    {
+      "column": 65,
+      "name": "HH,1 child, non-refundable"
+    },
+    {
+      "column": 66,
+      "name": "MFS, 2 child, no SSN"
+    },
+    {
+      "column": 68,
+      "name": "Single, Full QBI, under threshold"
+    },
+    {
+      "column": 69,
+      "name": "Single, small QBI, under threshold"
+    },
+    {
+      "column": 70,
+      "name": "Single, 1k QBI, under threshold"
+    },
+    {
+      "column": 71,
+      "name": "Single, 10k QBI, over low threshold"
+    },
+    {
+      "column": 72,
+      "name": "Single, QBI, over high threshold"
+    },
+    {
+      "column": 73,
+      "name": "MFJ, QBI full, under threshold"
+    },
+    {
+      "column": 74,
+      "name": "HH, partial QBI, over low threshold"
+    },
+    {
+      "column": 75,
+      "name": "MFS, partial QBI, over high threshold"
+    },
+    {
+      "column": 77,
+      "name": "Single, SALT under 10k"
+    },
+    {
+      "column": 78,
+      "name": "HH, SALT, phased out under 40k"
+    },
+    {
+      "column": 79,
+      "name": "QW, SALT, max amount"
+    },
+    {
+      "column": 80,
+      "name": "MFJ, no phase out"
+    },
+    {
+      "column": 81,
+      "name": "MFj, SALT, phased out down to 10k"
+    },
+    {
+      "column": 82,
+      "name": "MFS, SALT, phased out"
+    },
+    {
+      "column": 83,
+      "name": "MFS, SALT, phased out to min"
+    },
+    {
+      "column": 87,
+      "name": "Single, No tax on overtime, factor 2, itemized,SSN"
+    },
+    {
+      "column": 88,
+      "name": "HH, 2 jobs"
+    },
+    {
+      "column": 89,
+      "name": "Single, MIP phased out"
+    },
+    {
+      "column": 90,
+      "name": "MFS, MIP phased out"
+    },
+    {
+      "column": 91,
+      "name": "MFJ, adoption 1 child full"
+    },
+    {
+      "column": 92,
+      "name": "MFJ, adoption 2 children phasedout"
+    },
+    {
+      "column": 93,
+      "name": "MFJ, high income, itemized, charity, adoption"
+    },
+    {
+      "column": 94,
+      "name": "QW, overwithheld"
+    },
+    {
+      "column": 95,
+      "name": "MFJ, multiple incomes"
+    },
+    {
+      "column": 96,
+      "name": "MFJ, multiple incomes, biggest jobs stops"
+    },
+    {
+      "column": 97,
+      "name": "MFJ, multiple jobs, 2 jobs stop"
+    }
+  ]
+}
