@@ -109,7 +109,7 @@
     },
     {
       "class": "refused",
-      "why": "Additional Medicare Tax takes Form 8959 line 1 from W-2 box 1 (/jobsIncomeTotal), not box 5 Medicare wages (IRS_ENGINE_NOTES section 7, row 9). Refused by the D-60 ceiling. As written, D-60 tests one person's box 5 against 200,000; a joint couple whose combined box 5 is over the joint threshold but whose AGI is under 250,000 (large pre-tax deferrals) would get through.",
+      "why": "Additional Medicare Tax takes Form 8959 line 1 from W-2 box 1 (/jobsIncomeTotal), not box 5 Medicare wages (IRS_ENGINE_NOTES section 7, row 9). Refused by the D-60 ceiling. As written, D-60 tests one person's box 5 against 200,000. If, as we read Form 8959, the joint threshold applies to the couple's combined box 5, a couple over it with AGI under 250,000 (large pre-tax deferrals) would get through.",
       "check": "T-SCOPE-05: cite the 2026 Form 8959 thresholds; D-60 to add a combined box 5 test for married filing jointly.",
       "facts": ["/additionalMedicareTax", "/additionalMedicareTaxOnMedicareWagesForm5969Line7", "/additionalMedicareTaxThreshold", "/excessAdditionalMedicareTaxForm5969Line6", "/medicareWagesAndTipsForm8959Line1", "/totalMedicareWagesForm8959Line4"]
     },

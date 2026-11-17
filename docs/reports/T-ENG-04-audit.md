@@ -47,7 +47,7 @@ Every one of the **741 facts** in the closure of `/totalTax`, `/totalOwed`, `/to
 2. A writable collection that was never written has no value, so every total depending on it is incomplete. Adding one item and deleting it leaves a complete empty collection. The adapter must do this for `/pensions`, `/selfEmploymentSources`, `/socialSecuritySources` and an empty `/jobs`.
 3. `/minimumStandardDeduction` (filer who can be claimed as a dependent) uses total income + 450, not earned income + 450. Classed needs patch, pending the verifier's citation.
 4. Schedule 8812 Part II-B (three or more children) uses Social Security and Medicare tax estimated from box 1, not boxes 4 and 6, and subtracts the earned income credit, which D-53 switches off. T-ENG-15 decides refuse or patch.
-5. Additional Medicare Tax uses box 1 as Medicare wages. The D-60 ceiling tests one person's box 5 against 200,000, which misses a joint couple whose combined box 5 is over the joint threshold while AGI stays under 250,000.
+5. Additional Medicare Tax uses box 1 as Medicare wages. The D-60 ceiling tests one person's box 5 against 200,000. If, as we read Form 8959, the joint threshold applies to combined wages, a couple over it with AGI under 250,000 gets through (D-95, pending T-SCOPE-05).
 6. Net investment income (Form 8960 line 8) adds ordinary dividends but not qualified dividends; with our mapping it would leave out box 1b. Zero below the D-60 ceiling.
 7. The alternative minimum tax (Schedule 2 line 1) is hard-coded to zero. v1 is right only where it cannot apply; the verifier is asked to cite that.
 8. Excess Social Security tax withheld (Schedule 3 line 11) is hard-coded to zero; SCOPE.md already makes it class C.
@@ -346,7 +346,7 @@ Sum of the earned income credit (switched off by D-53), the refundable child cre
 
 ### Group 21: refused
 
-Additional Medicare Tax takes Form 8959 line 1 from W-2 box 1 (/jobsIncomeTotal), not box 5 Medicare wages (IRS_ENGINE_NOTES section 7, row 9). Refused by the D-60 ceiling. As written, D-60 tests one person's box 5 against 200,000; a joint couple whose combined box 5 is over the joint threshold but whose AGI is under 250,000 (large pre-tax deferrals) would get through.
+Additional Medicare Tax takes Form 8959 line 1 from W-2 box 1 (/jobsIncomeTotal), not box 5 Medicare wages (IRS_ENGINE_NOTES section 7, row 9). Refused by the D-60 ceiling. As written, D-60 tests one person's box 5 against 200,000. If, as we read Form 8959, the joint threshold applies to the couple's combined box 5, a couple over it with AGI under 250,000 (large pre-tax deferrals) would get through.
 
 Check: T-SCOPE-05: cite the 2026 Form 8959 thresholds; D-60 to add a combined box 5 test for married filing jointly.
 
