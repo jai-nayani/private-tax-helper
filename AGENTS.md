@@ -51,16 +51,15 @@ RULES ADDED OR CHANGED: <fact path, citation>
 QUESTIONS FOR THE ARCHITECT: <numbered>
 ```
 
-## Commands (fill in when the repository exists)
+## Commands
 
 ```
-pnpm install
-pnpm test            # unit tests
-pnpm test:irs        # IRS scenario baseline
-pnpm test:hand       # hand-worked fixtures
-pnpm check:vendor    # checksums of vendored IRS files
-pnpm test:e2e        # includes the no-network test
-python tests/differential/run.py --seed 1 --n 5000
+corepack pnpm install
+corepack pnpm test              # offline unit tests; builds the dictionary first
+corepack pnpm typecheck         # strict engine TypeScript checks
+corepack pnpm check:vendor      # payload checksums against the spike manifest
+corepack pnpm build:dictionary  # deterministic dictionary and metadata
+corepack pnpm snapshot:engine   # regenerate labelled engine snapshot (Node 24)
 ```
 
 ## Known traps (each cost time to find)

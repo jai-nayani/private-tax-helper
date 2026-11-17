@@ -1,0 +1,28 @@
+// Only the public bundle members used by this package are declared here.
+declare module '*factgraph-3.1.0.mjs' {
+  export type FactValue = string | boolean | number;
+  export interface FactResult {
+    readonly hasValue: boolean;
+    readonly complete: boolean;
+    readonly get: { toString(): string };
+  }
+  export interface FactGraph {
+    set(path: string, value: FactValue):
+      | { readonly errorType: string | null; readonly errorName: string | null; readonly expectedValue: unknown }
+      // Boolean and Int setters return a Scala Tuple2: success plus limit violations.
+      | { _1__O(): boolean };
+    get(path: string): FactResult;
+    addToCollection(path: string, id: string): unknown;
+    paths(): readonly string[];
+  }
+  export interface FactDictionary {
+    // Opaque dictionary returned by the Scala.js bundle.
+    readonly __dictionaryBrand: unique symbol;
+  }
+  export const FactDictionaryFactory: {
+    importFromXml(xml: string): FactDictionary;
+  };
+  export const GraphFactory: {
+    apply(dictionary: FactDictionary): FactGraph;
+  };
+}

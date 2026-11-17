@@ -1,0 +1,18 @@
+{
+  "name": "private-tax-helper",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "packageManager": "pnpm@10.11.0",
+  "scripts": {
+    "test": "node packages/engine/scripts/build-dictionary.mjs && vitest run",
+    "typecheck": "tsc --noEmit -p packages/engine/tsconfig.json",
+    "check:vendor": "node packages/engine/scripts/check-vendor.mjs",
+    "build:dictionary": "node packages/engine/scripts/build-dictionary.mjs",
+    "snapshot:engine": "node packages/engine/scripts/build-dictionary.mjs && node packages/engine/scripts/snapshot-engine.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  }
+}
