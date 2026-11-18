@@ -13,6 +13,7 @@ export interface ClosureRow {
   path: string;
   type: string;
   kind: 'input' | 'fixed' | 'empty' | 'absent';
+  basis?: 'policy' | 'device' | 'refused' | 'conservative' | 'unclassified';
   value?: FactValue;
   collection?: string;
 }

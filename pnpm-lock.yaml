@@ -19,6 +19,8 @@ importers:
 
   packages/engine: {}
 
+  packages/engine-cli: {}
+
 packages:
 
   '@esbuild/aix-ppc64@0.28.2':
