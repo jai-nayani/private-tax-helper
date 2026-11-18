@@ -1,18 +1,18 @@
 // T-ENG-11 benchmark server, never shipped (D-108). Serves the benchmark build with the app's
-// Content-Security-Policy (BLUEPRINT 10, without 'wasm-unsafe-eval': there is no WebAssembly) and
-// no caching, and saves the results the page posts to /results. It listens on 127.0.0.1 unless
-// told otherwise, sends nothing anywhere, and serves only files inside the build.
+// Content-Security-Policy (packages/app/csp.mjs: BLUEPRINT 11.1 without 'wasm-unsafe-eval', as
+// there is no WebAssembly) and no caching, and saves the results the page posts to /results. It
+// listens on 127.0.0.1 unless told otherwise, sends nothing anywhere, and serves only files
+// inside the build.
 //   node tools/perf/serve.mjs [--port 8411] [--host 127.0.0.1] [--results DIR] [--exit-after N]
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { APP_CSP } from '../../packages/app/csp.mjs';
 import { perfOutDir } from './build.mjs';
 
-export const CSP = [
-  "default-src 'self'", "script-src 'self'", "worker-src 'self'", "connect-src 'self'", "img-src 'self'", "style-src 'self'",
-  "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
-].join('; ');
+/** The app's own policy (packages/app/csp.mjs, T-APP-01), so the benchmark measures under it. */
+export const CSP = APP_CSP;
 export const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.css': 'text/css; charset=utf-8',

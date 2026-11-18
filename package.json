@@ -8,7 +8,7 @@
   "packageManager": "pnpm@10.11.0",
   "scripts": {
     "test": "node packages/engine/scripts/build-dictionary.mjs && vitest run",
-    "typecheck": "tsc --noEmit -p packages/engine/tsconfig.json && tsc --noEmit -p packages/contracts/tsconfig.json && tsc --noEmit -p packages/engine-cli/tsconfig.json && tsc --noEmit -p packages/engine-worker/tsconfig.json && tsc --noEmit -p tools/perf/tsconfig.worker.json && tsc --noEmit -p tools/perf/tsconfig.page.json",
+    "typecheck": "tsc --noEmit -p packages/engine/tsconfig.json && tsc --noEmit -p packages/contracts/tsconfig.json && tsc --noEmit -p packages/engine-cli/tsconfig.json && tsc --noEmit -p packages/engine-worker/tsconfig.json && tsc --noEmit -p tools/perf/tsconfig.worker.json && tsc --noEmit -p tools/perf/tsconfig.page.json && tsc --noEmit -p packages/app/tsconfig.json",
     "generate:contracts": "node packages/contracts/scripts/generate-types.mjs",
     "check:vendor": "node packages/engine/scripts/check-vendor.mjs",
     "build:dictionary": "node packages/engine/scripts/build-dictionary.mjs",
@@ -25,10 +25,14 @@
     "check:closure-inputs": "node packages/engine/scripts/build-dictionary.mjs && node packages/engine/scripts/closure-inputs.mjs",
     "engine-cli": "node packages/engine-cli/bin/engine-cli.mjs",
     "build:worker": "node packages/engine/scripts/build-dictionary.mjs && node packages/engine-worker/scripts/build.mjs",
-    "perf": "node packages/engine/scripts/build-dictionary.mjs && node tools/perf/build.mjs && node tools/perf/serve.mjs"
+    "perf": "node packages/engine/scripts/build-dictionary.mjs && node tools/perf/build.mjs && node tools/perf/serve.mjs",
+    "app:dev": "vite packages/app",
+    "app:build": "vite build packages/app",
+    "app:preview": "vite build packages/app && vite preview packages/app"
   },
   "devDependencies": {
     "typescript": "5.9.3",
-    "vitest": "3.2.4"
+    "vitest": "3.2.4",
+    "happy-dom": "21.0.4"
   }
 }

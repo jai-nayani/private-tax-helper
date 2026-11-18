@@ -72,6 +72,9 @@ corepack pnpm check:closure-inputs  # T-ENG-14: closure inputs of the shipped di
 corepack pnpm --silent engine-cli < input.json  # T-ENG-10: TaxInput on stdin, EngineOutput on stdout (--lines: one per line)
 corepack pnpm build:worker    # T-ENG-11: the engine Worker as browser modules, in packages/engine-worker/dist
 corepack pnpm perf            # T-ENG-11: benchmark page on 127.0.0.1:8411 with the app's CSP (--host, --port, --results, --exit-after)
+corepack pnpm app:dev         # T-APP-01: development server on 127.0.0.1:8413 (no CSP)
+corepack pnpm app:build       # T-APP-01: the static app, in packages/app/dist
+corepack pnpm app:preview     # T-APP-01: build, then serve it on 127.0.0.1:8412 with the app's CSP
 ```
 
 ## Known traps (each cost time to find)
