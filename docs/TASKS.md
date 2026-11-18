@@ -113,7 +113,7 @@ Later    T-MOB-01 store app for iPhone and Android (D-89)
 
 | ID | Task | Role | Size | Status | Done when |
 |---|---|---|---|---|---|
-| T-APP-01 | Shell, routing, landing, add documents (React, D-54); product name from one constant, placeholder "Private Tax Helper (working name)" (D-78) | I | M | todo | |
+| T-APP-01 | Shell, routing, landing, add documents (React, D-54); product name from one constant, placeholder "Private Tax Helper (working name)" (D-78) | I | M | **done** 2026-11-18: `packages/app` (React 19.3.1, Vite 7.3.8, no router or component library); hash routes, the landing page, and add documents (PDFs listed as not read yet; any other file listed with its reason); state in memory only; the product name and the CSP each in one constant. Chrome 157 and Safari 26.6.2 load the build under the CSP with no violation, from 320 px to 1280 px wide. Choices in D-110; card `cards/T-APP-01.md` | See the card |
 | T-APP-02 | Screening questions and the "not covered" screen | I | S | todo | Every R item has its own sentence |
 | T-APP-03 | "About you" | I | S | todo | |
 | T-APP-04 | Dependents checklist | I | M | todo | Matches T-SCOPE-03 |
