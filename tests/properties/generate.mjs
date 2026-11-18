@@ -1,7 +1,8 @@
 // T-ENG-12: seeded inputs for the property tests (BLUEPRINT L4). Deterministic: a seed always
 // gives the same TaxInput. Synthetic and obviously fake (AGENTS.md Never 11). Nothing here is an
 // expected value: the properties compare the engine with itself.
-import { validateTaxInput, W2_BOX12_CODES_2026 } from '../../packages/contracts/src/index.ts';
+import { SCREENING_KEYS, validateTaxInput, W2_BOX12_CODES_2026 } from '../../packages/contracts/src/index.ts';
+import { NO_SCREENING } from '../support/screening.mjs';
 import { prng } from '../../tools/audit/households.mjs';
 
 export const RUNS = 1000;
@@ -61,7 +62,7 @@ export function v1Household(seed, scale = 'any') {
       ...(r.chance(20) ? { box4FederalWithheld: r.int(0, 5_000) } : {}),
     };
   });
-  const input = { schemaVersion: 1, taxYear: 2026, filingStatus, primary, ...(spouse ? { spouse } : {}), dependents, w2s, f1099Int, f1099Div };
+  const input = { schemaVersion: 1, taxYear: 2026, filingStatus, primary, ...(spouse ? { spouse } : {}), dependents, w2s, f1099Int, f1099Div, screening: { ...NO_SCREENING } };
   return checked(input, seed, 'v1Household');
 }
 
@@ -121,6 +122,8 @@ export function anyTaxInput(seed) {
   const input = {
     schemaVersion: 1, taxYear: 2026, filingStatus, primary: filer(), ...(joint ? { spouse: filer() } : {}),
     dependents: { childTaxCreditChildren: r.int(0, 5), otherDependents: r.int(0, 3) }, w2s, f1099Int, f1099Div,
+    // Each screening answer is yes 3 times in 100, so most inputs carry at least one.
+    screening: Object.fromEntries(SCREENING_KEYS.map((key) => [key, r.chance(3)])),
   };
   return checked(input, seed, 'anyTaxInput');
 }

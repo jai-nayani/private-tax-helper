@@ -88,3 +88,4 @@ corepack pnpm app:preview     # T-APP-01: build, then serve it on 127.0.0.1:8412
 - Child credit inputs are counts, not people.
 - PolicyEngine does not apply the Tax Table, so it differs by a few dollars under $100,000 of taxable income.
 - The engine bundle is an ES module; Node needs `.mjs` or `"type": "module"`.
+- `TaxInput.screening` is required (D-112) and the hand fixtures have none: send a fixture as `withNoScreening(fixture.input)` (`tests/support/screening.mjs`), never by editing the fixture.

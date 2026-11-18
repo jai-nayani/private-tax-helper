@@ -17,6 +17,10 @@ was reached (`TraceNode`, T-ENG-08). No runtime dependencies. Not reviewed or en
   the error); their JSON Pointers become `EngineOutput.missing`. Anything wrong in what is
   present makes it invalid. An unanswered field is absent, never null.
 - `src/w2-codes.ts` lists the 2026 W-2 box 12 codes with their citation.
+- `TaxInput.screening` holds the answers to the screening questions (D-112): 51 booleans, true
+  when the situation applies or the user is not sure, each described with the verifier's row
+  ids. `SCREENING_KEYS` (`src/screening.ts`) lists them in the schema's order. The question
+  wording is T-SCOPE-06's.
 
 Money is integer cents (D-58). Amounts carry the names the verifier's fixtures use, so the
 G2 harness compares them directly. The schema accepts all five filing statuses and any

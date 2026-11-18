@@ -16,6 +16,7 @@ import { validateTaxInput } from '../../packages/contracts/src/index.ts';
 import { AMOUNT_FACTS, computeReturn, engineInfoFromMeta } from '../../packages/engine/src/compute.ts';
 import { buildGraph, closure, formula, repoRoot } from './dictionary-graph.mjs';
 import { prng } from './households.mjs';
+import { NO_SCREENING } from '../../tests/support/screening.mjs';
 
 export const REPORT_HOUSEHOLDS = 5000;
 export const TEST_HOUSEHOLDS = 240;
@@ -73,7 +74,7 @@ export function roundingHousehold(seed) {
       ...(r.chance(20) ? { box4FederalWithheld: r.int(0, 5_000) } : {}),
     };
   });
-  return { schemaVersion: 1, taxYear: 2026, filingStatus, primary, ...(spouse ? { spouse } : {}), dependents, w2s, f1099Int, f1099Div };
+  return { schemaVersion: 1, taxYear: 2026, filingStatus, primary, ...(spouse ? { spouse } : {}), dependents, w2s, f1099Int, f1099Div, screening: { ...NO_SCREENING } };
 }
 
 /**

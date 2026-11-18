@@ -6,7 +6,6 @@ import { schema, validateTraceNode } from '../../contracts/src/index.ts';
 import { abstractPath } from '../src/dictionary-graph.ts';
 import { AMOUNT_FACTS, computeReturn, engineInfoFromMeta } from '../src/compute.ts';
 import { loadEngine } from '../src/load.ts';
-import { GUARD_PENDING } from '../src/scope-guard.ts';
 import { loadTraceDictionary, TraceError, Tracer, traceReturn, tracerForTaxInput } from '../src/trace.ts';
 import { graphForTaxInput } from '../src/adapter.ts';
 import { readDictionary } from '../scripts/read-dictionary.mjs';
@@ -116,7 +115,9 @@ describe('refusals (AGENTS.md Never 8)', () => {
     const refusal = { code: 'TEST-REFUSAL', class: 'refuse', where: '/w2s/0', what: 'A test refusal.', why: 'A test.' };
     expect(traceReturn(untouchable, dictionary, spikeInputs.C, 'totalTax', {}, () => ({ refusals: [refusal], notices: [] })))
       .toEqual({ status: 'refused', refusals: [refusal] });
-    expect(traceReturn(untouchable, dictionary, spikeInputs.C, 'totalTax')).toEqual({ status: 'refused', refusals: [GUARD_PENDING] });
+    const selfEmployed = { ...spikeInputs.C, screening: { ...spikeInputs.C.screening, selfEmployment: true } };
+    const shipped = traceReturn(untouchable, dictionary, selfEmployed, 'totalTax');
+    expect([shipped.status, shipped.refusals.map((r) => r.code)]).toEqual(['refused', ['H-06']]);
   });
 });
 

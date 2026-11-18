@@ -3,7 +3,7 @@
 // none uses the engine: computeReturn, traceReturn, the Worker's handler and engine-cli's run().
 import { describe, expect, it } from 'vitest';
 import { validateEngineOutput } from '../../packages/contracts/src/index.ts';
-import { AMOUNT_FACTS, computeReturn, GUARD_PENDING, traceReturn } from '../../packages/engine/src/index.ts';
+import { AMOUNT_FACTS, computeReturn, scopeGuard, traceReturn } from '../../packages/engine/src/index.ts';
 import { run } from '../../packages/engine-cli/src/run.ts';
 import { handle } from '../../packages/engine-worker/src/handler.ts';
 import { prng } from '../../tools/audit/households.mjs';
@@ -44,16 +44,24 @@ describe('P5: a refused input', () => {
     }
     expect(runs).toBe(RUNS);
   });
-  it(`never yields a number with the shipped guard, which refuses everything until T-ENG-07 (${RUNS} inputs)`, () => {
+  it(`never yields a number with the shipped guard (T-ENG-07) (${RUNS} inputs, at least 600 refused)`, () => {
     let runs = 0;
+    let refused = 0;
     for (let seed = 1; seed <= RUNS; seed += 1) {
       const input = anyTaxInput(540_000 + seed);
       const where = `seed ${seed}`;
-      expectRefused(computeReturn(engine, input, info), [GUARD_PENDING], where);
-      expect(traceReturn(engine, dictionary, input, 'totalTax'), where).toEqual({ status: 'refused', refusals: [GUARD_PENDING] });
-      expectRefused(JSON.parse(run(never, info, JSON.stringify(input)).stdout), [GUARD_PENDING], where);
+      const { refusals } = scopeGuard(input);
       runs += 1;
+      // Inputs the guard lets through are P1 to P4's; this property is about the refused ones.
+      if (refusals.length === 0) continue;
+      refused += 1;
+      expectRefused(computeReturn(engine, input, info), refusals, where);
+      expect(traceReturn(engine, dictionary, input, 'totalTax'), where).toEqual({ status: 'refused', refusals });
+      const context = { engine, traceDictionary: () => dictionary.build, info };
+      expectRefused(handle(context, { id: seed, kind: 'compute', input }).output, refusals, where);
+      expectRefused(JSON.parse(run(never, info, JSON.stringify(input)).stdout), refusals, where);
     }
     expect(runs).toBe(RUNS);
+    expect(refused).toBeGreaterThanOrEqual(600);
   });
 });

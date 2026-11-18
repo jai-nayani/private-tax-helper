@@ -171,6 +171,112 @@ export interface Provenance {
   fields: Record<string, ProvenanceField>;
 }
 
+/** The answers to the screening questions (T-ENG-07, D-112), one per question. true: the situation applies, or the user is not sure. The scope guard (packages/engine/scope-rules.json) refuses or notes each one; the row ids are those of docs/RESEARCH/SCOPE_2026_CHECKED.md. The wording of the questions is T-SCOPE-06's. */
+export interface Screening {
+  /** H-04: A nonresident or dual-status alien for any part of 2026. */
+  nonresidentAlien: boolean;
+  /** H-05: At the end of 2026 a filer was under 19, or a full-time student under 24 (the Form 8615 age tests; the support test is not asked, so the guard refuses more). */
+  youngFilerOrStudent: boolean;
+  /** H-06, B-19, B-20e: Self-employment, gig or contract income (Forms 1099-NEC, 1099-K, 1099-MISC). */
+  selfEmployment: boolean;
+  /** H-07, W2-12-V: Sold stocks, funds, crypto or other assets (Forms 1099-B, 1099-DA), including shares from an exercised option. */
+  soldAssets: boolean;
+  /** H-08: Unemployment compensation, or a state or local tax refund (Form 1099-G). */
+  unemploymentOrStateRefund: boolean;
+  /** H-09: Social Security or railroad retirement benefits (SSA-1099, RRB-1099). */
+  socialSecurityBenefits: boolean;
+  /** H-10: Distributions from a pension, annuity, IRA or retirement plan (Form 1099-R). */
+  retirementDistributions: boolean;
+  /** H-11: Marketplace health coverage for anyone on the return (Form 1095-A). */
+  marketplaceCoverage: boolean;
+  /** H-12: Health savings account or medical savings account activity (Forms 1099-SA, 5498-SA). */
+  healthSavingsAccount: boolean;
+  /** H-13: Rental, royalty, partnership, S corporation, estate or trust income (Schedule K-1). */
+  rentalPartnershipTrustIncome: boolean;
+  /** H-14, B-21: Foreign income, foreign accounts, or living abroad. */
+  foreignIncomeOrAccounts: boolean;
+  /** H-15a: Paid a household employee. */
+  householdEmployees: boolean;
+  /** H-15b: Paid or received alimony. */
+  alimony: boolean;
+  /** H-15c: Gambling winnings (Form W-2G). */
+  gamblingWinnings: boolean;
+  /** H-15d, B-14: Any other income not on a W-2, 1099-INT or 1099-DIV: cancelled debt, prizes, jury pay, a scholarship, a hobby, payment in crypto and the like. */
+  otherIncome: boolean;
+  /** W2-14a: Worked for a railroad, so a W-2 shows railroad retirement (RRTA) tax; box 14a is not in this contract. */
+  railroadRetirementTax: boolean;
+  /** B-10: A vehicle that runs on electricity or hydrogen came into the filer's possession in 2026, or a dealer lowered its price because of a federal credit. */
+  cleanVehicle: boolean;
+  /** B-13: Sold the home in 2026, or sold or stopped using something for which a credit was taken in an earlier year. */
+  creditRecapture: boolean;
+  /** B-15: Cash tips not reported to the employer. */
+  unreportedTips: boolean;
+  /** B-16: Paid as a contractor for work that was really employment (Form 8919). */
+  contractorPayForEmployment: boolean;
+  /** B-17: Including a child's interest or dividends on this return (Form 8814). */
+  reportingChildIncome: boolean;
+  /** B-18: Not every filer is confirmed as a U.S. citizen, U.S. national or qualified alien (Schedule 3-A). Wording settled by T-SCOPE-03. */
+  publicBenefitNotConfirmed: boolean;
+  /** B-20c: A mutual fund or REIT sent a Form 2439. */
+  form2439: boolean;
+  /** B-22: Contributed more to an IRA or health savings account for 2026 than the limit allows. */
+  excessContributions: boolean;
+  /** DIV-3: A 1099-DIV box 3 distribution may exceed the cost basis left in the investment. */
+  nondividendBasisUsedUp: boolean;
+  /** H-16: Wants to itemize deductions. */
+  wantsToItemize: boolean;
+  /** H-18: Made estimated tax payments for 2026, or applied last year's refund to 2026. */
+  estimatedPayments: boolean;
+  /** H-19a: Paid education expenses (American opportunity or lifetime learning credit). */
+  educationExpenses: boolean;
+  /** H-19b: Paid child or dependent care expenses. */
+  childCareExpenses: boolean;
+  /** H-19c: Contributed to a traditional IRA, or to a retirement plan that may earn the saver's credit. */
+  retirementContributions: boolean;
+  /** H-19d: Paid student loan interest. */
+  studentLoanInterest: boolean;
+  /** H-19e: Gave to charity (the 2026 deduction for people who take the standard deduction). */
+  charitableGifts: boolean;
+  /** H-19f: Paid interest on a loan for a new personal vehicle (Schedule 1-A). */
+  vehicleLoanInterest: boolean;
+  /** B-01: Paid classroom expenses as an educator. */
+  educatorExpenses: boolean;
+  /** B-02: Moved under a military order or an intelligence community assignment and paid part of the cost. */
+  armedForcesMoving: boolean;
+  /** B-03: A reservist, performing artist, fee-basis government official or employee with a disability who paid work expenses. */
+  reservistArtistOfficialExpenses: boolean;
+  /** B-04: Adopted a child, paid adoption costs, or carries an adoption credit forward. */
+  adoption: boolean;
+  /** B-05: Retired on permanent and total disability, or 65 or older with a low income (Schedule R). */
+  elderlyOrDisabledCredit: boolean;
+  /** B-06: Paid alternative minimum tax for an earlier year, or carries a minimum tax credit forward. */
+  priorYearMinimumTax: boolean;
+  /** B-07: Carries a business tax credit forward from an earlier year. */
+  businessCreditCarryforward: boolean;
+  /** B-08: Holds a mortgage credit certificate. */
+  mortgageCreditCertificate: boolean;
+  /** B-09: Owns tax credit bonds (Form 8912). */
+  taxCreditBonds: boolean;
+  /** B-11: Carries forward an unused residential clean energy credit. */
+  energyCreditCarryforward: boolean;
+  /** B-12: Installed a home charging or fueling station in 2026, or has an unused vehicle credit from an earlier year. */
+  chargingStationOrVehicleCarryforward: boolean;
+  /** B-20a: Paid with an extension request for 2026. */
+  extensionPayment: boolean;
+  /** B-20b: Used fuel off the highway for business or farming. */
+  offHighwayFuel: boolean;
+  /** B-20d: Repaid income that was reported in an earlier year (the claim-of-right credit; its threshold is not yet cited). */
+  repaidIncome: boolean;
+  /** B-20f: Carries forward a District of Columbia first-time homebuyer credit. */
+  dcHomebuyerCredit: boolean;
+  /** INT-3-edu: Cashed savings bonds and paid qualified higher education costs (Form 8815). */
+  savingsBondEducation: boolean;
+  /** INT-3-prev: Reported savings bond interest on an earlier return, or reports it each year. */
+  savingsBondInterestPreviouslyReported: boolean;
+  /** INT-3-nominee: Some of the interest belongs to someone else (a nominee or a co-owner who paid for the bond). */
+  interestBelongsToSomeoneElse: boolean;
+}
+
 /** Everything the engine computes from, after the user confirmed each document. */
 export interface TaxInput {
   schemaVersion: 1;
@@ -183,6 +289,8 @@ export interface TaxInput {
   w2s: W2[];
   f1099Int: F1099Int[];
   f1099Div: F1099Div[];
+  /** The user's answers to the screening questions (D-112). */
+  screening: Screening;
 }
 
 /** The return's amounts, named as in the verifier's fixtures so G2 compares them directly. Form line ids are not part of the contract until T-SCOPE-04 verifies them. */
