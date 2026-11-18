@@ -10,38 +10,11 @@ import { loadEngine } from '../src/load.ts';
 import { MoneyError } from '../src/money.ts';
 import { closureInputs } from '../scripts/closure-inputs.mjs';
 import { readDictionary } from '../scripts/read-dictionary.mjs';
-import { provisionalV01 } from './cases.mjs';
+import { base, filer, provisionalV01, spikeInputs, w2 } from './cases.mjs';
 import { engineCents } from './irs-uat/checks.ts';
 
 let engine;
 beforeAll(() => { engine = loadEngine(readDictionary()); });
-
-const filer = (extra = {}) => ({ age65OrOlder: false, blind: false, claimedOnAnotherReturn: false, hasValidSsn: true, ...extra });
-const noBox13 = { statutoryEmployee: false, retirementPlan: false, thirdPartySickPay: false };
-// Synthetic W-2s; boxes 4 and 6 are written out as literals (no arithmetic on money, D-58).
-const w2 = (id, owner, box1, box4, box6, box12 = []) => ({
-  id, owner, box1Wages: box1, box2FederalWithheld: 0, box3SsWages: box1, box4SsWithheld: box4,
-  box5MedicareWages: box1, box6MedicareWithheld: box6, box12, box13: noBox13,
-});
-const base = (extra) => ({
-  schemaVersion: 1, taxYear: 2026, filingStatus: 'single', primary: filer(),
-  dependents: { childTaxCreditChildren: 0, otherDependents: 0 }, w2s: [], f1099Int: [], f1099Div: [], ...extra,
-});
-
-/** The spike cases (tests/cases.mjs) written as TaxInput. */
-const spikeInputs = {
-  A: base({ f1099Int: [{ id: 'int-a', owner: 'primary', box1Interest: 6000000 }] }),
-  B: base({ w2s: [w2('w2-b', 'primary', 8500000, 527000, 123250)] }),
-  C: base({
-    filingStatus: 'marriedFilingJointly', spouse: filer(), dependents: { childTaxCreditChildren: 2, otherDependents: 0 },
-    w2s: [w2('w2-c1', 'primary', 6000000, 372000, 87000), w2('w2-c2', 'spouse', 4000000, 248000, 58000)],
-  }),
-  'E-correct': base({
-    w2s: [w2('w2-e', 'primary', 4000000, 248000, 58000)],
-    f1099Div: [{ id: 'div-e', owner: 'primary', box1aOrdinary: 500000, box1bQualified: 500000 }],
-  }),
-  G: base({ primary: filer({ age65OrOlder: true, seniorDeductionEligible: true }), w2s: [w2('w2-g', 'primary', 4000000, 248000, 58000)] }),
-};
 
 const fixtures = readdirSync(new URL('../../../tests/fixtures/hand/', import.meta.url)).filter((n) => /^H\d+\.json$/.test(n)).sort()
   .map((n) => JSON.parse(readFileSync(new URL(`../../../tests/fixtures/hand/${n}`, import.meta.url), 'utf8')));

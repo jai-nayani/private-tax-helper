@@ -1,0 +1,176 @@
+{
+  "label": "regression snapshot of engine output, not an answer key (D-65); reviewed 2026-11-18 (T-ENG-08): total tax 3,243, tax before credits 7,643 and credits 4,400 equal the provisional V-01 values for case C; every other tax is zero for this household",
+  "case": "C",
+  "field": "totalTax",
+  "depth": 3,
+  "trace": {
+    "path": "/totalTax",
+    "value": "3243.00",
+    "amount": {
+      "field": "totalTax",
+      "cents": 324300
+    },
+    "kind": "derived",
+    "operation": "Add",
+    "children": [
+      {
+        "path": "/tentativeTaxNetNonRefundableCredits",
+        "value": "3243.00",
+        "kind": "derived",
+        "operation": "GreaterOf",
+        "children": [
+          {
+            "kind": "constant",
+            "value": "0",
+            "operation": "Dollar",
+            "children": []
+          },
+          {
+            "path": "/totalTentativeTax",
+            "value": "7643.00",
+            "kind": "derived",
+            "operation": "Round",
+            "children": [
+              {
+                "path": "/tentativeTaxFromTaxableIncome",
+                "value": "7643.00",
+                "amount": {
+                  "field": "taxBeforeCredits",
+                  "cents": 764300
+                },
+                "kind": "derived",
+                "operation": "LesserOf",
+                "children": [],
+                "truncated": true
+              },
+              {
+                "path": "/totalAdditionalTaxesOwed",
+                "value": "0.00",
+                "kind": "derived",
+                "operation": "Dollar",
+                "children": [],
+                "truncated": true
+              }
+            ]
+          },
+          {
+            "path": "/totalNonRefundableCredits",
+            "value": "4400.00",
+            "kind": "derived",
+            "operation": "Add",
+            "children": [
+              {
+                "path": "/totalCtcAndOdc",
+                "value": "4400.00",
+                "amount": {
+                  "field": "nonrefundableChildAndDependentCredits",
+                  "cents": 440000
+                },
+                "kind": "derived",
+                "operation": "Round",
+                "children": [],
+                "truncated": true
+              },
+              {
+                "path": "/schedule3NonRefundableCreditsTotal",
+                "value": "0.00",
+                "kind": "derived",
+                "operation": "Add",
+                "children": [],
+                "truncated": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "path": "/totalOtherTaxes",
+        "value": "0.00",
+        "kind": "derived",
+        "operation": "Add",
+        "children": [
+          {
+            "path": "/selfEmploymentTax",
+            "value": "0.00",
+            "kind": "derived",
+            "operation": "Add",
+            "children": [
+              {
+                "path": "/scheduleSELine12Self",
+                "value": "0.00",
+                "kind": "derived",
+                "operation": "Add",
+                "children": [],
+                "truncated": true
+              },
+              {
+                "path": "/scheduleSELine12Spouse",
+                "value": "0.00",
+                "kind": "derived",
+                "operation": "Round",
+                "children": [],
+                "truncated": true
+              }
+            ]
+          },
+          {
+            "path": "/additionalMedicareTax",
+            "value": "0.00",
+            "kind": "derived",
+            "operation": "Round",
+            "children": [
+              {
+                "path": "/additionalMedicareTaxOnMedicareWagesForm5969Line7",
+                "value": "0.00",
+                "kind": "derived",
+                "operation": "Multiply",
+                "children": [],
+                "truncated": true
+              },
+              {
+                "path": "/additionalMedicareTaxOnSelfEmploymentIncomeForm8959Line13",
+                "value": "0.00",
+                "kind": "derived",
+                "operation": "Multiply",
+                "children": [],
+                "truncated": true
+              },
+              {
+                "path": "/additionalMedicareTaxOnRRTAForm8959Line17",
+                "value": "0.00",
+                "kind": "derived",
+                "operation": "Dollar",
+                "children": [],
+                "truncated": true
+              }
+            ]
+          },
+          {
+            "path": "/netInvestmentIncomeTax",
+            "value": "0.00",
+            "kind": "derived",
+            "operation": "Round",
+            "children": [
+              {
+                "path": "/netInvestmentIncomeTaxRate",
+                "value": "38/1000",
+                "kind": "derived",
+                "operation": "Rational",
+                "children": [],
+                "truncated": true
+              },
+              {
+                "path": "/form8960Line16",
+                "value": "0.00",
+                "kind": "derived",
+                "operation": "LesserOf",
+                "children": [],
+                "truncated": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

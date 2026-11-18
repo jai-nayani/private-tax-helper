@@ -121,6 +121,18 @@ the refused, conservative and unclassified rows of `closure-inputs.json`.
 `dist/dictionary.meta.json`. `tests/compute.test.mjs` checks all 24 amounts against the
 verifier's fixtures. The command-line program is in `packages/engine-cli`.
 
+## Trace (T-ENG-08, D-106)
+
+`traceReturn(engine, dictionary, input, field, { depth })` runs the scope guard, builds the
+graph and returns the tree of facts the engine used for one of the 24 amounts, on the branch
+it took, with their values (`TraceNode` in `packages/contracts`). Load the dictionary once with
+`loadTraceDictionary(xml)`. Inputs are leaves with the TaxInput fields they come from; fixed
+values carry their basis; device rows are left out; a W-2's job income is shown as its box 1.
+The walk stops with a `TraceError` rather than guess (an incomplete fact, a condition it cannot
+evaluate, a branch that disagrees with the engine). `src/dictionary-graph.ts` is the reader it
+uses, shared with `tools/audit`. Tests: `tests/trace.test.mjs`; the reviewed snapshot is
+`tests/fixtures/regression snapshot of the case C trace, not an answer key (D-65).json`.
+
 ## Provenance
 
 Source provenance is recorded in

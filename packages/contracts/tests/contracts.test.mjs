@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   assertTaxInput, checkSchema, ContractError, schema, SchemaError, validateAgainst, validateAmounts,
-  validateEngineOutput, validateTaxInput, W2_BOX12_CODES_2026,
+  validateEngineOutput, validateTaxInput, validateTraceNode, W2_BOX12_CODES_2026,
 } from '../src/index.ts';
 import { generateTypes, typesPath } from '../scripts/generate-types.mjs';
 import { sampleOkOutput, sampleRefusedOutput, sampleTaxInput } from './samples.ts';
@@ -249,6 +249,30 @@ describe('EngineOutput rules', () => {
     const r = copy(sampleRefusedOutput);
     r.refusals[0].class = 'check';
     expect(at(validateEngineOutput(r))).toEqual(['/refusals/0/class must be "refuse"']);
+  });
+});
+
+describe('TraceNode rules (T-ENG-08)', () => {
+  const constant = { kind: 'constant', value: '0', operation: 'Dollar', children: [] };
+  const input = { path: '/jobs/#00000000-0000-4000-8000-000000000001/income', kind: 'input', value: '100.50', fields: ['/w2s/0/box1Wages'], children: [] };
+  const fixed = { path: '/eitcQualifyingChildren', kind: 'fixed', value: '0', basis: 'policy', children: [] };
+  const derived = { path: '/jobsIncomeTotal', kind: 'derived', value: '100.50', operation: 'Add', amount: { field: 'wages', cents: 10100 }, children: [input, constant] };
+  it('accepts each kind, nested', () => {
+    expect(at(validateTraceNode({ path: '/totalTax', kind: 'derived', value: '0.00', operation: 'Add', children: [derived, fixed] }))).toEqual([]);
+    expect(at(validateTraceNode({ ...derived, children: [], truncated: true }))).toEqual([]);
+  });
+  it('refuses a node missing what its kind needs, or carrying what it must not', () => {
+    const { operation, ...noOperation } = derived;
+    expect(at(validateTraceNode(noOperation))).toEqual(['/operation is required']);
+    const { fields, ...noFields } = input;
+    expect(at(validateTraceNode(noFields))).toEqual(['/fields is required']);
+    expect(at(validateTraceNode({ ...fixed, operation: 'Add' }))).toEqual(['/operation is not allowed']);
+    expect(at(validateTraceNode({ ...constant, path: '/x' }))).toEqual(['/path is not allowed']);
+    expect(at(validateTraceNode({ ...input, children: [constant] }))).toEqual(['/children must have at most 0 item(s)']);
+    expect(at(validateTraceNode({ ...derived, children: [{ ...fixed, basis: 'guess' }] }))).toHaveLength(1);
+    expect(at(validateTraceNode({ ...derived, amount: { field: 'salary', cents: 1 } }))).toHaveLength(1);
+    expect(at(validateTraceNode({ ...derived, label: 'x' }))).toEqual(['/label is not a known field']);
+    expect([operation, fields]).toEqual(['Add', ['/w2s/0/box1Wages']]);
   });
 });
 

@@ -9,3 +9,6 @@ export { AMOUNT_FACTS, ASSUMED, computeReturn, EngineError, engineInfoFromMeta, 
 export type { DictionaryMeta, Engine, EngineErrorCode } from './compute.ts';
 export { GUARD_PENDING, scopeGuard } from './scope-guard.ts';
 export type { Guard, GuardResult } from './scope-guard.ts';
+export { loadTraceDictionary, traceReturn, Tracer, tracerForTaxInput, TraceError } from './trace.ts';
+export type { TraceInputOptions, TraceResult } from './trace.ts';
+export type { DictionaryGraph } from './dictionary-graph.ts';

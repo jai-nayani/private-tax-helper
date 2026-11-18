@@ -196,6 +196,7 @@ export function validateTaxInput(value: unknown): ValidationError[] {
 
 export const validateAmounts = (value: unknown): ValidationError[] => validateAgainst(schema, 'Amounts', value);
 export const validateEngineOutput = (value: unknown): ValidationError[] => validateAgainst(schema, 'EngineOutput', value);
+export const validateTraceNode = (value: unknown): ValidationError[] => validateAgainst(schema, 'TraceNode', value);
 
 export class ContractError extends Error {
   readonly code: 'INVALID_TAX_INPUT' | 'INVALID_ENGINE_OUTPUT';

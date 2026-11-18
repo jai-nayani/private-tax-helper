@@ -46,6 +46,7 @@ Things that bite:
 - `String(result)` throws ("Cannot convert object to primitive value"). Read `result.get.toString()`.
 - Results and values are Scala.js objects. Do not JSON-serialise them directly.
 - `graph.explainAndSolve('/totalTax')` did not return within 120 seconds and was killed. Do not call it on top-level facts in the UI thread. Not investigated further.
+- `graph.explain('/agi')` returns, but took 4.3 s on the H01 graph: the explanation is the whole tree with no shared subtrees. The trace (T-ENG-08, D-106) walks the formulas itself instead. **[VERIFIED by T-ENG-08]**
 - Enum option strings must match exactly. Filing status options: `marriedFilingJointly`, `marriedFilingSeparately`, `single`, `headOfHousehold`, `qualifiedSurvivingSpouse`. Job owner (`/filerAssignmentOption`): `self`, `spouse`. Overtime rate: `onePointFive`, `two`. Pay frequency: `weekly`, `biWeekly`, `semiMonthly`, `monthly`.
 
 ## 4. What the tax total depends on [VERIFIED by `SPIKE/tools/fact_inventory.py`]
