@@ -105,6 +105,20 @@ No file is above 5 MB. All are committed. The two ssa.gov files are text extract
 - I1099DIV-2027-DFT, F1099DIV-2027-DFT: only to confirm that the 1099-DIV box numbers 1a to 16 are unchanged in the one draft that exists (it is for a later year).
 - IRS-DRAFT-INDEX-2026-11-18: evidence that the 2026 Instructions for Form 1040 are still not published.
 
+## Register, added for T-SCOPE-03 (fetched 2026-11-18)
+
+Used by `docs/RESEARCH/DEPENDENTS_2026.md`. Same session, date and method as the T-SCOPE-01 and T-SCOPE-05 register above (D-66 observed). The Federal Register PDF is the govinfo copy of document 2026-16985; its PDF page 1 is Federal Register page 53812, so the printed page is the PDF page plus 53811.
+
+| Id | Title | Status | Revision or publication date | URL | File | Bytes | SHA-256 |
+|---|---|---|---|---|---|---|---|
+| FR-2026-16985 | Federal Register, Vol. 91, No. 160, 2026-08-20, pp. 53812 and following: Treasury/IRS proposed rule REG-119882-25, "Application of the Personal Responsibility and Work Opportunity Reconciliation Act of 1996 to the Refunded Portion of Certain Federal Refundable Tax Credits" (govinfo PDF) | **Proposed rule** (not final); comments closed 2026-10-05 | Published 2026-08-20; fetched 2026-11-18 | https://www.govinfo.gov/content/pkg/FR-2026-08-20/pdf/2026-16985.pdf | `files/fr-2026-16985-prwora-refundable-credits-nprm.pdf` | 299,972 | `7330ff3840e6653d62ebb233bdd08aad52e168e606f7ae7a73299569f230140f` |
+| USC8-1641 | 8 U.S.C. section 1641, Definitions (qualified alien) (Cornell LII, current text) | Statute | Snapshot 2026-11-18 | https://www.law.cornell.edu/uscode/text/8/1641 | `files/usc8-sec1641-lii.html` | 53,790 | `170f02da67b793c10e7715531ae92d802bd25bb6356d087fc1afe5b87de95b78` |
+| USC26-24 | 26 U.S.C. section 24, Child tax credit (Cornell LII, current text) | Statute | Snapshot 2026-11-18 | https://www.law.cornell.edu/uscode/text/26/24 | `files/usc26-sec24-lii.html` | 143,957 | `65c1a05273ee13685cb826e68efa4a042a4ec896b8eff39a99cdec41bec298be` |
+
+**What each is used for.** FR-2026-16985: the proposed rule that makes the refunded part of the child tax credit (and of the earned income, American opportunity and adoption credits) a "Federal public benefit", the quotation of 8 U.S.C. 1641(b), the joint-return rule and the applicability date (DEPENDENTS_2026.md Part B, question 4). USC8-1641: the statutory definition of "qualified alien". USC26-24: section 24(h)(7), the Social Security number rule for the child tax credit.
+
+**Looked at and not used.** IRS Publication 5876 (Rev. 10-2026), the VITA/TCE foreign student and scholar training guide (7,034,035 bytes, not committed, above 5 MB): searched for "lawfully authorized", "qualified alien" and "Schedule 3-A", none found.
+
 ## Fetched and not used (2026-11-18)
 
 | What | URL | Why not used |
