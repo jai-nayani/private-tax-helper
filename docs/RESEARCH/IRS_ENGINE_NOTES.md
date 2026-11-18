@@ -100,7 +100,7 @@ Option 1 is recommended because it also makes the "we assumed zero for X" list e
 
 ## 7. Estimator assumptions that differ from a filed return
 
-These are the places where the estimator's model is not the return's model. Rows 1 to 14 were found by reading or running the rules before T-ENG-04. T-ENG-04 (2026-11-17) then classified every one of the 741 facts behind the totals; rows 15 to 24 came from that audit, and rows 9 to 11 and 14 were updated by it. The per-fact table is `docs/reports/T-ENG-04-audit.md`.
+These are the places where the estimator's model is not the return's model. Rows 1 to 14 were found by reading or running the rules before T-ENG-04. T-ENG-04 (2026-11-17) then classified every one of the 741 facts behind the totals; rows 15 to 24 came from that audit, row 25 from T-ENG-03, and rows 9 to 11 and 14 were updated by it. The per-fact table is `docs/reports/T-ENG-04-audit.md`.
 
 | # | Fact(s) | What the estimator does | What a return needs | Status |
 |---|---|---|---|---|
@@ -128,6 +128,7 @@ These are the places where the estimator's model is not the return's model. Rows
 | 22 | Additional Medicare Tax and the D-60 ceiling | Threshold by filing status applied to box 1 | Box 5; for a joint return, combined **[ASSUMED]** until T-SCOPE-05 cites Form 8959 | **[VERIFIED]** formula. D-60 tests one person's box 5; if the joint threshold is on combined wages, a couple over it with AGI under 250,000 would get through. D-95. |
 | 23 | Tips and overtime phase-out | `StepwiseMultiply(excess, 100/1000)`: the excess is rounded down to whole thousands | Schedule 1-A wording | **[VERIFIED]** formula. T-SCOPE-02 to confirm that a partial 1,000 does not count. |
 | 24 | `/jobs/*/income` under the D-50 device | Projection + year to date + future bonus − pre-tax deductions | Box 1 | **[VERIFIED by T-ENG-04]** Equals box 1 for every job in 300 households. Changing pay frequency, pay dates, the all-year flag or `/overrideDate` changes no amount; `totalFutureBonus` and the pre-tax `ToDate` fields do, so they must stay 0. |
+| 25 | Rounding of line amounts | `/jobsIncomeTotal` and the interest and dividend inputs keep their cents, and `/tentativeTaxFromTaxableIncome` can carry cents on the qualified dividends worksheet path; `/incomeTotal` (added with cents, then rounded), `/agi`, `/taxableIncome` and `/totalTax` come out as whole dollars | A whole-dollar filer rounds every line, adding with cents and rounding only the total of a line that adds (I1040-2025 p.23, D-97) | **[VERIFIED by T-ENG-03]** on the rounding fixtures H64 to H66 the totals equal the verifier's whole-dollar results; their wage, interest and dividend lines differ only by the rounding. H45's line 16 is $5,841 where `/tentativeTaxFromTaxableIncome` is 5,840.50; its total tax agrees. The output mapping must round line amounts (T-ENG-10, T-ENG-05). |
 
 ## 8. 2026 constants found in the IRS rules [VERIFIED by parsing; these are what the IRS code says, not an independent check of the law]
 

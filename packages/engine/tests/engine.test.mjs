@@ -3,22 +3,11 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { loadEngine } from '../src/load.ts';
 import { FactError, addItem, collectionIds, deleteFact, getFact, setFact, setFactOutcome } from '../src/facts.ts';
 import { readDictionary } from '../scripts/read-dictionary.mjs';
-import { cases, caseGraph, captureCases, readPaths, snapshotLabel, snapshotUrl } from './cases.mjs';
+import { cases, caseGraph, captureCases, provisionalV01, readPaths, snapshotLabel, snapshotUrl } from './cases.mjs';
 
 let engine;
 beforeAll(() => { engine = loadEngine(readDictionary()); });
 
-// Only the card's provisional V-01 figures, never locally calculated answers (D-65).
-const provisionalV01 = {
-  A: { '/taxableIncome': '43900.00', '/roundedTaxableIncome': '43925.00', '/totalTax': '5023.00' },
-  B: { '/taxableIncome': '68900.00', '/roundedTaxableIncome': '68925.00', '/totalTax': '9876.00' },
-  C: { '/taxableIncome': '67800.00', '/roundedTaxableIncome': '67825.00', '/tentativeTaxFromTaxableIncome': '7643.00', '/totalNonRefundableCredits': '4400.00', '/totalTax': '3243.00' },
-  D: { '/qualifiedTipDeduction': '10000.00', '/taxableIncome': '23900.00', '/roundedTaxableIncome': '23925.00', '/totalTax': '2623.00' },
-  'E-naive': { '/incomeTotal': '50000.00', '/totalTax': '3223.00' },
-  'E-correct': { '/incomeTotal': '45000.00', '/taxableIncome': '28900.00', '/totalTax': '2623.00' },
-  F: { '/overtimeCompensationDeduction': '2000.00', '/taxableIncome': '41900.00', '/roundedTaxableIncome': '41925.00', '/totalTax': '4783.00' },
-  G: { '/standardDeduction': '18150.00', '/seniorDeduction': '6000.00', '/taxableIncome': '15850.00', '/roundedTaxableIncome': '15875.00', '/totalTax': '1657.00' },
-};
 
 describe('provisional V-01 spike cases (D-65)', () => {
   for (const scenario of cases) it(`${scenario.id}: ${scenario.name ?? 'exact decimal string values'}`, () => {

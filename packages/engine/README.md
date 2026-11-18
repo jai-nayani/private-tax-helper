@@ -68,6 +68,16 @@ into a separate file; it never edits the table. `tests/closure-inputs.test.mjs` 
 table against the dictionary, the contract, the engine, the T-ENG-04 plan and the T-ENG-04
 sensitivity run.
 
+## Adapter (T-ENG-03, D-102)
+
+`graphForTaxInput(engine, input)` returns a new graph holding a TaxInput, and
+`writeTaxInput(graph, input)` writes one into an existing graph. Both walk
+`closure-inputs.json` row by row and return the W-2 id to job id map. Validate the input
+with `validateTaxInput` from `packages/contracts` first; the engine imports only the
+contract's types. Money goes in as decimal strings made from integer cents by string
+operations (`src/money.ts`). `tests/adapter.test.mjs` checks the spike cases, completeness
+for every hand fixture, and 15 engine amounts against the verifier's fixtures.
+
 ## Provenance
 
 Source provenance is recorded in
