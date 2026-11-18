@@ -1,22 +1,27 @@
-// T-APP-01: the production build, made by the same command as `pnpm app:build`, in a child
-// process (Vitest sets NODE_ENV=test, which would build React's development code).
+// T-APP-01: the production build, made by running the real `pnpm app:build` script in a child
+// process (Vitest sets NODE_ENV=test, which would build React's development code). A fake
+// `vite` is first on the PATH, so the build fails if the script ever runs a vite other than the
+// project's: in a fresh clone a bare `vite` once found a global Vite 5 (the T-APP-01 clean run).
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative } from 'node:path';
+import { delimiter, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PRODUCT_NAME } from '../src/product.ts';
 
 const appDir = fileURLToPath(new URL('..', import.meta.url));
-const vite = join(dirname(createRequire(join(appDir, 'package.json')).resolve('vite/package.json')), 'bin', 'vite.js');
+const repoDir = join(appDir, '..', '..');
 const BUILD_TIMEOUT_MS = 60_000; // two Vite builds; a time budget, not a tolerance
+
+let work;
+let fakeBin;
 
 function build(outDir) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key !== 'NODE_ENV' && !key.startsWith('VITEST')));
-  const run = spawnSync(process.execPath, [vite, 'build', appDir, '--outDir', outDir, '--emptyOutDir', '--logLevel', 'error'], { env, encoding: 'utf8' });
-  if (run.status !== 0) throw new Error(`vite build failed (${run.status}): ${run.stderr}`);
+  env.PATH = `${fakeBin}${delimiter}${process.env.PATH}`;
+  const run = spawnSync('corepack', ['pnpm', '--silent', 'run', 'app:build', '--outDir', outDir, '--emptyOutDir', '--logLevel', 'error'], { cwd: repoDir, env, encoding: 'utf8' });
+  if (run.status !== 0) throw new Error(`pnpm app:build failed (${run.status}): ${run.stdout}${run.stderr}`);
 }
 
 function filesUnder(dir) {
@@ -26,11 +31,13 @@ function filesUnder(dir) {
   }).sort();
 }
 
-let work;
 let out;
 let html;
 beforeAll(() => {
   work = mkdtempSync(join(tmpdir(), 't-app-01-build-'));
+  fakeBin = join(work, 'fake-bin');
+  mkdirSync(fakeBin);
+  writeFileSync(join(fakeBin, 'vite'), '#!/bin/sh\necho "not the project\'s vite" >&2\nexit 1\n', { mode: 0o755 });
   out = join(work, 'a');
   build(out);
   build(join(work, 'b'));
@@ -75,6 +82,15 @@ describe('the build', () => {
       expect(url).not.toContain('..');
       expect(existsSync(join(out, url))).toBe(true);
     }
+  });
+
+  it("is made by the project's own Vite, which the root and the app declare alike", () => {
+    // beforeAll already built twice with a failing fake vite first on the PATH.
+    const declared = (dir) => JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).devDependencies.vite;
+    expect(declared(repoDir)).toBe(declared(appDir));
+    expect(declared(appDir)).toMatch(/^\d+\.\d+\.\d+$/);
+    const installed = JSON.parse(readFileSync(join(appDir, 'node_modules', 'vite', 'package.json'), 'utf8')).version;
+    expect(installed).toBe(declared(appDir));
   });
 
   it('ships React built for production, with no font and no remote stylesheet', () => {
