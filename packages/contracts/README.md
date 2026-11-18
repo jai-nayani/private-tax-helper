@@ -1,7 +1,7 @@
 # Contracts package (T-INT-01)
 
-What goes into the engine (`TaxInput`) and what comes out (`EngineOutput`). No runtime
-dependencies. Not reviewed or endorsed by the IRS.
+What goes into the engine (`TaxInput`), what comes out (`EngineOutput`), and how an amount
+was reached (`TraceNode`, T-ENG-08). No runtime dependencies. Not reviewed or endorsed by the IRS.
 
 - `schemas/contracts.schema.json` is the single source (JSON Schema 2020-12 keywords, a
   subset). Every box comes from the 2026 Form W-2 and the Rev. January 2024 Forms 1099-INT and

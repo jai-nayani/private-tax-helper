@@ -292,6 +292,150 @@
           "then": { "not": { "required": ["amounts"] }, "properties": { "refusals": { "maxItems": 0 }, "missing": { "minItems": 1 } } }
         }
       ]
+    },
+    "TraceNode": {
+      "description": "One fact the engine used for an amount, with its value and the facts it was computed from, on the branch the engine took (T-ENG-08, D-106). It holds no document text: fact paths, values, and pointers into TaxInput by position. A trace exists only for a complete amount, so every node has a value.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The fact as the engine names it; a collection item by its id, as in /jobs/#<id>/income. Absent for a constant.",
+          "type": "string",
+          "pattern": "^/"
+        },
+        "kind": {
+          "description": "derived: computed by a formula; input: written from the user's documents or answers; fixed: one value for every household (closure-inputs.json); constant: a number or value written in the rules.",
+          "enum": ["derived", "input", "fixed", "constant"]
+        },
+        "value": {
+          "description": "The engine's value as text: an amount with two decimals, a whole number, true or false, or an enumeration value. For a constant, the text written in the rules.",
+          "type": "string"
+        },
+        "operation": {
+          "description": "For a derived fact, the outermost operation of its formula (Add, Subtract, Switch, Round, CollectionSum, ...). For a constant, its type (Dollar, Int, Rational, Enum, Boolean).",
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z]*$"
+        },
+        "fields": {
+          "description": "For an input, the TaxInput fields its value is written from, as JSON Pointers; * means every item.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^/"
+          }
+        },
+        "basis": {
+          "description": "For a fixed value, why it is fixed (closure-inputs.json, D-101).",
+          "enum": ["policy", "device", "refused", "conservative", "unclassified"]
+        },
+        "amount": {
+          "description": "When the fact is one of the output amounts: which one, and the amount as the output shows it, rounded to whole dollars (D-104).",
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": ["wages", "taxableInterest", "taxExemptInterest", "ordinaryDividends", "qualifiedDividends", "capitalGainDistributions", "totalIncome", "adjustments", "agi", "standardDeduction", "tipsDeduction", "overtimeDeduction", "seniorDeduction", "totalDeductions", "taxableIncome", "taxBeforeCredits", "nonrefundableChildAndDependentCredits", "totalTax", "withholdingW2", "withholding1099", "additionalChildTaxCredit", "totalPayments", "refund", "amountOwed"]
+            },
+            "cents": {
+              "$ref": "#/$defs/Cents"
+            }
+          },
+          "required": ["field", "cents"],
+          "additionalProperties": false
+        },
+        "truncated": {
+          "description": "Present when the depth limit hid this fact's children.",
+          "const": true
+        },
+        "children": {
+          "description": "The facts and constants this one was computed from, in the order of its formula.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TraceNode"
+          }
+        }
+      },
+      "required": ["kind", "value", "children"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "derived"
+              }
+            }
+          },
+          "then": {
+            "required": ["path", "operation"],
+            "properties": {
+              "fields": false,
+              "basis": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "input"
+              }
+            }
+          },
+          "then": {
+            "required": ["path", "fields"],
+            "properties": {
+              "operation": false,
+              "basis": false,
+              "truncated": false,
+              "children": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "fixed"
+              }
+            }
+          },
+          "then": {
+            "required": ["path", "basis"],
+            "properties": {
+              "operation": false,
+              "fields": false,
+              "truncated": false,
+              "children": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "constant"
+              }
+            }
+          },
+          "then": {
+            "required": ["operation"],
+            "properties": {
+              "path": false,
+              "fields": false,
+              "basis": false,
+              "amount": false,
+              "truncated": false,
+              "children": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -247,3 +247,28 @@ export interface EngineOutput {
   amounts?: Amounts;
   engine: EngineInfo;
 }
+
+/** One fact the engine used for an amount, with its value and the facts it was computed from, on the branch the engine took (T-ENG-08, D-106). It holds no document text: fact paths, values, and pointers into TaxInput by position. A trace exists only for a complete amount, so every node has a value. */
+export interface TraceNode {
+  /** The fact as the engine names it; a collection item by its id, as in /jobs/#<id>/income. Absent for a constant. */
+  path?: string;
+  /** derived: computed by a formula; input: written from the user's documents or answers; fixed: one value for every household (closure-inputs.json); constant: a number or value written in the rules. */
+  kind: 'derived' | 'input' | 'fixed' | 'constant';
+  /** The engine's value as text: an amount with two decimals, a whole number, true or false, or an enumeration value. For a constant, the text written in the rules. */
+  value: string;
+  /** For a derived fact, the outermost operation of its formula (Add, Subtract, Switch, Round, CollectionSum, ...). For a constant, its type (Dollar, Int, Rational, Enum, Boolean). */
+  operation?: string;
+  /** For an input, the TaxInput fields its value is written from, as JSON Pointers; * means every item. */
+  fields?: string[];
+  /** For a fixed value, why it is fixed (closure-inputs.json, D-101). */
+  basis?: 'policy' | 'device' | 'refused' | 'conservative' | 'unclassified';
+  /** When the fact is one of the output amounts: which one, and the amount as the output shows it, rounded to whole dollars (D-104). */
+  amount?: {
+    field: 'wages' | 'taxableInterest' | 'taxExemptInterest' | 'ordinaryDividends' | 'qualifiedDividends' | 'capitalGainDistributions' | 'totalIncome' | 'adjustments' | 'agi' | 'standardDeduction' | 'tipsDeduction' | 'overtimeDeduction' | 'seniorDeduction' | 'totalDeductions' | 'taxableIncome' | 'taxBeforeCredits' | 'nonrefundableChildAndDependentCredits' | 'totalTax' | 'withholdingW2' | 'withholding1099' | 'additionalChildTaxCredit' | 'totalPayments' | 'refund' | 'amountOwed';
+    cents: Cents;
+  };
+  /** Present when the depth limit hid this fact's children. */
+  truncated?: true;
+  /** The facts and constants this one was computed from, in the order of its formula. */
+  children: TraceNode[];
+}

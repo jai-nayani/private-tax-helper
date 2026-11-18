@@ -89,6 +89,34 @@ export const provisionalV01 = {
   G: { '/standardDeduction': '18150.00', '/seniorDeduction': '6000.00', '/taxableIncome': '15850.00', '/roundedTaxableIncome': '15875.00', '/totalTax': '1657.00' },
 };
 
+// The spike cases written as TaxInput (T-ENG-03), shared by the adapter and trace tests.
+export const filer = (extra = {}) => ({ age65OrOlder: false, blind: false, claimedOnAnotherReturn: false, hasValidSsn: true, ...extra });
+export const noBox13 = { statutoryEmployee: false, retirementPlan: false, thirdPartySickPay: false };
+// Synthetic W-2s; boxes 4 and 6 are written out as literals (no arithmetic on money, D-58).
+export const w2 = (id, owner, box1, box4, box6, box12 = []) => ({
+  id, owner, box1Wages: box1, box2FederalWithheld: 0, box3SsWages: box1, box4SsWithheld: box4,
+  box5MedicareWages: box1, box6MedicareWithheld: box6, box12, box13: noBox13,
+});
+export const base = (extra) => ({
+  schemaVersion: 1, taxYear: 2026, filingStatus: 'single', primary: filer(),
+  dependents: { childTaxCreditChildren: 0, otherDependents: 0 }, w2s: [], f1099Int: [], f1099Div: [], ...extra,
+});
+
+/** The spike cases (tests/cases.mjs) written as TaxInput. */
+export const spikeInputs = {
+  A: base({ f1099Int: [{ id: 'int-a', owner: 'primary', box1Interest: 6000000 }] }),
+  B: base({ w2s: [w2('w2-b', 'primary', 8500000, 527000, 123250)] }),
+  C: base({
+    filingStatus: 'marriedFilingJointly', spouse: filer(), dependents: { childTaxCreditChildren: 2, otherDependents: 0 },
+    w2s: [w2('w2-c1', 'primary', 6000000, 372000, 87000), w2('w2-c2', 'spouse', 4000000, 248000, 58000)],
+  }),
+  'E-correct': base({
+    w2s: [w2('w2-e', 'primary', 4000000, 248000, 58000)],
+    f1099Div: [{ id: 'div-e', owner: 'primary', box1aOrdinary: 500000, box1bQualified: 500000 }],
+  }),
+  G: base({ primary: filer({ age65OrOlder: true, seniorDeductionEligible: true }), w2s: [w2('w2-g', 'primary', 4000000, 248000, 58000)] }),
+};
+
 export const snapshotLabel = 'regression snapshot of engine output, not an answer key (D-65)';
 export const snapshotUrl = new URL('./fixtures/regression snapshot of engine output, not an answer key (D-65).json', import.meta.url);
 export function captureCases(engine) {
