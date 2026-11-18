@@ -56,6 +56,18 @@ the 300 synthetic households. The T-ENG-04 closure audit reads the upstream file
 |---|---|---|---|
 | P-01 | T-ENG-16 | `/minimumStandardDeduction` | Dependent filer's limit uses earned income + $450, not total income (Rev. Proc. 2025-32 section 3.14(2)) |
 
+## Closure inputs (T-ENG-14, D-53, D-101)
+
+`closure-inputs.json` has one reviewed row for each of the 125 writable inputs behind
+`/totalTax`, `/totalOwed` and `/totalRefund` in the shipped dictionary: where its value
+comes from (TaxInput fields from `packages/contracts`, a fixed value, or an empty
+collection) and, for a fixed value, its basis and direction of error. The adapter
+(T-ENG-03) writes exactly this table. `scripts/closure-inputs.mjs` (`pnpm
+check:closure-inputs`) compares it with the dictionary and drafts rows for any new input
+into a separate file; it never edits the table. `tests/closure-inputs.test.mjs` checks the
+table against the dictionary, the contract, the engine, the T-ENG-04 plan and the T-ENG-04
+sensitivity run.
+
 ## Provenance
 
 Source provenance is recorded in
