@@ -7,5 +7,9 @@ import { configDefaults, defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     exclude: [...configDefaults.exclude, '.claude/**', 'tests/reference/**'],
+    // Half the cores: with one worker per core the files that build engine graphs for every
+    // fixture starve the vendor test's two dictionary builds of CPU (T-ENG-06). No timeout is
+    // changed; the whole run is also faster this way.
+    maxWorkers: '50%',
   },
 });

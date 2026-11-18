@@ -5,7 +5,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { applyPatches, loadPatches, mergeUpstream, replacementFact } from '../scripts/build-dictionary.mjs';
+import { appendOverlays, applyPatches, loadOverlays, loadPatches, mergeUpstream, replacementFact } from '../scripts/build-dictionary.mjs';
 import { engineRoot, sha256 } from '../scripts/check-vendor.mjs';
 import { readDictionary, readUpstreamDictionary } from '../scripts/read-dictionary.mjs';
 import { loadEngine } from '../src/load.ts';
@@ -64,14 +64,14 @@ describe('patch mechanism (D-99)', () => {
 });
 
 describe('the shipped dictionary', () => {
-  it('is the upstream merge with each listed fact swapped and nothing else changed', () => {
+  it('is the upstream merge with each listed fact swapped, then the overlay appended, and nothing else changed', () => {
     const upstream = mergeUpstream();
     expect(upstream.xml).toBe(upstreamXml);
     expect(sha256(upstreamXml)).toBe(meta.upstreamSha256);
     const { xml, applied } = applyPatches(upstreamXml, patches);
-    expect(xml).toBe(shippedXml);
+    expect(appendOverlays(xml, loadOverlays())).toBe(shippedXml);
     expect(sha256(shippedXml)).toBe(meta.sha256);
-    let undone = shippedXml;
+    let undone = xml;
     for (const { inserted, upstreamText } of applied) undone = undone.replace(inserted, upstreamText);
     expect(undone).toBe(upstreamXml);
   });

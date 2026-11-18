@@ -2,7 +2,7 @@
 
 This is the IRS engine and dictionary scaffold, with the IRS files vendored
 unmodified and each replaced rule listed in `rules-patches.json`. It has no runtime
-package dependencies. The adapter, overlay, scope guard and Worker are later cards.
+package dependencies. The scope guard and Worker are later cards.
 It is not reviewed or endorsed by the IRS.
 
 `loadEngine(xml)` imports dictionary text without file or network access and
@@ -58,8 +58,9 @@ the 300 synthetic households. The T-ENG-04 closure audit reads the upstream file
 
 ## Closure inputs (T-ENG-14, D-53, D-101)
 
-`closure-inputs.json` has one reviewed row for each of the 125 writable inputs behind
-`/totalTax`, `/totalOwed` and `/totalRefund` in the shipped dictionary: where its value
+`closure-inputs.json` has one reviewed row for each of the 128 writable inputs behind
+`/totalTax`, `/totalOwed`, `/totalRefund` and the overlay's `/returnOverpayment` and
+`/returnAmountOwed` in the shipped dictionary (125 upstream, 3 from the overlay): where its value
 comes from (TaxInput fields from `packages/contracts`, a fixed value, or an empty
 collection) and, for a fixed value, its basis and direction of error. The adapter
 (T-ENG-03) writes exactly this table. `scripts/closure-inputs.mjs` (`pnpm
@@ -77,6 +78,27 @@ with `validateTaxInput` from `packages/contracts` first; the engine imports only
 contract's types. Money goes in as decimal strings made from integer cents by string
 operations (`src/money.ts`). `tests/adapter.test.mjs` checks the spike cases, completeness
 for every hand fixture, and 15 engine amounts against the verifier's fixtures.
+
+## Overlay (T-ENG-06, D-51, D-103)
+
+Facts of our own live in `rules-overlay/`. The build appends each module to the shipped
+dictionary after the patches, under a `<!-- module: overlay/<name> -->` comment, records
+its hash and facts in `dist/dictionary.meta.json`, and stops if an overlay fact reuses a
+path (replacing a fact is a patch). `returnPayments.xml` computes Form 1040 lines 25a,
+25b, 25d, 33, 34 and 37 (draft 2026 form; T-SCOPE-04 confirms the ids):
+
+| Line | Fact | Rule |
+|---|---|---|
+| 25a | `/federalIncomeTaxWithheldW2` | W-2 box 2 (`/jobs/*/w2FederalIncomeTaxWithheld`), added with cents, total rounded |
+| 25b | `/federalIncomeTaxWithheld1099` | 1099-INT and 1099-DIV box 4, added with cents, total rounded |
+| 25d | `/federalIncomeTaxWithheldTotal` | 25a + 25b (25c is zero in v1) |
+| 33 | `/returnTotalPayments` | 25d + upstream `/totalPayments` (lines 26 and 32) |
+| 34 | `/returnOverpayment` | 33 − `/totalTax` when positive |
+| 37 | `/returnAmountOwed` | `/totalTax` − 33 when positive |
+
+Upstream `/totalOwed` and `/totalRefund` leave out withholding; nothing shows them, and
+the output mapping (T-ENG-10) reads lines 34 and 37. `tests/overlay.test.mjs` checks the
+build, the derivation, rounding and the verifier's fixtures.
 
 ## Provenance
 

@@ -44,10 +44,10 @@ The numbering differs from 2024 and earlier: AGI is 11a (page 1) and 11b (page 2
 | 24a | Total tax | Yes | `/totalTax` | VERIFIED description (says line 24) |
 | 24b | Form 1062 amount | No | n/a | Unknown form; look it up |
 | 24c | 24a + 24b | Yes (equals 24a) | same | ASSUMED |
-| 25a | Federal income tax withheld, W-2 | Yes | sum of W-2 box 2. **Not in the engine's totals.** | VERIFIED gap |
-| 25b | Federal income tax withheld, 1099 | Yes | sum of 1099 box 4 | VERIFIED gap |
+| 25a | Federal income tax withheld, W-2 | Yes | `/federalIncomeTaxWithheldW2` (overlay, T-ENG-06): sum of W-2 box 2, rounded as a total | Line read from the draft form PDF by T-ENG-06 |
+| 25b | Federal income tax withheld, 1099 | Yes | `/federalIncomeTaxWithheld1099` (overlay): sum of 1099-INT and 1099-DIV box 4, rounded as a total | Line read from the draft form PDF by T-ENG-06 |
 | 25c | Withheld, other forms | No | n/a | n/a |
-| 25d | 25a + 25b + 25c | Yes | adapter | n/a |
+| 25d | 25a + 25b + 25c | Yes | `/federalIncomeTaxWithheldTotal` (overlay) | Line read from the draft form PDF by T-ENG-06 |
 | 26 | Estimated tax payments | Open | `/totalEstimatedTaxesPaid` | VERIFIED description says line 26 |
 | 27a to 27c | Earned income credit and related boxes | Open | `eitc.xml` | n/a |
 | 28 | Additional child tax credit | Yes | `/additionalCtc` | VERIFIED description says line 28 |
@@ -57,12 +57,12 @@ The numbering differs from 2024 and earlier: AGI is 11a (page 1) and 11b (page 2
 | 32a | Sum of 27a, 28, 29, 30, 31 | Yes | `/totalRefundableCredits` (description says line 32) | ASSUMED |
 | 32b | Schedule 3-A amount | No | n/a | New 2026 schedule ("Federal Public Benefit" per the draft forms list); look it up |
 | 32c | 32a − 32b | Yes (equals 32a) | same | ASSUMED |
-| 33 | Total payments | Yes | 25d + 26 + 32c. In engine terms: withholding + `/totalPayments` | VERIFIED that `/totalPayments` excludes W-2 withholding |
-| 34 | Overpayment | Yes | adapter: 33 − 24c if positive | n/a |
+| 33 | Total payments | Yes | `/returnTotalPayments` (overlay) = 25d + upstream `/totalPayments` (26 + 32 + Social Security withholding, refused in v1) | Line read from the draft form PDF by T-ENG-06 |
+| 34 | Overpayment | Yes | `/returnOverpayment` (overlay): 33 − 24c if positive | Line read from the draft form PDF by T-ENG-06 |
 | 35a | Refund | Yes | adapter | n/a |
 | 35b to 35d | Bank details | No | n/a | Never collect |
 | 36 | Applied to 2027 estimated tax | No | n/a | n/a |
-| 37 | Amount you owe | Yes | adapter: 24c − 33 if positive | n/a |
+| 37 | Amount you owe | Yes | `/returnAmountOwed` (overlay): 24c − 33 if positive | Line read from the draft form PDF by T-ENG-06 |
 | 38 | Estimated tax penalty | No, state that it is not calculated | n/a | n/a |
 
 ## IRS ATS scenarios for tax year 2026

@@ -110,6 +110,12 @@ The owner asked about four models listed on Ollama, then asked for a wide search
 |---|---|---|---|
 | D-102 | The adapter (`packages/engine/src/adapter.ts`) writes every row of `closure-inputs.json` and nothing else, so its rules and the table cannot drift: the module stops at load if an input row has no rule or a rule has no row. It imports only the contract's types, keeping `packages/engine` free of runtime dependencies (AGENTS.md Always 7); whoever calls it (the Worker, the CLI) runs `validateTaxInput` first, and the adapter itself stops on bad money and on 1099-DIV box 1b above box 1a. Each W-2 is one `/jobs` item with an id from its position; the adapter returns the W-2 id to job id map for the trace. The engine's line amounts keep cents while its totals are whole dollars (IRS_ENGINE_NOTES section 7 row 25), so the output mapping (T-ENG-10) rounds each line as a whole-dollar filer does (D-97). | Architect | |
 
+## Architect decisions, 2026-11-17 (T-ENG-06)
+
+| ID | Decision | Status | Replaces |
+|---|---|---|---|
+| D-103 | Facts of our own (D-51) live in `packages/engine/rules-overlay/`. The build appends each module to the shipped dictionary after the patches (D-99), under a `<!-- module: overlay/<name> -->` comment, records its hash and facts in the metadata, and stops if an overlay fact reuses any path: replacing a fact is a patch, never an overlay. `returnPayments.xml` computes Form 1040 lines 25a (`/federalIncomeTaxWithheldW2`), 25b (`/federalIncomeTaxWithheld1099`), 25d (`/federalIncomeTaxWithheldTotal`), 33 (`/returnTotalPayments`), 34 (`/returnOverpayment`) and 37 (`/returnAmountOwed`), with line ids from the draft 2026 form until T-SCOPE-04 confirms them. Withholding is added with its cents and only each line's total is rounded (I1040-2025 p.23). Line 24c is `/totalTax` because line 24b is zero in v1; line 25c is zero because every form it covers is refused; withholding from Social Security benefits is refused with the benefits. Upstream `/totalOwed` and `/totalRefund` stay as they are but nothing shows them: the output mapping (T-ENG-10) reads lines 34 and 37. The overlay's three inputs join `closure-inputs.json` (128 rows), whose roots become the upstream totals plus lines 34 and 37. Vitest runs on half the cores (`maxWorkers: '50%'`) because the vendor build test starved under full parallelism; no timeout changed. | Architect | |
+
 ## Architect decisions, 2026-11-16
 
 A-1 to A-12 are the items in `BLUEPRINT.md` section 17.

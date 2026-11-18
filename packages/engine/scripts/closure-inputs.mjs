@@ -10,7 +10,9 @@ import { fileURLToPath } from 'node:url';
 import { buildGraph, closure } from '../../../tools/audit/dictionary-graph.mjs';
 import { engineRoot } from './check-vendor.mjs';
 
-export const ROOTS = ['/totalTax', '/totalOwed', '/totalRefund'];
+// The upstream totals (D-94) and the overlay's results (T-ENG-06), which reach every upstream
+// total's inputs and the overlay's own.
+export const ROOTS = ['/totalTax', '/totalOwed', '/totalRefund', '/returnOverpayment', '/returnAmountOwed'];
 export const tablePath = join(engineRoot, 'closure-inputs.json');
 const shippedPath = join(engineRoot, 'dist/dictionary.xml');
 const planPath = resolve(engineRoot, '../../tools/audit/v1-input-plan.json');

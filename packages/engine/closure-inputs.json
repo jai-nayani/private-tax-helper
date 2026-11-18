@@ -1,6 +1,6 @@
 {
   "about": [
-    "Every writable input in the closure of /totalTax, /totalOwed and /totalRefund of the shipped dictionary (D-53, D-94, D-99), one reviewed row each (T-ENG-14). The adapter (T-ENG-03) writes exactly this table; scripts/closure-inputs.mjs checks it against the dictionary.",
+    "Every writable input in the closure of /totalTax, /totalOwed and /totalRefund (D-53, D-94) and of the overlay's /returnOverpayment and /returnAmountOwed (T-ENG-06) in the shipped dictionary (D-99), one reviewed row each (T-ENG-14). The adapter (T-ENG-03) writes exactly this table; scripts/closure-inputs.mjs checks it against the dictionary.",
     "Kinds: input = written from TaxInput (packages/contracts); fields are JSON Pointers into TaxInput, * meaning every item. fixed = one value for every household. empty = a collection written empty by adding one item and deleting it (D-96 a). absent = a member of an empty collection; nothing is written.",
     "Bases of fixed values: policy = a decision; device = how a W-2 is fed as an ended job (D-50); refused = the scope guard refuses every household for which the value is wrong; conservative = class C; unclassified = not in SCOPE.md, conservative until T-SCOPE-01 classifies it.",
     "Direction of error: none = the value is the true value for every household the guard lets through; conservative = the true value can differ and the difference can only raise the tax or lower the refund (D-62), so the item is named in a notice and listed under what we assumed. trigger = what shows the item applies (a screening answer or a document box). exactBecause = why a device value is exact although changing it moves amounts. candidate = the TaxInput fields that will feed the input once the named decision lands. pending = the citation or decision still owed, and the card that owes it."
@@ -134,6 +134,16 @@
       "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
     },
     {
+      "path": "/dividendFormsFederalIncomeTaxWithheld",
+      "type": "Dollar",
+      "kind": "input",
+      "fields": [
+        "/f1099Div/*/box4FederalWithheld"
+      ],
+      "rule": "Sum of box 4 over every 1099-DIV.",
+      "ref": "Overlay (T-ENG-06): draft 2026 Form 1040 line 25b"
+    },
+    {
       "path": "/educatorExpenses",
       "type": "Dollar",
       "kind": "fixed",
@@ -198,6 +208,16 @@
       "why": "The guard refuses any household that has this item, so the fixed value is the true value of every household it lets through.",
       "trigger": "screening: health savings account; W-2 box 12 code W",
       "ref": "SCOPE.md section 3 and section 4 (code W)"
+    },
+    {
+      "path": "/interestFormsFederalIncomeTaxWithheld",
+      "type": "Dollar",
+      "kind": "input",
+      "fields": [
+        "/f1099Int/*/box4FederalWithheld"
+      ],
+      "rule": "Sum of box 4 over every 1099-INT.",
+      "ref": "Overlay (T-ENG-06): draft 2026 Form 1040 line 25b"
     },
     {
       "path": "/isMFSLivedTogether",
@@ -512,6 +532,16 @@
       "why": "Bonuses are inside box 1.",
       "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5",
       "exactBecause": "Bonuses already paid are inside box 1 and the job has ended, so there is no future bonus; any other value would add income twice (D-96 (c))."
+    },
+    {
+      "path": "/jobs/*/w2FederalIncomeTaxWithheld",
+      "type": "Dollar",
+      "kind": "input",
+      "fields": [
+        "/w2s/*/box2FederalWithheld"
+      ],
+      "rule": "W-2 box 2 of the W-2 the job stands for.",
+      "ref": "Overlay (T-ENG-06): draft 2026 Form 1040 line 25a"
     },
     {
       "path": "/jobs/*/writableEndDate",
