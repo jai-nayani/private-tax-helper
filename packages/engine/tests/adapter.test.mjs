@@ -45,6 +45,12 @@ const spikeInputs = {
 
 const fixtures = readdirSync(new URL('../../../tests/fixtures/hand/', import.meta.url)).filter((n) => /^H\d+\.json$/.test(n)).sort()
   .map((n) => JSON.parse(readFileSync(new URL(`../../../tests/fixtures/hand/${n}`, import.meta.url), 'utf8')));
+// One adapted graph per fixture, built on first use and shared by the checks below.
+const adapted = new Map();
+const fixtureGraph = (fixture) => {
+  if (!adapted.has(fixture.fixtureId)) adapted.set(fixture.fixtureId, graphForTaxInput(engine, fixture.input));
+  return adapted.get(fixture.fixtureId);
+};
 const refusedNow = (input) => input.w2s.some((w) => w.box12.some((b) => b.code === 'TP' || b.code === 'TT'))
   || input.f1099Div.some((d) => (d.box2aCapGainDistributions ?? 0) > 0);
 const value = (graph, path) => getFact(graph, path).value;
@@ -76,9 +82,9 @@ describe('spike cases written as TaxInput (D-65)', () => {
 
 describe('completeness: every closure input and every total has a final value', () => {
   const inputs = closureInputs(readDictionary());
-  const cases = [...Object.entries(spikeInputs), ...fixtures.map((f) => [f.fixtureId, f.input])];
-  it.each(cases)('%s', (_, input) => {
-    const { graph, jobIds } = graphForTaxInput(engine, input);
+  const cases = [...Object.entries(spikeInputs).map(([id, input]) => [id, { fixtureId: `spike ${id}`, input }]), ...fixtures.map((f) => [f.fixtureId, f])];
+  it.each(cases)('%s', (_, fixture) => {
+    const { graph, jobIds } = fixtureGraph(fixture);
     const ids = Object.values(jobIds);
     for (const { path } of inputs) {
       const row = table.rows.find((r) => r.path === path);
@@ -86,7 +92,7 @@ describe('completeness: every closure input and every total has a final value', 
       const paths = path.startsWith('/jobs/*/') ? ids.map((id) => path.replace('/jobs/*/', `/jobs/#${id}/`)) : [path];
       for (const p of paths) expect(getFact(graph, p).complete, p).toBe(true);
     }
-    for (const total of ['/totalTax', '/totalOwed', '/totalRefund']) expect(getFact(graph, total).complete, total).toBe(true);
+    for (const total of ['/totalTax', '/totalOwed', '/totalRefund', '/returnOverpayment', '/returnAmountOwed']) expect(getFact(graph, total).complete, total).toBe(true);
   });
 });
 
@@ -114,7 +120,7 @@ describe("the verifier's fixtures the guard would not refuse", () => {
     expect(inScope.filter(rounding).map((f) => f.fixtureId)).toEqual(['H64', 'H65', 'H66']);
   });
   it.each(inScope.map((f) => [f.fixtureId, f]))('%s: income, deductions, taxable income, credits and total tax', (_, fixture) => {
-    const { graph } = graphForTaxInput(engine, fixture.input);
+    const { graph } = fixtureGraph(fixture);
     for (const [field, paths] of Object.entries(AMOUNTS)) {
       if (rounding(fixture) && LINES.includes(field)) continue;
       const cents = paths.reduce((total, path) => total + engineCents(value(graph, path)), 0n);

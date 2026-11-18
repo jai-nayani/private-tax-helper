@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { checkVendor, engineRoot, sha256, upstreamCommit, vendorRoot } from './check-vendor.mjs';
 
 export const patchListPath = join(engineRoot, 'rules-patches.json');
+export const overlayDir = join(engineRoot, 'rules-overlay');
 
 /** The upstream merge, exactly as the IRS build and the spike merge it (no rule text changed). */
 export function mergeUpstream(vendorDir = vendorRoot) {
@@ -87,11 +88,43 @@ export function applyPatches(upstreamXml, patches) {
   return { xml, applied };
 }
 
-export function buildDictionary({ vendorDir = vendorRoot, outputDir = join(engineRoot, 'dist'), patchList = patchListPath } = {}) {
+const CLOSING = '\n</Facts></FactDictionaryModule>\n';
+
+/** Overlay modules (D-51), sorted by file name: the text inside <Facts> and the fact paths. */
+export function loadOverlays(dir = overlayDir) {
+  return readdirSync(dir).filter((name) => name.endsWith('.xml')).sort().map((name) => {
+    const text = readFileSync(join(dir, name), 'utf8');
+    const match = text.match(/<Facts>([\s\S]*)<\/Facts>/);
+    if (!match) throw new Error(`Overlay ${name}: no <Facts> block`);
+    const paths = [...match[1].matchAll(/<Fact path="([^"]+)">/g)].map((m) => m[1]);
+    if (paths.length === 0) throw new Error(`Overlay ${name}: no facts`);
+    return { name, sha256: sha256(text), body: match[1], paths };
+  });
+}
+
+/**
+ * Append each overlay module after the patched merge, under its own module comment. An overlay
+ * fact may not reuse a path already in the dictionary: replacing a fact is a patch (D-99).
+ */
+export function appendOverlays(xml, overlays) {
+  if (!xml.endsWith(CLOSING)) throw new Error('The merged dictionary does not end as the build writes it');
+  const seen = new Set([...xml.matchAll(/<Fact path="([^"]+)">/g)].map((m) => m[1]));
+  for (const overlay of overlays) {
+    for (const path of overlay.paths) {
+      if (seen.has(path)) throw new Error(`Overlay ${overlay.name}: ${path} is already defined; replacing a fact is a patch`);
+      seen.add(path);
+    }
+  }
+  const parts = overlays.map((o) => `\n<!-- module: overlay/${o.name} -->\n${o.body}`);
+  return `${xml.slice(0, -CLOSING.length)}${parts.join('')}${CLOSING}`;
+}
+
+export function buildDictionary({ vendorDir = vendorRoot, outputDir = join(engineRoot, 'dist'), patchList = patchListPath, overlays = overlayDir } = {}) {
   checkVendor(vendorDir);
   const upstream = mergeUpstream(vendorDir);
   const patches = loadPatches(patchList);
-  const { xml } = applyPatches(upstream.xml, patches);
+  const overlayModules = loadOverlays(overlays);
+  const xml = appendOverlays(applyPatches(upstream.xml, patches).xml, overlayModules);
   const metadata = {
     upstreamCommit,
     sha256: sha256(xml),
@@ -101,6 +134,7 @@ export function buildDictionary({ vendorDir = vendorRoot, outputDir = join(engin
       id: p.id, card: p.card, path: p.path, module: p.module,
       upstreamFactSha256: p.upstreamFactSha256, replacementSha256: sha256(p.fact), citations: p.citations,
     })),
+    overlays: overlayModules.map((o) => ({ module: `overlay/${o.name}`, sha256: o.sha256, facts: o.paths })),
   };
   mkdirSync(outputDir, { recursive: true });
   writeFileSync(join(outputDir, 'dictionary.upstream.xml'), upstream.xml);
@@ -111,5 +145,5 @@ export function buildDictionary({ vendorDir = vendorRoot, outputDir = join(engin
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const metadata = buildDictionary();
-  console.log(`Built ${metadata.modules.length} modules and ${metadata.patches.length} patch(es); upstream SHA-256 ${metadata.upstreamSha256}; shipped SHA-256 ${metadata.sha256}`);
+  console.log(`Built ${metadata.modules.length} modules, ${metadata.patches.length} patch(es) and ${metadata.overlays.length} overlay module(s); upstream SHA-256 ${metadata.upstreamSha256}; shipped SHA-256 ${metadata.sha256}`);
 }

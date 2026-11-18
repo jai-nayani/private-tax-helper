@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { schema as contractSchema } from '../../contracts/src/index.ts';
 import { ROOTS as AUDIT_ROOTS } from '../../../tools/audit/audit.mjs';
-import { repoRoot } from '../../../tools/audit/dictionary-graph.mjs';
+import { buildGraph, repoRoot } from '../../../tools/audit/dictionary-graph.mjs';
 import { setEmptyCollection } from '../../../tools/audit/households.mjs';
 import { ROOTS, closureInputs, compareTable, draftRows, loadTable } from '../scripts/closure-inputs.mjs';
 import { readDictionary } from '../scripts/read-dictionary.mjs';
@@ -17,6 +17,9 @@ const inputs = closureInputs(readDictionary());
 const plan = JSON.parse(readFileSync(join(repoRoot, 'tools/audit/v1-input-plan.json'), 'utf8'));
 const audit = JSON.parse(readFileSync(join(repoRoot, 'docs/RESEARCH/generated/v1_closure_audit.json'), 'utf8'));
 const byPath = new Map(table.rows.map((r) => [r.path, r]));
+// Inputs the overlay (T-ENG-06) adds; the T-ENG-04 plan predates it.
+const overlayInputs = [...buildGraph(readDictionary()).facts.values()]
+  .filter((f) => f.module.startsWith('overlay/') && f.kind === 'writable').map((f) => f.path).sort();
 
 const KEYS = {
   input: { required: ['path', 'type', 'kind', 'fields', 'rule', 'ref'], optional: ['pending'] },
@@ -28,10 +31,11 @@ const DIRECTION = { policy: ['none', 'conservative'], device: ['none'], refused:
 const text = (v) => typeof v === 'string' && v.trim().length > 0;
 
 describe('the table and the closure (D-53, D-94)', () => {
-  it('uses the audit roots and lists exactly the 125 closure inputs, each once, with the dictionary type', () => {
-    expect(ROOTS).toEqual(AUDIT_ROOTS);
-    expect(inputs).toHaveLength(125);
-    expect(table.rows).toHaveLength(125);
+  it('uses the audit roots plus the overlay results and lists exactly the 128 closure inputs, each once, with the dictionary type', () => {
+    expect(ROOTS).toEqual([...AUDIT_ROOTS, '/returnOverpayment', '/returnAmountOwed']);
+    expect(overlayInputs).toEqual(['/dividendFormsFederalIncomeTaxWithheld', '/interestFormsFederalIncomeTaxWithheld', '/jobs/*/w2FederalIncomeTaxWithheld']);
+    expect(inputs).toHaveLength(128);
+    expect(table.rows).toHaveLength(128);
     expect(compareTable(inputs, table)).toEqual({ unlisted: [], notInClosure: [], duplicated: [], wrongType: [] });
   });
   it('the tool reports an unlisted input, a row that left the closure, a repeated row and a wrong type', () => {
@@ -122,8 +126,9 @@ describe('TaxInput fields named by the table exist in packages/contracts', () =>
 });
 
 describe('agreement with the T-ENG-04 input plan', () => {
-  it('names the same inputs', () => {
-    expect([...byPath.keys()].sort()).toEqual(Object.keys(plan.inputs).sort());
+  it('names the same inputs, plus the overlay inputs as input rows', () => {
+    expect([...byPath.keys()].sort()).toEqual([...Object.keys(plan.inputs), ...overlayInputs].sort());
+    for (const path of overlayInputs) expect(byPath.get(path).kind).toBe('input');
   });
   it.each(Object.entries(plan.inputs))('%s keeps its role and value', (path, entry) => {
     const row = byPath.get(path);

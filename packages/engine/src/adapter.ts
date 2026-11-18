@@ -81,12 +81,17 @@ const SCALAR_RULES: Record<string, (input: TaxInput) => FactValue> = {
   // AGENTS.md Always 4: upstream adds ordinary and qualified, so ordinary is box 1a - box 1b.
   '/ordinaryDividendsIncome': (i) => money(nonQualifiedDividends(i.f1099Div), '/f1099Div'),
   '/qualifiedDividendsIncome': (i) => money(divBox(i.f1099Div, (f) => f.box1bQualified), '/f1099Div'),
+  // Overlay inputs (T-ENG-06): box 4 of every 1099, summed; the overlay rounds line 25b.
+  '/interestFormsFederalIncomeTaxWithheld': (i) => money(intBox(i.f1099Int, (f) => f.box4FederalWithheld), '/f1099Int'),
+  '/dividendFormsFederalIncomeTaxWithheld': (i) => money(divBox(i.f1099Div, (f) => f.box4FederalWithheld), '/f1099Div'),
 };
 
 /** One rule per input row that is a /jobs member, applied to each W-2. */
 const JOB_RULES: Record<string, (w2: W2, index: number) => FactValue> = {
   '/jobs/*/filerAssignment': (w2) => (w2.owner === 'primary' ? 'self' : 'spouse'),
   '/jobs/*/yearToDateIncome': (w2, index) => centsToDecimal(w2.box1Wages, `/w2s/${index}/box1Wages`),
+  // Overlay input (T-ENG-06): W-2 box 2; the overlay adds and rounds line 25a.
+  '/jobs/*/w2FederalIncomeTaxWithheld': (w2, index) => centsToDecimal(w2.box2FederalWithheld, `/w2s/${index}/box2FederalWithheld`),
 };
 
 /** Paths of every input row the code has a rule for (tests compare this with the table). */

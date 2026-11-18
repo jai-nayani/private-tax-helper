@@ -1,0 +1,116 @@
+<?xml version="1.0"?>
+<!-- Overlay (D-51, T-ENG-06): federal income tax withheld, total payments, overpayment and
+     amount owed, which upstream leaves out. Line ids are those of the draft 2026 Form 1040
+     (F1040-2026-DFT in tests/sources; RESEARCH/FORM_1040_2026_LINES.md), to be confirmed on
+     the final form (T-SCOPE-04). Not reviewed or endorsed by the IRS. -->
+<FactDictionaryModule>
+  <Facts>
+    <Fact path="/jobs/*/w2FederalIncomeTaxWithheld">
+      <Description>Federal income tax withheld shown in box 2 of the Form W-2 this job stands
+        for (D-50). Written by the adapter. Overlay, T-ENG-06.</Description>
+      <Writable>
+        <Dollar/>
+      </Writable>
+    </Fact>
+    <Fact path="/interestFormsFederalIncomeTaxWithheld">
+      <Description>Sum of box 4 (federal income tax withheld) over every Form 1099-INT. Written by
+        the adapter. Overlay, T-ENG-06.</Description>
+      <Writable>
+        <Dollar/>
+      </Writable>
+    </Fact>
+    <Fact path="/dividendFormsFederalIncomeTaxWithheld">
+      <Description>Sum of box 4 (federal income tax withheld) over every Form 1099-DIV. Written by
+        the adapter. Overlay, T-ENG-06.</Description>
+      <Writable>
+        <Dollar/>
+      </Writable>
+    </Fact>
+    <Fact path="/federalIncomeTaxWithheldW2">
+      <Description>Form 1040 line 25a (draft 2026 form): federal income tax withheld from Forms
+        W-2. Box 2 amounts are added with their cents and only the total is rounded to whole
+        dollars (Instructions for Form 1040 (2025), p.23; D-97). Overlay, T-ENG-06.</Description>
+      <Derived>
+        <Round>
+          <CollectionSum>
+            <Dependency path="/jobs/*/w2FederalIncomeTaxWithheld"/>
+          </CollectionSum>
+        </Round>
+      </Derived>
+    </Fact>
+    <Fact path="/federalIncomeTaxWithheld1099">
+      <Description>Form 1040 line 25b (draft 2026 form): federal income tax withheld from Forms
+        1099, here box 4 of Forms 1099-INT and 1099-DIV, added with their cents and rounded as a
+        total (Instructions for Form 1040 (2025), p.23; D-97). Withholding from Social Security
+        benefits also belongs on this line; those benefits are refused in v1. Overlay,
+        T-ENG-06.</Description>
+      <Derived>
+        <Round>
+          <Add>
+            <Dependency path="/interestFormsFederalIncomeTaxWithheld"/>
+            <Dependency path="/dividendFormsFederalIncomeTaxWithheld"/>
+          </Add>
+        </Round>
+      </Derived>
+    </Fact>
+    <Fact path="/federalIncomeTaxWithheldTotal">
+      <Description>Form 1040 line 25d (draft 2026 form): lines 25a through 25c. Line 25c (other
+        forms) is zero in v1, because every form it covers is refused. Overlay,
+        T-ENG-06.</Description>
+      <Derived>
+        <Add>
+          <Dependency path="/federalIncomeTaxWithheldW2"/>
+          <Dependency path="/federalIncomeTaxWithheld1099"/>
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/returnTotalPayments">
+      <Description>Form 1040 line 33 (draft 2026 form): lines 25d, 26 and 32c. Upstream
+        /totalPayments holds estimated payments (line 26), refundable credits (line 32) and
+        withholding from Social Security benefits, and leaves out W-2 and 1099 withholding,
+        which line 25d adds (IRS_ENGINE_NOTES section 7 row 2). Overlay, T-ENG-06.</Description>
+      <Derived>
+        <Add>
+          <Dependency path="/federalIncomeTaxWithheldTotal"/>
+          <Dependency path="/totalPayments"/>
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/returnOverpayment">
+      <Description>Form 1040 line 34 (draft 2026 form): if line 33 is more than line 24c, line 33
+        minus line 24c; otherwise zero. Line 24c is /totalTax because line 24b is zero in v1.
+        Overlay, T-ENG-06.</Description>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/returnTotalPayments"/>
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/totalTax"/>
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/returnAmountOwed">
+      <Description>Form 1040 line 37 (draft 2026 form): line 24c minus line 33 when positive;
+        otherwise zero. Line 24c is /totalTax because line 24b is zero in v1. Overlay,
+        T-ENG-06.</Description>
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/totalTax"/>
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/returnTotalPayments"/>
+            </Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+  </Facts>
+</FactDictionaryModule>
