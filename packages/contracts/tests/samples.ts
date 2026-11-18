@@ -20,6 +20,24 @@ export const sampleTaxInput: TaxInput = {
   }],
   f1099Int: [{ id: 'int-sample', owner: 'joint', box1Interest: 1 }],
   f1099Div: [{ id: 'div-sample', owner: 'primary', box1aOrdinary: 2, box1bQualified: 1 }],
+  screening: {
+    nonresidentAlien: false, youngFilerOrStudent: false, selfEmployment: false, soldAssets: false,
+    unemploymentOrStateRefund: false, socialSecurityBenefits: false, retirementDistributions: false,
+    marketplaceCoverage: false, healthSavingsAccount: false, rentalPartnershipTrustIncome: false,
+    foreignIncomeOrAccounts: false, householdEmployees: false, alimony: false, gamblingWinnings: false,
+    otherIncome: false, railroadRetirementTax: false, cleanVehicle: false, creditRecapture: false,
+    unreportedTips: false, contractorPayForEmployment: false, reportingChildIncome: false,
+    publicBenefitNotConfirmed: false, form2439: false, excessContributions: false,
+    nondividendBasisUsedUp: false, wantsToItemize: true, estimatedPayments: false, educationExpenses: false,
+    childCareExpenses: false, retirementContributions: false, studentLoanInterest: false,
+    charitableGifts: false, vehicleLoanInterest: false, educatorExpenses: false, armedForcesMoving: false,
+    reservistArtistOfficialExpenses: false, adoption: false, elderlyOrDisabledCredit: false,
+    priorYearMinimumTax: false, businessCreditCarryforward: false, mortgageCreditCertificate: false,
+    taxCreditBonds: false, energyCreditCarryforward: false, chargingStationOrVehicleCarryforward: false,
+    extensionPayment: false, offHighwayFuel: false, repaidIncome: false, dcHomebuyerCredit: false,
+    savingsBondEducation: false, savingsBondInterestPreviouslyReported: false,
+    interestBelongsToSomeoneElse: false
+  },
 };
 
 export const sampleAmounts: Amounts = {

@@ -1,13 +1,15 @@
 // T-ENG-11 benchmark build, never shipped (D-108): the engine Worker build, plus the benchmark
-// Worker and page, the verifier's hand fixtures not tagged scopePending with what the same engine
-// gives in Node (a regression comparison, not an answer key: D-65), and a copy of the dictionary
-// with one byte changed, which the browser must refuse. Synthetic data only.
+// Worker and page, the verifier's hand fixtures not tagged scopePending, each with every screening
+// answer "no" (their frame, D-112), with what the same engine gives in Node (a regression
+// comparison, not an answer key: D-65), and a copy of the dictionary with one byte changed, which
+// the browser must refuse. Synthetic data only.
 //   node tools/perf/build.mjs [outDir]       (after `corepack pnpm build:dictionary`)
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildWorker, emit, repoRoot } from '../../packages/engine-worker/scripts/build.mjs';
 import { computeReturn, engineInfoFromMeta, loadEngine } from '../../packages/engine/src/index.ts';
+import { withNoScreening } from '../../tests/support/screening.mjs';
 
 export const perfOutDir = join(repoRoot, 'tools/perf/dist');
 const passGuard = () => ({ refusals: [], notices: [] });
@@ -35,7 +37,8 @@ export function buildPerf(outDir = perfOutDir) {
   const fixtures = readdirSync(handDir).filter((name) => /^H\d+\.json$/.test(name)).sort()
     .map((name) => JSON.parse(readFileSync(join(handDir, name), 'utf8')))
     .filter((fixture) => !fixture.tags.includes('scopePending'))
-    .map(({ fixtureId, input, expected }) => {
+    .map(({ fixtureId, input: raw, expected }) => {
+      const input = withNoScreening(raw);
       const { formLines: _, ...amounts } = expected;
       return { id: fixtureId, input, expected: amounts, node: computeReturn(engine, input, info, passGuard).amounts };
     });

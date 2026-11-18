@@ -4,14 +4,18 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   assertTaxInput, checkSchema, checkTaxInput, ContractError, schema, SchemaError, validateAgainst, validateAmounts,
-  validateEngineOutput, validateTaxInput, validateTraceNode, W2_BOX12_CODES_2026,
+  SCREENING_KEYS, validateEngineOutput, validateTaxInput, validateTraceNode, W2_BOX12_CODES_2026,
 } from '../src/index.ts';
 import { generateTypes, typesPath } from '../scripts/generate-types.mjs';
 import { sampleOkOutput, sampleRefusedOutput, sampleTaxInput } from './samples.ts';
+import { withNoScreening } from '../../../tests/support/screening.mjs';
 
 const handDir = new URL('../../../tests/fixtures/hand/', import.meta.url);
+// The fixtures' frame has none of the class R or C situations, so every screening answer is no
+// (tests/support/screening.mjs, D-112); the files are read, never changed.
 const fixtures = readdirSync(handDir).filter((name) => /^H\d+\.json$/.test(name)).sort()
-  .map((name) => JSON.parse(readFileSync(new URL(name, handDir), 'utf8')));
+  .map((name) => JSON.parse(readFileSync(new URL(name, handDir), 'utf8')))
+  .map((f) => ({ ...f, input: withNoScreening(f.input) }));
 const copy = (value) => structuredClone(value);
 const fixture = (id) => copy(fixtures.find((f) => f.fixtureId === id));
 const at = (errors) => errors.map((e) => `${e.path} ${e.message}`);
@@ -230,8 +234,25 @@ describe('missing fields (T-ENG-09)', () => {
     const s = single();
     expect(checkTaxInput(s)).toEqual({ status: 'valid', input: s });
   });
-  it('an empty object lacks the eight top-level fields, in the order the schema lists them', () => {
-    expect(missingOf({})).toEqual(['/schemaVersion', '/taxYear', '/filingStatus', '/primary', '/dependents', '/w2s', '/f1099Int', '/f1099Div']);
+  it('an empty object lacks the nine top-level fields, in the order the schema lists them', () => {
+    expect(missingOf({})).toEqual(['/schemaVersion', '/taxYear', '/filingStatus', '/primary', '/dependents', '/w2s', '/f1099Int', '/f1099Div', '/screening']);
+  });
+  it('screening (D-112): each answer is required and a boolean, and no other key is allowed', () => {
+    const s = single();
+    delete s.screening.selfEmployment;
+    delete s.screening.wantsToItemize;
+    expect(missingOf(s)).toEqual(['/screening/selfEmployment', '/screening/wantsToItemize']);
+    const t = single();
+    t.screening.selfEmployment = 'no';
+    t.screening.ownsABoat = false;
+    expect(checkTaxInput(t).status).toBe('invalid');
+    expect(validateTaxInput(t).map((e) => e.path)).toEqual(['/screening/selfEmployment', '/screening/ownsABoat']);
+  });
+  it('SCREENING_KEYS is the schema\'s 51 screening answers, in its order, and cannot be changed', () => {
+    expect(SCREENING_KEYS).toEqual(Object.keys(schema.$defs.Screening.properties));
+    expect(SCREENING_KEYS).toHaveLength(51);
+    expect(schema.$defs.Screening.required).toEqual(SCREENING_KEYS);
+    expect(Object.isFrozen(SCREENING_KEYS)).toBe(true);
   });
   it('only an absent required field is flagged missing; the message is never read', () => {
     const s = single();

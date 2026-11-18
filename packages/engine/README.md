@@ -2,8 +2,7 @@
 
 This is the IRS engine and dictionary scaffold, with the IRS files vendored
 unmodified and each replaced rule listed in `rules-patches.json`. It has no runtime
-package dependencies. The scope guard (T-ENG-07) and Worker are later cards; until the
-guard exists, `src/scope-guard.ts` refuses every input.
+package dependencies. The scope guard is below (T-ENG-07); the Worker is `packages/engine-worker`.
 It is not reviewed or endorsed by the IRS.
 
 `loadEngine(xml)` imports dictionary text without file or network access and
@@ -108,6 +107,21 @@ confirms the ids):
 Upstream `/totalOwed` and `/totalRefund` leave out withholding; nothing shows them, and
 the output mapping (T-ENG-10) reads lines 34 and 37. `tests/overlay.test.mjs` checks the
 build, the derivation, rounding and the verifier's fixtures.
+
+## Scope guard (T-ENG-07, D-112)
+
+`scopeGuard(input)` decides what may be computed, before the engine. Its rules are data,
+`scope-rules.json`: one or more per row of the verifier's `docs/RESEARCH/SCOPE_2026_CHECKED.md`
+(Parts A and B and the D.4 table), plus D-44's filing statuses and D-101 (c). A rule detects a
+screening answer (`TaxInput.screening`), a box above an amount, a box 12 code, a box 13
+checkbox, a filing status, or a named computed check in `src/scope-guard.ts`. Class R rules give
+refusals, and a refused input gets no amount; class C, K and I rules give notices. A rule the
+guard does not act on says why (`notActedOn`). The guard computes no tax: AGI
+(`guardAgiCents`) is the one sum it forms, as the engine does, to compare with the D-60
+ceiling. `checkRules` stops the module at load on a malformed rule. Tests:
+`tests/scope-guard.test.mjs` (the rules against the verifier's tables, `closure-inputs.json`
+and the contract; every acting rule fired alone and quiet at its boundary) and, at the
+repository root, `tests/properties/guard-agi.test.mjs` (the guard's AGI equals the engine's on 1,000 households).
 
 ## Output mapping (T-ENG-10, D-104)
 

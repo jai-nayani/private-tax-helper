@@ -1,0 +1,2058 @@
+{
+  "about": [
+    "The scope guard (T-ENG-07, D-112): one rule per row of docs/RESEARCH/SCOPE_2026_CHECKED.md (Parts A and B, and the Part D question 4 table), plus the decisions D-44 and D-101 (c). Thresholds come from that file and from THRESHOLDS_2026.md; each rule names its source.",
+    "class: refuse (no amount is produced), conservative (the result is a bound, D-62), check (a value to check against the form), informational (a standing statement), or null with notActedOn when the guard has nothing to do for the row. verifierClass is the verifier's class cell, verbatim; D-111 records where the guard differs (codes Q and II).",
+    "detect: screening (an answer in TaxInput.screening is true); w2, int, div (that box above the amount, on any form); w2Code (that box 12 code above the amount); w2Box13 (that checkbox); filingStatus; always; computed (a named check in src/scope-guard.ts, with its parameters here). Amounts in dollars or cents as the key says.",
+    "guards: the closure inputs (closure-inputs.json) whose fixed value the rule makes true, or whose effect the notice discloses.",
+    "what and why are draft wording for the user (T-APP-09 reviews them)."
+  ],
+  "rules": [
+    {
+      "id": "D-44/mfs",
+      "class": "refuse",
+      "detect": {
+        "filingStatus": [
+          "marriedFilingSeparately"
+        ]
+      },
+      "what": "Married filing separately.",
+      "why": "This version covers single, married filing jointly and head of household only.",
+      "guards": [
+        "/isMFSLivedTogether"
+      ],
+      "source": "D-44"
+    },
+    {
+      "id": "D-44/qss",
+      "class": "refuse",
+      "detect": {
+        "filingStatus": [
+          "qualifiedSurvivingSpouse"
+        ]
+      },
+      "what": "Qualifying surviving spouse.",
+      "why": "This version covers single, married filing jointly and head of household only.",
+      "source": "D-44"
+    },
+    {
+      "id": "D-101c",
+      "class": "refuse",
+      "detect": {
+        "computed": "childTaxCreditWithoutValidSsn"
+      },
+      "what": "Children counted for the child tax credit, with no filer who has a valid Social Security number.",
+      "why": "The child tax credit needs a filer with a Social Security number valid for employment, and this version does not yet ask the rest of the identification rules (T-SCOPE-03).",
+      "source": "D-101 (c); SCH8812-INSTR-2026-DFT p.1"
+    },
+    {
+      "id": "H-01/agi",
+      "row": "H-01",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "computed": "agiAbove",
+        "dollars": {
+          "single": 200000,
+          "headOfHousehold": 200000,
+          "marriedFilingJointly": 250000
+        }
+      },
+      "what": "Adjusted gross income above $200,000 ($250,000 on a joint return).",
+      "why": "Above this income the additional Medicare tax and the net investment income tax can apply, and this version does not check them.",
+      "source": "SCOPE_2026_CHECKED.md H-01; THRESHOLDS_2026.md TH-01, TH-03; D-60, D-111 (c)"
+    },
+    {
+      "id": "H-01/box5",
+      "row": "H-01",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "computed": "medicareWagesPersonAbove",
+        "dollars": 200000
+      },
+      "what": "One person's Medicare wages (W-2 box 5) add up to more than $200,000.",
+      "why": "Above this amount the additional 0.9% Medicare tax applies, and this version does not calculate it.",
+      "source": "SCOPE_2026_CHECKED.md H-01; THRESHOLDS_2026.md TH-01; D-60"
+    },
+    {
+      "id": "H-01/box5joint",
+      "row": "H-01",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "computed": "medicareWagesJointAbove",
+        "dollars": 250000
+      },
+      "what": "The couple's Medicare wages (W-2 box 5) add up to more than $250,000.",
+      "why": "On a joint return the additional 0.9% Medicare tax applies above this amount, and this version does not calculate it.",
+      "source": "SCOPE_2026_CHECKED.md H-01; THRESHOLDS_2026.md TH-01-joint; D-95"
+    },
+    {
+      "id": "H-01/box6",
+      "row": "H-01",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "computed": "medicareTaxAboveRate",
+        "basisPoints": 145,
+        "toleranceCents": 100
+      },
+      "what": "A W-2 shows more Medicare tax (box 6) than 1.45% of its Medicare wages (box 5).",
+      "why": "That means the additional 0.9% Medicare tax was withheld, and this version does not handle it.",
+      "source": "SCOPE_2026_CHECKED.md H-01, W2-6; THRESHOLDS_2026.md TH-02; D-60, D-111 (c)"
+    },
+    {
+      "id": "H-02",
+      "row": "H-02",
+      "verifierClass": "R",
+      "class": null,
+      "notActedOn": "Covered by D-44/mfs.",
+      "source": "SCOPE_2026_CHECKED.md H-02"
+    },
+    {
+      "id": "H-03",
+      "row": "H-03",
+      "verifierClass": "R",
+      "class": null,
+      "notActedOn": "Covered by D-44/mfs, W2-12-TP, W2-12-TT.",
+      "source": "SCOPE_2026_CHECKED.md H-03"
+    },
+    {
+      "id": "H-04",
+      "row": "H-04",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "nonresidentAlien"
+      },
+      "what": "A nonresident or dual-status alien for part of 2026.",
+      "why": "Nonresidents file a different return.",
+      "source": "SCOPE_2026_CHECKED.md H-04"
+    },
+    {
+      "id": "H-05",
+      "row": "H-05",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "computed": "childUnearnedIncomeAbove",
+        "screening": "youngFilerOrStudent",
+        "dollars": 2700
+      },
+      "what": "Interest and dividends above $2,700 for a filer under 19, or a full-time student under 24.",
+      "why": "Part of this income may be taxed at a parent's rate (Form 8615), and this version does not calculate that.",
+      "source": "SCOPE_2026_CHECKED.md H-05; THRESHOLDS_2026.md TH-05"
+    },
+    {
+      "id": "H-06",
+      "row": "H-06",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "selfEmployment"
+      },
+      "what": "Self-employment, gig or contract income.",
+      "why": "It needs Schedule C and self-employment tax, which this version does not calculate.",
+      "guards": [
+        "/selfEmploymentSources",
+        "/selfEmploymentHealthInsuranceContributions",
+        "/selfEmploymentRetirementPlanContributions",
+        "/wantsDerivedQBIDeduction"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-06"
+    },
+    {
+      "id": "H-07",
+      "row": "H-07",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "soldAssets"
+      },
+      "what": "Sales of stocks, funds, crypto or other assets.",
+      "why": "Sales need Form 8949 and Schedule D, which this version does not calculate.",
+      "guards": [
+        "/shortTermCapitalGainsIncome",
+        "/shortTermCapitalLoss",
+        "/longTermCapitalLoss"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-07"
+    },
+    {
+      "id": "H-08",
+      "row": "H-08",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "unemploymentOrStateRefund"
+      },
+      "what": "Unemployment compensation, or a state or local tax refund.",
+      "why": "This income is not in this version.",
+      "guards": [
+        "/unemploymentIncome"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-08"
+    },
+    {
+      "id": "H-09",
+      "row": "H-09",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "socialSecurityBenefits"
+      },
+      "what": "Social Security or railroad retirement benefits.",
+      "why": "How much of them is taxed depends on a worksheet this version does not calculate.",
+      "guards": [
+        "/socialSecuritySources"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-09"
+    },
+    {
+      "id": "H-10",
+      "row": "H-10",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "retirementDistributions"
+      },
+      "what": "Distributions from a pension, annuity, IRA or retirement plan.",
+      "why": "This income is not in this version.",
+      "guards": [
+        "/pensions",
+        "/preTaxRetirementAccountIncome"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-10"
+    },
+    {
+      "id": "H-11",
+      "row": "H-11",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "marketplaceCoverage"
+      },
+      "what": "Marketplace health coverage (Form 1095-A).",
+      "why": "The premium tax credit must be reconciled on the return, and that can add tax.",
+      "source": "SCOPE_2026_CHECKED.md H-11"
+    },
+    {
+      "id": "H-12",
+      "row": "H-12",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "healthSavingsAccount"
+      },
+      "what": "Health savings account or medical savings account activity.",
+      "why": "It needs Form 8889 or Form 8853, which this version does not calculate.",
+      "guards": [
+        "/hsaContributionAmount"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-12"
+    },
+    {
+      "id": "H-13",
+      "row": "H-13",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "rentalPartnershipTrustIncome"
+      },
+      "what": "Rental, royalty, partnership, S corporation, estate or trust income.",
+      "why": "This income is not in this version.",
+      "guards": [
+        "/rentalIncome",
+        "/royaltyIncome",
+        "/nonRentalRoyaltyScheduleEIncome",
+        "/sCorpNonPassiveIncome",
+        "/sCorpPassiveIncome"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-13"
+    },
+    {
+      "id": "H-14",
+      "row": "H-14",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "foreignIncomeOrAccounts"
+      },
+      "what": "Foreign income, foreign accounts, or living abroad.",
+      "why": "They need forms this version does not cover.",
+      "source": "SCOPE_2026_CHECKED.md H-14"
+    },
+    {
+      "id": "H-15a",
+      "row": "H-15a",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "householdEmployees"
+      },
+      "what": "A household employee.",
+      "why": "Household employment taxes go on Schedule H, which this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md H-15a"
+    },
+    {
+      "id": "H-15b",
+      "row": "H-15b",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "alimony"
+      },
+      "what": "Alimony paid or received.",
+      "why": "Alimony can change the income on the return, and this version does not include it.",
+      "guards": [
+        "/alimonyPaid"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-15b"
+    },
+    {
+      "id": "H-15c",
+      "row": "H-15c",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "gamblingWinnings"
+      },
+      "what": "Gambling winnings.",
+      "why": "They are income this version does not include.",
+      "source": "SCOPE_2026_CHECKED.md H-15c"
+    },
+    {
+      "id": "H-15d",
+      "row": "H-15d",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "otherIncome"
+      },
+      "what": "Income that is not on a W-2, 1099-INT or 1099-DIV.",
+      "why": "This version computes income from those three forms only.",
+      "guards": [
+        "/nonSpecificOtherIncome"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-15d"
+    },
+    {
+      "id": "H-16",
+      "row": "H-16",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "wantsToItemize"
+      },
+      "what": "Itemized deductions.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/cashCharitableContributions",
+        "/nonCashCharitableContributions",
+        "/casualtyLossesTotal",
+        "/medicalAndDentalExpenses",
+        "/otherDeductionsTotal",
+        "/qualifiedMortgageInsurancePremiums",
+        "/qualifiedMortgageInterestAndInvestmentInterestExpenses",
+        "/stateAndLocalTaxPayments"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-16"
+    },
+    {
+      "id": "H-17/possible",
+      "row": "H-17",
+      "verifierClass": "C, shown prominently",
+      "class": "conservative",
+      "detect": {
+        "computed": "earnedIncomeCreditPossible",
+        "investmentIncomeDollars": 12200,
+        "completedPhaseoutDollars": {
+          "default": 62974,
+          "marriedFilingJointly": 70244
+        }
+      },
+      "what": "The earned income credit, which this version does not calculate. You may qualify for it.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/eitcQualifyingChildren",
+        "/primaryFilerAge25OrOlderForEitc",
+        "/secondaryFilerAge25OrOlderForEitc"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-17 (the completed phase-out amounts for three or more children, the largest, since a qualifying child need not be a dependent); D-46"
+    },
+    {
+      "id": "H-17/not",
+      "row": "H-17",
+      "verifierClass": "C, shown prominently",
+      "class": "informational",
+      "detect": {
+        "computed": "earnedIncomeCreditNotPossible",
+        "investmentIncomeDollars": 12200,
+        "completedPhaseoutDollars": {
+          "default": 62974,
+          "marriedFilingJointly": 70244
+        }
+      },
+      "what": "The earned income credit is not calculated.",
+      "why": "From the income on this return, it does not qualify for the credit.",
+      "source": "SCOPE_2026_CHECKED.md H-17; D-46"
+    },
+    {
+      "id": "H-18",
+      "row": "H-18",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "estimatedPayments"
+      },
+      "what": "Estimated tax payments, or last year's refund applied to 2026.",
+      "why": "They are payments this version does not count, so the refund shown can only be too low or the amount owed too high.",
+      "guards": [
+        "/totalEstimatedTaxesPaid"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-18"
+    },
+    {
+      "id": "H-19a",
+      "row": "H-19a",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "educationExpenses"
+      },
+      "what": "Education credits (American opportunity and lifetime learning).",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/aotcQualifiedEducationExpenses",
+        "/llcQualifiedEducationExpenses",
+        "/qualifyingStudents"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-19a"
+    },
+    {
+      "id": "H-19b",
+      "row": "H-19b",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "childCareExpenses"
+      },
+      "what": "The child and dependent care credit.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/cdccQualifyingExpenses",
+        "/cdccQualifyingPersons"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-19b"
+    },
+    {
+      "id": "H-19c",
+      "row": "H-19c",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "retirementContributions"
+      },
+      "what": "The traditional IRA deduction and the saver's credit.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/deductionForTraditionalIRAContribution",
+        "/retirementSavingsContributionsTaxCreditAmount"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-19c"
+    },
+    {
+      "id": "H-19c/codes",
+      "row": "H-19c",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "computed": "saversCreditPossible",
+        "codes": [
+          "D",
+          "E",
+          "F",
+          "G",
+          "S",
+          "AA",
+          "BB",
+          "EE"
+        ],
+        "agiDollars": {
+          "default": 40250,
+          "headOfHousehold": 60375,
+          "marriedFilingJointly": 80500
+        }
+      },
+      "what": "The saver's credit, for retirement plan contributions on a W-2.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/retirementSavingsContributionsTaxCreditAmount"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-19c; N2025-67 pp.3-4 (the 2026 income limits)"
+    },
+    {
+      "id": "H-19d",
+      "row": "H-19d",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "studentLoanInterest"
+      },
+      "what": "The student loan interest deduction.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/studentLoanInterestAmount"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-19d"
+    },
+    {
+      "id": "H-19e",
+      "row": "H-19e",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "charitableGifts"
+      },
+      "what": "The 2026 charitable deduction for people who take the standard deduction.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/nonItemizerCharitableContributionDeductionAmount"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-19e"
+    },
+    {
+      "id": "H-19f",
+      "row": "H-19f",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "vehicleLoanInterest"
+      },
+      "what": "The car loan interest deduction.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/personalVehicleLoanInterestAmount"
+      ],
+      "source": "SCOPE_2026_CHECKED.md H-19f"
+    },
+    {
+      "id": "H-20",
+      "row": "H-20",
+      "verifierClass": "I, stated",
+      "class": "informational",
+      "detect": {
+        "always": true
+      },
+      "what": "Any penalty for paying too little tax during the year is not calculated.",
+      "why": "This version does not calculate the estimated tax penalty.",
+      "source": "SCOPE_2026_CHECKED.md H-20"
+    },
+    {
+      "id": "H-21",
+      "row": "H-21",
+      "verifierClass": "I, stated",
+      "class": "informational",
+      "detect": {
+        "always": true
+      },
+      "what": "State and local taxes are not included.",
+      "why": "This version computes the federal return only.",
+      "source": "SCOPE_2026_CHECKED.md H-21"
+    },
+    {
+      "id": "W2-a-f",
+      "row": "W2-a-f",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md W2-a-f"
+    },
+    {
+      "id": "W2-1",
+      "row": "W2-1",
+      "verifierClass": "covered",
+      "class": null,
+      "notActedOn": "Covered: the engine computes it.",
+      "source": "SCOPE_2026_CHECKED.md W2-1"
+    },
+    {
+      "id": "W2-2",
+      "row": "W2-2",
+      "verifierClass": "covered",
+      "class": null,
+      "notActedOn": "Covered: the engine computes it.",
+      "source": "SCOPE_2026_CHECKED.md W2-2"
+    },
+    {
+      "id": "W2-3",
+      "row": "W2-3",
+      "verifierClass": "K",
+      "class": "check",
+      "detect": {
+        "computed": "socialSecurityWagesInconsistent",
+        "wageBaseDollars": 184500
+      },
+      "what": "Social Security wages (box 3) on a W-2: box 3 plus box 7 is above $184,500, or box 3 is more than box 5.",
+      "why": "These numbers do not fit together the way they normally do on this form. Check them against the form.",
+      "source": "SCOPE_2026_CHECKED.md W2-3; THRESHOLDS_2026.md TH-04"
+    },
+    {
+      "id": "W2-4",
+      "row": "W2-4",
+      "verifierClass": "K; C when a person's total over all employers is above 11,439.00",
+      "class": "check",
+      "detect": {
+        "computed": "socialSecurityTaxNotRate",
+        "basisPoints": 620,
+        "toleranceCents": 100
+      },
+      "what": "Social Security tax (box 4) on a W-2 is not 6.2% of its Social Security wages (box 3).",
+      "why": "These numbers do not fit together the way they normally do on this form. Check them against the form.",
+      "source": "SCOPE_2026_CHECKED.md W2-4; THRESHOLDS_2026.md TH-04"
+    },
+    {
+      "id": "W2-4/one",
+      "row": "W2-4",
+      "verifierClass": "K; C when a person's total over all employers is above 11,439.00",
+      "class": "check",
+      "detect": {
+        "computed": "socialSecurityTaxAboveMaximum",
+        "maximumCents": 1143900
+      },
+      "what": "One W-2 shows more than $11,439.00 of Social Security tax (box 4).",
+      "why": "No employer should withhold more than this for 2026. Ask the employer to correct the W-2.",
+      "source": "SCOPE_2026_CHECKED.md W2-4; THRESHOLDS_2026.md TH-04"
+    },
+    {
+      "id": "W2-4/excess",
+      "row": "W2-4",
+      "verifierClass": "K; C when a person's total over all employers is above 11,439.00",
+      "class": "conservative",
+      "detect": {
+        "computed": "socialSecurityTaxExcess",
+        "maximumCents": 1143900
+      },
+      "what": "Social Security tax withheld by two or more employers adds up to more than $11,439.00 for one person. The excess is a credit this version does not calculate.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "source": "SCOPE_2026_CHECKED.md W2-4; THRESHOLDS_2026.md TH-04-credit"
+    },
+    {
+      "id": "W2-5",
+      "row": "W2-5",
+      "verifierClass": "K",
+      "class": "check",
+      "detect": {
+        "computed": "medicareWagesBelowSocialSecurity"
+      },
+      "what": "Medicare wages (box 5) on a W-2 are less than Social Security wages and tips (boxes 3 and 7).",
+      "why": "These numbers do not fit together the way they normally do on this form. Check them against the form.",
+      "source": "SCOPE_2026_CHECKED.md W2-5"
+    },
+    {
+      "id": "W2-6",
+      "row": "W2-6",
+      "verifierClass": "K",
+      "class": null,
+      "notActedOn": "Covered by H-01/box6.",
+      "source": "SCOPE_2026_CHECKED.md W2-6"
+    },
+    {
+      "id": "W2-7",
+      "row": "W2-7",
+      "verifierClass": "K",
+      "class": "check",
+      "detect": {
+        "w2": "box7SsTips",
+        "above": 0
+      },
+      "what": "Social Security tips (box 7) on a W-2.",
+      "why": "Check them against the W-2. Tips usually also show in box 12 with code TP.",
+      "source": "SCOPE_2026_CHECKED.md W2-7"
+    },
+    {
+      "id": "W2-8",
+      "row": "W2-8",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "w2": "box8AllocatedTips",
+        "above": 0
+      },
+      "what": "Allocated tips (W-2 box 8).",
+      "why": "They may owe Social Security and Medicare tax, which this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md W2-8"
+    },
+    {
+      "id": "W2-9",
+      "row": "W2-9",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Not in TaxInput: box 9 has no label in 2026 (informational).",
+      "source": "SCOPE_2026_CHECKED.md W2-9"
+    },
+    {
+      "id": "W2-10",
+      "row": "W2-10",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "w2": "box10DependentCare",
+        "above": 0
+      },
+      "what": "Dependent care benefits (W-2 box 10).",
+      "why": "Part of them may be taxable, which depends on Form 2441, and this version does not calculate it.",
+      "source": "SCOPE_2026_CHECKED.md W2-10"
+    },
+    {
+      "id": "W2-11",
+      "row": "W2-11",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "w2": "box11Nonqualified",
+        "above": 0
+      },
+      "what": "Nonqualified plan amounts (W-2 box 11).",
+      "why": "This version cannot tell whether all of it is already in box 1.",
+      "source": "SCOPE_2026_CHECKED.md W2-11; D-111 (b)"
+    },
+    {
+      "id": "W2-12-A",
+      "row": "W2-12-A",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "w2Code": [
+          "A"
+        ],
+        "above": 0
+      },
+      "what": "Uncollected Social Security or RRTA tax on tips (box 12 code A).",
+      "why": "This tax is owed on the return, and this version does not calculate it.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-A"
+    },
+    {
+      "id": "W2-12-B",
+      "row": "W2-12-B",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "w2Code": [
+          "B"
+        ],
+        "above": 0
+      },
+      "what": "Uncollected Medicare tax on tips (box 12 code B).",
+      "why": "This tax is owed on the return, and this version does not calculate it.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-B"
+    },
+    {
+      "id": "W2-12-C",
+      "row": "W2-12-C",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-C"
+    },
+    {
+      "id": "W2-12-D",
+      "row": "W2-12-D",
+      "verifierClass": "I; K or R when the deferrals exceed the limit",
+      "class": "refuse",
+      "detect": {
+        "computed": "electiveDeferralsAboveLimit",
+        "codes": [
+          "D",
+          "E",
+          "F",
+          "S",
+          "AA",
+          "BB",
+          "EE"
+        ],
+        "limitDollars": 24500,
+        "age65LimitDollars": 32500
+      },
+      "what": "One person's elective deferrals (box 12 codes D, E, F, S, AA, BB and EE) add up to more than the 2026 limit.",
+      "why": "The excess is income that must be added to wages, and this version does not do that.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-D; N2025-67 p.1"
+    },
+    {
+      "id": "W2-12-D/catchup",
+      "row": "W2-12-D",
+      "verifierClass": "I; K or R when the deferrals exceed the limit",
+      "class": "check",
+      "detect": {
+        "computed": "electiveDeferralsCatchUp",
+        "codes": [
+          "D",
+          "E",
+          "F",
+          "S",
+          "AA",
+          "BB",
+          "EE"
+        ],
+        "limitDollars": 24500,
+        "age65LimitDollars": 32500
+      },
+      "what": "Elective deferrals for a filer 65 or older add up to more than $24,500 but not more than $32,500.",
+      "why": "That is allowed with the catch-up contribution for age 50 and over. Check it against the W-2s.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-D; N2025-67 p.1"
+    },
+    {
+      "id": "W2-12-E",
+      "row": "W2-12-E",
+      "verifierClass": "I; see W2-12-D",
+      "class": null,
+      "notActedOn": "Covered by W2-12-D, W2-12-D/catchup.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-E"
+    },
+    {
+      "id": "W2-12-F",
+      "row": "W2-12-F",
+      "verifierClass": "I; see W2-12-D",
+      "class": null,
+      "notActedOn": "Covered by W2-12-D, W2-12-D/catchup.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-F"
+    },
+    {
+      "id": "W2-12-S",
+      "row": "W2-12-S",
+      "verifierClass": "I; see W2-12-D",
+      "class": null,
+      "notActedOn": "Covered by W2-12-D, W2-12-D/catchup.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-S"
+    },
+    {
+      "id": "W2-12-AA",
+      "row": "W2-12-AA",
+      "verifierClass": "I; see W2-12-D",
+      "class": null,
+      "notActedOn": "Covered by W2-12-D, W2-12-D/catchup.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-AA"
+    },
+    {
+      "id": "W2-12-BB",
+      "row": "W2-12-BB",
+      "verifierClass": "I; see W2-12-D",
+      "class": null,
+      "notActedOn": "Covered by W2-12-D, W2-12-D/catchup.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-BB"
+    },
+    {
+      "id": "W2-12-EE",
+      "row": "W2-12-EE",
+      "verifierClass": "I; see W2-12-D",
+      "class": null,
+      "notActedOn": "Covered by W2-12-D, W2-12-D/catchup.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-EE"
+    },
+    {
+      "id": "W2-12-G",
+      "row": "W2-12-G",
+      "verifierClass": "I; K when above 24,500",
+      "class": "check",
+      "detect": {
+        "w2Code": [
+          "G"
+        ],
+        "above": 2450000
+      },
+      "what": "Box 12 code G is above $24,500.",
+      "why": "These numbers do not fit together the way they normally do on this form. Check them against the form.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-G"
+    },
+    {
+      "id": "W2-12-H",
+      "row": "W2-12-H",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "w2Code": [
+          "H"
+        ],
+        "above": 0
+      },
+      "what": "The deduction for elective deferrals to a section 501(c)(18)(D) plan (box 12 code H).",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-H"
+    },
+    {
+      "id": "W2-12-J",
+      "row": "W2-12-J",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-J"
+    },
+    {
+      "id": "W2-12-L",
+      "row": "W2-12-L",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-L"
+    },
+    {
+      "id": "W2-12-P",
+      "row": "W2-12-P",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-P"
+    },
+    {
+      "id": "W2-12-Y",
+      "row": "W2-12-Y",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-Y"
+    },
+    {
+      "id": "W2-12-DD",
+      "row": "W2-12-DD",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-DD"
+    },
+    {
+      "id": "W2-12-FF",
+      "row": "W2-12-FF",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-FF"
+    },
+    {
+      "id": "W2-12-GG",
+      "row": "W2-12-GG",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-GG"
+    },
+    {
+      "id": "W2-12-HH",
+      "row": "W2-12-HH",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-HH"
+    },
+    {
+      "id": "W2-12-TA",
+      "row": "W2-12-TA",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-TA"
+    },
+    {
+      "id": "W2-12-K",
+      "row": "W2-12-K",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "w2Code": [
+          "K"
+        ],
+        "above": 0
+      },
+      "what": "Excise tax on excess golden parachute payments (box 12 code K).",
+      "why": "This tax is owed on the return, and this version does not calculate it.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-K"
+    },
+    {
+      "id": "W2-12-M",
+      "row": "W2-12-M",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "w2Code": [
+          "M"
+        ],
+        "above": 0
+      },
+      "what": "Uncollected Social Security or RRTA tax on group-term life insurance (box 12 code M).",
+      "why": "This tax is owed on the return, and this version does not calculate it.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-M"
+    },
+    {
+      "id": "W2-12-N",
+      "row": "W2-12-N",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "w2Code": [
+          "N"
+        ],
+        "above": 0
+      },
+      "what": "Uncollected Medicare tax on group-term life insurance (box 12 code N).",
+      "why": "This tax is owed on the return, and this version does not calculate it.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-N"
+    },
+    {
+      "id": "W2-12-Q",
+      "row": "W2-12-Q",
+      "verifierClass": "C",
+      "class": "refuse",
+      "detect": {
+        "w2Code": [
+          "Q"
+        ],
+        "above": 0
+      },
+      "what": "Nontaxable combat pay (box 12 code Q).",
+      "why": "The 2026 rules for counting it as earned income are not yet published, so this version does not compute the return.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-Q; D-111 (a)"
+    },
+    {
+      "id": "W2-12-R",
+      "row": "W2-12-R",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "w2Code": [
+          "R"
+        ],
+        "above": 0
+      },
+      "what": "Employer contributions to an Archer MSA (box 12 code R).",
+      "why": "It needs Form 8853, which this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-R"
+    },
+    {
+      "id": "W2-12-T",
+      "row": "W2-12-T",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "w2Code": [
+          "T"
+        ],
+        "above": 0
+      },
+      "what": "Adoption benefits (box 12 code T).",
+      "why": "Part of them may be taxable, which depends on Form 8839, and this version does not calculate it.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-T"
+    },
+    {
+      "id": "W2-12-V",
+      "row": "W2-12-V",
+      "verifierClass": "K",
+      "class": "check",
+      "detect": {
+        "computed": "stockOptionIncomeAboveWages"
+      },
+      "what": "Income from exercised stock options (box 12 code V) is more than box 1 on a W-2.",
+      "why": "These numbers do not fit together the way they normally do on this form. Check them against the form.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-V"
+    },
+    {
+      "id": "W2-12-W",
+      "row": "W2-12-W",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "w2Code": [
+          "W"
+        ],
+        "above": 0
+      },
+      "what": "Employer contributions to a health savings account (box 12 code W).",
+      "why": "It needs Form 8889, which this version does not calculate.",
+      "guards": [
+        "/hsaContributionAmount"
+      ],
+      "source": "SCOPE_2026_CHECKED.md W2-12-W"
+    },
+    {
+      "id": "W2-12-Z",
+      "row": "W2-12-Z",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "w2Code": [
+          "Z"
+        ],
+        "above": 0
+      },
+      "what": "Income from a nonqualified deferred compensation plan that fails section 409A (box 12 code Z).",
+      "why": "It owes an additional tax, which this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-Z"
+    },
+    {
+      "id": "W2-12-II",
+      "row": "W2-12-II",
+      "verifierClass": "C",
+      "class": "refuse",
+      "detect": {
+        "w2Code": [
+          "II"
+        ],
+        "above": 0
+      },
+      "what": "Medicaid waiver payments (box 12 code II).",
+      "why": "The 2026 rules for counting them as earned income are not yet published, so this version does not compute the return.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-II; D-111 (a)"
+    },
+    {
+      "id": "W2-12-TP",
+      "row": "W2-12-TP",
+      "verifierClass": "R (D-45)",
+      "class": "refuse",
+      "detect": {
+        "w2Code": [
+          "TP"
+        ],
+        "above": 0
+      },
+      "what": "Cash tips reported to the employer (box 12 code TP).",
+      "why": "The 2026 deduction for qualified tips is not yet in this version.",
+      "guards": [
+        "/jobs/*/qualifiedTipIncome"
+      ],
+      "source": "SCOPE_2026_CHECKED.md W2-12-TP; D-45"
+    },
+    {
+      "id": "W2-12-TT",
+      "row": "W2-12-TT",
+      "verifierClass": "R (D-45)",
+      "class": "refuse",
+      "detect": {
+        "w2Code": [
+          "TT"
+        ],
+        "above": 0
+      },
+      "what": "Qualified overtime (box 12 code TT).",
+      "why": "The 2026 deduction for qualified overtime is not yet in this version.",
+      "guards": [
+        "/jobs/*/overtimeCompensationTotal"
+      ],
+      "source": "SCOPE_2026_CHECKED.md W2-12-TT; D-45"
+    },
+    {
+      "id": "W2-12-other",
+      "row": "W2-12-other",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "computed": "box12CodeNot2026",
+        "codes2026": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K",
+          "L",
+          "M",
+          "N",
+          "P",
+          "Q",
+          "R",
+          "S",
+          "T",
+          "V",
+          "W",
+          "Y",
+          "Z",
+          "AA",
+          "BB",
+          "DD",
+          "EE",
+          "FF",
+          "GG",
+          "HH",
+          "II",
+          "TA",
+          "TP",
+          "TT"
+        ]
+      },
+      "what": "A box 12 code that is not one of the 2026 codes.",
+      "why": "An unknown code is never ignored.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-other; IW2W3-2026 p.32"
+    },
+    {
+      "id": "W2-13-statutory",
+      "row": "W2-13-statutory",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "w2Box13": "statutoryEmployee"
+      },
+      "what": "Statutory employee (W-2 box 13).",
+      "why": "A statutory employee reports the wages on Schedule C, which this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md W2-13-statutory"
+    },
+    {
+      "id": "W2-13-retirement",
+      "row": "W2-13-retirement",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md W2-13-retirement"
+    },
+    {
+      "id": "W2-13-sickpay",
+      "row": "W2-13-sickpay",
+      "verifierClass": "K",
+      "class": "check",
+      "detect": {
+        "w2Box13": "thirdPartySickPay"
+      },
+      "what": "Third-party sick pay (W-2 box 13).",
+      "why": "Check that the sick pay is counted in box 1 once, not on two W-2s.",
+      "source": "SCOPE_2026_CHECKED.md W2-13-sickpay"
+    },
+    {
+      "id": "W2-14a",
+      "row": "W2-14a",
+      "verifierClass": "I; R when it shows railroad retirement (RRTA) amounts",
+      "class": "refuse",
+      "detect": {
+        "screening": "railroadRetirementTax"
+      },
+      "what": "Railroad retirement (RRTA) tax on a W-2.",
+      "why": "Its credit and limits differ from Social Security tax, and this version does not handle them.",
+      "source": "SCOPE_2026_CHECKED.md W2-14a"
+    },
+    {
+      "id": "W2-14b",
+      "row": "W2-14b",
+      "verifierClass": "covered (rule open, D-45)",
+      "class": null,
+      "notActedOn": "Covered, with the rule open (D-45): codes TP and TT are refused, so box 14b changes nothing.",
+      "source": "SCOPE_2026_CHECKED.md W2-14b"
+    },
+    {
+      "id": "W2-15-20",
+      "row": "W2-15-20",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md W2-15-20"
+    },
+    {
+      "id": "W2-C",
+      "row": "W2-C",
+      "verifierClass": "R",
+      "class": null,
+      "notActedOn": "Intake only: a corrected form is a document type, refused by the document classifier (T-INT-08); TaxInput cannot carry it.",
+      "source": "SCOPE_2026_CHECKED.md W2-C"
+    },
+    {
+      "id": "INT-1",
+      "row": "INT-1",
+      "verifierClass": "covered",
+      "class": null,
+      "notActedOn": "Covered: the engine computes it.",
+      "source": "SCOPE_2026_CHECKED.md INT-1"
+    },
+    {
+      "id": "INT-2",
+      "row": "INT-2",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "int": "box2EarlyWithdrawalPenalty",
+        "above": 0
+      },
+      "what": "The early withdrawal penalty deduction (1099-INT box 2).",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/penaltyForEarlySavingsWithdrawal"
+      ],
+      "source": "SCOPE_2026_CHECKED.md INT-2"
+    },
+    {
+      "id": "INT-3",
+      "row": "INT-3",
+      "verifierClass": "covered; C for the part that may not be taxable",
+      "class": null,
+      "notActedOn": "Covered: the engine computes it. The parts that may not be taxable are rows INT-3-edu, INT-3-prev, INT-3-nominee and INT-3-premium.",
+      "source": "SCOPE_2026_CHECKED.md INT-3"
+    },
+    {
+      "id": "INT-4",
+      "row": "INT-4",
+      "verifierClass": "covered",
+      "class": null,
+      "notActedOn": "Covered: the engine computes it.",
+      "source": "SCOPE_2026_CHECKED.md INT-4"
+    },
+    {
+      "id": "INT-5",
+      "row": "INT-5",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md INT-5"
+    },
+    {
+      "id": "INT-6",
+      "row": "INT-6",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "int": "box6ForeignTax",
+        "above": 0
+      },
+      "what": "The foreign tax credit (1099-INT box 6).",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/schedule3Line1"
+      ],
+      "source": "SCOPE_2026_CHECKED.md INT-6"
+    },
+    {
+      "id": "INT-7",
+      "row": "INT-7",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md INT-7"
+    },
+    {
+      "id": "INT-8",
+      "row": "INT-8",
+      "verifierClass": "covered",
+      "class": null,
+      "notActedOn": "Covered: the engine computes it.",
+      "source": "SCOPE_2026_CHECKED.md INT-8"
+    },
+    {
+      "id": "INT-9",
+      "row": "INT-9",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "int": "box9PrivateActivityBond",
+        "above": 0
+      },
+      "what": "Private activity bond interest (1099-INT box 9).",
+      "why": "It can bring alternative minimum tax, which this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md INT-9"
+    },
+    {
+      "id": "INT-10",
+      "row": "INT-10",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "int": "box10MarketDiscount",
+        "above": 0
+      },
+      "what": "Market discount (1099-INT box 10).",
+      "why": "How it is taxed depends on an election this version does not ask about.",
+      "source": "SCOPE_2026_CHECKED.md INT-10"
+    },
+    {
+      "id": "INT-11",
+      "row": "INT-11",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "int": "box11BondPremium",
+        "above": 0
+      },
+      "what": "Bond premium (1099-INT box 11), which lowers the taxable interest.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "source": "SCOPE_2026_CHECKED.md INT-11"
+    },
+    {
+      "id": "INT-12",
+      "row": "INT-12",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "int": "box12TreasuryBondPremium",
+        "above": 0
+      },
+      "what": "Bond premium on Treasury obligations (1099-INT box 12), which lowers the taxable interest.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "source": "SCOPE_2026_CHECKED.md INT-12"
+    },
+    {
+      "id": "INT-13",
+      "row": "INT-13",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md INT-13"
+    },
+    {
+      "id": "INT-14",
+      "row": "INT-14",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md INT-14"
+    },
+    {
+      "id": "INT-15-17",
+      "row": "INT-15-17",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md INT-15-17"
+    },
+    {
+      "id": "INT-FATCA",
+      "row": "INT-FATCA",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Not in TaxInput (informational).",
+      "source": "SCOPE_2026_CHECKED.md INT-FATCA"
+    },
+    {
+      "id": "DIV-1a",
+      "row": "DIV-1a",
+      "verifierClass": "covered",
+      "class": null,
+      "notActedOn": "Covered: the engine computes it.",
+      "source": "SCOPE_2026_CHECKED.md DIV-1a"
+    },
+    {
+      "id": "DIV-1b",
+      "row": "DIV-1b",
+      "verifierClass": "covered",
+      "class": null,
+      "notActedOn": "Covered: the engine computes it. Box 1b above box 1a is refused by the contract.",
+      "source": "SCOPE_2026_CHECKED.md DIV-1b"
+    },
+    {
+      "id": "DIV-2a",
+      "row": "DIV-2a",
+      "verifierClass": "R until the engine supports it",
+      "class": "refuse",
+      "detect": {
+        "div": "box2aCapGainDistributions",
+        "above": 0
+      },
+      "what": "Capital gain distributions (1099-DIV box 2a).",
+      "why": "They are not in this version yet.",
+      "guards": [
+        "/longTermCapitalGainsIncome"
+      ],
+      "source": "SCOPE_2026_CHECKED.md DIV-2a; D-101 (a)"
+    },
+    {
+      "id": "DIV-2b",
+      "row": "DIV-2b",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "div": "box2bUnrecapturedSection1250Gain",
+        "above": 0
+      },
+      "what": "Unrecaptured section 1250 gain (1099-DIV box 2b).",
+      "why": "It needs worksheets this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md DIV-2b"
+    },
+    {
+      "id": "DIV-2c",
+      "row": "DIV-2c",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "div": "box2cSection1202Gain",
+        "above": 0
+      },
+      "what": "Section 1202 gain (1099-DIV box 2c).",
+      "why": "It needs worksheets this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md DIV-2c"
+    },
+    {
+      "id": "DIV-2d",
+      "row": "DIV-2d",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "div": "box2dCollectiblesGain",
+        "above": 0
+      },
+      "what": "Collectibles (28%) gain (1099-DIV box 2d).",
+      "why": "It needs worksheets this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md DIV-2d"
+    },
+    {
+      "id": "DIV-2e",
+      "row": "DIV-2e",
+      "verifierClass": "K",
+      "class": "check",
+      "detect": {
+        "div": "box2eSection897OrdinaryDividends",
+        "above": 0
+      },
+      "what": "Section 897 ordinary dividends (1099-DIV box 2e).",
+      "why": "This box applies only to foreign persons. Check it against the form.",
+      "source": "SCOPE_2026_CHECKED.md DIV-2e"
+    },
+    {
+      "id": "DIV-2f",
+      "row": "DIV-2f",
+      "verifierClass": "K",
+      "class": "check",
+      "detect": {
+        "div": "box2fSection897CapitalGain",
+        "above": 0
+      },
+      "what": "Section 897 capital gain (1099-DIV box 2f).",
+      "why": "This box applies only to foreign persons. Check it against the form.",
+      "source": "SCOPE_2026_CHECKED.md DIV-2f"
+    },
+    {
+      "id": "DIV-3",
+      "row": "DIV-3",
+      "verifierClass": "K; R when the cost basis may be used up",
+      "class": "check",
+      "detect": {
+        "div": "box3Nondividend",
+        "above": 0
+      },
+      "what": "Nondividend distributions (1099-DIV box 3).",
+      "why": "They are not taxed while the cost basis lasts. Check the amount against the form.",
+      "source": "SCOPE_2026_CHECKED.md DIV-3"
+    },
+    {
+      "id": "DIV-3/basis",
+      "row": "DIV-3",
+      "verifierClass": "K; R when the cost basis may be used up",
+      "class": "refuse",
+      "detect": {
+        "computed": "nondividendBeyondBasis",
+        "screening": "nondividendBasisUsedUp"
+      },
+      "what": "A nondividend distribution (1099-DIV box 3) that may exceed the cost basis left.",
+      "why": "Any amount above the basis is a capital gain, which this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md DIV-3"
+    },
+    {
+      "id": "DIV-4",
+      "row": "DIV-4",
+      "verifierClass": "covered",
+      "class": null,
+      "notActedOn": "Covered: the engine computes it.",
+      "source": "SCOPE_2026_CHECKED.md DIV-4"
+    },
+    {
+      "id": "DIV-5",
+      "row": "DIV-5",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "div": "box5Section199A",
+        "above": 0
+      },
+      "what": "The qualified business income deduction for section 199A dividends (1099-DIV box 5).",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/qBIDeductionOverrideAmount"
+      ],
+      "source": "SCOPE_2026_CHECKED.md DIV-5"
+    },
+    {
+      "id": "DIV-6",
+      "row": "DIV-6",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md DIV-6"
+    },
+    {
+      "id": "DIV-7",
+      "row": "DIV-7",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "div": "box7ForeignTax",
+        "above": 0
+      },
+      "what": "The foreign tax credit (1099-DIV box 7).",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/schedule3Line1"
+      ],
+      "source": "SCOPE_2026_CHECKED.md DIV-7"
+    },
+    {
+      "id": "DIV-8",
+      "row": "DIV-8",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md DIV-8"
+    },
+    {
+      "id": "DIV-9",
+      "row": "DIV-9",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "div": "box9CashLiquidation",
+        "above": 0
+      },
+      "what": "Cash liquidation distributions (1099-DIV box 9).",
+      "why": "Part of them may be a gain, which this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md DIV-9"
+    },
+    {
+      "id": "DIV-10",
+      "row": "DIV-10",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "div": "box10NoncashLiquidation",
+        "above": 0
+      },
+      "what": "Noncash liquidation distributions (1099-DIV box 10).",
+      "why": "Part of them may be a gain, which this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md DIV-10"
+    },
+    {
+      "id": "DIV-11",
+      "row": "DIV-11",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Not in TaxInput (informational).",
+      "source": "SCOPE_2026_CHECKED.md DIV-11"
+    },
+    {
+      "id": "DIV-12",
+      "row": "DIV-12",
+      "verifierClass": "covered",
+      "class": null,
+      "notActedOn": "Covered: the engine computes it.",
+      "source": "SCOPE_2026_CHECKED.md DIV-12"
+    },
+    {
+      "id": "DIV-13",
+      "row": "DIV-13",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "div": "box13PrivateActivityBond",
+        "above": 0
+      },
+      "what": "Private activity bond interest dividends (1099-DIV box 13).",
+      "why": "They can bring alternative minimum tax, which this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md DIV-13"
+    },
+    {
+      "id": "DIV-14-16",
+      "row": "DIV-14-16",
+      "verifierClass": "I",
+      "class": null,
+      "notActedOn": "Informational: nothing to detect.",
+      "source": "SCOPE_2026_CHECKED.md DIV-14-16"
+    },
+    {
+      "id": "B-01",
+      "row": "B-01",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "educatorExpenses"
+      },
+      "what": "The educator expense deduction.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/educatorExpenses"
+      ],
+      "source": "SCOPE_2026_CHECKED.md B-01"
+    },
+    {
+      "id": "B-02",
+      "row": "B-02",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "armedForcesMoving"
+      },
+      "what": "The moving expense deduction for members of the armed forces.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/movingExpensesForArmedServicesMembers"
+      ],
+      "source": "SCOPE_2026_CHECKED.md B-02"
+    },
+    {
+      "id": "B-02/codep",
+      "row": "B-02",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "w2Code": [
+          "P"
+        ],
+        "above": 0
+      },
+      "what": "The moving expense deduction for members of the armed forces (W-2 box 12 code P shows a military move).",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/movingExpensesForArmedServicesMembers"
+      ],
+      "source": "SCOPE_2026_CHECKED.md B-02"
+    },
+    {
+      "id": "B-03",
+      "row": "B-03",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "reservistArtistOfficialExpenses"
+      },
+      "what": "The deduction for business expenses of reservists, performing artists and fee-basis officials.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/businessCreditsForEligible"
+      ],
+      "source": "SCOPE_2026_CHECKED.md B-03"
+    },
+    {
+      "id": "B-04",
+      "row": "B-04",
+      "verifierClass": "C (W-2 code T is R, W2-12-T)",
+      "class": "conservative",
+      "detect": {
+        "screening": "adoption"
+      },
+      "what": "The adoption credit.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/adoptionEligibleChildren",
+        "/estimatedTotalQualifiedAdoptionExpenses"
+      ],
+      "source": "SCOPE_2026_CHECKED.md B-04"
+    },
+    {
+      "id": "B-05",
+      "row": "B-05",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "elderlyOrDisabledCredit"
+      },
+      "what": "The credit for the elderly or the disabled.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/elderlyAndDisabledTaxCreditAmount"
+      ],
+      "source": "SCOPE_2026_CHECKED.md B-05"
+    },
+    {
+      "id": "B-06",
+      "row": "B-06",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "priorYearMinimumTax"
+      },
+      "what": "The credit for prior-year minimum tax.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/alternativeMinimumTaxCreditAmount"
+      ],
+      "source": "SCOPE_2026_CHECKED.md B-06"
+    },
+    {
+      "id": "B-07",
+      "row": "B-07",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "businessCreditCarryforward"
+      },
+      "what": "The general business credit.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/schedule3Line6a"
+      ],
+      "source": "SCOPE_2026_CHECKED.md B-07"
+    },
+    {
+      "id": "B-08",
+      "row": "B-08",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "mortgageCreditCertificate"
+      },
+      "what": "The mortgage interest credit.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "guards": [
+        "/tentativeSchedule3Line6g"
+      ],
+      "source": "SCOPE_2026_CHECKED.md B-08"
+    },
+    {
+      "id": "B-09",
+      "row": "B-09",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "taxCreditBonds"
+      },
+      "what": "The credit to holders of tax credit bonds.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "source": "SCOPE_2026_CHECKED.md B-09"
+    },
+    {
+      "id": "B-10",
+      "row": "B-10",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "cleanVehicle"
+      },
+      "what": "A clean vehicle credit, or one a dealer took at the sale.",
+      "why": "A credit taken by a dealer may have to be repaid as tax, and this version does not calculate it.",
+      "source": "SCOPE_2026_CHECKED.md B-10"
+    },
+    {
+      "id": "B-11",
+      "row": "B-11",
+      "verifierClass": "C (the carryforward only)",
+      "class": "conservative",
+      "detect": {
+        "screening": "energyCreditCarryforward"
+      },
+      "what": "A residential clean energy credit carried forward.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "source": "SCOPE_2026_CHECKED.md B-11"
+    },
+    {
+      "id": "B-12",
+      "row": "B-12",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "chargingStationOrVehicleCarryforward"
+      },
+      "what": "The credit for a home charging or fueling station, or a vehicle credit carried forward.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "source": "SCOPE_2026_CHECKED.md B-12"
+    },
+    {
+      "id": "B-13",
+      "row": "B-13",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "creditRecapture"
+      },
+      "what": "A home sale, or a credit taken in an earlier year that no longer applies.",
+      "why": "Part of an earlier credit may have to be paid back as tax, and this version does not calculate it.",
+      "source": "SCOPE_2026_CHECKED.md B-13"
+    },
+    {
+      "id": "B-14",
+      "row": "B-14",
+      "verifierClass": "R",
+      "class": null,
+      "notActedOn": "Covered by H-15d. The same screening question (otherIncome).",
+      "source": "SCOPE_2026_CHECKED.md B-14"
+    },
+    {
+      "id": "B-15",
+      "row": "B-15",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "unreportedTips"
+      },
+      "what": "Tips not reported to the employer.",
+      "why": "They owe Social Security and Medicare tax (Form 4137), which this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md B-15"
+    },
+    {
+      "id": "B-16",
+      "row": "B-16",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "contractorPayForEmployment"
+      },
+      "what": "Pay as a contractor for work that was really employment.",
+      "why": "It owes Social Security and Medicare tax (Form 8919), which this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md B-16"
+    },
+    {
+      "id": "B-17",
+      "row": "B-17",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "reportingChildIncome"
+      },
+      "what": "A child's interest or dividends reported on this return.",
+      "why": "It needs Form 8814, which this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md B-17"
+    },
+    {
+      "id": "B-18",
+      "row": "B-18",
+      "verifierClass": "R when the answer is not yes and the return has an additional child tax credit",
+      "class": "refuse",
+      "detect": {
+        "computed": "publicBenefitWithChildren",
+        "screening": "publicBenefitNotConfirmed"
+      },
+      "what": "Children counted for the child tax credit, and a filer who is not confirmed as a U.S. citizen, U.S. national or qualified alien.",
+      "why": "The refunded part of the additional child tax credit may not be payable (Schedule 3-A), and this version does not calculate that.",
+      "source": "SCOPE_2026_CHECKED.md B-18"
+    },
+    {
+      "id": "B-19",
+      "row": "B-19",
+      "verifierClass": "R",
+      "class": null,
+      "notActedOn": "Covered by H-15d, H-06.",
+      "source": "SCOPE_2026_CHECKED.md B-19"
+    },
+    {
+      "id": "B-20a",
+      "row": "B-20a",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "extensionPayment"
+      },
+      "what": "A payment made with an extension request.",
+      "why": "It is a payment this version does not count, so the refund shown can only be too low or the amount owed too high.",
+      "source": "SCOPE_2026_CHECKED.md B-20a"
+    },
+    {
+      "id": "B-20b",
+      "row": "B-20b",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "offHighwayFuel"
+      },
+      "what": "The credit for federal tax on fuels.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "source": "SCOPE_2026_CHECKED.md B-20b"
+    },
+    {
+      "id": "B-20c",
+      "row": "B-20c",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "form2439"
+      },
+      "what": "A Form 2439 from a mutual fund or REIT.",
+      "why": "It reports gains this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md B-20c"
+    },
+    {
+      "id": "B-20d",
+      "row": "B-20d",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "repaidIncome"
+      },
+      "what": "The credit for repaying income reported in an earlier year.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "source": "SCOPE_2026_CHECKED.md B-20d"
+    },
+    {
+      "id": "B-20e",
+      "row": "B-20e",
+      "verifierClass": "R",
+      "class": null,
+      "notActedOn": "Covered by H-06, H-13, H-14.",
+      "source": "SCOPE_2026_CHECKED.md B-20e"
+    },
+    {
+      "id": "B-20f",
+      "row": "B-20f",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "dcHomebuyerCredit"
+      },
+      "what": "The District of Columbia first-time homebuyer credit carried forward.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "source": "SCOPE_2026_CHECKED.md B-20f"
+    },
+    {
+      "id": "B-21",
+      "row": "B-21",
+      "verifierClass": "R (through H-14)",
+      "class": null,
+      "notActedOn": "Covered by H-14.",
+      "source": "SCOPE_2026_CHECKED.md B-21"
+    },
+    {
+      "id": "B-22",
+      "row": "B-22",
+      "verifierClass": "R",
+      "class": "refuse",
+      "detect": {
+        "screening": "excessContributions"
+      },
+      "what": "Contributions above the yearly limit to an IRA or health savings account.",
+      "why": "They owe an additional tax (Form 5329), which this version does not calculate.",
+      "source": "SCOPE_2026_CHECKED.md B-22"
+    },
+    {
+      "id": "INT-3-edu",
+      "row": "INT-3-edu",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "savingsBondEducation"
+      },
+      "what": "The exclusion of savings bond interest used for education (Form 8815).",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "source": "SCOPE_2026_CHECKED.md INT-3-edu"
+    },
+    {
+      "id": "INT-3-prev",
+      "row": "INT-3-prev",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "savingsBondInterestPreviouslyReported"
+      },
+      "what": "Savings bond interest already reported in an earlier year.",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "source": "SCOPE_2026_CHECKED.md INT-3-prev"
+    },
+    {
+      "id": "INT-3-nominee",
+      "row": "INT-3-nominee",
+      "verifierClass": "C",
+      "class": "conservative",
+      "detect": {
+        "screening": "interestBelongsToSomeoneElse"
+      },
+      "what": "Interest that belongs to someone else (nominee interest).",
+      "why": "This version does not calculate it. Leaving it out can only raise the tax or lower the refund, so the result shown is the most you could owe or the least you could get back.",
+      "source": "SCOPE_2026_CHECKED.md INT-3-nominee"
+    },
+    {
+      "id": "INT-3-premium",
+      "row": "INT-3-premium",
+      "verifierClass": "C",
+      "class": null,
+      "notActedOn": "Covered by INT-12.",
+      "source": "SCOPE_2026_CHECKED.md INT-3-premium"
+    }
+  ]
+}

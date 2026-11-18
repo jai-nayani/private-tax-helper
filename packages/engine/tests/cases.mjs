@@ -1,6 +1,7 @@
 // Synthetic spike inputs from docs/SPIKE/run-cases.mjs, and the T-ENG-01 card's provisional
 // V-01 values for them (D-65). No locally calculated answer values here.
 import { addItem, getFact, setFact } from '../src/facts.ts';
+import { NO_SCREENING } from '../../../tests/support/screening.mjs';
 
 const J1 = 'A3006AF1-A040-4235-9D31-68C5830C55FD';
 const J2 = '20B48125-6DB6-4719-8FD3-96C9DAA17E57';
@@ -99,7 +100,7 @@ export const w2 = (id, owner, box1, box4, box6, box12 = []) => ({
 });
 export const base = (extra) => ({
   schemaVersion: 1, taxYear: 2026, filingStatus: 'single', primary: filer(),
-  dependents: { childTaxCreditChildren: 0, otherDependents: 0 }, w2s: [], f1099Int: [], f1099Div: [], ...extra,
+  dependents: { childTaxCreditChildren: 0, otherDependents: 0 }, w2s: [], f1099Int: [], f1099Div: [], screening: { ...NO_SCREENING }, ...extra,
 });
 
 /** The spike cases (tests/cases.mjs) written as TaxInput. */

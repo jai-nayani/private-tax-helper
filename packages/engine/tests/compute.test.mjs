@@ -10,7 +10,7 @@ import { AMOUNT_FACTS, ASSUMED, computeReturn, EngineError, engineInfoFromMeta, 
 import { getFact } from '../src/facts.ts';
 import { loadEngine } from '../src/load.ts';
 import { decimalToCents, MoneyError, roundToWholeDollar } from '../src/money.ts';
-import { GUARD_PENDING } from '../src/scope-guard.ts';
+import { withNoScreening } from '../../../tests/support/screening.mjs';
 import { engineRoot } from '../scripts/check-vendor.mjs';
 import { ROOTS } from '../scripts/closure-inputs.mjs';
 import { readDictionary } from '../scripts/read-dictionary.mjs';
@@ -139,11 +139,23 @@ describe('refusals (AGENTS.md Never 8)', () => {
     expect(validateEngineOutput(output)).toEqual([]);
     expect(output).toEqual({ schemaVersion: 1, status: 'refused', refusals: [refusal], notices: [notice], missing: [], assumedZero: [], engine: info });
   });
-  it('the shipped guard refuses all 68 fixtures with SCOPE-GUARD-PENDING until T-ENG-07', () => {
-    for (const fixture of fixtures) {
-      const output = computeReturn(untouchable, fixture.input, info);
+  it('the shipped guard (T-ENG-07) lets through the 59 fixtures in scope, with every screening answer no, and their amounts are unchanged', () => {
+    for (const fixture of inScope) {
+      const output = computeReturn(engine, withNoScreening(fixture.input), info);
       expect(validateEngineOutput(output), fixture.fixtureId).toEqual([]);
-      expect([output.status, output.refusals, 'amounts' in output]).toEqual(['refused', [GUARD_PENDING], false]);
+      expect([output.status, output.refusals], fixture.fixtureId).toEqual(['ok', []]);
+      expect(output.amounts, fixture.fixtureId).toEqual(okOutput(fixture).amounts);
+      expect(output.notices.every((n) => n.class !== 'refuse'), fixture.fixtureId).toBe(true);
+    }
+  });
+  it('the shipped guard refuses the 9 fixtures tagged scopePending, by their capital gain distributions or tips and overtime, without the engine', () => {
+    const pending = fixtures.filter((f) => f.tags.includes('scopePending'));
+    expect(pending).toHaveLength(9);
+    for (const fixture of pending) {
+      const output = computeReturn(untouchable, withNoScreening(fixture.input), info);
+      expect(validateEngineOutput(output), fixture.fixtureId).toEqual([]);
+      expect([output.status, 'amounts' in output], fixture.fixtureId).toEqual(['refused', false]);
+      expect(output.refusals.map((r) => r.code).every((c) => ['DIV-2A', 'W2-12-TP', 'W2-12-TT'].includes(c)), fixture.fixtureId).toBe(true);
     }
   });
 });

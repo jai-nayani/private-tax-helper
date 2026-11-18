@@ -30,14 +30,15 @@ async function run(result: Record<string, unknown>): Promise<void> {
   if (first === undefined) throw new Error('no fixtures');
   result['fixtures'] = fixtures.length;
 
-  // 1. The shipped Worker, started as the app will start it: the interim guard refuses
-  // everything (D-104), and an unfinished input comes back incomplete (D-107).
+  // 1. The shipped Worker, started as the app will start it: the scope guard refuses a
+  // self-employed household (H-06, T-ENG-07), and an unfinished input comes back incomplete (D-107).
   let t = performance.now();
   const shippedWorker = newWorker('../../packages/engine-worker/src/worker.js');
   const shipped = new EngineClient(shippedWorker);
   const shippedReady = await shipped.ready;
   const readyMs = performance.now() - t;
-  const refused = (await shipped.compute(first.input)).output;
+  const selfEmployed = { ...first.input, screening: { ...(first.input['screening'] as Record<string, boolean>), selfEmployment: true } };
+  const refused = (await shipped.compute(selfEmployed)).output;
   const unfinished: Record<string, unknown> = structuredClone(first.input);
   delete unfinished['dependents'];
   const incomplete = (await shipped.compute(unfinished)).output;

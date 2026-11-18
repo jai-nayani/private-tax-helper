@@ -10,12 +10,13 @@ import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { validateEngineOutput, validateTraceNode } from '../../contracts/src/index.ts';
 import {
-  AMOUNT_FACTS, EngineError, engineInfoFromMeta, GUARD_PENDING, loadEngine, loadTraceDictionary, traceReturn,
+  AMOUNT_FACTS, EngineError, engineInfoFromMeta, loadEngine, loadTraceDictionary, scopeGuard, traceReturn,
 } from '../../engine/src/index.ts';
 import { buildWorker, repoRoot } from '../scripts/build.mjs';
 import { EngineClient } from '../src/client.ts';
 import { handle } from '../src/handler.ts';
 import { integrityOf, startHost } from '../src/host.ts';
+import { withNoScreening } from '../../../tests/support/screening.mjs';
 
 const engineDist = new URL('../../engine/dist/', import.meta.url);
 const xml = readFileSync(new URL('dictionary.xml', engineDist), 'utf8');
@@ -23,12 +24,19 @@ const metaText = readFileSync(new URL('dictionary.meta.json', engineDist), 'utf8
 const meta = JSON.parse(metaText);
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const info = engineInfoFromMeta(meta, version);
-const fixture = (id) => JSON.parse(readFileSync(new URL(`../../../tests/fixtures/hand/${id}.json`, import.meta.url), 'utf8'));
+// The fixtures' frame: every screening answer is no (tests/support/screening.mjs, D-112).
+const fixture = (id) => {
+  const f = JSON.parse(readFileSync(new URL(`../../../tests/fixtures/hand/${id}.json`, import.meta.url), 'utf8'));
+  return { ...f, input: withNoScreening(f.input) };
+};
 const { formLines: _, ...h66Amounts } = fixture('H66').expected;
 const passGuard = () => ({ refusals: [], notices: [] });
 // Any use of these fails the test: a refused or unfinished input must never reach them.
 const untouchable = new Proxy({}, { get: (_t, property) => { throw new Error(`the engine was used (${String(property)})`); } });
 const noTraceReader = () => { throw new Error('the trace reader was built'); };
+// H01 with "yes" to self-employment: the shipped guard refuses it (H-06, T-ENG-07).
+const refusedInput = () => withNoScreening(fixture('H01').input, { selfEmployment: true });
+const codes = (findings) => findings.map((finding) => finding.code);
 const partial = () => {
   const input = structuredClone(fixture('H01').input);
   delete input.dependents;
@@ -46,10 +54,10 @@ const guarded = { engine: untouchable, traceDictionary: noTraceReader, info };
 
 describe('handler', () => {
   it('the shipped guard refuses a finished input without the engine (AGENTS.md Never 8)', () => {
-    const reply = handle(guarded, { id: 7, kind: 'compute', input: fixture('H01').input });
+    const reply = handle(guarded, { id: 7, kind: 'compute', input: refusedInput() });
     expect(reply.kind).toBe('compute');
     expect(validateEngineOutput(reply.output)).toEqual([]);
-    expect([reply.id, reply.output.status, reply.output.refusals, 'amounts' in reply.output]).toEqual([7, 'refused', [GUARD_PENDING], false]);
+    expect([reply.id, reply.output.status, codes(reply.output.refusals), 'amounts' in reply.output]).toEqual([7, 'refused', ['H-06'], false]);
   });
   it('an unfinished input gets its missing fields, without the guard or the engine (D-107)', () => {
     const guard = () => { throw new Error('the guard ran'); };
@@ -65,10 +73,15 @@ describe('handler', () => {
     expect([reply.kind, reply.id, reply.error.code]).toEqual(['error', 3, 'BAD_TAX_INPUT']);
     expect(reply.error.errors).toEqual([{ path: '/w2s/0/box1Wages', message: 'must be at least 0' }]);
   });
-  it('with a guard that refuses nothing: the 24 amounts of rounding fixture H66', () => {
-    const reply = handle(context(), { id: 4, kind: 'compute', input: fixture('H66').input }, { guard: passGuard });
+  it('with the shipped guard (T-ENG-07): the 24 amounts of rounding fixture H66, with the guard\'s notices', () => {
+    const reply = handle(context(), { id: 4, kind: 'compute', input: fixture('H66').input });
     expect([reply.kind, reply.output.status]).toEqual(['compute', 'ok']);
     expect(reply.output.amounts).toEqual(h66Amounts);
+    expect(reply.output.notices).toEqual(scopeGuard(fixture('H66').input).notices);
+  });
+  it('an injected guard replaces the shipped one', () => {
+    const reply = handle(context(), { id: 4, kind: 'compute', input: refusedInput() }, { guard: passGuard });
+    expect([reply.output.status, reply.output.notices]).toEqual(['ok', []]);
   });
   it('a trace is traceReturn\'s, validated; a refused input gets no trace and builds no reader', () => {
     const input = fixture('H66').input;
@@ -76,7 +89,8 @@ describe('handler', () => {
     expect(reply.result.status).toBe('ok');
     expect(validateTraceNode(reply.result.trace)).toEqual([]);
     expect(reply.result).toEqual(traceReturn(engine, traceDictionary, input, 'totalTax', { depth: 2 }, passGuard));
-    expect(handle(guarded, { id: 6, kind: 'trace', input, field: 'agi' }).result).toEqual({ status: 'refused', refusals: [GUARD_PENDING] });
+    expect(handle(guarded, { id: 6, kind: 'trace', input: refusedInput(), field: 'agi' }).result).toEqual({ status: 'refused', refusals: scopeGuard(refusedInput()).refusals });
+    expect(codes(scopeGuard(refusedInput()).refusals)).toEqual(['H-06']);
   });
   it.each([
     ['not an object', 'compute', null],
@@ -101,7 +115,7 @@ describe('handler', () => {
   });
   it('ms is the time the request took on the given clock', () => {
     let t = 100;
-    const reply = handle(guarded, { id: 11, kind: 'compute', input: fixture('H01').input }, { now: () => (t += 5) });
+    const reply = handle(guarded, { id: 11, kind: 'compute', input: refusedInput() }, { now: () => (t += 5) });
     expect(reply.ms).toBe(5);
   });
 });
@@ -155,11 +169,11 @@ describe('host', () => {
     await started;
     await settle();
     expect(posted.map((m) => [m.kind, m.id, m.output?.status ?? m.result?.status ?? m.error?.code])).toEqual([
-      ['ready', undefined, undefined], ['compute', 0, 'refused'], ['compute', 1, 'incomplete'], ['trace', 2, 'incomplete'], ['error', null, 'BAD_REQUEST'],
+      ['ready', undefined, undefined], ['compute', 0, 'ok'], ['compute', 1, 'incomplete'], ['trace', 2, 'incomplete'], ['error', null, 'BAD_REQUEST'],
     ]);
     expect(posted[0].engine).toEqual(info);
     expect(Object.keys(posted[0].timings)).toEqual(['importMs', 'metaMs', 'dictionaryMs', 'engineMs']);
-    send({ id: 3, kind: 'compute', input: fixture('H01').input });
+    send({ id: 3, kind: 'compute', input: refusedInput() });
     await settle();
     expect(posted.at(-1)).toMatchObject({ kind: 'compute', id: 3, output: { status: 'refused' } });
   });
@@ -286,20 +300,25 @@ describe('the browser build', () => {
   });
   it('each JSON module became a module whose default export is the same JSON, and is what the code imports', async () => {
     const generated = files(out).filter((path) => path.endsWith('.json.js')).map((path) => relative(out, path)).sort();
-    expect(generated).toEqual(['packages/contracts/schemas/contracts.schema.json.js', 'packages/engine-worker/package.json.js', 'packages/engine/closure-inputs.json.js']);
+    expect(generated).toEqual([
+      'packages/contracts/schemas/contracts.schema.json.js', 'packages/engine-worker/package.json.js', 'packages/engine/closure-inputs.json.js', 'packages/engine/scope-rules.json.js',
+    ]);
     for (const path of generated) {
       const { default: value } = await import(pathToFileURL(join(out, path)).href);
       expect(value, path).toEqual(JSON.parse(readFileSync(join(repoRoot, path.slice(0, -'.js'.length)), 'utf8')));
     }
     expect(readFileSync(join(out, 'packages/engine/src/adapter.js'), 'utf8')).toContain("import closureInputs from '../closure-inputs.json.js';");
+    expect(readFileSync(join(out, 'packages/engine/src/scope-guard.js'), 'utf8')).toContain("from '../scope-rules.json.js';");
   });
-  it('the emitted modules, as the browser loads them, compute H66\'s 24 amounts', async () => {
+  it('the emitted modules, as the browser loads them, compute H66\'s 24 amounts and refuse what the guard refuses', async () => {
     const emitted = (path) => import(pathToFileURL(join(out, path)).href);
     const { handle: emittedHandle } = await emitted('packages/engine-worker/src/handler.js');
     const { loadEngine: emittedLoad, loadTraceDictionary: emittedTrace, engineInfoFromMeta: emittedInfo } = await emitted('packages/engine/src/index.js');
     const emittedContext = { engine: emittedLoad(xml), traceDictionary: () => emittedTrace(xml), info: emittedInfo(meta, version) };
-    const reply = emittedHandle(emittedContext, { id: 0, kind: 'compute', input: fixture('H66').input }, { guard: passGuard });
+    const reply = emittedHandle(emittedContext, { id: 0, kind: 'compute', input: fixture('H66').input });
     expect(reply.output.amounts).toEqual(h66Amounts);
-    expect(emittedHandle(emittedContext, { id: 1, kind: 'compute', input: fixture('H66').input }).output.status).toBe('refused');
+    expect(reply.output.notices).toEqual(scopeGuard(fixture('H66').input).notices);
+    const refused = emittedHandle(emittedContext, { id: 1, kind: 'compute', input: refusedInput() }).output;
+    expect([refused.status, codes(refused.refusals)]).toEqual(['refused', ['H-06']]);
   });
 });

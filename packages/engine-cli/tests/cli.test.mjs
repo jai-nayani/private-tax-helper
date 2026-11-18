@@ -6,23 +6,40 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { checkTaxInput, schema, validateEngineOutput } from '../../contracts/src/index.ts';
 import { sampleTaxInput } from '../../contracts/tests/samples.ts';
-import { EngineError, engineInfoFromMeta, GUARD_PENDING, loadEngine } from '../../engine/src/index.ts';
+import { EngineError, engineInfoFromMeta, loadEngine } from '../../engine/src/index.ts';
 import { run } from '../src/run.ts';
+import { withNoScreening } from '../../../tests/support/screening.mjs';
 
 const bin = fileURLToPath(new URL('../bin/engine-cli.mjs', import.meta.url));
-const fixture = (id) => JSON.parse(readFileSync(new URL(`../../../tests/fixtures/hand/${id}.json`, import.meta.url), 'utf8'));
+// The fixtures' frame: every screening answer is no (tests/support/screening.mjs, D-112).
+const fixture = (id) => {
+  const f = JSON.parse(readFileSync(new URL(`../../../tests/fixtures/hand/${id}.json`, import.meta.url), 'utf8'));
+  return { ...f, input: withNoScreening(f.input) };
+};
 const meta = JSON.parse(readFileSync(new URL('../../engine/dist/dictionary.meta.json', import.meta.url), 'utf8'));
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const info = engineInfoFromMeta(meta, version);
 const cli = (args, stdin) => spawnSync(process.execPath, [bin, ...args], { input: stdin, encoding: 'utf8' });
+const amountsOf = (expected) => {
+  const { formLines, ...amounts } = expected;
+  expect(Object.keys(formLines)).toEqual(Object.keys(amounts));
+  return amounts;
+};
+// H01 with "yes" to self-employment: the shipped guard refuses it (H-06), so no engine is needed.
+const refusedInput = () => withNoScreening(fixture('H01').input, { selfEmployment: true });
+const codes = (findings) => findings.map((finding) => finding.code);
 
 describe('the program', () => {
-  it('turns a TaxInput on stdin into a valid EngineOutput (the interim guard refuses it)', () => {
+  it('turns a TaxInput on stdin into a valid EngineOutput: the verifier\'s amounts, or the guard\'s refusal', () => {
     const result = cli([], JSON.stringify(fixture('H01').input));
     expect([result.status, result.stderr]).toEqual([0, '']);
     const output = JSON.parse(result.stdout);
     expect(validateEngineOutput(output)).toEqual([]);
-    expect([output.status, output.refusals, output.engine]).toEqual(['refused', [GUARD_PENDING], info]);
+    expect([output.status, output.refusals, output.engine]).toEqual(['ok', [], info]);
+    expect(output.amounts).toEqual(amountsOf(fixture('H01').expected));
+    const refused = JSON.parse(cli([], JSON.stringify(refusedInput())).stdout);
+    expect(validateEngineOutput(refused)).toEqual([]);
+    expect([refused.status, codes(refused.refusals), 'amounts' in refused]).toEqual(['refused', ['H-06'], false]);
   });
   it('--lines: one EngineOutput per input line', () => {
     const inputs = ['H01', 'H45', 'H66'].map((id) => JSON.stringify(fixture(id).input));
@@ -46,27 +63,25 @@ describe('the program', () => {
 });
 
 describe('run()', () => {
-  const passGuard = () => ({ refusals: [], notices: [] });
   let engine;
   const shipped = () => (engine ??= loadEngine(readFileSync(new URL('../../engine/dist/dictionary.xml', import.meta.url), 'utf8')));
-  it('with a guard that refuses nothing: the 24 amounts of rounding fixture H66, as the program gives them once T-ENG-07 lands', () => {
+  it('with the shipped guard (T-ENG-07): the 24 amounts of rounding fixture H66', () => {
     const { input, expected } = fixture('H66');
-    const result = run(shipped, info, JSON.stringify(input), { guard: passGuard });
+    const result = run(shipped, info, JSON.stringify(input));
     expect([result.exitCode, result.stderr]).toEqual([0, '']);
     const output = JSON.parse(result.stdout);
-    expect(output.status).toBe('ok');
-    const { formLines, ...amounts } = expected;
-    expect(Object.keys(formLines)).toEqual(Object.keys(amounts));
-    expect(output.amounts).toEqual(amounts);
+    expect([output.status, output.refusals]).toEqual(['ok', []]);
+    expect(output.amounts).toEqual(amountsOf(expected));
   });
   it('loads the engine only for an input the guard lets through', () => {
     const never = () => { throw new Error('the engine was loaded'); };
-    expect(run(never, info, JSON.stringify(fixture('H01').input)).exitCode).toBe(0);
+    const refused = run(never, info, JSON.stringify(refusedInput()));
+    expect([refused.exitCode, JSON.parse(refused.stdout).status]).toEqual([0, 'refused']);
     expect(run(never, info, '{').exitCode).toBe(2);
   });
   it('an engine that stops gives exit 1 with its message', () => {
     const stopping = () => ({ newGraph: () => { throw new EngineError('INCOMPLETE', '/totalTax', 'is incomplete'); } });
-    expect(run(stopping, info, JSON.stringify(fixture('H01').input), { guard: passGuard })).toEqual({
+    expect(run(stopping, info, JSON.stringify(fixture('H01').input))).toEqual({
       stdout: '', stderr: 'INCOMPLETE: /totalTax is incomplete\n', exitCode: 1,
     });
   });
@@ -74,10 +89,13 @@ describe('run()', () => {
 
 describe('an unfinished TaxInput (T-ENG-09)', () => {
   const never = () => { throw new Error('the engine was loaded'); };
+  // A guard that refuses everything, so an input left valid by a removal never loads the engine:
+  // these tests are about what is missing, not about scope.
+  const refuseAll = () => ({ refusals: [{ code: 'TEST-REFUSE-ALL', class: 'refuse', where: '/', what: 'Refused by the test.', why: 'The test refuses every input.' }], notices: [] });
   const handDir = new URL('../../../tests/fixtures/hand/', import.meta.url);
   const inputs = [
     ...readdirSync(handDir).filter((name) => /^H\d+\.json$/.test(name)).sort()
-      .map((name) => [name.slice(0, -5), JSON.parse(readFileSync(new URL(name, handDir), 'utf8')).input]),
+      .map((name) => [name.slice(0, -5), withNoScreening(JSON.parse(readFileSync(new URL(name, handDir), 'utf8')).input)]),
     ['sampleTaxInput', sampleTaxInput],
     // The same synthetic sample with provenance on every document, so each of its fields is removed too.
     ['sampleTaxInput, provenance everywhere', {
@@ -135,7 +153,7 @@ describe('an unfinished TaxInput (T-ENG-09)', () => {
     for (const [name, input] of inputs) {
       for (const [pointer, pattern] of fields(input, defs.TaxInput)) {
         const partial = without(input, pointer);
-        const result = run(never, info, JSON.stringify(partial));
+        const result = run(never, info, JSON.stringify(partial), { guard: refuseAll });
         expect([name, pointer, result.exitCode, result.stderr]).toEqual([name, pointer, 0, '']);
         const output = JSON.parse(result.stdout);
         expect(validateEngineOutput(output)).toEqual([]);
@@ -149,9 +167,10 @@ describe('an unfinished TaxInput (T-ENG-09)', () => {
       }
     }
     expect([...reported].sort()).toEqual([...required].sort());
-    // TaxInput 8 and spouse; each filer 4 and the senior answer; dependents 2; a W-2 10, a box 12
-    // entry 2, box 13 3, provenance 2 and a provenance field 1; a 1099-INT 3 + 3; a 1099-DIV 4 + 3.
-    expect(reported.size).toBe(52);
+    // TaxInput 9 and spouse; each filer 4 and the senior answer; dependents 2; a W-2 10, a box 12
+    // entry 2, box 13 3, provenance 2 and a provenance field 1; a 1099-INT 3 + 3; a 1099-DIV 4 + 3;
+    // the 51 screening answers (D-112).
+    expect(reported.size).toBe(104);
     expect(optional).toBeGreaterThan(0);
   });
   it('is answered with its missing fields before the guard or the engine runs', () => {
@@ -171,7 +190,7 @@ describe('an unfinished TaxInput (T-ENG-09)', () => {
     const single = cli([], JSON.stringify(partial));
     expect([single.status, single.stderr]).toEqual([0, '']);
     expect(JSON.parse(single.stdout)).toMatchObject({ status: 'incomplete', missing: ['/dependents'] });
-    const lines = cli(['--lines'], `${JSON.stringify(fixture('H01').input)}\n${JSON.stringify(partial)}\n`);
+    const lines = cli(['--lines'], `${JSON.stringify(refusedInput())}\n${JSON.stringify(partial)}\n`);
     expect([lines.status, lines.stderr]).toEqual([0, '']);
     expect(lines.stdout.trim().split('\n').map((line) => JSON.parse(line).status)).toEqual(['refused', 'incomplete']);
   });

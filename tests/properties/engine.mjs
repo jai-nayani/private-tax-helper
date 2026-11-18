@@ -8,7 +8,7 @@ const dist = new URL('../../packages/engine/dist/', import.meta.url);
 export const xml = () => readFileSync(new URL('dictionary.xml', dist), 'utf8');
 export const info = engineInfoFromMeta(JSON.parse(readFileSync(new URL('dictionary.meta.json', dist), 'utf8')), '0.0.0-properties');
 
-/** The amounts of a household, with a guard that refuses nothing (until T-ENG-07); the output must satisfy the contract. */
+/** The amounts of a household, with a guard that refuses nothing (P1 to P4 are properties of the engine, D-112); the output must satisfy the contract. */
 export function amountsOf(engine, input) {
   const output = computeReturn(engine, input, info, passGuard);
   const errors = validateEngineOutput(output);

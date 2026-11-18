@@ -12,11 +12,12 @@
 
 The page checks that the CSP stops code from strings and requests to other origins, then:
 
-1. It starts the shipped Worker, which must refuse a finished input and report an unfinished
-   one as incomplete.
+1. It starts the shipped Worker, which must refuse a finished input whose screening says
+   self-employment (H-06, T-ENG-07) and report an unfinished one as incomplete.
 2. It times three loads of `bench-worker.ts`, which is the same Worker with a guard that refuses
    nothing.
-3. It computes the verifier's 59 hand fixtures not tagged `scopePending` three times each. Every
+3. It computes the verifier's 59 hand fixtures not tagged `scopePending`, each with every
+   screening answer "no" (their frame, D-112), three times each. Every
    amount is compared with the verifier's expected value and with the same engine's result in
    Node; the Node result is a regression comparison, not an answer key (D-65).
 4. It traces `/totalTax` for each fixture.
