@@ -1,10 +1,11 @@
-// T-ENG-10: engine-cli. Offline and deterministic. Expected amounts come from the verifier's hand
-// fixtures only (D-65).
+// T-ENG-10: engine-cli. T-ENG-09: unfinished inputs. Offline and deterministic. Expected amounts
+// come from the verifier's hand fixtures only (D-65).
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { validateEngineOutput } from '../../contracts/src/index.ts';
+import { checkTaxInput, schema, validateEngineOutput } from '../../contracts/src/index.ts';
+import { sampleTaxInput } from '../../contracts/tests/samples.ts';
 import { EngineError, engineInfoFromMeta, GUARD_PENDING, loadEngine } from '../../engine/src/index.ts';
 import { run } from '../src/run.ts';
 
@@ -67,6 +68,119 @@ describe('run()', () => {
     const stopping = () => ({ newGraph: () => { throw new EngineError('INCOMPLETE', '/totalTax', 'is incomplete'); } });
     expect(run(stopping, info, JSON.stringify(fixture('H01').input), { guard: passGuard })).toEqual({
       stdout: '', stderr: 'INCOMPLETE: /totalTax is incomplete\n', exitCode: 1,
+    });
+  });
+});
+
+describe('an unfinished TaxInput (T-ENG-09)', () => {
+  const never = () => { throw new Error('the engine was loaded'); };
+  const handDir = new URL('../../../tests/fixtures/hand/', import.meta.url);
+  const inputs = [
+    ...readdirSync(handDir).filter((name) => /^H\d+\.json$/.test(name)).sort()
+      .map((name) => [name.slice(0, -5), JSON.parse(readFileSync(new URL(name, handDir), 'utf8')).input]),
+    ['sampleTaxInput', sampleTaxInput],
+    // The same synthetic sample with provenance on every document, so each of its fields is removed too.
+    ['sampleTaxInput, provenance everywhere', {
+      ...sampleTaxInput,
+      f1099Int: sampleTaxInput.f1099Int.map((doc) => ({ ...doc, provenance: { source: 'pdf-text', fields: { box1Interest: { page: 1, confirmedByUser: true } } } })),
+      f1099Div: sampleTaxInput.f1099Div.map((doc) => ({ ...doc, provenance: { source: 'typed', fields: { box1aOrdinary: { confirmedByUser: false } } } })),
+    }],
+  ];
+  const defs = schema.$defs;
+  const resolve = (node) => (typeof node.$ref === 'string' ? defs[node.$ref.slice('#/$defs/'.length)] : node);
+  const escape = (key) => key.replaceAll('~', '~0').replaceAll('/', '~1');
+
+  /** Every field the contract can require, as a pattern: * for a list position or a map key. Read from the schema, not the validator. */
+  function requiredPatterns() {
+    const out = new Set();
+    const visit = (node, at) => {
+      const def = resolve(node);
+      if (def.type === 'array') return visit(def.items, `${at}/*`);
+      if (def.type !== 'object') return;
+      const conditional = (def.allOf ?? []).flatMap((rule) => rule.then?.required ?? []);
+      for (const key of [...(def.required ?? []), ...conditional]) out.add(`${at}/${key}`);
+      for (const [key, sub] of Object.entries(def.properties ?? {})) visit(sub, `${at}/${key}`);
+      if (typeof def.additionalProperties === 'object') visit(def.additionalProperties, `${at}/*`);
+    };
+    visit(defs.TaxInput, '');
+    return out;
+  }
+  /** Each field present in a value, at every depth: its JSON Pointer and its pattern. List items are not fields. */
+  function* fields(value, node, pointer = '', pattern = '') {
+    const def = resolve(node);
+    if (Array.isArray(value)) {
+      for (const [i, item] of value.entries()) yield* fields(item, def.items, `${pointer}/${i}`, `${pattern}/*`);
+      return;
+    }
+    if (value === null || typeof value !== 'object') return;
+    for (const [key, item] of Object.entries(value)) {
+      const known = def.properties?.[key];
+      const at = [`${pointer}/${escape(key)}`, `${pattern}/${known ? key : '*'}`];
+      yield at;
+      yield* fields(item, known ?? def.additionalProperties, ...at);
+    }
+  }
+  function without(value, pointer) {
+    const copy = structuredClone(value);
+    const keys = pointer.slice(1).split('/').map((k) => k.replaceAll('~1', '/').replaceAll('~0', '~'));
+    const last = keys.pop();
+    delete keys.reduce((node, key) => node[key], copy)[last];
+    return copy;
+  }
+
+  it('removing any one field gives exactly that field in missing, or leaves a valid input (the field was optional)', () => {
+    const required = requiredPatterns();
+    const reported = new Set();
+    let optional = 0;
+    for (const [name, input] of inputs) {
+      for (const [pointer, pattern] of fields(input, defs.TaxInput)) {
+        const partial = without(input, pointer);
+        const result = run(never, info, JSON.stringify(partial));
+        expect([name, pointer, result.exitCode, result.stderr]).toEqual([name, pointer, 0, '']);
+        const output = JSON.parse(result.stdout);
+        expect(validateEngineOutput(output)).toEqual([]);
+        if (output.status === 'incomplete') {
+          expect([name, output.missing]).toEqual([name, [pointer]]);
+          reported.add(pattern);
+        } else {
+          expect([name, pointer, output.status, checkTaxInput(partial).status, required.has(pattern)]).toEqual([name, pointer, 'refused', 'valid', false]);
+          optional += 1;
+        }
+      }
+    }
+    expect([...reported].sort()).toEqual([...required].sort());
+    // TaxInput 8 and spouse; each filer 4 and the senior answer; dependents 2; a W-2 10, a box 12
+    // entry 2, box 13 3, provenance 2 and a provenance field 1; a 1099-INT 3 + 3; a 1099-DIV 4 + 3.
+    expect(reported.size).toBe(52);
+    expect(optional).toBeGreaterThan(0);
+  });
+  it('is answered with its missing fields before the guard or the engine runs', () => {
+    const input = structuredClone(fixture('H01').input);
+    delete input.filingStatus;
+    delete input.w2s[0].box13.retirementPlan;
+    const guard = () => { throw new Error('the guard ran'); };
+    const result = run(never, info, JSON.stringify(input), { guard });
+    expect([result.exitCode, result.stderr]).toEqual([0, '']);
+    expect(JSON.parse(result.stdout)).toEqual({
+      schemaVersion: 1, status: 'incomplete', refusals: [], notices: [], missing: ['/filingStatus', '/w2s/0/box13/retirementPlan'], assumedZero: [], engine: info,
+    });
+  });
+  it('the program prints it with exit 0, one per line under --lines', () => {
+    const partial = structuredClone(fixture('H45').input);
+    delete partial.dependents;
+    const single = cli([], JSON.stringify(partial));
+    expect([single.status, single.stderr]).toEqual([0, '']);
+    expect(JSON.parse(single.stdout)).toMatchObject({ status: 'incomplete', missing: ['/dependents'] });
+    const lines = cli(['--lines'], `${JSON.stringify(fixture('H01').input)}\n${JSON.stringify(partial)}\n`);
+    expect([lines.status, lines.stderr]).toEqual([0, '']);
+    expect(lines.stdout.trim().split('\n').map((line) => JSON.parse(line).status)).toEqual(['refused', 'incomplete']);
+  });
+  it('with anything wrong in what is present, it is bad input (exit 2), and the missing fields are named too', () => {
+    const input = structuredClone(fixture('H01').input);
+    delete input.dependents;
+    input.w2s[0].box1Wages = -1;
+    expect(run(never, info, JSON.stringify(input))).toEqual({
+      stdout: '', stderr: 'BAD_TAX_INPUT: stdin: /dependents is required; /w2s/0/box1Wages must be at least 0\n', exitCode: 2,
     });
   });
 });

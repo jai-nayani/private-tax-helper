@@ -37,9 +37,17 @@
       },
       "required": ["age65OrOlder", "blind", "claimedOnAnotherReturn", "hasValidSsn"],
       "additionalProperties": false,
-      "if": { "properties": { "age65OrOlder": { "const": true } } },
-      "then": { "required": ["seniorDeductionEligible"] },
-      "else": { "not": { "required": ["seniorDeductionEligible"] } }
+      "$comment": "Each condition requires the field it tests, so neither applies while age65OrOlder is still absent (T-ENG-09, D-107).",
+      "allOf": [
+        {
+          "if": { "required": ["age65OrOlder"], "properties": { "age65OrOlder": { "const": true } } },
+          "then": { "required": ["seniorDeductionEligible"] }
+        },
+        {
+          "if": { "required": ["age65OrOlder"], "properties": { "age65OrOlder": { "const": false } } },
+          "then": { "not": { "required": ["seniorDeductionEligible"] } }
+        }
+      ]
     },
     "Dependents": {
       "description": "Counts from the dependents checklist (D-59); the engine takes counts, not people.",
@@ -194,16 +202,24 @@
       },
       "required": ["schemaVersion", "taxYear", "filingStatus", "primary", "dependents", "w2s", "f1099Int", "f1099Div"],
       "additionalProperties": false,
-      "if": { "properties": { "filingStatus": { "const": "marriedFilingJointly" } } },
-      "then": { "required": ["spouse"] },
-      "else": {
-        "not": { "required": ["spouse"] },
-        "properties": {
-          "w2s": { "items": { "properties": { "owner": { "const": "primary" } } } },
-          "f1099Int": { "items": { "properties": { "owner": { "const": "primary" } } } },
-          "f1099Div": { "items": { "properties": { "owner": { "const": "primary" } } } }
+      "$comment": "Each condition requires the field it tests, so neither applies while filingStatus is still absent and only that field is reported missing (T-ENG-09, D-107).",
+      "allOf": [
+        {
+          "if": { "required": ["filingStatus"], "properties": { "filingStatus": { "const": "marriedFilingJointly" } } },
+          "then": { "required": ["spouse"] }
+        },
+        {
+          "if": { "required": ["filingStatus"], "properties": { "filingStatus": { "not": { "const": "marriedFilingJointly" } } } },
+          "then": {
+            "not": { "required": ["spouse"] },
+            "properties": {
+              "w2s": { "items": { "properties": { "owner": { "const": "primary" } } } },
+              "f1099Int": { "items": { "properties": { "owner": { "const": "primary" } } } },
+              "f1099Div": { "items": { "properties": { "owner": { "const": "primary" } } } }
+            }
+          }
         }
-      }
+      ]
     },
     "Amounts": {
       "description": "The return's amounts, named as in the verifier's fixtures so G2 compares them directly. Form line ids are not part of the contract until T-SCOPE-04 verifies them.",
