@@ -1,0 +1,1282 @@
+{
+  "about": [
+    "Every writable input in the closure of /totalTax, /totalOwed and /totalRefund of the shipped dictionary (D-53, D-94, D-99), one reviewed row each (T-ENG-14). The adapter (T-ENG-03) writes exactly this table; scripts/closure-inputs.mjs checks it against the dictionary.",
+    "Kinds: input = written from TaxInput (packages/contracts); fields are JSON Pointers into TaxInput, * meaning every item. fixed = one value for every household. empty = a collection written empty by adding one item and deleting it (D-96 a). absent = a member of an empty collection; nothing is written.",
+    "Bases of fixed values: policy = a decision; device = how a W-2 is fed as an ended job (D-50); refused = the scope guard refuses every household for which the value is wrong; conservative = class C; unclassified = not in SCOPE.md, conservative until T-SCOPE-01 classifies it.",
+    "Direction of error: none = the value is the true value for every household the guard lets through; conservative = the true value can differ and the difference can only raise the tax or lower the refund (D-62), so the item is named in a notice and listed under what we assumed. trigger = what shows the item applies (a screening answer or a document box). exactBecause = why a device value is exact although changing it moves amounts. candidate = the TaxInput fields that will feed the input once the named decision lands. pending = the citation or decision still owed, and the card that owes it."
+  ],
+  "rows": [
+    {
+      "path": "/adoptionEligibleChildren",
+      "type": "Int",
+      "kind": "fixed",
+      "value": 0,
+      "basis": "unclassified",
+      "direction": "conservative",
+      "why": "Adoption credit: lowers tax. W-2 code T (adoption benefits) is refused (SCOPE.md section 4).",
+      "ref": "T-ENG-04 plan; not in SCOPE.md",
+      "pending": "T-SCOPE-01: classify the item and give the screening question; conservative until then"
+    },
+    {
+      "path": "/alimonyPaid",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "The guard refuses any household that has this item, so the fixed value is the true value of every household it lets through.",
+      "trigger": "screening: alimony",
+      "ref": "SCOPE.md section 3: household employees; alimony; gambling winnings; other income"
+    },
+    {
+      "path": "/alternativeMinimumTaxCreditAmount",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "unclassified",
+      "direction": "conservative",
+      "why": "Credit for prior-year minimum tax: lowers tax.",
+      "ref": "T-ENG-04 plan; not in SCOPE.md",
+      "pending": "T-SCOPE-01: classify the item and give the screening question; conservative until then"
+    },
+    {
+      "path": "/aotcQualifiedEducationExpenses",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: education expenses",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/businessCreditsForEligible",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "unclassified",
+      "direction": "conservative",
+      "why": "Adjustment for reservists, performing artists and fee-based officials: lowers AGI.",
+      "ref": "T-ENG-04 plan; not in SCOPE.md",
+      "pending": "T-SCOPE-01: classify the item and give the screening question; conservative until then"
+    },
+    {
+      "path": "/cashCharitableContributions",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: wants to itemize deductions",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/casualtyLossesTotal",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: wants to itemize deductions",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/cdccQualifyingExpenses",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: child care expenses",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/cdccQualifyingPersons",
+      "type": "Int",
+      "kind": "fixed",
+      "value": 0,
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: child care expenses",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/ctcEligibleDependents",
+      "type": "Int",
+      "kind": "input",
+      "fields": [
+        "/dependents/childTaxCreditChildren"
+      ],
+      "rule": "The count from the dependents checklist; the engine takes counts, not people. The guard refuses a count above zero when no filer has a valid SSN (D-101).",
+      "ref": "D-59; IRS_ENGINE_NOTES section 7 row 6; Schedule 8812 instructions (2026, draft) p.1",
+      "pending": "T-SCOPE-03: a filer must have a valid SSN to claim the child tax credit; on a joint return one filer must, and the other needs an SSN or ITIN, which the contract does not ask (draft 2026 Schedule 8812 instructions p.1). The checklist settles how to ask it."
+    },
+    {
+      "path": "/deductionForTraditionalIRAContribution",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: retirement contributions",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/educatorExpenses",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "unclassified",
+      "direction": "conservative",
+      "why": "Educator expense adjustment: lowers AGI.",
+      "ref": "T-ENG-04 plan; not in SCOPE.md",
+      "pending": "T-SCOPE-01: classify the item and give the screening question; conservative until then"
+    },
+    {
+      "path": "/eitcQualifyingChildren",
+      "type": "Int",
+      "kind": "fixed",
+      "value": 0,
+      "basis": "policy",
+      "direction": "conservative",
+      "why": "With no qualifying children and both age-25 flags false the earned income credit is zero (D-46). The credit is not calculated; a refund can only be too low, and the app says so.",
+      "trigger": "always: the D-46 notice",
+      "ref": "D-46; D-53",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/elderlyAndDisabledTaxCreditAmount",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "unclassified",
+      "direction": "conservative",
+      "why": "Credit for the elderly or disabled: lowers tax.",
+      "ref": "T-ENG-04 plan; not in SCOPE.md",
+      "pending": "T-SCOPE-01: classify the item and give the screening question; conservative until then"
+    },
+    {
+      "path": "/estimatedTotalQualifiedAdoptionExpenses",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "unclassified",
+      "direction": "conservative",
+      "why": "Adoption credit: lowers tax.",
+      "ref": "T-ENG-04 plan; not in SCOPE.md",
+      "pending": "T-SCOPE-01: classify the item and give the screening question; conservative until then"
+    },
+    {
+      "path": "/filingStatus",
+      "type": "Enum(/filingStatusOptions)",
+      "kind": "input",
+      "fields": [
+        "/filingStatus"
+      ],
+      "rule": "The same five option strings. The guard refuses marriedFilingSeparately and qualifiedSurvivingSpouse (D-44).",
+      "ref": "SCOPE.md section 2; D-44"
+    },
+    {
+      "path": "/hsaContributionAmount",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "The guard refuses any household that has this item, so the fixed value is the true value of every household it lets through.",
+      "trigger": "screening: health savings account; W-2 box 12 code W",
+      "ref": "SCOPE.md section 3 and section 4 (code W)"
+    },
+    {
+      "path": "/isMFSLivedTogether",
+      "type": "Boolean",
+      "kind": "fixed",
+      "value": false,
+      "basis": "refused",
+      "direction": "none",
+      "why": "The guard refuses any household that has this item, so the fixed value is the true value of every household it lets through.",
+      "trigger": "filing status marriedFilingSeparately",
+      "ref": "D-44"
+    },
+    {
+      "path": "/jobs",
+      "type": "Collection",
+      "kind": "input",
+      "fields": [
+        "/w2s"
+      ],
+      "rule": "One item per W-2, keyed by an id derived from the W-2 id. With no W-2, written empty by adding one item and deleting it.",
+      "ref": "D-50; D-96 (a)"
+    },
+    {
+      "path": "/jobs/*/amountLastPaycheck",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "device",
+      "direction": "none",
+      "why": "No future pay: the job ended on 2026-12-31.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/consistentPay",
+      "type": "Boolean",
+      "kind": "fixed",
+      "value": true,
+      "basis": "device",
+      "direction": "none",
+      "why": "Projection setting; with the job ended there is nothing to project.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/expectedFutureAnnualSalary",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "device",
+      "direction": "none",
+      "why": "No future pay: the job ended on 2026-12-31.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/expectedFuturePayPerHour",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "device",
+      "direction": "none",
+      "why": "No future pay: the job ended on 2026-12-31.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/filerAssignment",
+      "type": "Enum(/filerAssignmentOption)",
+      "kind": "input",
+      "fields": [
+        "/w2s/*/owner"
+      ],
+      "rule": "primary is self; spouse is spouse.",
+      "ref": "D-50"
+    },
+    {
+      "path": "/jobs/*/healthInsuranceContributionsPerPayPeriod",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "device",
+      "direction": "none",
+      "why": "Per-period figure for projections; with the job ended there is nothing to project.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/healthInsuranceContributionsToDate",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "device",
+      "direction": "none",
+      "why": "Box 1 is already net of pre-tax contributions (IRS_ENGINE_NOTES section 7 row 7).",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5",
+      "exactBecause": "W-2 box 1 is already net of pre-tax contributions, so zero is the exact value; any other value would subtract them twice."
+    },
+    {
+      "path": "/jobs/*/hoursPerPayPeriod",
+      "type": "Int",
+      "kind": "fixed",
+      "value": 0,
+      "basis": "device",
+      "direction": "none",
+      "why": "No future pay: the job ended on 2026-12-31.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/hsaOrFsaContributionsPerPayPeriod",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "device",
+      "direction": "none",
+      "why": "Per-period figure for projections; with the job ended there is nothing to project.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/hsaOrFsaContributionsToDate",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "device",
+      "direction": "none",
+      "why": "Box 1 is already net of pre-tax contributions (IRS_ENGINE_NOTES section 7 row 7).",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5",
+      "exactBecause": "W-2 box 1 is already net of pre-tax contributions, so zero is the exact value; any other value would subtract them twice."
+    },
+    {
+      "path": "/jobs/*/isAllYear",
+      "type": "Boolean",
+      "kind": "fixed",
+      "value": true,
+      "basis": "device",
+      "direction": "none",
+      "why": "The job runs from 2026-01-01 to 2026-12-31 (D-50).",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/isHourlyJob",
+      "type": "Boolean",
+      "kind": "fixed",
+      "value": false,
+      "basis": "device",
+      "direction": "none",
+      "why": "No future pay: the job ended on 2026-12-31.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/mostRecentPayDate",
+      "type": "Day",
+      "kind": "fixed",
+      "value": "2026-12-31",
+      "basis": "device",
+      "direction": "none",
+      "why": "Last day of the job.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/mostRecentPayPeriodBonusAmount",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "device",
+      "direction": "none",
+      "why": "Bonuses are inside box 1.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/mostRecentPayPeriodEnd",
+      "type": "Day",
+      "kind": "fixed",
+      "value": "2026-12-31",
+      "basis": "device",
+      "direction": "none",
+      "why": "Last day of the job.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/otherPreTaxContributionsPerPayPeriod",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "device",
+      "direction": "none",
+      "why": "Per-period figure for projections; with the job ended there is nothing to project.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/otherPreTaxContributionsToDate",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "device",
+      "direction": "none",
+      "why": "Box 1 is already net of pre-tax contributions (IRS_ENGINE_NOTES section 7 row 7).",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5",
+      "exactBecause": "W-2 box 1 is already net of pre-tax contributions, so zero is the exact value; any other value would subtract them twice."
+    },
+    {
+      "path": "/jobs/*/overtimeCompensationRate",
+      "type": "Enum(/overtimeCompensationRateOptions)",
+      "kind": "fixed",
+      "value": "onePointFive",
+      "basis": "device",
+      "direction": "none",
+      "why": "Placeholder value; D-52 replaces the formula that reads it.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5",
+      "exactBecause": "The rate only scales overtime pay, which is fixed at zero while D-45 refuses code TT; T-ENG-13 replaces the formula that reads it (D-52)."
+    },
+    {
+      "path": "/jobs/*/overtimeCompensationTotal",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "D-45 refuses code TT, so zero is the true value of every household the guard lets through.",
+      "trigger": "W-2 box 12 code TT",
+      "ref": "D-45; D-52",
+      "candidate": {
+        "fields": [
+          "/w2s/*/box12",
+          "/w2s/*/overtimeQualifies"
+        ],
+        "until": "T-ENG-13 patches /jobs/*/deductibleOvertimeCompensation to read the TT amount directly (D-52); this input may then stay at zero."
+      }
+    },
+    {
+      "path": "/jobs/*/pastPaycheckIncome1",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "device",
+      "direction": "none",
+      "why": "No pay history is needed for an ended job.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/pastPaycheckIncome2",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "device",
+      "direction": "none",
+      "why": "No pay history is needed for an ended job.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/pastPaycheckIncome3",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "device",
+      "direction": "none",
+      "why": "No pay history is needed for an ended job.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/payFrequency",
+      "type": "Enum(/payFrequencyOptions)",
+      "kind": "fixed",
+      "value": "monthly",
+      "basis": "device",
+      "direction": "none",
+      "why": "Any option; the T-ENG-04 run shows income does not depend on it.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/qualifiedTipIncome",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "D-45 refuses code TP, so zero is the true value of every household the guard lets through.",
+      "trigger": "W-2 box 12 code TP",
+      "ref": "D-45",
+      "candidate": {
+        "fields": [
+          "/w2s/*/box12",
+          "/w2s/*/box14b",
+          "/w2s/*/tipsQualify"
+        ],
+        "until": "T-SCOPE-02 cites the qualification rule and the architect lifts D-45."
+      }
+    },
+    {
+      "path": "/jobs/*/retirementPlanContributionsPerPayPeriod",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "device",
+      "direction": "none",
+      "why": "Per-period figure for projections; with the job ended there is nothing to project.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/retirementPlanContributionsToDate",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "device",
+      "direction": "none",
+      "why": "Box 1 is already net of pre-tax contributions (IRS_ENGINE_NOTES section 7 row 7).",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5",
+      "exactBecause": "W-2 box 1 is already net of pre-tax contributions, so zero is the exact value; any other value would subtract them twice."
+    },
+    {
+      "path": "/jobs/*/totalFutureBonus",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "device",
+      "direction": "none",
+      "why": "Bonuses are inside box 1.",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5",
+      "exactBecause": "Bonuses already paid are inside box 1 and the job has ended, so there is no future bonus; any other value would add income twice (D-96 (c))."
+    },
+    {
+      "path": "/jobs/*/writableEndDate",
+      "type": "Day",
+      "kind": "fixed",
+      "value": "2026-12-31",
+      "basis": "device",
+      "direction": "none",
+      "why": "The job ended on the last day of the tax year (D-50).",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/writableStartDate",
+      "type": "Day",
+      "kind": "fixed",
+      "value": "2026-01-01",
+      "basis": "device",
+      "direction": "none",
+      "why": "The job started on the first day of the tax year (D-50).",
+      "ref": "D-50; D-96 (c); IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/jobs/*/yearToDateIncome",
+      "type": "Dollar",
+      "kind": "input",
+      "fields": [
+        "/w2s/*/box1Wages"
+      ],
+      "rule": "W-2 box 1. With the device pins the engine's job income equals it (checked in 300 households).",
+      "ref": "D-50; IRS_ENGINE_NOTES section 5 and section 7 row 24"
+    },
+    {
+      "path": "/llcQualifiedEducationExpenses",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: education expenses",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/longTermCapitalGainsIncome",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "The guard refuses box 2a above zero until capital gain distributions are tested, so zero is the true value of every household it lets through.",
+      "trigger": "1099-DIV box 2a above zero",
+      "ref": "SCOPE.md section 6, box 2a",
+      "candidate": {
+        "fields": [
+          "/f1099Div/*/box2aCapGainDistributions"
+        ],
+        "until": "The architect accepts box 2a after G2 tests the verifier's fixtures with capital gain distributions."
+      }
+    },
+    {
+      "path": "/longTermCapitalLoss",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "The guard refuses any household that has this item, so the fixed value is the true value of every household it lets through.",
+      "trigger": "screening: sold stocks, funds, crypto or other assets; documents 1099-B, 1099-DA",
+      "ref": "SCOPE.md section 3"
+    },
+    {
+      "path": "/medicalAndDentalExpenses",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: wants to itemize deductions",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/movingExpensesForArmedServicesMembers",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "unclassified",
+      "direction": "conservative",
+      "why": "Moving expense adjustment for members of the armed forces: lowers AGI.",
+      "ref": "T-ENG-04 plan; not in SCOPE.md",
+      "pending": "T-SCOPE-01: classify the item and give the screening question; conservative until then"
+    },
+    {
+      "path": "/nonCashCharitableContributions",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: wants to itemize deductions",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/nonItemizerCharitableContributionDeductionAmount",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: charitable gifts",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/nonRentalRoyaltyScheduleEIncome",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "The guard refuses any household that has this item, so the fixed value is the true value of every household it lets through.",
+      "trigger": "screening: rental, royalty, partnership, S corporation or trust income; Schedule K-1",
+      "ref": "SCOPE.md section 3"
+    },
+    {
+      "path": "/nonSpecificOtherIncome",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "The guard refuses any household that has this item, so the fixed value is the true value of every household it lets through.",
+      "trigger": "screening: other income",
+      "ref": "SCOPE.md section 3"
+    },
+    {
+      "path": "/odcEligibleDependents",
+      "type": "Int",
+      "kind": "input",
+      "fields": [
+        "/dependents/otherDependents"
+      ],
+      "rule": "The count from the dependents checklist.",
+      "ref": "D-59; IRS_ENGINE_NOTES section 7 row 6"
+    },
+    {
+      "path": "/ordinaryDividendsIncome",
+      "type": "Dollar",
+      "kind": "input",
+      "fields": [
+        "/f1099Div/*/box1aOrdinary",
+        "/f1099Div/*/box1bQualified"
+      ],
+      "rule": "Sum of box 1a minus box 1b over every 1099-DIV. Upstream adds this fact to qualified dividends, so it must hold only the non-qualified part.",
+      "ref": "AGENTS.md Always 4; D-15; IRS_ENGINE_NOTES section 7 row 1"
+    },
+    {
+      "path": "/otherDeductionsTotal",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: wants to itemize deductions",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/overrideDate",
+      "type": "Day",
+      "kind": "fixed",
+      "value": "2026-12-31",
+      "basis": "policy",
+      "direction": "none",
+      "why": "Pins the engine's today to the end of the tax year, so every job has ended.",
+      "ref": "AGENTS.md Always 3; IRS_ENGINE_NOTES section 5"
+    },
+    {
+      "path": "/penaltyForEarlySavingsWithdrawal",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "1099-INT box 2 above zero",
+      "ref": "SCOPE.md section 5, box 2",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/pensions",
+      "type": "Collection",
+      "kind": "empty",
+      "basis": "refused",
+      "why": "Written empty: the guard refuses any household that has one.",
+      "trigger": "screening: retirement distributions; document 1099-R",
+      "ref": "SCOPE.md section 3"
+    },
+    {
+      "path": "/pensions/*/averagePayPerPayPeriodForWithholding",
+      "type": "Dollar",
+      "kind": "absent",
+      "collection": "/pensions"
+    },
+    {
+      "path": "/pensions/*/endDate",
+      "type": "Day",
+      "kind": "absent",
+      "collection": "/pensions"
+    },
+    {
+      "path": "/pensions/*/filerAssignment",
+      "type": "Enum(/filerAssignmentOption)",
+      "kind": "absent",
+      "collection": "/pensions"
+    },
+    {
+      "path": "/pensions/*/healthInsuranceContributionsPerPayPeriod",
+      "type": "Dollar",
+      "kind": "absent",
+      "collection": "/pensions"
+    },
+    {
+      "path": "/pensions/*/healthInsuranceContributionsToDate",
+      "type": "Dollar",
+      "kind": "absent",
+      "collection": "/pensions"
+    },
+    {
+      "path": "/pensions/*/hsaOrFsaContributionsPerPayPeriod",
+      "type": "Dollar",
+      "kind": "absent",
+      "collection": "/pensions"
+    },
+    {
+      "path": "/pensions/*/hsaOrFsaContributionsToDate",
+      "type": "Dollar",
+      "kind": "absent",
+      "collection": "/pensions"
+    },
+    {
+      "path": "/pensions/*/isAllYear",
+      "type": "Boolean",
+      "kind": "absent",
+      "collection": "/pensions"
+    },
+    {
+      "path": "/pensions/*/mostRecentPayDate",
+      "type": "Day",
+      "kind": "absent",
+      "collection": "/pensions"
+    },
+    {
+      "path": "/pensions/*/otherPreTaxContributionsPerPayPeriod",
+      "type": "Dollar",
+      "kind": "absent",
+      "collection": "/pensions"
+    },
+    {
+      "path": "/pensions/*/otherPreTaxContributionsToDate",
+      "type": "Dollar",
+      "kind": "absent",
+      "collection": "/pensions"
+    },
+    {
+      "path": "/pensions/*/payFrequency",
+      "type": "Enum(/payFrequencyOptions)",
+      "kind": "absent",
+      "collection": "/pensions"
+    },
+    {
+      "path": "/pensions/*/startDate",
+      "type": "Day",
+      "kind": "absent",
+      "collection": "/pensions"
+    },
+    {
+      "path": "/pensions/*/yearToDateIncome",
+      "type": "Dollar",
+      "kind": "absent",
+      "collection": "/pensions"
+    },
+    {
+      "path": "/personalVehicleLoanInterestAmount",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: vehicle loan interest",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/preTaxRetirementAccountIncome",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "The guard refuses any household that has this item, so the fixed value is the true value of every household it lets through.",
+      "trigger": "screening: retirement distributions; document 1099-R",
+      "ref": "SCOPE.md section 3"
+    },
+    {
+      "path": "/primaryFilerAge25OrOlderForEitc",
+      "type": "Boolean",
+      "kind": "fixed",
+      "value": false,
+      "basis": "policy",
+      "direction": "conservative",
+      "why": "Part of switching the earned income credit off (D-46).",
+      "trigger": "always: the D-46 notice",
+      "ref": "D-46; D-53",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/primaryFilerAge65OrOlder",
+      "type": "Boolean",
+      "kind": "input",
+      "fields": [
+        "/primary/age65OrOlder"
+      ],
+      "rule": "The primary filer's answer.",
+      "ref": "SCOPE.md section 2"
+    },
+    {
+      "path": "/primaryFilerIsBlind",
+      "type": "Boolean",
+      "kind": "input",
+      "fields": [
+        "/primary/blind"
+      ],
+      "rule": "The primary filer's answer.",
+      "ref": "SCOPE.md section 2"
+    },
+    {
+      "path": "/primaryFilerIsClaimedOnAnotherReturn",
+      "type": "Boolean",
+      "kind": "input",
+      "fields": [
+        "/primary/claimedOnAnotherReturn"
+      ],
+      "rule": "The primary filer's answer.",
+      "ref": "SCOPE.md section 2; P-01 (D-99)"
+    },
+    {
+      "path": "/primaryTaxpayerElectsForSeniorDeduction",
+      "type": "Boolean",
+      "kind": "input",
+      "fields": [
+        "/primary/seniorDeductionEligible",
+        "/primary/hasValidSsn"
+      ],
+      "rule": "True only when the answer is true (the contract carries it only for a filer 65 or older) and the filer has a valid SSN; false otherwise.",
+      "ref": "D-63; IRS_ENGINE_NOTES section 7 row 13; I1040-2025 p.110 (Schedule 1-A Part V: the person claiming the deduction must have a valid SSN; the 2026 text is not published, T-VER-09)"
+    },
+    {
+      "path": "/qBIDeductionOverrideAmount",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "The qualified business income deduction is not calculated: this override and /wantsDerivedQBIDeduction keep it at zero. Section 199A dividends (1099-DIV box 5) would earn a deduction, so ignoring them can only raise the tax.",
+      "trigger": "1099-DIV box 5 above zero (section 199A dividends); business income itself is refused by screening",
+      "ref": "SCOPE.md section 6, box 5",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/qualifiedDividendsIncome",
+      "type": "Dollar",
+      "kind": "input",
+      "fields": [
+        "/f1099Div/*/box1bQualified"
+      ],
+      "rule": "Sum of box 1b over every 1099-DIV.",
+      "ref": "I1040-2025 p.25, line 3a; AGENTS.md Always 4"
+    },
+    {
+      "path": "/qualifiedMortgageInsurancePremiums",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: wants to itemize deductions",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/qualifiedMortgageInterestAndInvestmentInterestExpenses",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: wants to itemize deductions",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/qualifyingStudents",
+      "type": "Int",
+      "kind": "fixed",
+      "value": 0,
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: education expenses",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/rentalIncome",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "The guard refuses any household that has this item, so the fixed value is the true value of every household it lets through.",
+      "trigger": "screening: rental, royalty, partnership, S corporation or trust income",
+      "ref": "SCOPE.md section 3"
+    },
+    {
+      "path": "/retirementSavingsContributionsTaxCreditAmount",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: retirement contributions; W-2 box 12 codes D, E, F, G, H, S, AA, BB, EE",
+      "ref": "SCOPE.md section 4 (saver's credit)",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/royaltyIncome",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "The guard refuses any household that has this item, so the fixed value is the true value of every household it lets through.",
+      "trigger": "screening: rental, royalty, partnership, S corporation or trust income",
+      "ref": "SCOPE.md section 3"
+    },
+    {
+      "path": "/sCorpNonPassiveIncome",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "The guard refuses any household that has this item, so the fixed value is the true value of every household it lets through.",
+      "trigger": "screening: rental, royalty, partnership, S corporation or trust income; Schedule K-1",
+      "ref": "SCOPE.md section 3"
+    },
+    {
+      "path": "/sCorpPassiveIncome",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "The guard refuses any household that has this item, so the fixed value is the true value of every household it lets through.",
+      "trigger": "screening: rental, royalty, partnership, S corporation or trust income; Schedule K-1",
+      "ref": "SCOPE.md section 3"
+    },
+    {
+      "path": "/schedule3Line1",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "The foreign tax credit is not calculated.",
+      "trigger": "1099-INT box 6 or 1099-DIV box 7 above zero",
+      "ref": "SCOPE.md section 5, box 6; section 6, box 7",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/schedule3Line6a",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "unclassified",
+      "direction": "conservative",
+      "why": "General business credit: lowers tax.",
+      "ref": "T-ENG-04 plan; not in SCOPE.md",
+      "pending": "T-SCOPE-01: classify the item and give the screening question; conservative until then"
+    },
+    {
+      "path": "/secondaryFilerAge25OrOlderForEitc",
+      "type": "Boolean",
+      "kind": "fixed",
+      "value": false,
+      "basis": "policy",
+      "direction": "conservative",
+      "why": "Part of switching the earned income credit off (D-46).",
+      "trigger": "always: the D-46 notice",
+      "ref": "D-46; D-53",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/secondaryFilerAge65OrOlder",
+      "type": "Boolean",
+      "kind": "input",
+      "fields": [
+        "/spouse/age65OrOlder"
+      ],
+      "rule": "The spouse's answer on a joint return; false for every other status.",
+      "ref": "D-96 (b)"
+    },
+    {
+      "path": "/secondaryFilerIsBlind",
+      "type": "Boolean",
+      "kind": "input",
+      "fields": [
+        "/spouse/blind"
+      ],
+      "rule": "The spouse's answer on a joint return; false for every other status.",
+      "ref": "D-96 (b)"
+    },
+    {
+      "path": "/secondaryFilerIsClaimedOnAnotherReturn",
+      "type": "Boolean",
+      "kind": "input",
+      "fields": [
+        "/spouse/claimedOnAnotherReturn"
+      ],
+      "rule": "The spouse's answer on a joint return; false for every other status.",
+      "ref": "D-96 (b)"
+    },
+    {
+      "path": "/secondaryTaxpayerElectsForSeniorDeduction",
+      "type": "Boolean",
+      "kind": "input",
+      "fields": [
+        "/spouse/seniorDeductionEligible",
+        "/spouse/hasValidSsn"
+      ],
+      "rule": "On a joint return, true only when the spouse's answer is true and the spouse has a valid SSN; false otherwise.",
+      "ref": "D-63; D-96 (b); I1040-2025 p.110"
+    },
+    {
+      "path": "/selfEmploymentHealthInsuranceContributions",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "The guard refuses any household that has this item, so the fixed value is the true value of every household it lets through.",
+      "trigger": "screening: self-employment, gig or contract income; documents 1099-NEC, 1099-K, 1099-MISC",
+      "ref": "SCOPE.md section 3"
+    },
+    {
+      "path": "/selfEmploymentRetirementPlanContributions",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "The guard refuses any household that has this item, so the fixed value is the true value of every household it lets through.",
+      "trigger": "screening: self-employment, gig or contract income; documents 1099-NEC, 1099-K, 1099-MISC",
+      "ref": "SCOPE.md section 3"
+    },
+    {
+      "path": "/selfEmploymentSources",
+      "type": "Collection",
+      "kind": "empty",
+      "basis": "refused",
+      "why": "Written empty: the guard refuses any household that has one.",
+      "trigger": "screening: self-employment, gig or contract income; documents 1099-NEC, 1099-K, 1099-MISC",
+      "ref": "SCOPE.md section 3"
+    },
+    {
+      "path": "/selfEmploymentSources/*/filerAssignment",
+      "type": "Enum(/filerAssignmentOption)",
+      "kind": "absent",
+      "collection": "/selfEmploymentSources"
+    },
+    {
+      "path": "/selfEmploymentSources/*/grossIncome",
+      "type": "Dollar",
+      "kind": "absent",
+      "collection": "/selfEmploymentSources"
+    },
+    {
+      "path": "/selfEmploymentSources/*/workRelatedExpenses",
+      "type": "Dollar",
+      "kind": "absent",
+      "collection": "/selfEmploymentSources"
+    },
+    {
+      "path": "/shortTermCapitalGainsIncome",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "The guard refuses any household that has this item, so the fixed value is the true value of every household it lets through.",
+      "trigger": "screening: sold stocks, funds, crypto or other assets; documents 1099-B, 1099-DA",
+      "ref": "SCOPE.md section 3"
+    },
+    {
+      "path": "/shortTermCapitalLoss",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "The guard refuses any household that has this item, so the fixed value is the true value of every household it lets through.",
+      "trigger": "screening: sold stocks, funds, crypto or other assets; documents 1099-B, 1099-DA",
+      "ref": "SCOPE.md section 3"
+    },
+    {
+      "path": "/socialSecuritySources",
+      "type": "Collection",
+      "kind": "empty",
+      "basis": "refused",
+      "why": "Written empty: the guard refuses any household that has one.",
+      "trigger": "screening: Social Security benefits; document SSA-1099",
+      "ref": "SCOPE.md section 3"
+    },
+    {
+      "path": "/socialSecuritySources/*/endDate",
+      "type": "Day",
+      "kind": "absent",
+      "collection": "/socialSecuritySources"
+    },
+    {
+      "path": "/socialSecuritySources/*/isAllYear",
+      "type": "Boolean",
+      "kind": "absent",
+      "collection": "/socialSecuritySources"
+    },
+    {
+      "path": "/socialSecuritySources/*/monthlyIncome",
+      "type": "Dollar",
+      "kind": "absent",
+      "collection": "/socialSecuritySources"
+    },
+    {
+      "path": "/socialSecuritySources/*/startDate",
+      "type": "Day",
+      "kind": "absent",
+      "collection": "/socialSecuritySources"
+    },
+    {
+      "path": "/socialSecuritySources/*/withheldRate",
+      "type": "Enum(/socialSecurityWithheldTaxesOptions)",
+      "kind": "absent",
+      "collection": "/socialSecuritySources"
+    },
+    {
+      "path": "/stateAndLocalTaxPayments",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: wants to itemize deductions",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/studentLoanInterestAmount",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Not calculated in v1; ignoring it can only raise the tax or lower the refund. The app names it in a notice.",
+      "trigger": "screening: student loan interest",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/taxExemptInterestIncome",
+      "type": "Dollar",
+      "kind": "input",
+      "fields": [
+        "/f1099Int/*/box8TaxExemptInterest",
+        "/f1099Div/*/box12ExemptInterestDividends"
+      ],
+      "rule": "Sum of 1099-INT box 8 and 1099-DIV box 12.",
+      "ref": "I1040-2025 p.25, line 2a (box 8 of Form 1099-INT; exempt-interest dividends in box 12 of Form 1099-DIV)"
+    },
+    {
+      "path": "/taxableInterestIncome",
+      "type": "Dollar",
+      "kind": "input",
+      "fields": [
+        "/f1099Int/*/box1Interest",
+        "/f1099Int/*/box3TreasuryInterest"
+      ],
+      "rule": "Sum of box 1 plus box 3 over every 1099-INT. Box 3 is not included in box 1.",
+      "ref": "Form 1099-INT (Rev. January 2024) recipient instructions p.5, box 3; I1040-2025 p.25, line 2b",
+      "pending": "T-SCOPE-01: box 3 \"may or may not all be taxable\" (Form 1099-INT, see Pub. 550). Counting all of it can only overstate tax, so the part that is not taxable is class C and needs a notice and the D-62 argument."
+    },
+    {
+      "path": "/tentativeSchedule3Line6g",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "unclassified",
+      "direction": "conservative",
+      "why": "Mortgage interest credit: lowers tax.",
+      "ref": "T-ENG-04 plan; not in SCOPE.md",
+      "pending": "T-SCOPE-01: classify the item and give the screening question; conservative until then"
+    },
+    {
+      "path": "/totalEstimatedTaxesPaid",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "conservative",
+      "direction": "conservative",
+      "why": "Payments not counted can only make the refund too low or the amount owed too high. Supporting them is a single input, not yet decided.",
+      "trigger": "screening: made estimated tax payments or applied last year's refund",
+      "ref": "SCOPE.md section 3",
+      "pending": "T-SCOPE-01: the cited argument that ignoring it can only raise the tax or lower the refund (D-62)"
+    },
+    {
+      "path": "/unemploymentIncome",
+      "type": "Dollar",
+      "kind": "fixed",
+      "value": "0",
+      "basis": "refused",
+      "direction": "none",
+      "why": "The guard refuses any household that has this item, so the fixed value is the true value of every household it lets through.",
+      "trigger": "screening: unemployment; document 1099-G",
+      "ref": "SCOPE.md section 3"
+    },
+    {
+      "path": "/wantsDerivedQBIDeduction",
+      "type": "Boolean",
+      "kind": "fixed",
+      "value": true,
+      "basis": "refused",
+      "direction": "none",
+      "why": "With self-employment refused there is no business income to derive a deduction from; the T-ENG-04 run shows it moves no amount.",
+      "trigger": "screening: self-employment, gig or contract income",
+      "ref": "SCOPE.md section 3"
+    },
+    {
+      "path": "/wantsStandardDeduction",
+      "type": "Boolean",
+      "kind": "fixed",
+      "value": true,
+      "basis": "policy",
+      "direction": "none",
+      "why": "Read only for married filing separately, which is refused; for every other status the engine compares itemized deductions, all fixed at zero, with the standard deduction.",
+      "ref": "D-53; IRS_ENGINE_NOTES section 7 row 21"
+    }
+  ]
+}
