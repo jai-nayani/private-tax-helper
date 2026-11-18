@@ -5,6 +5,7 @@
     "tests/**/*.ts"
   ],
   "compilerOptions": {
-    "types": []
+    "types": [],
+    "resolveJsonModule": true
   }
 }

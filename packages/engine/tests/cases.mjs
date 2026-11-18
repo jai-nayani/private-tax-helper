@@ -1,4 +1,5 @@
-// Synthetic spike inputs only, from docs/SPIKE/run-cases.mjs. No answer values here.
+// Synthetic spike inputs from docs/SPIKE/run-cases.mjs, and the T-ENG-01 card's provisional
+// V-01 values for them (D-65). No locally calculated answer values here.
 import { addItem, getFact, setFact } from '../src/facts.ts';
 
 const J1 = 'A3006AF1-A040-4235-9D31-68C5830C55FD';
@@ -75,6 +76,18 @@ export function caseGraph(engine, scenario) {
   scenario.setup(graph);
   return graph;
 }
+
+// Only the card's provisional V-01 figures, never locally calculated answers (D-65).
+export const provisionalV01 = {
+  A: { '/taxableIncome': '43900.00', '/roundedTaxableIncome': '43925.00', '/totalTax': '5023.00' },
+  B: { '/taxableIncome': '68900.00', '/roundedTaxableIncome': '68925.00', '/totalTax': '9876.00' },
+  C: { '/taxableIncome': '67800.00', '/roundedTaxableIncome': '67825.00', '/tentativeTaxFromTaxableIncome': '7643.00', '/totalNonRefundableCredits': '4400.00', '/totalTax': '3243.00' },
+  D: { '/qualifiedTipDeduction': '10000.00', '/taxableIncome': '23900.00', '/roundedTaxableIncome': '23925.00', '/totalTax': '2623.00' },
+  'E-naive': { '/incomeTotal': '50000.00', '/totalTax': '3223.00' },
+  'E-correct': { '/incomeTotal': '45000.00', '/taxableIncome': '28900.00', '/totalTax': '2623.00' },
+  F: { '/overtimeCompensationDeduction': '2000.00', '/taxableIncome': '41900.00', '/roundedTaxableIncome': '41925.00', '/totalTax': '4783.00' },
+  G: { '/standardDeduction': '18150.00', '/seniorDeduction': '6000.00', '/taxableIncome': '15850.00', '/roundedTaxableIncome': '15875.00', '/totalTax': '1657.00' },
+};
 
 export const snapshotLabel = 'regression snapshot of engine output, not an answer key (D-65)';
 export const snapshotUrl = new URL('./fixtures/regression snapshot of engine output, not an answer key (D-65).json', import.meta.url);
