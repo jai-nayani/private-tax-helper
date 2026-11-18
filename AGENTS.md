@@ -56,7 +56,8 @@ QUESTIONS FOR THE ARCHITECT: <numbered>
 ```
 corepack pnpm install
 corepack pnpm test              # offline unit tests; builds the dictionary first
-corepack pnpm typecheck         # strict engine TypeScript checks
+corepack pnpm typecheck         # strict TypeScript checks: engine and contracts
+corepack pnpm generate:contracts  # regenerate packages/contracts/src/types.ts from the schema
 corepack pnpm check:vendor      # payload checksums against the spike manifest
 corepack pnpm build:dictionary  # deterministic dictionary and metadata
 corepack pnpm snapshot:engine   # regenerate labelled engine snapshot (Node 24)

@@ -8,7 +8,8 @@
   "packageManager": "pnpm@10.11.0",
   "scripts": {
     "test": "node packages/engine/scripts/build-dictionary.mjs && vitest run",
-    "typecheck": "tsc --noEmit -p packages/engine/tsconfig.json",
+    "typecheck": "tsc --noEmit -p packages/engine/tsconfig.json && tsc --noEmit -p packages/contracts/tsconfig.json",
+    "generate:contracts": "node packages/contracts/scripts/generate-types.mjs",
     "check:vendor": "node packages/engine/scripts/check-vendor.mjs",
     "build:dictionary": "node packages/engine/scripts/build-dictionary.mjs",
     "snapshot:engine": "node packages/engine/scripts/build-dictionary.mjs && node packages/engine/scripts/snapshot-engine.mjs",

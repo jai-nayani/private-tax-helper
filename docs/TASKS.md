@@ -88,7 +88,7 @@ Later    T-MOB-01 store app for iPhone and Android (D-89)
 
 | ID | Task | Role | Size | Depends | Status | Done when |
 |---|---|---|---|---|---|---|
-| T-INT-01 | `packages/contracts`: types and JSON Schemas, verified against the 2026 forms | I | M | T-SCOPE-01 | todo | Schemas validate all fixtures |
+| T-INT-01 | `packages/contracts`: types and JSON Schemas, verified against the 2026 forms | I | M | T-SCOPE-01 | **done** 2026-11-17: schema, generated types and our own validator; all 68 hand fixtures validate; went ahead before T-SCOPE-01 (D-100); card `cards/T-INT-01.md` | Schemas validate all fixtures |
 | T-INT-02 | Typed entry for W-2, 1099-INT, 1099-DIV | I | M | T-INT-01 | todo | Keyboard-only entry works |
 | T-INT-03 | Tier 1 W-2 parser: pdf.js text items, label anchoring, multi-copy de-duplication | I | L | T-INT-07 | todo | Result on the holdout set recorded (G3) |
 | T-INT-04 | Tier 1 parsers for 1099-INT and 1099-DIV; detection of consolidated statements | I | M | T-INT-07 | todo | Same |

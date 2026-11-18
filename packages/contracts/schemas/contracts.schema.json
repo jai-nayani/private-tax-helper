@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Private Tax Helper (working name) contracts, schema version 1",
+  "description": "What goes into the engine (TaxInput) and what comes out (EngineOutput). Single source for src/types.ts. Every box is from the 2026 Form W-2, Form 1099-INT (Rev. January 2024) and Form 1099-DIV (Rev. January 2024); see docs/cards/T-INT-01.md. Not reviewed or endorsed by the IRS.",
+  "$defs": {
+    "Cents": {
+      "description": "Money in integer cents, never negative (D-58).",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "FilingStatus": {
+      "description": "The engine's five filing statuses. v1 refuses marriedFilingSeparately and qualifiedSurvivingSpouse through the scope guard (D-44).",
+      "enum": ["single", "marriedFilingJointly", "marriedFilingSeparately", "headOfHousehold", "qualifiedSurvivingSpouse"]
+    },
+    "Owner": {
+      "description": "Whose W-2 this is.",
+      "enum": ["primary", "spouse"]
+    },
+    "AccountOwner": {
+      "description": "Whose 1099 this is; joint means both spouses on a joint return.",
+      "enum": ["primary", "spouse", "joint"]
+    },
+    "DocumentId": {
+      "description": "An id the app gives each document; unique within one TaxInput.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "Filer": {
+      "type": "object",
+      "properties": {
+        "age65OrOlder": { "description": "65 or older at the end of 2026.", "type": "boolean" },
+        "blind": { "type": "boolean" },
+        "claimedOnAnotherReturn": { "description": "Someone can claim this filer as a dependent.", "type": "boolean" },
+        "hasValidSsn": { "type": "boolean" },
+        "seniorDeductionEligible": { "description": "The user's own answer to the senior deduction questions (D-63). Present exactly when age65OrOlder is true.", "type": "boolean" }
+      },
+      "required": ["age65OrOlder", "blind", "claimedOnAnotherReturn", "hasValidSsn"],
+      "additionalProperties": false,
+      "if": { "properties": { "age65OrOlder": { "const": true } } },
+      "then": { "required": ["seniorDeductionEligible"] },
+      "else": { "not": { "required": ["seniorDeductionEligible"] } }
+    },
+    "Dependents": {
+      "description": "Counts from the dependents checklist (D-59); the engine takes counts, not people.",
+      "type": "object",
+      "properties": {
+        "childTaxCreditChildren": { "type": "integer", "minimum": 0 },
+        "otherDependents": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["childTaxCreditChildren", "otherDependents"],
+      "additionalProperties": false
+    },
+    "W2Box12Entry": {
+      "description": "One of boxes 12a to 12d: a code and an amount. Any code of one or two capital letters is accepted here so the scope guard can refuse an unknown code with its own sentence; the 2026 codes are W2_BOX12_CODES_2026.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "pattern": "^[A-Z]{1,2}$" },
+        "amount": { "$ref": "#/$defs/Cents" }
+      },
+      "required": ["code", "amount"],
+      "additionalProperties": false
+    },
+    "W2Box13": {
+      "description": "The three box 13 checkboxes.",
+      "type": "object",
+      "properties": {
+        "statutoryEmployee": { "type": "boolean" },
+        "retirementPlan": { "type": "boolean" },
+        "thirdPartySickPay": { "type": "boolean" }
+      },
+      "required": ["statutoryEmployee", "retirementPlan", "thirdPartySickPay"],
+      "additionalProperties": false
+    },
+    "W2": {
+      "description": "Form W-2 (2026). An absent optional box was blank. Box 9 is blank on the 2026 form; boxes a to f, 14a and 15 to 20 are not kept (identifiers, free text, state and local).",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/DocumentId" },
+        "owner": { "$ref": "#/$defs/Owner" },
+        "employerName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "box1Wages": { "description": "Box 1, wages, tips, other compensation.", "$ref": "#/$defs/Cents" },
+        "box2FederalWithheld": { "description": "Box 2, federal income tax withheld.", "$ref": "#/$defs/Cents" },
+        "box3SsWages": { "description": "Box 3, social security wages.", "$ref": "#/$defs/Cents" },
+        "box4SsWithheld": { "description": "Box 4, social security tax withheld.", "$ref": "#/$defs/Cents" },
+        "box5MedicareWages": { "description": "Box 5, Medicare wages and tips.", "$ref": "#/$defs/Cents" },
+        "box6MedicareWithheld": { "description": "Box 6, Medicare tax withheld.", "$ref": "#/$defs/Cents" },
+        "box7SsTips": { "description": "Box 7, social security tips.", "$ref": "#/$defs/Cents" },
+        "box8AllocatedTips": { "description": "Box 8, allocated tips.", "$ref": "#/$defs/Cents" },
+        "box10DependentCare": { "description": "Box 10, dependent care benefits.", "$ref": "#/$defs/Cents" },
+        "box11Nonqualified": { "description": "Box 11, nonqualified plans.", "$ref": "#/$defs/Cents" },
+        "box12": { "description": "Boxes 12a to 12d.", "type": "array", "items": { "$ref": "#/$defs/W2Box12Entry" }, "maxItems": 4 },
+        "box13": { "$ref": "#/$defs/W2Box13" },
+        "box14b": {
+          "description": "Box 14b, Treasury Tipped Occupation Code(s): up to two three-digit codes as printed, \"000\" for a nonqualifying occupation (W-2 and W-3 instructions 2026, p.24).",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[0-9]{3}$" },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "tipsQualify": { "description": "The user's own confirmation about tips (D-63).", "type": "boolean" },
+        "overtimeQualifies": { "description": "The user's own confirmation about overtime (D-63).", "type": "boolean" },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      },
+      "required": ["id", "owner", "box1Wages", "box2FederalWithheld", "box3SsWages", "box4SsWithheld", "box5MedicareWages", "box6MedicareWithheld", "box12", "box13"],
+      "additionalProperties": false
+    },
+    "F1099Int": {
+      "description": "Form 1099-INT (Rev. January 2024). An absent optional box was blank. Box 7 (country), box 14 (CUSIP), boxes 15 to 17 (state), the account number and the FATCA box are not kept.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/DocumentId" },
+        "owner": { "$ref": "#/$defs/AccountOwner" },
+        "payerName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "box1Interest": { "description": "Box 1, interest income.", "$ref": "#/$defs/Cents" },
+        "box2EarlyWithdrawalPenalty": { "description": "Box 2, early withdrawal penalty.", "$ref": "#/$defs/Cents" },
+        "box3TreasuryInterest": { "description": "Box 3, interest on U.S. Savings Bonds and Treasury obligations.", "$ref": "#/$defs/Cents" },
+        "box4FederalWithheld": { "description": "Box 4, federal income tax withheld.", "$ref": "#/$defs/Cents" },
+        "box5InvestmentExpenses": { "description": "Box 5, investment expenses.", "$ref": "#/$defs/Cents" },
+        "box6ForeignTax": { "description": "Box 6, foreign tax paid.", "$ref": "#/$defs/Cents" },
+        "box8TaxExemptInterest": { "description": "Box 8, tax-exempt interest.", "$ref": "#/$defs/Cents" },
+        "box9PrivateActivityBond": { "description": "Box 9, specified private activity bond interest.", "$ref": "#/$defs/Cents" },
+        "box10MarketDiscount": { "description": "Box 10, market discount.", "$ref": "#/$defs/Cents" },
+        "box11BondPremium": { "description": "Box 11, bond premium.", "$ref": "#/$defs/Cents" },
+        "box12TreasuryBondPremium": { "description": "Box 12, bond premium on Treasury obligations.", "$ref": "#/$defs/Cents" },
+        "box13TaxExemptBondPremium": { "description": "Box 13, bond premium on tax-exempt bond.", "$ref": "#/$defs/Cents" },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      },
+      "required": ["id", "owner", "box1Interest"],
+      "additionalProperties": false
+    },
+    "F1099Div": {
+      "description": "Form 1099-DIV (Rev. January 2024). An absent optional box was blank. Box 8 (country), box 11 (FATCA), boxes 14 to 16 (state) and the account number are not kept. Box 1b may not exceed box 1a (checked by validateTaxInput).",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/DocumentId" },
+        "owner": { "$ref": "#/$defs/AccountOwner" },
+        "payerName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "box1aOrdinary": { "description": "Box 1a, total ordinary dividends.", "$ref": "#/$defs/Cents" },
+        "box1bQualified": { "description": "Box 1b, qualified dividends: the portion of box 1a that may be eligible for reduced rates.", "$ref": "#/$defs/Cents" },
+        "box2aCapGainDistributions": { "description": "Box 2a, total capital gain distributions.", "$ref": "#/$defs/Cents" },
+        "box2bUnrecapturedSection1250Gain": { "description": "Box 2b, unrecaptured section 1250 gain.", "$ref": "#/$defs/Cents" },
+        "box2cSection1202Gain": { "description": "Box 2c, section 1202 gain.", "$ref": "#/$defs/Cents" },
+        "box2dCollectiblesGain": { "description": "Box 2d, collectibles (28%) gain.", "$ref": "#/$defs/Cents" },
+        "box2eSection897OrdinaryDividends": { "description": "Box 2e, section 897 ordinary dividends.", "$ref": "#/$defs/Cents" },
+        "box2fSection897CapitalGain": { "description": "Box 2f, section 897 capital gain.", "$ref": "#/$defs/Cents" },
+        "box3Nondividend": { "description": "Box 3, nondividend distributions.", "$ref": "#/$defs/Cents" },
+        "box4FederalWithheld": { "description": "Box 4, federal income tax withheld.", "$ref": "#/$defs/Cents" },
+        "box5Section199A": { "description": "Box 5, section 199A dividends.", "$ref": "#/$defs/Cents" },
+        "box6InvestmentExpenses": { "description": "Box 6, investment expenses.", "$ref": "#/$defs/Cents" },
+        "box7ForeignTax": { "description": "Box 7, foreign tax paid.", "$ref": "#/$defs/Cents" },
+        "box9CashLiquidation": { "description": "Box 9, cash liquidation distributions.", "$ref": "#/$defs/Cents" },
+        "box10NoncashLiquidation": { "description": "Box 10, noncash liquidation distributions.", "$ref": "#/$defs/Cents" },
+        "box12ExemptInterestDividends": { "description": "Box 12, exempt-interest dividends.", "$ref": "#/$defs/Cents" },
+        "box13PrivateActivityBond": { "description": "Box 13, specified private activity bond interest dividends.", "$ref": "#/$defs/Cents" },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      },
+      "required": ["id", "owner", "box1aOrdinary", "box1bQualified"],
+      "additionalProperties": false
+    },
+    "ProvenanceField": {
+      "type": "object",
+      "properties": {
+        "page": { "type": "integer", "minimum": 1 },
+        "bbox": { "description": "Region on the page in PDF points: x, y, width, height.", "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
+        "confirmedByUser": { "type": "boolean" }
+      },
+      "required": ["confirmedByUser"],
+      "additionalProperties": false
+    },
+    "Provenance": {
+      "description": "Where a document's values came from. Tiers 0 and 1 only (D-55). Filled by intake; the engine does not read it.",
+      "type": "object",
+      "properties": {
+        "source": { "enum": ["typed", "pdf-text"] },
+        "fields": { "type": "object", "additionalProperties": { "$ref": "#/$defs/ProvenanceField" } }
+      },
+      "required": ["source", "fields"],
+      "additionalProperties": false
+    },
+    "TaxInput": {
+      "description": "Everything the engine computes from, after the user confirmed each document.",
+      "type": "object",
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "taxYear": { "const": 2026 },
+        "filingStatus": { "$ref": "#/$defs/FilingStatus" },
+        "primary": { "$ref": "#/$defs/Filer" },
+        "spouse": { "description": "Present exactly on a joint return.", "$ref": "#/$defs/Filer" },
+        "dependents": { "$ref": "#/$defs/Dependents" },
+        "w2s": { "type": "array", "items": { "$ref": "#/$defs/W2" } },
+        "f1099Int": { "type": "array", "items": { "$ref": "#/$defs/F1099Int" } },
+        "f1099Div": { "type": "array", "items": { "$ref": "#/$defs/F1099Div" } }
+      },
+      "required": ["schemaVersion", "taxYear", "filingStatus", "primary", "dependents", "w2s", "f1099Int", "f1099Div"],
+      "additionalProperties": false,
+      "if": { "properties": { "filingStatus": { "const": "marriedFilingJointly" } } },
+      "then": { "required": ["spouse"] },
+      "else": {
+        "not": { "required": ["spouse"] },
+        "properties": {
+          "w2s": { "items": { "properties": { "owner": { "const": "primary" } } } },
+          "f1099Int": { "items": { "properties": { "owner": { "const": "primary" } } } },
+          "f1099Div": { "items": { "properties": { "owner": { "const": "primary" } } } }
+        }
+      }
+    },
+    "Amounts": {
+      "description": "The return's amounts, named as in the verifier's fixtures so G2 compares them directly. Form line ids are not part of the contract until T-SCOPE-04 verifies them.",
+      "type": "object",
+      "properties": {
+        "wages": { "$ref": "#/$defs/Cents" },
+        "taxableInterest": { "$ref": "#/$defs/Cents" },
+        "taxExemptInterest": { "$ref": "#/$defs/Cents" },
+        "ordinaryDividends": { "$ref": "#/$defs/Cents" },
+        "qualifiedDividends": { "$ref": "#/$defs/Cents" },
+        "capitalGainDistributions": { "$ref": "#/$defs/Cents" },
+        "totalIncome": { "$ref": "#/$defs/Cents" },
+        "adjustments": { "$ref": "#/$defs/Cents" },
+        "agi": { "$ref": "#/$defs/Cents" },
+        "standardDeduction": { "$ref": "#/$defs/Cents" },
+        "tipsDeduction": { "$ref": "#/$defs/Cents" },
+        "overtimeDeduction": { "$ref": "#/$defs/Cents" },
+        "seniorDeduction": { "$ref": "#/$defs/Cents" },
+        "totalDeductions": { "$ref": "#/$defs/Cents" },
+        "taxableIncome": { "$ref": "#/$defs/Cents" },
+        "taxBeforeCredits": { "$ref": "#/$defs/Cents" },
+        "nonrefundableChildAndDependentCredits": { "$ref": "#/$defs/Cents" },
+        "totalTax": { "$ref": "#/$defs/Cents" },
+        "withholdingW2": { "$ref": "#/$defs/Cents" },
+        "withholding1099": { "$ref": "#/$defs/Cents" },
+        "additionalChildTaxCredit": { "$ref": "#/$defs/Cents" },
+        "totalPayments": { "$ref": "#/$defs/Cents" },
+        "refund": { "$ref": "#/$defs/Cents" },
+        "amountOwed": { "$ref": "#/$defs/Cents" }
+      },
+      "required": ["wages", "taxableInterest", "taxExemptInterest", "ordinaryDividends", "qualifiedDividends", "capitalGainDistributions", "totalIncome", "adjustments", "agi", "standardDeduction", "tipsDeduction", "overtimeDeduction", "seniorDeduction", "totalDeductions", "taxableIncome", "taxBeforeCredits", "nonrefundableChildAndDependentCredits", "totalTax", "withholdingW2", "withholding1099", "additionalChildTaxCredit", "totalPayments", "refund", "amountOwed"],
+      "additionalProperties": false
+    },
+    "Finding": {
+      "description": "One refusal or notice (SCOPE.md section 1: refuse, conservative, informational, check).",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$" },
+        "class": { "enum": ["refuse", "conservative", "informational", "check"] },
+        "where": { "description": "The TaxInput path or document id it concerns.", "type": "string", "minLength": 1 },
+        "what": { "type": "string", "minLength": 1 },
+        "why": { "type": "string", "minLength": 1 }
+      },
+      "required": ["code", "class", "where", "what", "why"],
+      "additionalProperties": false
+    },
+    "EngineInfo": {
+      "description": "What computed the result (D-64, D-99).",
+      "type": "object",
+      "properties": {
+        "upstreamCommit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "rulesSha256": { "description": "SHA-256 of the shipped dictionary.", "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "upstreamRulesSha256": { "description": "SHA-256 of the unmodified upstream merge.", "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "patches": { "type": "array", "items": { "type": "string", "pattern": "^P-[0-9]{2}$" } },
+        "appVersion": { "type": "string", "minLength": 1 }
+      },
+      "required": ["upstreamCommit", "rulesSha256", "upstreamRulesSha256", "patches", "appVersion"],
+      "additionalProperties": false
+    },
+    "EngineOutput": {
+      "description": "The result. Amounts appear only when the status is ok; a refused input never produces amounts (AGENTS.md Never 8).",
+      "type": "object",
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "status": { "enum": ["ok", "refused", "incomplete"] },
+        "refusals": { "type": "array", "items": { "$ref": "#/$defs/Finding", "properties": { "class": { "const": "refuse" } } } },
+        "notices": { "type": "array", "items": { "$ref": "#/$defs/Finding", "properties": { "class": { "enum": ["conservative", "informational", "check"] } } } },
+        "missing": { "description": "TaxInput field paths still needed.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "assumedZero": { "description": "Inputs outside the user's answers that were written as zero or false, shown under what we assumed.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "amounts": { "$ref": "#/$defs/Amounts" },
+        "engine": { "$ref": "#/$defs/EngineInfo" }
+      },
+      "required": ["schemaVersion", "status", "refusals", "notices", "missing", "assumedZero", "engine"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "ok" } } },
+          "then": { "required": ["amounts"], "properties": { "refusals": { "maxItems": 0 }, "missing": { "maxItems": 0 } } }
+        },
+        {
+          "if": { "properties": { "status": { "const": "refused" } } },
+          "then": { "not": { "required": ["amounts"] }, "properties": { "refusals": { "minItems": 1 } } }
+        },
+        {
+          "if": { "properties": { "status": { "const": "incomplete" } } },
+          "then": { "not": { "required": ["amounts"] }, "properties": { "refusals": { "maxItems": 0 }, "missing": { "minItems": 1 } } }
+        }
+      ]
+    }
+  }
+}
