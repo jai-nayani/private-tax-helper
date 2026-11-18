@@ -1,0 +1,90 @@
+{
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.2 Safari/605.1.15",
+  "cores": 8,
+  "started": "2026-11-18T07:55:55.047Z",
+  "rounds": 3,
+  "csp": {
+    "evalBlocked": true,
+    "otherOriginBlocked": true,
+    "violations": [
+      "script-src eval",
+      "connect-src http://127.0.0.1:8412/tools/perf/"
+    ]
+  },
+  "fixtures": 59,
+  "shipped": {
+    "readyMs": 421,
+    "timings": {
+      "importMs": 117,
+      "metaMs": 2.000000000000014,
+      "dictionaryMs": 5.999999999999986,
+      "engineMs": 295
+    },
+    "engine": {
+      "upstreamCommit": "31e040b58d57c68d17309f8c1942969d2dae93b4",
+      "rulesSha256": "a1c979e8d1f487d422033c32b27e42ff663e0beb370fb45194814f06fdf07406",
+      "upstreamRulesSha256": "6a4114c0bc94b9d4888cadff3cc999e7cc56d16ad2c3018948a079c12ecf1ea0",
+      "patches": [
+        "P-01",
+        "P-02"
+      ],
+      "appVersion": "0.0.0"
+    },
+    "refusesWithoutAmounts": true,
+    "incompleteNamesTheField": true
+  },
+  "loads": [
+    {
+      "readyMs": 408,
+      "importMs": 115,
+      "metaMs": 3,
+      "dictionaryMs": 6,
+      "engineMs": 284
+    },
+    {
+      "readyMs": 485,
+      "importMs": 107,
+      "metaMs": 3,
+      "dictionaryMs": 4,
+      "engineMs": 370
+    },
+    {
+      "readyMs": 454,
+      "importMs": 124,
+      "metaMs": 3,
+      "dictionaryMs": 5,
+      "engineMs": 321
+    }
+  ],
+  "compute": {
+    "inWorkerMs": {
+      "n": 177,
+      "first": 55,
+      "median": 10,
+      "p95": 22,
+      "max": 55
+    },
+    "roundTripMs": {
+      "n": 177,
+      "first": 58,
+      "median": 10,
+      "p95": 23,
+      "max": 58
+    },
+    "amountsCompared": 4248,
+    "offNode": [],
+    "offVerifier": []
+  },
+  "trace": {
+    "inWorkerMs": {
+      "n": 59,
+      "first": 37,
+      "median": 9,
+      "p95": 21,
+      "max": 37
+    },
+    "ok": 59
+  },
+  "tamperedDictionary": "NO_DICTIONARY",
+  "outcome": "done"
+}

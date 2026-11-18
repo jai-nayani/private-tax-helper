@@ -1,0 +1,91 @@
+# Performance: the engine in browsers (T-ENG-11)
+
+Measured 2026-11-18 with `corepack pnpm perf` (`tools/perf`, D-108). The raw results are in
+`docs/reports/T-ENG-11/`. Synthetic data only: the verifier's 59 hand fixtures not tagged
+`scopePending`. Not reviewed or endorsed by the IRS.
+
+## What was measured
+
+The benchmark page runs under the app's Content-Security-Policy (D-22) and does the following:
+
+1. It starts the shipped Worker (`packages/engine-worker/src/worker.js`) as the app will. That
+   Worker's interim guard refuses everything (D-104), and an unfinished input comes back
+   incomplete (D-107).
+2. It loads a benchmark Worker three times. That Worker is the same code with a guard that
+   refuses nothing.
+3. It computes every fixture three times. All 24 amounts are compared with the verifier's
+   expected values (D-65) and with what the same engine gives in Node.
+4. It traces `/totalTax` to depth 3 for every fixture.
+5. It checks that the browser refuses a dictionary with one byte changed.
+
+**Load parts:**
+- **code:** from the Worker's start to its first line. This covers fetching and compiling the 7.7 MB IRS bundle and our modules.
+- **meta:** fetching `dictionary.meta.json`.
+- **dictionary:** fetching `dictionary.xml`, with its integrity value checked by the browser.
+- **engine:** building the engine from the XML (`FactDictionaryFactory.importFromXml`).
+- **ready:** the whole load as the page sees it.
+
+**Compute:** one TaxInput to an EngineOutput: validating it, building a graph, writing it, and
+reading the 24 amounts. The time spent in the Worker and the page's round trip differ by at most
+3 ms. The first compute in each run is the slowest (the JavaScript engine is still warming up).
+The first trace also builds the trace's dictionary reader.
+
+## Laptop: Apple M2, 8 cores, 16 GB, macOS 26.6.2
+
+| | Chrome 157 (headless) | Safari 26.6.2 |
+|---|---|---|
+| Shipped Worker, ready (2 runs) | 313, 293 ms | 421, 414 ms |
+| Benchmark Worker, ready (6 loads) | 287 to 295 ms | 394 to 485 ms |
+| … code | 103 to 111 ms | 105 to 124 ms |
+| … meta + dictionary | 4 to 7 ms | 7 to 9 ms |
+| … engine | 172 to 174 ms | 281 to 370 ms |
+| Compute, first (the slowest in every run) | 35 to 36 ms | 44 to 55 ms |
+| Compute, median / 95th percentile | 10.8 / 17.5 ms | 10 / 20 to 22 ms |
+| Trace of `/totalTax`, first (builds the reader) | 34 to 36 ms | 29 to 37 ms |
+| Trace, median / 95th percentile | 10.5 / 17 ms | 9 / 21 ms |
+| Amounts compared per run | 4,248, 0 differences | 4,248, 0 differences |
+| CSP: code from a string, and a request to another origin | both stopped, each reported by the browser | both stopped, each reported by the browser |
+| Dictionary with one byte changed | refused (`NO_DICTIONARY`) | refused (`NO_DICTIONARY`) |
+
+The "0 differences" row covers both comparisons in every run. Every amount equals Node's, and
+every amount equals the verifier's except H51's additional child tax credit, total payments and
+refund. Those three are the known T-ENG-15 gap, which the Node tests also skip.
+
+For comparison, Node 24.22.1 on the same Mac took 146 to 149 ms to import the engine and 252 to
+256 ms to build it from the XML. Its compute median was 12.2 ms and its 95th percentile 20 ms.
+
+How to read these numbers:
+- **Network excluded:** the files came from 127.0.0.1 with `Cache-Control: no-store`, so download time is not included. A first visit downloads about 8.7 MB (0.94 MB gzipped), almost all of it the IRS bundle:
+
+  | File | Size | Gzipped |
+  |---|---|---|
+  | IRS bundle | 7,728,873 bytes | 832,419 |
+  | Dictionary | 770,805 bytes | 78,177 |
+  | Our modules | 177,771 bytes | 33,991 |
+
+- **Clock resolution:** Safari's clock in a Worker has a resolution of about 1 ms.
+- **Chrome:** ran headless, with a throwaway profile and no extensions.
+- **Safari:** ran in a background tab of the owner's own Safari.
+- **Memory:** not measured. Browsers offer no standard way to measure it without cross-origin isolation.
+
+## Findings
+
+- The engine had never run in a browser (`SPIKE/README.md`). It runs unchanged in a module
+  Worker in Chrome and Safari under `script-src 'self'`. The IRS bundle needs no `eval` and no
+  WebAssembly, and it parses XML itself.
+- Safari 26.6.2 does not load a JSON module (`import … with { type: 'json' }`) inside a module
+  Worker, though it does in a page. The Worker stopped with a bare error event. The browser build
+  therefore replaces each JSON import with a generated module that calls `JSON.parse` on the same
+  text (D-108).
+- Loading takes about 0.3 s in Chrome and 0.4 s in Safari, most of it building the engine. Off the
+  UI thread, as D-18 intended, that is acceptable at app start. Each compute or trace takes about
+  10 ms, so the app can recompute on every confirmed change.
+
+## Not run yet
+
+Both need the owner.
+
+| Where | Why not | How |
+|---|---|---|
+| Firefox | Not installed on this Mac, and this session installs nothing | Install Firefox, run `corepack pnpm perf`, open the printed address in Firefox, and wait for "results saved". Results go to `tools/perf/dist/results/`. |
+| Two phones | No phones here. Phones are optional for v1 (D-74, D-89) | Run `corepack pnpm perf -- --host 0.0.0.0` and open `http://<the Mac's address>:8411/tools/perf/` on each phone, on the same Wi-Fi. This exposes the benchmark, which holds synthetic data only, to the local network while it runs; stop it with Ctrl-C. Over plain http the page is not a secure context. Whether the browser's integrity check runs there is not verified. |

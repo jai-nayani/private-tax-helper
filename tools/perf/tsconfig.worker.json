@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "files": ["bench-worker.ts", "../../packages/engine/src/irs-factgraph.d.ts"],
+  "compilerOptions": {
+    "types": [],
+    "lib": ["ES2022", "WebWorker"],
+    "resolveJsonModule": true,
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "../..",
+    "outDir": "dist"
+  }
+}

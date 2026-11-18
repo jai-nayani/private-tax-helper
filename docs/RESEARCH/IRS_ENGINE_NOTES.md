@@ -22,6 +22,8 @@ const graph = fg.GraphFactory.apply(dict)          // empty graph
 
 Measured in Node 22 on a cloud VM: dictionary load 824 ms once; a full case (new graph, about 15 sets, 14 gets) 18 to 57 ms. Wire size: engine 833 KB gzipped, merged rules 77 KB gzipped.
 
+In browsers **[VERIFIED by T-ENG-11]**: the bundle runs unchanged in a module Worker in Chrome 157 and Safari 26.6.2 under `script-src 'self'` (no `eval`, no WebAssembly; it parses XML itself). On an M2 laptop the Worker is ready in about 0.3 s (Chrome) and 0.4 s (Safari), and a full return takes about 10 ms; `docs/PERFORMANCE.md`. Safari does not load JSON modules inside a module Worker, so the browser build replaces them (D-108).
+
 ## 3. Writing and reading [VERIFIED]
 
 ```js
