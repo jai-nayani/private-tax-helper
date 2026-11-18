@@ -570,7 +570,7 @@
       "fields": [
         "/w2s/*/box1Wages"
       ],
-      "rule": "W-2 box 1. With the device pins the engine's job income equals it (checked in 300 households).",
+      "rule": "W-2 box 1, with its cents. With the device pins the engine's job income equals it (checked in 300 households); line 1a rounds the total (P-02).",
       "ref": "D-50; IRS_ENGINE_NOTES section 5 and section 7 row 24"
     },
     {
@@ -700,8 +700,8 @@
         "/f1099Div/*/box1aOrdinary",
         "/f1099Div/*/box1bQualified"
       ],
-      "rule": "Sum of box 1a minus box 1b over every 1099-DIV. Upstream adds this fact to qualified dividends, so it must hold only the non-qualified part.",
-      "ref": "AGENTS.md Always 4; D-15; IRS_ENGINE_NOTES section 7 row 1"
+      "rule": "Line 3b minus line 3a: the sum of box 1a and the sum of box 1b over every 1099-DIV, each rounded to whole dollars, the second subtracted from the first. Upstream adds this fact to qualified dividends, so it must hold only the non-qualified part.",
+      "ref": "AGENTS.md Always 4; D-15; IRS_ENGINE_NOTES section 7 row 1; I1040-2025 p.23 (rounding); D-105"
     },
     {
       "path": "/otherDeductionsTotal",
@@ -925,8 +925,8 @@
       "fields": [
         "/f1099Div/*/box1bQualified"
       ],
-      "rule": "Sum of box 1b over every 1099-DIV.",
-      "ref": "I1040-2025 p.25, line 3a; AGENTS.md Always 4"
+      "rule": "Line 3a: sum of box 1b over every 1099-DIV, rounded to whole dollars.",
+      "ref": "I1040-2025 p.25, line 3a; AGENTS.md Always 4; I1040-2025 p.23 (rounding); D-105"
     },
     {
       "path": "/qualifiedMortgageInsurancePremiums",
@@ -1238,8 +1238,8 @@
         "/f1099Int/*/box8TaxExemptInterest",
         "/f1099Div/*/box12ExemptInterestDividends"
       ],
-      "rule": "Sum of 1099-INT box 8 and 1099-DIV box 12.",
-      "ref": "I1040-2025 p.25, line 2a (box 8 of Form 1099-INT; exempt-interest dividends in box 12 of Form 1099-DIV)"
+      "rule": "Line 2a: sum of 1099-INT box 8 and 1099-DIV box 12, rounded to whole dollars.",
+      "ref": "I1040-2025 p.25, line 2a (box 8 of Form 1099-INT; exempt-interest dividends in box 12 of Form 1099-DIV); I1040-2025 p.23 (rounding); D-105"
     },
     {
       "path": "/taxableInterestIncome",
@@ -1249,8 +1249,8 @@
         "/f1099Int/*/box1Interest",
         "/f1099Int/*/box3TreasuryInterest"
       ],
-      "rule": "Sum of box 1 plus box 3 over every 1099-INT. Box 3 is not included in box 1.",
-      "ref": "Form 1099-INT (Rev. January 2024) recipient instructions p.5, box 3; I1040-2025 p.25, line 2b",
+      "rule": "Line 2b: sum of box 1 plus box 3 over every 1099-INT, rounded to whole dollars. Box 3 is not included in box 1.",
+      "ref": "Form 1099-INT (Rev. January 2024) recipient instructions p.5, box 3; I1040-2025 p.25, line 2b; I1040-2025 p.23 (rounding); D-105",
       "pending": "T-SCOPE-01: box 3 \"may or may not all be taxable\" (Form 1099-INT, see Pub. 550). Counting all of it can only overstate tax, so the part that is not taxable is class C and needs a notice and the D-62 argument."
     },
     {

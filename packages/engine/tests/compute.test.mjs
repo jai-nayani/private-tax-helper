@@ -95,8 +95,17 @@ describe("the verifier's fixtures not tagged scopePending, with a guard that ref
     expect(gaps[0]).not.toBe(0);
     expect(gaps).toEqual([gaps[0], gaps[0], gaps[0]]);
   });
-  it.each([['H64', 'wages'], ['H65', 'wages'], ['H66', 'taxableInterest'], ['H66', 'ordinaryDividends'], ['H45', 'taxBeforeCredits']])(
-    '%s %s: the engine keeps cents on the line, and the output rounds it as the fixture does',
+  it.each([['H66', 'taxableInterest'], ['H66', 'ordinaryDividends']])(
+    '%s %s: boxes with cents give a whole-dollar line in the engine (D-105), the fixture\'s',
+    (id, field) => {
+      const fixture = byId(id);
+      const engineValue = getFact(graphForTaxInput(engine, fixture.input).graph, AMOUNT_FACTS[field]).value;
+      expect(engineValue.endsWith('.00'), engineValue).toBe(true);
+      expect(okOutput(fixture).amounts[field]).toBe(fixture.expected[field]);
+    },
+  );
+  it.each([['H64', 'wages'], ['H65', 'wages'], ['H45', 'taxBeforeCredits']])(
+    '%s %s: the engine keeps the cents (W-2 box 1; the qualified dividends worksheet), and the output rounds them as the fixture does',
     (id, field) => {
       const fixture = byId(id);
       const engineValue = getFact(graphForTaxInput(engine, fixture.input).graph, AMOUNT_FACTS[field]).value;

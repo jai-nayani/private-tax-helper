@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!-- Patch P-02 (T-ENG-05), listed in ../rules-patches.json. Replaces the upstream fact of the
+     same path in seniorDeduction.xml. The only change is that the 6% product is rounded before
+     it is multiplied by the number of eligible people. Not reviewed or endorsed by the IRS. -->
+<FactDictionaryModule>
+  <Facts>
+    <Fact path="/phaseOutAmountSeniorDeduction">
+      <Name>Senior Deduction Amount Phase Out</Name>
+      <Description>Phaseout amount for the senior deduction: Schedule 1-A (draft 2026 form) line
+        40, "Multiply line 39 by 6% (0.06)", rounded to whole dollars, once for each eligible
+        person, because line 41 ("Subtract line 40 from $6,000") is entered on line 42a and on
+        line 42b. A filer who rounds rounds every amount, so line 40 is rounded before line 41
+        subtracts it (Instructions for Form 1040 (2025), p.23; D-97). Patch P-02 (T-ENG-05):
+        upstream multiplied by 0.06 and rounded only the final deduction.</Description>
+      <Derived>
+        <Multiply>
+          <Round>
+            <Multiply>
+              <Dollar>0.06</Dollar>
+              <Dependency path="/excessOverThresholdSeniorDeduction"/>
+            </Multiply>
+          </Round>
+          <Dependency path="/eligibleTaxpayersForSeniorDeduction"/>
+        </Multiply>
+      </Derived>
+    </Fact>
+  </Facts>
+</FactDictionaryModule>

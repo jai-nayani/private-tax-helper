@@ -21,6 +21,7 @@
     "test:hand": "node tests/fixtures/hand/check.mjs",
     "report:irs": "node packages/engine/scripts/build-dictionary.mjs && node tools/uat/report.mjs",
     "audit:closure": "node packages/engine/scripts/build-dictionary.mjs && node tools/audit/run-audit.mjs",
+    "audit:rounding": "node packages/engine/scripts/build-dictionary.mjs && node tools/audit/rounding.mjs",
     "check:closure-inputs": "node packages/engine/scripts/build-dictionary.mjs && node packages/engine/scripts/closure-inputs.mjs",
     "engine-cli": "node packages/engine-cli/bin/engine-cli.mjs"
   },

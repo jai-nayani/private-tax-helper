@@ -111,10 +111,10 @@ describe("the verifier's fixtures the guard would not refuse", () => {
       .toEqual(fixtures.filter((f) => f.tags.includes('scopePending')).map((f) => f.fixtureId));
     expect(inScope).toHaveLength(59);
   });
-  // The rounding fixtures (coverage row G) have cents in income boxes. Their line amounts are
-  // rounded to whole dollars (D-97), which the output mapping does (T-ENG-10); the engine keeps
-  // the cents on those lines and rounds the totals, so the totals are checked here.
-  const LINES = ['wages', 'taxableInterest', 'taxExemptInterest', 'ordinaryDividends', 'qualifiedDividends'];
+  // The rounding fixtures (coverage row G) have cents in income boxes. Since T-ENG-05 the adapter
+  // writes lines 2a, 2b, 3a and 3b as a filer who rounds writes them (D-105). Line 1a keeps the
+  // cents of W-2 box 1 in the engine and is rounded by the output mapping (D-104), so for these
+  // fixtures it is checked in compute.test.mjs; every other amount is checked here.
   const rounding = (f) => f.coverageRows.includes('G');
   it('the rounding fixtures are H64 to H66', () => {
     expect(inScope.filter(rounding).map((f) => f.fixtureId)).toEqual(['H64', 'H65', 'H66']);
@@ -122,7 +122,7 @@ describe("the verifier's fixtures the guard would not refuse", () => {
   it.each(inScope.map((f) => [f.fixtureId, f]))('%s: income, deductions, taxable income, credits and total tax', (_, fixture) => {
     const { graph } = fixtureGraph(fixture);
     for (const [field, paths] of Object.entries(AMOUNTS)) {
-      if (rounding(fixture) && LINES.includes(field)) continue;
+      if (rounding(fixture) && field === 'wages') continue;
       const cents = paths.reduce((total, path) => total + engineCents(value(graph, path)), 0n);
       expect(cents, `${field} (${paths.join(' + ')})`).toBe(BigInt(fixture.expected[field]));
     }
@@ -153,13 +153,14 @@ describe('rules the adapter applies', () => {
     expect(value(graph, `/jobs/#${jobId(1)}/yearToDateIncome`)).toBe('40000.00');
     expect(value(graph, `/jobs/#${jobId(1)}/income`)).toBe('40000.00');
   });
-  it('dividends: ordinary is box 1a minus box 1b; interest adds box 3; tax-exempt adds 1099-DIV box 12', () => {
+  it('lines 2a, 2b, 3a and 3b: the boxes added with their cents, only the total rounded (D-105); ordinary is line 3b minus line 3a', () => {
+    // Each box alone would round down; the totals round up, so adding before rounding shows.
     const { graph } = graphForTaxInput(engine, base({
-      f1099Int: [{ id: 'i', owner: 'primary', box1Interest: 10001, box3TreasuryInterest: 2002, box8TaxExemptInterest: 303 }],
-      f1099Div: [{ id: 'd', owner: 'primary', box1aOrdinary: 50050, box1bQualified: 20020, box12ExemptInterestDividends: 404 }],
+      f1099Int: [{ id: 'i', owner: 'primary', box1Interest: 10030, box3TreasuryInterest: 2030, box8TaxExemptInterest: 330 }],
+      f1099Div: [{ id: 'd', owner: 'primary', box1aOrdinary: 50050, box1bQualified: 20050, box12ExemptInterestDividends: 430 }],
     }));
-    expect(['/taxableInterestIncome', '/taxExemptInterestIncome', '/ordinaryDividendsIncome', '/qualifiedDividendsIncome'].map((p) => value(graph, p)))
-      .toEqual(['120.03', '7.07', '300.30', '200.20']);
+    expect(['/taxableInterestIncome', '/taxExemptInterestIncome', '/ordinaryDividendsIncome', '/qualifiedDividendsIncome', '/totalOrdinaryDividends'].map((p) => value(graph, p)))
+      .toEqual(['121.00', '8.00', '300.00', '201.00', '501.00']);
   });
   it('stops on money that is not whole, non-negative, safe cents, naming the field', () => {
     const bad = (box1) => () => graphForTaxInput(engine, base({ w2s: [w2('w', 'primary', box1, 0, 0)] }));

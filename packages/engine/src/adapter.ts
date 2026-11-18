@@ -7,7 +7,7 @@ import type { F1099Div, F1099Int, Filer, TaxInput, W2 } from '../../contracts/sr
 import type { FactGraph, FactValue } from '../vendor/irs/factgraph-3.1.0.mjs';
 import closureInputs from '../closure-inputs.json' with { type: 'json' };
 import { addItem, deleteFact, setFact } from './facts.ts';
-import { centsToDecimal, sumCents } from './money.ts';
+import { centsToDecimal, roundToWholeDollar, sumCents } from './money.ts';
 
 export interface ClosureRow {
   path: string;
@@ -46,14 +46,25 @@ export function writeEmptyCollection(graph: FactGraph, path: string): void {
 const jointSpouse = (input: TaxInput): Filer | undefined =>
   (input.filingStatus === 'marriedFilingJointly' ? input.spouse : undefined);
 const money = (values: readonly number[], field: string): string => centsToDecimal(sumCents(values, field), field);
+/**
+ * A Form 1040 line as a filer who rounds writes it: the amounts added with their cents and only
+ * the total rounded to whole dollars, in integer cents (I1040-2025 p.23; D-97, D-105).
+ */
+const line = (values: readonly number[], field: string): number => roundToWholeDollar(sumCents(values, field), field);
 const intBox = (forms: readonly F1099Int[], read: (f: F1099Int) => number | undefined) => forms.map((f) => read(f) ?? 0);
 const divBox = (forms: readonly F1099Div[], read: (f: F1099Div) => number | undefined) => forms.map((f) => read(f) ?? 0);
 
-function nonQualifiedDividends(forms: readonly F1099Div[]): number[] {
-  return forms.map((f, i) => {
+/**
+ * Line 3b minus line 3a, each rounded. Upstream adds this fact to the qualified dividends
+ * (AGENTS.md Always 4), so the two add up to line 3b exactly.
+ */
+function nonQualifiedDividends(forms: readonly F1099Div[]): string {
+  forms.forEach((f, i) => {
     if (f.box1bQualified > f.box1aOrdinary) throw new AdapterError(`/f1099Div/${i}/box1bQualified`, 'is more than box 1a');
-    return f.box1aOrdinary - f.box1bQualified;
   });
+  const line3b = line(divBox(forms, (f) => f.box1aOrdinary), '/f1099Div');
+  const line3a = line(divBox(forms, (f) => f.box1bQualified), '/f1099Div');
+  return centsToDecimal(line3b - line3a, '/f1099Div');
 }
 
 /** One rule per input row of the table that is not /jobs or a /jobs member. */
@@ -75,13 +86,15 @@ const SCALAR_RULES: Record<string, (input: TaxInput) => FactValue> = {
   },
   '/ctcEligibleDependents': (i) => i.dependents.childTaxCreditChildren,
   '/odcEligibleDependents': (i) => i.dependents.otherDependents,
-  // Form 1040 line 2b: 1099-INT box 1 plus box 3, which box 1 does not include.
-  '/taxableInterestIncome': (i) => money([...intBox(i.f1099Int, (f) => f.box1Interest), ...intBox(i.f1099Int, (f) => f.box3TreasuryInterest)], '/f1099Int'),
-  // Form 1040 line 2a: 1099-INT box 8 plus 1099-DIV box 12.
-  '/taxExemptInterestIncome': (i) => money([...intBox(i.f1099Int, (f) => f.box8TaxExemptInterest), ...divBox(i.f1099Div, (f) => f.box12ExemptInterestDividends)], '/f1099Int, /f1099Div'),
-  // AGENTS.md Always 4: upstream adds ordinary and qualified, so ordinary is box 1a - box 1b.
-  '/ordinaryDividendsIncome': (i) => money(nonQualifiedDividends(i.f1099Div), '/f1099Div'),
-  '/qualifiedDividendsIncome': (i) => money(divBox(i.f1099Div, (f) => f.box1bQualified), '/f1099Div'),
+  // These four facts are Form 1040 lines, so they hold the line as a filer who rounds writes it
+  // (D-105). Line 2b: 1099-INT box 1 plus box 3, which box 1 does not include.
+  '/taxableInterestIncome': (i) => centsToDecimal(line([...intBox(i.f1099Int, (f) => f.box1Interest), ...intBox(i.f1099Int, (f) => f.box3TreasuryInterest)], '/f1099Int'), '/f1099Int'),
+  // Line 2a: 1099-INT box 8 plus 1099-DIV box 12.
+  '/taxExemptInterestIncome': (i) => centsToDecimal(line([...intBox(i.f1099Int, (f) => f.box8TaxExemptInterest), ...divBox(i.f1099Div, (f) => f.box12ExemptInterestDividends)], '/f1099Int, /f1099Div'), '/f1099Int, /f1099Div'),
+  // AGENTS.md Always 4: line 3b minus line 3a.
+  '/ordinaryDividendsIncome': (i) => nonQualifiedDividends(i.f1099Div),
+  // Line 3a: 1099-DIV box 1b.
+  '/qualifiedDividendsIncome': (i) => centsToDecimal(line(divBox(i.f1099Div, (f) => f.box1bQualified), '/f1099Div'), '/f1099Div'),
   // Overlay inputs (T-ENG-06): box 4 of every 1099, summed; the overlay rounds line 25b.
   '/interestFormsFederalIncomeTaxWithheld': (i) => money(intBox(i.f1099Int, (f) => f.box4FederalWithheld), '/f1099Int'),
   '/dividendFormsFederalIncomeTaxWithheld': (i) => money(divBox(i.f1099Div, (f) => f.box4FederalWithheld), '/f1099Div'),
