@@ -1,0 +1,11 @@
+{
+  "name": "@private-tax-helper/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contracts.schema.json": "./schemas/contracts.schema.json"
+  },
+  "dependencies": {}
+}
