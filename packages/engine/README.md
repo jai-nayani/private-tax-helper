@@ -56,6 +56,12 @@ the 300 synthetic households. The T-ENG-04 closure audit reads the upstream file
 | Patch | Card | Fact | Change |
 |---|---|---|---|
 | P-01 | T-ENG-16 | `/minimumStandardDeduction` | Dependent filer's limit uses earned income + $450, not total income (Rev. Proc. 2025-32 section 3.14(2)) |
+| P-02 | T-ENG-05 | `/phaseOutAmountSeniorDeduction` | Schedule 1-A line 40 (6% of the excess) is rounded before line 41 subtracts it from $6,000 (SCH1A-2026-DFT p.4; D-97) |
+
+Rounding (T-ENG-05, D-105): the adapter writes lines 2a, 2b, 3a and 3b as whole dollars, as a
+filer who rounds does. `corepack pnpm audit:rounding` compares the engine with the verifier's
+whole-dollar return on 5,000 seeded households and writes `docs/reports/T-ENG-05-rounding.md`;
+`tests/rounding.test.mjs` runs 240 of them in `pnpm test`.
 
 ## Closure inputs (T-ENG-14, D-53, D-101)
 

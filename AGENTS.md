@@ -67,6 +67,7 @@ corepack pnpm test:audit      # T-ENG-04 closure audit checks over 300 synthetic
 corepack pnpm test:reference  # verifier's independent tax function (T-VER-02): Node, Python, cross-check
 corepack pnpm test:hand       # verifier's hand-worked 2026 returns (T-VER-01): shape, identities, sources
 corepack pnpm audit:closure   # T-ENG-04 closure audit; rewrites docs/reports/T-ENG-04-audit.md
+corepack pnpm audit:rounding  # T-ENG-05 rounding audit against the verifier's whole-dollar return; rewrites docs/reports/T-ENG-05-rounding.md
 corepack pnpm check:closure-inputs  # T-ENG-14: closure inputs of the shipped dictionary against closure-inputs.json
 corepack pnpm --silent engine-cli < input.json  # T-ENG-10: TaxInput on stdin, EngineOutput on stdout (--lines: one per line)
 ```

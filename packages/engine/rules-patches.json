@@ -16,6 +16,23 @@
       ],
       "tests": ["packages/engine/tests/patches.test.mjs", "packages/engine/tests/patches.audit.mjs"],
       "fixtures": ["H34", "H35", "H36", "H37", "H38", "H68"]
+    },
+    {
+      "id": "P-02",
+      "card": "T-ENG-05",
+      "path": "/phaseOutAmountSeniorDeduction",
+      "module": "seniorDeduction.xml",
+      "upstreamFactSha256": "a6efca91112cc9c0ee963bccb057b9d32110918263a50671ba95cf7967e52257",
+      "replacement": "rules-patches/P-02-phaseOutAmountSeniorDeduction.xml",
+      "change": "0.06 x the excess over the threshold is wrapped in <Round> before it is multiplied by the number of eligible people. Nothing else changes.",
+      "reason": "Upstream computes 0.06 x excess x people and rounds only the deduction, so when 6% of the excess ends in exactly 50 cents the deduction is a dollar more than a filer who rounds line 40 gets (T-ENG-05 audit: 6 of 4,970 seeded households before this patch; docs/reports/T-ENG-05-rounding.md).",
+      "citations": [
+        "Schedule 1-A (Form 1040) 2026, draft, p.4 (SCH1A-2026-DFT), Part V: line 40 \"Multiply line 39 by 6% (0.06)\"; line 41 \"Subtract line 40 from $6,000. If zero or less, enter -0-\"; lines 42a and 42b enter the amount from line 41 for each eligible person. T-SCOPE-04 confirms the final form.",
+        "Instructions for Form 1040 (2025, final), p.23, Rounding Off to Whole Dollars: a filer who rounds must round all amounts. The 2026 instructions are not published (T-VER-09).",
+        "D-97: the app's results follow a filer who rounds to whole dollars."
+      ],
+      "tests": ["packages/engine/tests/patches.test.mjs", "packages/engine/tests/rounding.test.mjs", "packages/engine/tests/patches.audit.mjs"],
+      "fixtures": ["H53", "H54", "H56"]
     }
   ]
 }

@@ -1,5 +1,6 @@
 // T-ENG-16: the patch mechanism (rules-patches.json, D-99) and patch P-01, the standard
-// deduction of a filer who can be claimed as a dependent. Offline and deterministic. Expected
+// deduction of a filer who can be claimed as a dependent. T-ENG-05: patch P-02, Schedule 1-A
+// line 40 rounded. Offline and deterministic. Expected
 // amounts come only from the verifier's hand fixtures (tests/fixtures/hand); no number here is
 // taken from the engine.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -12,7 +13,8 @@ import { loadEngine } from '../src/load.ts';
 import { getFact } from '../src/facts.ts';
 import { engineCents } from './irs-uat/checks.ts';
 import { ROOTS } from '../../../tools/audit/audit.mjs';
-import { buildGraph, closure, repoRoot } from '../../../tools/audit/dictionary-graph.mjs';
+import { buildGraph, closure, formula, repoRoot } from '../../../tools/audit/dictionary-graph.mjs';
+import { graphForTaxInput } from '../src/adapter.ts';
 import { buildHousehold, centsToString, loadPlan } from '../../../tools/audit/households.mjs';
 
 const patches = loadPatches();
@@ -142,6 +144,40 @@ describe('P-01: standard deduction of a filer who can be claimed as a dependent 
           expect(matches, `${fixture.fixtureId} ${field}`).toBe(unearned === 0 || !changesWithDeduction);
         }
         if (unearned > 0) expect(values['/standardDeduction'].cents > BigInt(fixture.expected.standardDeduction)).toBe(true);
+      }
+    });
+  });
+});
+
+describe('P-02: Schedule 1-A line 40 rounded before line 41 subtracts it (T-ENG-05)', () => {
+  const p02 = patches.find((p) => p.id === 'P-02');
+  const fact = (xml) => buildGraph(xml).facts.get('/phaseOutAmountSeniorDeduction');
+
+  it('rounds the 6% product before multiplying by the number of people, and changes nothing else', () => {
+    expect(formula(fact(upstreamXml))).toBe('Derived: Multiply(Dollar(0.06), /excessOverThresholdSeniorDeduction, /eligibleTaxpayersForSeniorDeduction)');
+    expect(formula(fact(shippedXml))).toBe('Derived: Multiply(Round(Multiply(Dollar(0.06), /excessOverThresholdSeniorDeduction)), /eligibleTaxpayersForSeniorDeduction)');
+    expect([...fact(shippedXml).deps].sort()).toEqual([...fact(upstreamXml).deps].sort());
+    expect(p02.fact).toContain('Multiply line 39 by 6% (0.06)');
+  });
+
+  describe("on the verifier's fixtures where the phase-out applies", () => {
+    const eligible = (person, ok) => Boolean(ok && person?.age65OrOlder && person.hasValidSsn);
+    const people = (input) => Number(eligible(input.primary, true)) + Number(eligible(input.spouse, input.filingStatus === 'marriedFilingJointly'));
+    const fixtures = handFixtures().filter((f) => people(f.input) > 0 && f.expected.seniorDeduction < people(f.input) * 600_000);
+    let shippedEngine;
+    beforeAll(() => {
+      shippedEngine = loadEngine(shippedXml);
+    });
+    it('are exactly the fixtures the patch lists', () => {
+      expect(fixtures.map((f) => f.fixtureId)).toEqual(p02.fixtures);
+    });
+    it.each(p02.fixtures)('%s: the senior deduction, total deductions, taxable income and total tax are the expected ones', (id) => {
+      const fixture = fixtures.find((f) => f.fixtureId === id);
+      const { graph } = graphForTaxInput(shippedEngine, fixture.input);
+      const paths = { seniorDeduction: '/seniorDeduction', totalDeductions: '/totalDeductions', taxableIncome: '/taxableIncome', totalTax: '/totalTax' };
+      for (const [field, path] of Object.entries(paths)) {
+        const read = getFact(graph, path);
+        expect({ complete: read.complete, cents: engineCents(String(read.value)) }, `${id} ${field}`).toEqual({ complete: true, cents: BigInt(fixture.expected[field]) });
       }
     });
   });
