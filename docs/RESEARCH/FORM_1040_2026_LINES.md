@@ -16,12 +16,12 @@ The numbering differs from 2024 and earlier: AGI is 11a (page 1) and 11b (page 2
 | 2a | Tax-exempt interest | Shown only | `/taxExemptInterestIncome` | ASSUMED |
 | 2b | Taxable interest | Yes | `/taxableInterestIncome` | VERIFIED that the fact description says line 2b |
 | 3a | Qualified dividends | Yes | `/qualifiedDividendsIncome` | VERIFIED description |
-| 3b | Ordinary dividends (total, includes 3a) | Yes | **1099-DIV box 1a total. Not `/ordinaryDividendsIncome`,** which in the engine holds only the non-qualified part | VERIFIED trap |
+| 3b | Ordinary dividends (total, includes 3a) | Yes | `/totalOrdinaryDividends` (overlay, T-ENG-10) = `/ordinaryDividendsIncome` + `/qualifiedDividendsIncome`, the 1099-DIV box 1a total. **Not `/ordinaryDividendsIncome`,** which in the engine holds only the non-qualified part | VERIFIED trap |
 | 3c | Child's dividends checkbox | No | n/a | n/a |
 | 4a to 4c | IRA distributions | No | `/preTaxRetirementAccountIncome` exists for later | n/a |
 | 5a to 5c | Pensions and annuities | No | pensions collection exists for later | n/a |
 | 6a to 6d | Social Security benefits | No | `socialSecurity.xml` exists for later | n/a |
-| 7a, 7b | Capital gain or loss | Open (capital gain distributions only) | `/longTermCapitalGainsIncome` | ASSUMED |
+| 7a, 7b | Capital gain or loss | Open (capital gain distributions only) | `/longTermCapitalGainsIncome`; zero for every household that gets amounts while box 2a is refused (T-ENG-10) | ASSUMED |
 | 8 | Additional income from Schedule 1 | No (zero) | n/a | n/a |
 | 9 | Total income | Yes | `/incomeTotal` | ASSUMED |
 | 10 | Adjustments from Schedule 1 | Zero in v1 | `/adjustmentsToIncome` | VERIFIED description says line 10 |

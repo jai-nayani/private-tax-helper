@@ -2,7 +2,8 @@
 
 This is the IRS engine and dictionary scaffold, with the IRS files vendored
 unmodified and each replaced rule listed in `rules-patches.json`. It has no runtime
-package dependencies. The scope guard and Worker are later cards.
+package dependencies. The scope guard (T-ENG-07) and Worker are later cards; until the
+guard exists, `src/scope-guard.ts` refuses every input.
 It is not reviewed or endorsed by the IRS.
 
 `loadEngine(xml)` imports dictionary text without file or network access and
@@ -84,8 +85,10 @@ for every hand fixture, and 15 engine amounts against the verifier's fixtures.
 Facts of our own live in `rules-overlay/`. The build appends each module to the shipped
 dictionary after the patches, under a `<!-- module: overlay/<name> -->` comment, records
 its hash and facts in `dist/dictionary.meta.json`, and stops if an overlay fact reuses a
-path (replacing a fact is a patch). `returnPayments.xml` computes Form 1040 lines 25a,
-25b, 25d, 33, 34 and 37 (draft 2026 form; T-SCOPE-04 confirms the ids):
+path (replacing a fact is a patch). `incomeLines.xml` holds line 3b,
+`/totalOrdinaryDividends` (the 1099-DIV box 1a total, T-ENG-10). `returnPayments.xml`
+computes Form 1040 lines 25a, 25b, 25d, 33, 34 and 37 (draft 2026 form; T-SCOPE-04
+confirms the ids):
 
 | Line | Fact | Rule |
 |---|---|---|
@@ -99,6 +102,18 @@ path (replacing a fact is a patch). `returnPayments.xml` computes Form 1040 line
 Upstream `/totalOwed` and `/totalRefund` leave out withholding; nothing shows them, and
 the output mapping (T-ENG-10) reads lines 34 and 37. `tests/overlay.test.mjs` checks the
 build, the derivation, rounding and the verifier's fixtures.
+
+## Output mapping (T-ENG-10, D-104)
+
+`computeReturn(engine, input, info)` runs the scope guard, then the adapter, and returns the
+contract's `EngineOutput`. Each of the 24 amounts is one fact (`AMOUNT_FACTS` in
+`src/compute.ts`), rounded half up to whole dollars as a filer who rounds does (D-97). A
+refused input never reaches the engine. An incomplete fact or a value that is not a
+non-negative amount stops the call with an `EngineError` naming the fact. `assumedZero` lists
+the refused, conservative and unclassified rows of `closure-inputs.json`.
+`engineInfoFromMeta(meta, appVersion)` fills the engine block from
+`dist/dictionary.meta.json`. `tests/compute.test.mjs` checks all 24 amounts against the
+verifier's fixtures. The command-line program is in `packages/engine-cli`.
 
 ## Provenance
 

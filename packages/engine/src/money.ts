@@ -27,3 +27,26 @@ export function sumCents(values: readonly number[], field: string): number {
   }
   return total;
 }
+
+/**
+ * An engine amount ("1234.56") as integer cents, by string operations. Null unless the text is
+ * a non-negative amount with exactly two decimals whose cents are a safe integer.
+ */
+export function decimalToCents(text: string): number | null {
+  const match = /^(\d+)\.(\d{2})$/.exec(text);
+  if (!match) return null;
+  const cents = Number(`${match[1]}${match[2]}`);
+  return Number.isSafeInteger(cents) ? cents : null;
+}
+
+/**
+ * Whole dollars, in cents, as a filer who rounds does: under 50 cents is dropped, 50 to 99 cents
+ * go to the next dollar (Instructions for Form 1040 (2025), p.23; D-97).
+ */
+export function roundToWholeDollar(cents: number, field: string): number {
+  if (!Number.isSafeInteger(cents) || cents < 0) throw new MoneyError(field, cents);
+  const remainder = cents % 100;
+  const rounded = cents - remainder + (remainder >= 50 ? 100 : 0);
+  if (!Number.isSafeInteger(rounded)) throw new MoneyError(field, rounded);
+  return rounded;
+}

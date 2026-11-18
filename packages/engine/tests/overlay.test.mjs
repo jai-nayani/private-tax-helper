@@ -1,5 +1,6 @@
-// T-ENG-06: the overlay (D-51) computes Form 1040 lines 25a, 25b, 25d, 33, 34 and 37. Offline
-// and deterministic. Expected amounts come from the verifier's hand fixtures only.
+// The overlay (D-51): T-ENG-06 computes Form 1040 lines 25a, 25b, 25d, 33, 34 and 37
+// (returnPayments.xml); T-ENG-10 adds line 3b (incomeLines.xml). Offline and deterministic.
+// Expected amounts come from the verifier's hand fixtures only.
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -25,11 +26,13 @@ beforeAll(() => { engine = loadEngine(shippedXml); });
 const cents = (graph, path) => engineCents(getFact(graph, path).value);
 
 describe('the overlay in the build', () => {
-  it('is appended once under its own module comment, and recorded with its hash and facts', () => {
-    expect(overlays.map((o) => o.name)).toEqual(['returnPayments.xml']);
+  it('appends each module once under its own module comment, and records its hash and facts', () => {
+    expect(overlays.map((o) => o.name)).toEqual(['incomeLines.xml', 'returnPayments.xml']);
     expect(meta.overlays).toEqual(overlays.map((o) => ({ module: `overlay/${o.name}`, sha256: o.sha256, facts: o.paths })));
-    expect(shippedXml.split('<!-- module: overlay/returnPayments.xml -->')).toHaveLength(2);
-    for (const path of overlays[0].paths) expect(shippedXml.split(`<Fact path="${path}">`), path).toHaveLength(2);
+    for (const overlay of overlays) {
+      expect(shippedXml.split(`<!-- module: overlay/${overlay.name} -->`), overlay.name).toHaveLength(2);
+      for (const path of overlay.paths) expect(shippedXml.split(`<Fact path="${path}">`), path).toHaveLength(2);
+    }
   });
   it('stops on an overlay fact that reuses a path, or a module without facts', () => {
     const upstream = readUpstreamDictionary();
@@ -51,13 +54,21 @@ describe('the overlay in the build', () => {
 
 describe('a derivation the trace can follow (T-ENG-08)', () => {
   const graph = buildGraph(shippedXml);
-  it('every overlay fact resolves, cites its card, and the derived ones name their line', () => {
-    for (const path of overlays[0].paths) {
+  const CITES = {
+    'incomeLines.xml': { card: 'T-ENG-10', line: /Form 1040 line 3b \(draft 2026 form\)/ },
+    'returnPayments.xml': { card: 'T-ENG-06', line: /Form 1040 line (25a|25b|25d|33|34|37) \(draft 2026 form\)/ },
+  };
+  it.each(overlays.map((o) => [o.name, o]))('%s: every fact resolves, cites its card, and the derived ones name their line', (name, overlay) => {
+    for (const path of overlay.paths) {
       const fact = graph.facts.get(path);
-      expect(fact.module).toBe('overlay/returnPayments.xml');
-      expect(fact.description, path).toContain('T-ENG-06');
-      if (fact.kind === 'derived') expect(fact.description, path).toMatch(/Form 1040 line (25a|25b|25d|33|34|37) \(draft 2026 form\)/);
+      expect(fact.module).toBe(`overlay/${name}`);
+      expect(fact.description, path).toContain(CITES[name].card);
+      if (fact.kind === 'derived') expect(fact.description, path).toMatch(CITES[name].line);
     }
+  });
+  it('line 3b reaches box 1a through the two dividend inputs the adapter writes', () => {
+    const reached = closure(graph, ['/totalOrdinaryDividends']);
+    expect(['/ordinaryDividendsIncome', '/qualifiedDividendsIncome'].every((path) => reached.has(path))).toBe(true);
   });
   it('lines 34 and 37 reach the three withholding inputs, total tax and upstream payments', () => {
     const reached = closure(graph, ['/returnOverpayment', '/returnAmountOwed']);

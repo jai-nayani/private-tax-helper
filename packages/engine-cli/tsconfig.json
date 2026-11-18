@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": [
+    "src/**/*.ts",
+    "tests/**/*.ts",
+    "../engine/src/irs-factgraph.d.ts"
+  ],
+  "compilerOptions": {
+    "types": [],
+    "resolveJsonModule": true
+  }
+}

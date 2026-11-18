@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- Overlay (D-51, T-ENG-10): income lines the output shows that no upstream fact holds. Line
+     ids are those of the draft 2026 Form 1040 (F1040-2026-DFT in tests/sources;
+     RESEARCH/FORM_1040_2026_LINES.md), to be confirmed on the final form (T-SCOPE-04). Not
+     reviewed or endorsed by the IRS. -->
+<FactDictionaryModule>
+  <Facts>
+    <Fact path="/totalOrdinaryDividends">
+      <Description>Form 1040 line 3b (draft 2026 form): ordinary dividends, the total of box 1a
+        of every Form 1099-DIV; box 1b, on line 3a, is part of it (Form 1099-DIV, Rev. January
+        2024, recipient instructions). The adapter writes box 1a minus box 1b to
+        /ordinaryDividendsIncome and box 1b to /qualifiedDividendsIncome, because upstream adds
+        the two (AGENTS.md Always 4), so this adds them back. It keeps the cents, like the other
+        income lines; the output mapping rounds it (D-97). Overlay, T-ENG-10.</Description>
+      <Derived>
+        <Add>
+          <Dependency path="/ordinaryDividendsIncome"/>
+          <Dependency path="/qualifiedDividendsIncome"/>
+        </Add>
+      </Derived>
+    </Fact>
+  </Facts>
+</FactDictionaryModule>
