@@ -16,12 +16,13 @@ keeps pnpm's own banner off stdout.
 
 | Exit | Meaning |
 |---|---|
-| 0 | Every input gave an EngineOutput (stdout) |
-| 1 | The engine stopped, for example on an incomplete amount: a defect (stderr) |
+| 0 | Every input gave an EngineOutput (stdout), including status "incomplete" for an input that only lacks fields |
+| 1 | The engine stopped, for example on an incomplete amount after a valid input: a defect (stderr) |
 | 2 | Bad JSON, a TaxInput the contract rejects, or an unknown option; the problem is named on stderr |
 
 Every input is validated against the contract before the engine sees it, and every output
-before it is printed. **Until the scope guard exists (T-ENG-07), every input is refused with
+before it is printed. An input whose only problem is absent fields gets status "incomplete"
+with those fields in `missing`, and the engine is not loaded for it (T-ENG-09, D-107). **Until the scope guard exists (T-ENG-07), every input is refused with
 `SCOPE-GUARD-PENDING` and no amount is printed** (D-104).
 
 `src/run.ts` holds the logic and does no I/O; `bin/engine-cli.mjs` reads stdin and the

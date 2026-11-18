@@ -5,7 +5,7 @@ export type { FactGraph, FactValue } from '../vendor/irs/factgraph-3.1.0.mjs';
 export { AdapterError, graphForTaxInput, writeEmptyCollection, writeTaxInput } from './adapter.ts';
 export { centsToDecimal, MoneyError } from './money.ts';
 export { decimalToCents, roundToWholeDollar } from './money.ts';
-export { AMOUNT_FACTS, ASSUMED, computeReturn, EngineError, engineInfoFromMeta, readAmounts } from './compute.ts';
+export { AMOUNT_FACTS, ASSUMED, computeReturn, EngineError, engineInfoFromMeta, incompleteReturn, readAmounts } from './compute.ts';
 export type { DictionaryMeta, Engine, EngineErrorCode } from './compute.ts';
 export { GUARD_PENDING, scopeGuard } from './scope-guard.ts';
 export type { Guard, GuardResult } from './scope-guard.ts';

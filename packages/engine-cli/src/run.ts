@@ -1,10 +1,11 @@
 // engine-cli (T-ENG-10, D-104): TaxInput JSON in, EngineOutput JSON out, for the differential
 // harness (T-VER-03). This module does no I/O: bin/engine-cli.mjs reads stdin and the built
 // dictionary and writes what run() returns. Every input is validated against packages/contracts
-// before the engine sees it, and every output before it is printed.
-import { assertEngineOutput, assertTaxInput, ContractError } from '../../contracts/src/index.ts';
-import type { EngineInfo, EngineOutput, TaxInput } from '../../contracts/src/index.ts';
-import { AdapterError, computeReturn, EngineError, MoneyError } from '../../engine/src/index.ts';
+// before the engine sees it, and every output before it is printed. An input whose only problem
+// is absent fields gets the status "incomplete" with those fields (T-ENG-09, D-107).
+import { assertEngineOutput, checkTaxInput, ContractError } from '../../contracts/src/index.ts';
+import type { EngineInfo, EngineOutput, TaxInputCheck } from '../../contracts/src/index.ts';
+import { AdapterError, computeReturn, EngineError, incompleteReturn, MoneyError } from '../../engine/src/index.ts';
 import type { Engine, Guard } from '../../engine/src/index.ts';
 
 export interface RunOptions {
@@ -17,7 +18,7 @@ export interface RunOptions {
 export interface RunResult {
   stdout: string;
   stderr: string;
-  /** 0: every input gave an EngineOutput; 1: the engine stopped (a defect); 2: bad input. */
+  /** 0: every input gave an EngineOutput (incomplete ones too); 1: the engine stopped (a defect); 2: bad input. */
   exitCode: 0 | 1 | 2;
 }
 
@@ -30,26 +31,26 @@ class InputError extends Error {
   }
 }
 
-function parse(text: string, where: string): TaxInput {
+/** A TaxInput, finished or not; anything wrong in what is present is bad input (T-ENG-09). */
+function parse(text: string, where: string): Exclude<TaxInputCheck, { status: 'invalid' }> {
   let value: unknown;
   try {
     value = JSON.parse(text);
   } catch (cause: unknown) {
     throw new InputError('BAD_JSON', where, cause instanceof Error ? cause.message : String(cause));
   }
-  try {
-    assertTaxInput(value);
-    return value;
-  } catch (cause: unknown) {
-    if (cause instanceof ContractError) throw new InputError('BAD_TAX_INPUT', where, cause.errors.map((e) => `${e.path || '(root)'} ${e.message}`).join('; '));
-    throw cause;
-  }
+  const check = checkTaxInput(value);
+  if (check.status === 'invalid') throw new InputError('BAD_TAX_INPUT', where, check.errors.map((e) => `${e.path || '(root)'} ${e.message}`).join('; '));
+  return check;
 }
 
 function outputFor(engine: () => Engine, info: EngineInfo, text: string, where: string, guard: Guard | undefined): EngineOutput {
-  const input = parse(text, where);
-  // The engine is loaded only when an input gets past the guard.
-  const output = computeReturn({ newGraph: () => engine().newGraph() }, input, info, guard);
+  const check = parse(text, where);
+  // An unfinished input gets its missing fields and nothing else. The engine is loaded only when
+  // a finished input gets past the guard.
+  const output = check.status === 'incomplete'
+    ? incompleteReturn(check.missing, info)
+    : computeReturn({ newGraph: () => engine().newGraph() }, check.input, info, guard);
   assertEngineOutput(output);
   return output;
 }

@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { schema, validateAgainst, validateEngineOutput } from '../../contracts/src/index.ts';
 import { buildGraph, closure } from '../../../tools/audit/dictionary-graph.mjs';
 import { graphForTaxInput } from '../src/adapter.ts';
-import { AMOUNT_FACTS, ASSUMED, computeReturn, EngineError, engineInfoFromMeta, readAmounts } from '../src/compute.ts';
+import { AMOUNT_FACTS, ASSUMED, computeReturn, EngineError, engineInfoFromMeta, incompleteReturn, readAmounts } from '../src/compute.ts';
 import { getFact } from '../src/facts.ts';
 import { loadEngine } from '../src/load.ts';
 import { decimalToCents, MoneyError, roundToWholeDollar } from '../src/money.ts';
@@ -148,8 +148,23 @@ describe('refusals (AGENTS.md Never 8)', () => {
   });
 });
 
+describe('an unfinished input (T-ENG-09)', () => {
+  it('gets the status incomplete with its missing fields and nothing else', () => {
+    const missing = ['/filingStatus', '/w2s/0/box13'];
+    const output = incompleteReturn(missing, info);
+    expect(validateEngineOutput(output)).toEqual([]);
+    expect(output).toEqual({ schemaVersion: 1, status: 'incomplete', refusals: [], notices: [], missing, assumedZero: [], engine: info });
+    missing.push('/primary');
+    expect(output.missing).toEqual(['/filingStatus', '/w2s/0/box13']);
+    expect(output.engine).not.toBe(info);
+  });
+  it('a list with nothing missing is not an incomplete output: the contract says so', () => {
+    expect(validateEngineOutput(incompleteReturn([], info)).map((e) => `${e.path} ${e.message}`)).toEqual(['/missing must have at least 1 item(s)']);
+  });
+});
+
 describe('stops instead of guessing', () => {
-  it('an incomplete amount stops with the fact named', () => {
+  it('an incomplete amount stops with the fact named: after a valid TaxInput it is a defect, never a missing field (D-107)', () => {
     const error = thrown(() => readAmounts(engine.newGraph()));
     expect(error).toBeInstanceOf(EngineError);
     expect([error.code, Object.values(AMOUNT_FACTS).includes(error.field)]).toEqual(['INCOMPLETE', true]);

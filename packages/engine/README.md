@@ -121,6 +121,11 @@ the refused, conservative and unclassified rows of `closure-inputs.json`.
 `dist/dictionary.meta.json`. `tests/compute.test.mjs` checks all 24 amounts against the
 verifier's fixtures. The command-line program is in `packages/engine-cli`.
 
+An unfinished TaxInput (`checkTaxInput` in `packages/contracts` finds only absent fields) gets
+`incompleteReturn(missing, info)`: status "incomplete", the missing fields, no amounts, and
+neither the guard nor the engine is run (T-ENG-09, D-107). A valid TaxInput leaves the engine
+no gap, so an incomplete fact after one is a defect, not a missing field.
+
 ## Trace (T-ENG-08, D-106)
 
 `traceReturn(engine, dictionary, input, field, { depth })` runs the scope guard, builds the

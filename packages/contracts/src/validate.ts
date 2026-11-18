@@ -9,6 +9,11 @@ export interface ValidationError {
   /** JSON Pointer to the offending value, for example "/w2s/0/box14b". "" is the root. */
   path: string;
   message: string;
+  /**
+   * Present, and true, only when a required field is absent: the input is not finished there,
+   * rather than wrong (T-ENG-09, D-107). checkTaxInput reads this, never the message.
+   */
+  missing?: true;
 }
 
 type SchemaObject = { readonly [keyword: string]: unknown };
@@ -131,7 +136,7 @@ export function validateAgainst(root: SchemaObject, definition: string, value: u
     if (isObject(data)) {
       const properties = isObject(schema['properties']) ? schema['properties'] : {};
       if (Array.isArray(schema['required'])) {
-        for (const key of schema['required'] as string[]) if (!(key in data)) out.push({ path: pointer(path, key), message: 'is required' });
+        for (const key of schema['required'] as string[]) if (!(key in data)) out.push({ path: pointer(path, key), message: 'is required', missing: true });
       }
       for (const [key, sub] of Object.entries(properties)) if (key in data) check(sub as Schema, data[key], pointer(path, key), out);
       const additional = schema['additionalProperties'];
@@ -171,27 +176,67 @@ export const schema: SchemaObject = schemaJson;
 checkSchema(schema);
 
 /**
- * TaxInput: the schema, then the two rules it cannot state. Document ids are unique, and a
+ * The two rules the schema cannot state, on whatever is present. Document ids are unique, and a
  * 1099-DIV's box 1b is not more than its box 1a (box 1b "shows the portion of the amount in
  * box 1a" eligible for reduced rates: Form 1099-DIV, Rev. January 2024, recipient instructions).
+ * Run only once every value present has its schema type; a document whose id or boxes are still
+ * absent is skipped, since those are reported as missing (T-ENG-09).
+ */
+function crossChecks(value: unknown): ValidationError[] {
+  const errors: ValidationError[] = [];
+  if (!isObject(value)) return errors;
+  const seen = new Map<string, string>();
+  for (const list of ['w2s', 'f1099Int', 'f1099Div'] as const) {
+    const docs = value[list];
+    if (!Array.isArray(docs)) continue;
+    docs.forEach((doc: unknown, i) => {
+      if (!isObject(doc) || typeof doc['id'] !== 'string') return;
+      const path = `/${list}/${i}/id`;
+      const earlier = seen.get(doc['id']);
+      if (earlier) errors.push({ path, message: `repeats the id at ${earlier}` });
+      else seen.set(doc['id'], path);
+    });
+  }
+  const dividends = value['f1099Div'];
+  if (Array.isArray(dividends)) {
+    dividends.forEach((doc: unknown, i) => {
+      if (!isObject(doc)) return;
+      const [box1a, box1b] = [doc['box1aOrdinary'], doc['box1bQualified']];
+      if (typeof box1a === 'number' && typeof box1b === 'number' && box1b > box1a) {
+        errors.push({ path: `/f1099Div/${i}/box1bQualified`, message: 'must not be more than box 1a' });
+      }
+    });
+  }
+  return errors;
+}
+
+/**
+ * TaxInput: the schema, then the two rules it cannot state. Those also run on a partial input
+ * whose only schema errors are absent fields, so an input reported as incomplete has nothing
+ * wrong in what is present (T-ENG-09).
  */
 export function validateTaxInput(value: unknown): ValidationError[] {
   const errors = validateAgainst(schema, 'TaxInput', value);
-  if (errors.length > 0) return errors;
-  const input = value as TaxInput;
-  const seen = new Map<string, string>();
-  for (const [list, docs] of [['w2s', input.w2s], ['f1099Int', input.f1099Int], ['f1099Div', input.f1099Div]] as const) {
-    docs.forEach((doc, i) => {
-      const path = `/${list}/${i}/id`;
-      const earlier = seen.get(doc.id);
-      if (earlier) errors.push({ path, message: `repeats the id at ${earlier}` });
-      else seen.set(doc.id, path);
-    });
-  }
-  input.f1099Div.forEach((doc, i) => {
-    if (doc.box1bQualified > doc.box1aOrdinary) errors.push({ path: `/f1099Div/${i}/box1bQualified`, message: 'must not be more than box 1a' });
-  });
+  if (errors.every((error) => error.missing === true)) errors.push(...crossChecks(value));
   return errors;
+}
+
+export type TaxInputCheck =
+  | { status: 'valid'; input: TaxInput }
+  | { status: 'incomplete'; missing: string[] }
+  | { status: 'invalid'; errors: ValidationError[] };
+
+/**
+ * T-ENG-09 (D-107). Valid; incomplete, when the only errors are required fields that are absent
+ * (their JSON Pointers, in the order the validator meets them); or invalid, with every error,
+ * absent fields included, when anything present is wrong. An unanswered field is absent: null
+ * is never a value.
+ */
+export function checkTaxInput(value: unknown): TaxInputCheck {
+  const errors = validateTaxInput(value);
+  if (errors.length === 0) return { status: 'valid', input: value as TaxInput };
+  if (errors.every((error) => error.missing === true)) return { status: 'incomplete', missing: errors.map((error) => error.path) };
+  return { status: 'invalid', errors };
 }
 
 export const validateAmounts = (value: unknown): ValidationError[] => validateAgainst(schema, 'Amounts', value);

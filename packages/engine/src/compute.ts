@@ -122,3 +122,18 @@ export function computeReturn(engine: Engine, input: TaxInput, info: EngineInfo,
   const amounts = readAmounts(graph);
   return { schemaVersion: 1, status: 'ok', refusals: [], notices: [...notices], missing: [], assumedZero: [...ASSUMED], amounts, engine: engineInfo };
 }
+
+/**
+ * The EngineOutput for a TaxInput that is not finished: checkTaxInput (packages/contracts) found
+ * only absent required fields, and `missing` holds their JSON Pointers (T-ENG-09, D-107). No
+ * amount, no refusal, no notice and nothing assumed: neither the guard nor the engine has seen
+ * the input. A valid TaxInput leaves the engine no gap (the adapter writes every input of the
+ * closure), so an incomplete amount after it is a defect and stops with EngineError INCOMPLETE.
+ * The contract requires at least one missing field; callers validate the output (engine-cli does).
+ */
+export function incompleteReturn(missing: readonly string[], info: EngineInfo): EngineOutput {
+  return {
+    schemaVersion: 1, status: 'incomplete', refusals: [], notices: [], missing: [...missing], assumedZero: [],
+    engine: { ...info, patches: [...info.patches] },
+  };
+}

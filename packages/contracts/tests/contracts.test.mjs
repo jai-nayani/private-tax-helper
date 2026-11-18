@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  assertTaxInput, checkSchema, ContractError, schema, SchemaError, validateAgainst, validateAmounts,
+  assertTaxInput, checkSchema, checkTaxInput, ContractError, schema, SchemaError, validateAgainst, validateAmounts,
   validateEngineOutput, validateTaxInput, validateTraceNode, W2_BOX12_CODES_2026,
 } from '../src/index.ts';
 import { generateTypes, typesPath } from '../scripts/generate-types.mjs';
@@ -215,6 +215,105 @@ describe('TaxInput rules', () => {
       expect(at(error.errors)).toEqual(['/dependents is required']);
     }
     expect(() => assertTaxInput(single())).not.toThrow();
+  });
+});
+
+describe('missing fields (T-ENG-09)', () => {
+  const single = () => fixture('H68').input;
+  const joint = () => copy(fixtures.find((x) => x.input.filingStatus === 'marriedFilingJointly').input);
+  const missingOf = (value) => {
+    const check = checkTaxInput(value);
+    return check.status === 'incomplete' ? check.missing : check.status;
+  };
+
+  it('a finished TaxInput is valid and comes back as given', () => {
+    const s = single();
+    expect(checkTaxInput(s)).toEqual({ status: 'valid', input: s });
+  });
+  it('an empty object lacks the eight top-level fields, in the order the schema lists them', () => {
+    expect(missingOf({})).toEqual(['/schemaVersion', '/taxYear', '/filingStatus', '/primary', '/dependents', '/w2s', '/f1099Int', '/f1099Div']);
+  });
+  it('only an absent required field is flagged missing; the message is never read', () => {
+    const s = single();
+    delete s.dependents.otherDependents;
+    s.w2s[0].box1Wages = -1;
+    s.spouse = copy(s.primary);
+    const errors = validateTaxInput(s);
+    expect(errors.map((e) => [e.path, e.missing === true])).toEqual([
+      ['/dependents/otherDependents', true], ['/w2s/0/box1Wages', false], ['/spouse', false],
+    ]);
+    expect(errors.filter((e) => 'missing' in e && e.missing !== true)).toEqual([]);
+  });
+  it('filing status absent: neither condition applies, so only the status is missing', () => {
+    const s = single();
+    delete s.filingStatus;
+    expect(missingOf(s)).toEqual(['/filingStatus']);
+    const j = joint();
+    delete j.filingStatus;
+    expect(missingOf(j)).toEqual(['/filingStatus']);
+    j.w2s[0].owner = 'spouse';
+    delete j.spouse;
+    expect(missingOf(j)).toEqual(['/filingStatus']);
+  });
+  it('filing status present: joint asks for the spouse; any other status has none, and documents are the primary filer\'s', () => {
+    const j = joint();
+    delete j.spouse;
+    expect(missingOf(j)).toEqual(['/spouse']);
+    const s = single();
+    s.spouse = copy(s.primary);
+    s.w2s[0].owner = 'spouse';
+    expect(at(checkTaxInput(s).errors)).toEqual(['/w2s/0/owner must be "primary"', '/spouse must be absent here']);
+  });
+  it('age 65 absent: the senior deduction answer is neither asked for nor refused', () => {
+    const s = single();
+    delete s.primary.age65OrOlder;
+    expect(missingOf(s)).toEqual(['/primary/age65OrOlder']);
+    s.primary.seniorDeductionEligible = true;
+    expect(missingOf(s)).toEqual(['/primary/age65OrOlder']);
+    s.primary.age65OrOlder = true;
+    expect(missingOf(s)).toBe('valid');
+    delete s.primary.seniorDeductionEligible;
+    expect(missingOf(s)).toEqual(['/primary/seniorDeductionEligible']);
+    s.primary.age65OrOlder = false;
+    expect(missingOf(s)).toBe('valid');
+    s.primary.seniorDeductionEligible = false;
+    expect(at(checkTaxInput(s).errors)).toEqual(['/primary/seniorDeductionEligible must be absent here']);
+  });
+  it('several absent fields are each listed, in the order the validator meets them', () => {
+    const s = single();
+    delete s.w2s[0].box2FederalWithheld;
+    delete s.w2s[0].box13;
+    delete s.primary.blind;
+    expect(missingOf(s)).toEqual(['/primary/blind', '/w2s/0/box2FederalWithheld', '/w2s/0/box13']);
+  });
+  it('anything wrong in what is present makes the input invalid, with the missing fields among its errors', () => {
+    const negative = single();
+    delete negative.dependents;
+    negative.w2s[0].box1Wages = -1;
+    expect(checkTaxInput(negative)).toEqual({ status: 'invalid', errors: [
+      { path: '/dependents', message: 'is required', missing: true },
+      { path: '/w2s/0/box1Wages', message: 'must be at least 0' },
+    ] });
+    const unanswered = single();
+    unanswered.primary.blind = null;
+    expect(at(checkTaxInput(unanswered).errors)).toEqual(['/primary/blind must be a boolean']);
+    expect(checkTaxInput(null).status).toBe('invalid');
+    expect(checkTaxInput([]).status).toBe('invalid');
+  });
+  it('a partial input still gets the two cross-checks on what is present', () => {
+    const s = single();
+    delete s.dependents;
+    s.f1099Int[0].id = s.w2s[0].id;
+    s.f1099Div[0].box1bQualified = s.f1099Div[0].box1aOrdinary + 1;
+    expect(at(checkTaxInput(s).errors)).toEqual([
+      '/dependents is required', '/f1099Int/0/id repeats the id at /w2s/0/id', '/f1099Div/0/box1bQualified must not be more than box 1a',
+    ]);
+    const noIds = single();
+    noIds.f1099Int[0].id = noIds.w2s[0].id;
+    delete noIds.w2s[0].id;
+    delete noIds.f1099Div[0].box1aOrdinary;
+    noIds.f1099Div[0].box1bQualified = 1e9;
+    expect(missingOf(noIds)).toEqual(['/w2s/0/id', '/f1099Div/0/box1aOrdinary']);
   });
 });
 

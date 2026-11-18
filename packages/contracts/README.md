@@ -12,6 +12,10 @@ was reached (`TraceNode`, T-ENG-08). No runtime dependencies. Not reviewed or en
   code, so it runs under the app's Content-Security-Policy, and it refuses a schema that uses any
   other keyword. `validateTaxInput` adds the two rules the schema cannot state: unique
   document ids, and 1099-DIV box 1b not more than box 1a.
+- `checkTaxInput` (T-ENG-09, D-107) says whether a TaxInput is valid, incomplete or invalid.
+  Incomplete means the only errors are required fields that are absent (`missing: true` on
+  the error); their JSON Pointers become `EngineOutput.missing`. Anything wrong in what is
+  present makes it invalid. An unanswered field is absent, never null.
 - `src/w2-codes.ts` lists the 2026 W-2 box 12 codes with their citation.
 
 Money is integer cents (D-58). Amounts carry the names the verifier's fixtures use, so the
