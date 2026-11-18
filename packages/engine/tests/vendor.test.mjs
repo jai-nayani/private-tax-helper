@@ -71,23 +71,26 @@ describe('vendored IRS integrity', () => {
   });
 });
 
-it('two consecutive dictionary builds are byte-identical and match the original spike merge', () => {
+it('two consecutive dictionary builds are byte-identical and the upstream merge matches the original spike merge', () => {
   const outputDir = temporary();
   const firstMeta = buildDictionary({ outputDir });
   const firstXml = readFileSync(join(outputDir, 'dictionary.xml'));
+  const firstUpstreamXml = readFileSync(join(outputDir, 'dictionary.upstream.xml'));
   const firstMetadataBytes = readFileSync(join(outputDir, 'dictionary.meta.json'));
   buildDictionary({ outputDir });
   expect(readFileSync(join(outputDir, 'dictionary.xml'))).toEqual(firstXml);
+  expect(readFileSync(join(outputDir, 'dictionary.upstream.xml'))).toEqual(firstUpstreamXml);
   expect(readFileSync(join(outputDir, 'dictionary.meta.json'))).toEqual(firstMetadataBytes);
   expect(firstMeta.upstreamCommit).toBe(upstreamCommit);
   expect(firstMeta.modules).toHaveLength(43);
   expect(firstMeta.sha256).toBe(sha256(firstXml));
+  expect(firstMeta.upstreamSha256).toBe(sha256(firstUpstreamXml));
   const merge = spawnSync(process.execPath, ['docs/SPIKE/merge-facts.mjs'], {
     cwd: resolve(engineRoot, '../..'), encoding: 'utf8',
   });
   expect(merge.error).toBeUndefined();
   expect(merge.status, merge.stderr).toBe(0);
   const spikeXml = readFileSync(resolve(engineRoot, '../../docs/SPIKE/build/twe-facts-merged.xml'));
-  expect(firstXml).toEqual(spikeXml);
-  console.log(`Dictionary SHA-256 (package and spike): ${sha256(firstXml)}`);
+  expect(firstUpstreamXml).toEqual(spikeXml);
+  console.log(`Upstream dictionary SHA-256 (package and spike): ${sha256(firstUpstreamXml)}; shipped: ${firstMeta.sha256}`);
 });

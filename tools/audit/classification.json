@@ -28,7 +28,7 @@
     },
     {
       "class": "needs patch",
-      "why": "For a filer who can be claimed as a dependent the engine uses the greater of 1,350 and (/incomeTotal + 450). Rev. Proc. 2025-32 p.18, section 3.14(2) (final) limits it to the greater of $1,350 or the sum of $450 and the individual's earned income, so a dependent with interest or dividends gets a larger deduction than the law allows. The patch is T-ENG-16.",
+      "why": "For a filer who can be claimed as a dependent the engine uses the greater of 1,350 and (/incomeTotal + 450). Rev. Proc. 2025-32 p.18, section 3.14(2) (final) limits it to the greater of $1,350 or the sum of $450 and the individual's earned income, so a dependent with interest or dividends gets a larger deduction than the law allows. The shipped dictionary replaces it (P-01, T-ENG-16); this audit reads the upstream rules.",
       "facts": ["/minimumStandardDeduction"]
     },
     {

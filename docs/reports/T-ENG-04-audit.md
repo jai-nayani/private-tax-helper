@@ -24,7 +24,7 @@ Every one of the **741 facts** in the closure of `/totalTax`, `/totalOwed`, `/to
 
 ## Method
 
-1. **Closure.** Our own reading of `packages/engine/dist/dictionary.xml` (`tools/audit/dictionary-graph.mjs`): 741 facts, 125 of them inputs. The closure of `/totalTax` alone is 665 facts and 121 inputs.
+1. **Closure.** Our own reading of `packages/engine/dist/dictionary.upstream.xml` (`tools/audit/dictionary-graph.mjs`): 741 facts, 125 of them inputs. The closure of `/totalTax` alone is 665 facts and 121 inputs.
 2. **Input plan.** `tools/audit/v1-input-plan.json` gives every input a role: live (18), candidate (3; tips, overtime and capital gain distributions, refused today but audited as live), pinned (82) or absent (22; members of collections left empty).
 3. **Static.** 455 facts depend on a live or candidate input.
 4. **Dynamic.** 300 seeded synthetic households (`tools/audit/households.mjs`) run through the unmodified rules with every pinned input written. 240 facts take more than one value. None of them lies outside the static set.
@@ -45,7 +45,7 @@ Every one of the **741 facts** in the closure of `/totalTax`, `/totalOwed`, `/to
 
 1. The 2026-11-16 Python inventory (`docs/RESEARCH/generated/`) misread `<Filter>` conditions and collection membership, so it missed seven inputs: `/jobs`, `/jobs/*/filerAssignment`, `/pensions`, `/pensions/*/filerAssignment`, `/selfEmploymentSources`, `/selfEmploymentSources/*/filerAssignment`, `/socialSecuritySources`. The input count in D-53 and T-ENG-14 is 125, not 118. Every input in the old list is also in the new one.
 2. A writable collection that was never written has no value, so every total depending on it is incomplete. Adding one item and deleting it leaves a complete empty collection. The adapter must do this for `/pensions`, `/selfEmploymentSources`, `/socialSecuritySources` and an empty `/jobs`.
-3. `/minimumStandardDeduction` (filer who can be claimed as a dependent) uses total income + 450, not earned income + 450. Classed needs patch, pending the verifier's citation.
+3. `/minimumStandardDeduction` (filer who can be claimed as a dependent) uses total income + 450, not earned income + 450, against Rev. Proc. 2025-32 section 3.14(2). Classed needs patch; the shipped dictionary replaces it (P-01, T-ENG-16), and this audit reads the upstream rules.
 4. Schedule 8812 Part II-B (three or more children) uses Social Security and Medicare tax estimated from box 1, not boxes 4 and 6, and subtracts the earned income credit, which D-53 switches off. T-ENG-15 decides refuse or patch.
 5. Additional Medicare Tax uses box 1 as Medicare wages. The D-60 ceiling tests one person's box 5 against 200,000. If, as we read Form 8959, the joint threshold applies to combined wages, a couple over it with AGI under 250,000 gets through (D-95, pending T-SCOPE-05).
 6. Net investment income (Form 8960 line 8) adds ordinary dividends but not qualified dividends; with our mapping it would leave out box 1b. Zero below the D-60 ceiling.
@@ -61,7 +61,7 @@ Every one of the **741 facts** in the closure of `/totalTax`, `/totalOwed`, `/to
 
 | Group | Facts | Class | Why | Pending or check |
 |---|---|---|---|---|
-| 6 | `/minimumStandardDeduction` | needs patch | For a filer who can be claimed as a dependent the engine uses the greater of 1,350 and (/incomeTotal + 450). Rev. Proc. 2025-32 p.18, section 3.14(2) (final) limits it to the greater of $1,350 or the sum of $450 and the individual's earned income, so a dependent with interest or dividends gets a larger deduction than the law allows. The patch is T-ENG-16. |  |
+| 6 | `/minimumStandardDeduction` | needs patch | For a filer who can be claimed as a dependent the engine uses the greater of 1,350 and (/incomeTotal + 450). Rev. Proc. 2025-32 p.18, section 3.14(2) (final) limits it to the greater of $1,350 or the sum of $450 and the individual's earned income, so a dependent with interest or dividends gets a larger deduction than the law allows. The shipped dictionary replaces it (P-01, T-ENG-16); this audit reads the upstream rules. |  |
 | 12 | `/jobs/*/deductibleOvertimeCompensation` | needs patch | Takes 1/3 (or 1/4) of total overtime pay. W-2 box 12 code TT reports the qualified amount itself, so the patch reads it directly (D-52, T-ENG-13). |  |
 | 19 | `/ficaAndSETaxDeductionExcessOverEITC`, `/withheldFICA`, `/socialSecurityTaxesWithheld`, `/medicareTaxesWithheld`, `/additionalMedicareTaxAndFICA`, `/additionalMedicareTaxAndFICAAndSETaxDeduction` | refused | Social Security and Medicare tax are estimated as the employee rates times W-2 box 1, not read from boxes 4 and 6. They are used only by Schedule 8812 Part II-B (three or more children), which takes the larger of Part II-A and this estimate less the earned income credit; with the credit switched off (D-53) nothing is subtracted. The case where Part II-B wins looks narrow (earned income under roughly 5,100). | T-ENG-15 decides: refuse the households where Part II-B can exceed Part II-A, or patch these facts to read W-2 boxes 4 and 6 (one patch). |
 | 23 | `/totalPayments`, `/totalOwed`, `/totalRefund` | needs overlay | Upstream payments are estimated payments + Social Security withholding + refundable credits, without W-2 or 1099 withholding; amount owed and refund follow from it. The overlay replaces all three (D-51, T-ENG-06). |  |
@@ -243,7 +243,7 @@ Basic standard deduction by filing status plus the additional amount per age-65 
 
 ### Group 6: needs patch
 
-For a filer who can be claimed as a dependent the engine uses the greater of 1,350 and (/incomeTotal + 450). Rev. Proc. 2025-32 p.18, section 3.14(2) (final) limits it to the greater of $1,350 or the sum of $450 and the individual's earned income, so a dependent with interest or dividends gets a larger deduction than the law allows. The patch is T-ENG-16.
+For a filer who can be claimed as a dependent the engine uses the greater of 1,350 and (/incomeTotal + 450). Rev. Proc. 2025-32 p.18, section 3.14(2) (final) limits it to the greater of $1,350 or the sum of $450 and the individual's earned income, so a dependent with interest or dividends gets a larger deduction than the law allows. The shipped dictionary replaces it (P-01, T-ENG-16); this audit reads the upstream rules.
 
 `/minimumStandardDeduction`
 
