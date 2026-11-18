@@ -32,6 +32,7 @@ export const Q = {
     ['SCH1A-2026-DFT', 3, 'Fill out Part III only if you received qualified overtime compensation.', '2026 draft form, Part III'],
     ['SCH1A-2026-DFT', 3, 'Qualified overtime compensation included in Form W-2, box 12, code “TT”', '2026 draft form, line 16 column (iii)'],
     ['SCH1A-2026-DFT', 3, 'Enter the smaller of the amount on line 20 or $12,500 ($25,000 if married filing jointly)', '2026 draft form, line 21'],
+    ['SCH1A-2026-DFT', 3, 'Divide line 24 by $1,000. If the resulting number isn’t a whole number, decrease the result to the next lower whole number.', '2026 draft form, line 25'],
     ['IW2W3-2026', 23, 'Qualified overtime is compensation that is paid to an individual required under section 7 of the Fair Labor Standards Act (FLSA) of 1938 that is more than the regular rate at which the individual is employed. For example, only the “half” portion of “time-and-a-half” compensation would be reported using code TT.', 'final 2026 General Instructions for Forms W-2 and W-3, Code TT'],
     ['I1040-2025', 106, 'You can’t deduct more than $12,500 ($25,000 if married filing jointly) of qualified overtime compensation. If you are married and filing a joint return, and both you and your spouse have qualified overtime compensation, the $25,000 maximum amount of deduction limit applies to your combined overtime compensation. It is not a per spouse limit.', '2025 text'],
     ['I1040-2025', 106, 'Qualified overtime compensation doesn’t include any amount you receive as a qualified tip.', '2025 text'],

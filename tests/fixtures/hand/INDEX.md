@@ -1,8 +1,8 @@
 # T-VER-01 hand-worked 2026 returns: index
 
-68 fixtures. Every one is **DRAFT-BASED**: the 2026 Form 1040 is a draft (line ids), the 2026 Instructions for Form 1040 are not published (rounding text, standard deduction worksheet, earned income credit rules come from the 2025 final instructions), and the 2026 Tax Table and Tax Computation Worksheet are the draft Publication 1040 (D-98). Nothing here is VERIFIED. **0 VERIFIED, 68 DRAFT-BASED, 0 UNVERIFIED.** Each worksheet ends with the list of what is draft-based and which document settles it (the final Instructions for Form 1040 (2026), T-VER-09, and for Schedule 1-A the final 2026 Schedule 1-A and instructions).
+72 fixtures. Every one is **DRAFT-BASED**: the 2026 Form 1040 is a draft (line ids), the 2026 Instructions for Form 1040 are not published (rounding text, standard deduction worksheet, earned income credit rules come from the 2025 final instructions), and the 2026 Tax Table and Tax Computation Worksheet are the draft Publication 1040 (D-98). Nothing here is VERIFIED. **0 VERIFIED, 72 DRAFT-BASED, 0 UNVERIFIED.** Each worksheet ends with the list of what is draft-based and which document settles it (the final Instructions for Form 1040 (2026), T-VER-09, and for Schedule 1-A the final 2026 Schedule 1-A and instructions).
 
-Tags: **newLaw** on 18 fixtures; **scopePending** on 9 fixtures (tips and overtime codes TP and TT, and 1099-DIV box 2a).
+Tags: **newLaw** on 22 fixtures; **scopePending** on 13 fixtures (tips and overtime codes TP and TT, and 1099-DIV box 2a).
 
 Convention: whole-dollar filer (D-97). Every expected value is in integer cents in the JSON file; `node tests/fixtures/hand/check.mjs` validates the shape and recomputes the money identities and the tax with `tests/reference/tax2026`.
 
@@ -78,6 +78,10 @@ Convention: whole-dollar filer (D-97). Every expected value is in integer cents 
 | [H66](H66.worksheet.md) | Single, half-dollar rounding edges: $0.49 interest rounds down, $0.50 dividends round up, withholding $2,658.50 rounds up to equal the tax | G,C | DRAFT-BASED |  |
 | [H67](H67.worksheet.md) | Single, both 65 or older and blind: two additional standard deduction amounts, taxable income $30,000 | B | DRAFT-BASED | newLaw |
 | [H68](H68.worksheet.md) | Single filer who can be claimed as a dependent, wages $9,000 plus interest $1,200 and dividends $700: standard deduction is earned income plus $450, taxable income $1,450 | B,C | DRAFT-BASED |  |
+| [H69](H69.worksheet.md) | Married filing jointly, qualified tips on both W-2s: TP $18,000 and $12,000, combined $30,000 limited to the one $25,000 cap | E,F | DRAFT-BASED | newLaw, scopePending |
+| [H70](H70.worksheet.md) | Single, qualified overtime inside the phase-out with a part of $1,000: MAGI $152,500 is 2.5 thousand over, counted as 2, deduction cut by $200 | E | DRAFT-BASED | newLaw, scopePending |
+| [H71](H71.worksheet.md) | Single, qualified tips with MAGI $999 over the threshold: a part of $1,000 below one whole thousand counts as zero, no reduction | E | DRAFT-BASED | newLaw, scopePending |
+| [H72](H72.worksheet.md) | Single, qualified overtime from two employers: two W-2s each with code TT ($4,000 and $3,500), combined $7,500 | E,F | DRAFT-BASED | newLaw, scopePending |
 
 ## Coverage by row
 
@@ -89,9 +93,9 @@ Convention: whole-dollar filer (D-97). Every expected value is in integer cents 
 
 **D. Credits (child tax credit, additional child tax credit, credit for other dependents)**: H14, H19, H20, H21, H22, H23, H24, H25, H26, H27, H28, H29, H30, H31, H32, H33, H49, H50, H51
 
-**E. Deductions new for 2026 (senior, tips, overtime), all tagged newLaw**: H52, H53, H54, H55, H56, H57, H58, H59, H60, H61, H62, H63
+**E. Deductions new for 2026 (senior, tips, overtime), all tagged newLaw**: H52, H53, H54, H55, H56, H57, H58, H59, H60, H61, H62, H63, H69, H70, H71, H72
 
-**F. Payments (refund, amount owed, 1099 withholding, two W-2s, one W-2 each)**: H03, H05, H12, H13, H14, H15, H16, H17, H18, H19, H20, H21, H22, H40, H41, H42, H46, H48, H55, H56, H62, H64, H65
+**F. Payments (refund, amount owed, 1099 withholding, two W-2s, one W-2 each)**: H03, H05, H12, H13, H14, H15, H16, H17, H18, H19, H20, H21, H22, H40, H41, H42, H46, H48, H55, H56, H62, H64, H65, H69, H72
 
 **G. Rounding**: H64, H65, H66
 
@@ -120,7 +124,7 @@ Detail, in the order of the card:
 | E. qualified tips: below the cap, at the cap, inside the phase-out | H57; H58; H59 |
 | E. qualified overtime: below the cap, at the cap, joint | H60; H61; H62 |
 | E. tips and overtime on the same return | H63 |
-| F. withholding larger than the tax (refund); smaller (amount owed); equal | refund: 53 fixtures (for example H01, H04, H05, H07); owed: 10 fixtures (for example H02, H06, H08, H10); exactly equal: H03, H18, H35, H38, H66 |
+| F. withholding larger than the tax (refund); smaller (amount owed); equal | refund: 57 fixtures (for example H01, H04, H05, H07); owed: 10 fixtures (for example H02, H06, H08, H10); exactly equal: H03, H18, H35, H38, H66 |
 | F. federal withholding on a 1099 (box 4) | H41 H42 H46 |
 | F. two W-2s for one person; a joint return with one W-2 each | H05 H64; every joint fixture (H12-H22 H40 H48 H55 H56 H62 H65) |
 | G. rounding with cents in the inputs (three fixtures) | H64 (add with cents, round the total); H65 (the published $25,300 example: $2,543 against $2,537); H66 (half-dollar edges) |

@@ -119,6 +119,21 @@ Used by `docs/RESEARCH/DEPENDENTS_2026.md`. Same session, date and method as the
 
 **Looked at and not used.** IRS Publication 5876 (Rev. 10-2026), the VITA/TCE foreign student and scholar training guide (7,034,035 bytes, not committed, above 5 MB): searched for "lawfully authorized", "qualified alien" and "Schedule 3-A", none found.
 
+## Register, added for T-SCOPE-02 (fetched 2026-11-18)
+
+Used by `docs/RESEARCH/TIPS_OVERTIME_2026.md`. Same session, date and method as the earlier T-SCOPE registers (D-66 observed). The two statute files are OLRC text extracts made the same way as the others (first lines of each file give the URL, ZIP size and SHA-256); the TTOC list is a text extract of an IRS web page with scripts and menus removed.
+
+| Id | Title | Status | Revision or publication date | URL | File | Bytes | SHA-256 |
+|---|---|---|---|---|---|---|---|
+| N2025-69 | IRS Notice 2025-69, guidance on the deductions for qualified tips and qualified overtime compensation (tax year 2025), with transition relief for specified service trades or businesses | **Final** (a Notice) | Server date 2026-11-18 (the notice is dated 2025) | https://www.irs.gov/pub/irs-drop/n-25-69.pdf | `files/n-25-69.pdf` | 229,593 | `e405c12d18c8a23524fbc822b61ec32e7885ace7caf01c433d6dbd9a42c8caef` |
+| USC26-224 | 26 U.S.C. section 224, Qualified tips (current text, OLRC release point Public Law 119-142; text extract) | Statute | Release point dated 2026-11-10; fetched 2026-11-18 | https://uscode.house.gov/download/releasepoints/us/pl/119/142/xml_usc26@119-142.zip | `files/usc26-sec224-olrc-pl119-142.txt` | 5,159 | `247c31914e27b9c331e2ea974027193e3e9a9e2f2dc3eb88f9e029e2e05afeeb` |
+| USC26-225 | 26 U.S.C. section 225, Qualified overtime compensation (current text, OLRC release point Public Law 119-142; text extract) | Statute | Release point dated 2026-11-10; fetched 2026-11-18 | https://uscode.house.gov/download/releasepoints/us/pl/119/142/xml_usc26@119-142.zip | `files/usc26-sec225-olrc-pl119-142.txt` | 3,546 | `2cc53e98fbb5d6423208bcd7a716ace7eb1dce283f050167ddee5b8855718851` |
+| IRS-TTOC-2026 | IRS list of occupations that customarily and regularly received tips on or before December 31, 2024 (71 Treasury Tipped Occupation Codes); the rows of the table (page scripts and menus removed) | Web page, a text extract | Page last reviewed 2026-06-28; fetched 2026-11-18 | https://www.irs.gov/TippedOccupations | `files/irs-tipped-occupations-ttoc-2026-11-18.txt` | 14,425 | `3229b70ed4bcf8b2ed737eed0bfc7f79357ece2b4a696e0fcdc032d5639005f6` |
+
+**What each is used for.** N2025-69: the guidance that the 2025 instructions cite for the tips and overtime deductions (the 2026 reporting change, p.1 footnote 1; the SSTB transition relief, p.2). USC26-224 and USC26-225: the statutory text of the two deductions (definition, cap, phase-out sentence, Social Security number, joint return, termination). IRS-TTOC-2026: the 71 valid Treasury Tipped Occupation Codes for W-2 box 14b.
+
+**The 2026 Instructions for Schedule 1-A** were searched for in the IRS draft index (IRS-DRAFT-INDEX-2026-11-18 and a second search for "Schedule 1-A" on 2026-11-18): only the form (SCH1A-2026-DFT) is listed. Not published.
+
 ## Fetched and not used (2026-11-18)
 
 | What | URL | Why not used |
