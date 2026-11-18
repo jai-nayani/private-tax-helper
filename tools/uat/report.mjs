@@ -47,7 +47,7 @@ out.push(`- Scenarios built without error: ${runs.filter((run) => run.buildError
 out.push('## Inputs', '');
 out.push('| Source | SHA-256 |', '|---|---|');
 for (const source of Object.values(context.index.sources)) out.push(`| \`${source.file}\` | \`${source.sha256}\` |`);
-out.push(`| \`packages/engine/dist/dictionary.xml\` (upstream commit \`${meta.upstreamCommit}\`) | \`${meta.sha256}\` |`, '');
+out.push(`| \`packages/engine/dist/dictionary.xml\` (upstream commit \`${meta.upstreamCommit}\`, patches: ${meta.patches.map((p) => p.id).join(', ') || 'none'}) | \`${meta.sha256}\` |`, '');
 
 out.push('## Totals', '');
 out.push(`| Group | Present | Pass | ${CLASSES.map(([, text]) => text).join(' | ')} |`);

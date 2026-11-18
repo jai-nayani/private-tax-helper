@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!-- Patch P-01 (T-ENG-16), listed in ../rules-patches.json. Replaces the upstream fact of the
+     same path in standardDeduction.xml. The only change is /earnedIncomeTotal in place of
+     /incomeTotal. Not reviewed or endorsed by the IRS. -->
+<FactDictionaryModule>
+  <Facts>
+    <Fact path="/minimumStandardDeduction">
+      <Description>The alternative amount to use as the standard deduction if a filer can be claimed
+        as a dependent: the greater of $1,350 or $450 plus earned income, plus the additional
+        amounts for age and blindness. This amount is not used if it exceeds the normal amount of
+        the standard deduction. Rev. Proc. 2025-32 section 3.14(2): for 2026 the standard
+        deduction of an individual who may be claimed as a dependent cannot exceed the greater of
+        $1,350 or the sum of $450 and the individual's earned income. Earned income is generally
+        Form 1040 line 1z plus Schedule 1 lines 3, 6, 8r, 8t and 8u, minus Schedule 1 line 15
+        (Instructions for Form 1040 (2025), Standard Deduction Worksheet for Dependents); on a
+        joint return line 1z holds both spouses' wages. Patch P-01 (T-ENG-16): upstream used
+        /incomeTotal.</Description>
+      <Derived>
+        <Add>
+          <GreaterOf>
+            <Dependency path="/tentativeMinimumStandardDeduction"/>
+            <Add>
+              <Dependency path="/earnedIncomeTotal"/>
+              <Dependency path="/earnedIncomeBump"/>
+            </Add>
+          </GreaterOf>
+          <Dependency path="/additionalStandardDeduction"/>
+        </Add>
+      </Derived>
+    </Fact>
+  </Facts>
+</FactDictionaryModule>

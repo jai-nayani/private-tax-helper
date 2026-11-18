@@ -1,0 +1,21 @@
+{
+  "about": "Upstream IRS facts replaced in the shipped dictionary (D-50, D-99). The vendored files are never edited: scripts/build-dictionary.mjs writes the unmodified merge to dist/dictionary.upstream.xml and the merge with these replacements to dist/dictionary.xml. upstreamFactSha256 is the SHA-256 of the upstream fact's exact text, from '<Fact path=' to its '</Fact>', so the build stops if a new upstream release changes the fact. Each replacement file is a module holding the one new fact. Expected values for the tests come from the verifier's fixtures, never from the engine.",
+  "patches": [
+    {
+      "id": "P-01",
+      "card": "T-ENG-16",
+      "path": "/minimumStandardDeduction",
+      "module": "standardDeduction.xml",
+      "upstreamFactSha256": "652ac08f4eb2c0e962c28921398d3ced1a71b3811f214f5128c891854bee9957",
+      "replacement": "rules-patches/P-01-minimumStandardDeduction.xml",
+      "change": "The dependency /incomeTotal is replaced by /earnedIncomeTotal. Nothing else changes.",
+      "reason": "For a filer who can be claimed as a dependent, upstream limits the standard deduction by the greater of $1,350 or total income + $450. The law uses earned income, so a dependent with interest or dividends got a larger deduction than allowed and too little tax (T-ENG-04 audit; IRS_ENGINE_NOTES section 7 row 15).",
+      "citations": [
+        "Rev. Proc. 2025-32 (final), p.18, section 3.14(2): for 2026 the standard deduction of an individual who may be claimed as a dependent cannot exceed the greater of $1,350 or the sum of $450 and the individual's earned income.",
+        "Instructions for Form 1040 (2025, final), p.35, Standard Deduction Worksheet for Dependents: earned income is generally line 1z plus Schedule 1 lines 3, 6, 8r, 8t and 8u, minus Schedule 1 line 15. The 2026 instructions are not published (T-VER-09)."
+      ],
+      "tests": ["packages/engine/tests/patches.test.mjs", "packages/engine/tests/patches.audit.mjs"],
+      "fixtures": ["H34", "H35", "H36", "H37", "H38", "H68"]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
-// Dependency graph of the IRS fact dictionary, read from packages/engine/dist/dictionary.xml
-// (T-ENG-04). Node built-ins only. Reads the XML as data; executes nothing from it.
+// Dependency graph of the IRS fact dictionary, read by default from the unmodified upstream merge
+// packages/engine/dist/dictionary.upstream.xml (T-ENG-04 audits the IRS rules; D-99). Node
+// built-ins only. Reads the XML as data; executes nothing from it.
 //
 // Our own reading of the Fact Graph path rules (IRS fact-graph spec, vendored in docs/SPIKE):
 // - An absolute path starts with "/". A relative path is resolved against the fact's own path
@@ -18,7 +19,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-export const dictionaryPath = join(repoRoot, 'packages/engine/dist/dictionary.xml');
+export const dictionaryPath = join(repoRoot, 'packages/engine/dist/dictionary.upstream.xml');
 
 const ENTITIES = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
 const decode = (text) => text.replace(/&(lt|gt|amp|quot|apos|#\d+|#x[0-9a-fA-F]+);/g, (_, name) => {
