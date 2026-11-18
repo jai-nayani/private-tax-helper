@@ -70,6 +70,8 @@ corepack pnpm audit:closure   # T-ENG-04 closure audit; rewrites docs/reports/T-
 corepack pnpm audit:rounding  # T-ENG-05 rounding audit against the verifier's whole-dollar return; rewrites docs/reports/T-ENG-05-rounding.md
 corepack pnpm check:closure-inputs  # T-ENG-14: closure inputs of the shipped dictionary against closure-inputs.json
 corepack pnpm --silent engine-cli < input.json  # T-ENG-10: TaxInput on stdin, EngineOutput on stdout (--lines: one per line)
+corepack pnpm build:worker    # T-ENG-11: the engine Worker as browser modules, in packages/engine-worker/dist
+corepack pnpm perf            # T-ENG-11: benchmark page on 127.0.0.1:8411 with the app's CSP (--host, --port, --results, --exit-after)
 ```
 
 ## Known traps (each cost time to find)

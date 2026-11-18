@@ -1,0 +1,90 @@
+{
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.2 Safari/605.1.15",
+  "cores": 8,
+  "started": "2026-11-18T07:56:04.254Z",
+  "rounds": 3,
+  "csp": {
+    "evalBlocked": true,
+    "otherOriginBlocked": true,
+    "violations": [
+      "script-src eval",
+      "connect-src http://127.0.0.1:8412/tools/perf/"
+    ]
+  },
+  "fixtures": 59,
+  "shipped": {
+    "readyMs": 414,
+    "timings": {
+      "importMs": 122,
+      "metaMs": 2,
+      "dictionaryMs": 6,
+      "engineMs": 283.00000000000006
+    },
+    "engine": {
+      "upstreamCommit": "31e040b58d57c68d17309f8c1942969d2dae93b4",
+      "rulesSha256": "a1c979e8d1f487d422033c32b27e42ff663e0beb370fb45194814f06fdf07406",
+      "upstreamRulesSha256": "6a4114c0bc94b9d4888cadff3cc999e7cc56d16ad2c3018948a079c12ecf1ea0",
+      "patches": [
+        "P-01",
+        "P-02"
+      ],
+      "appVersion": "0.0.0"
+    },
+    "refusesWithoutAmounts": true,
+    "incompleteNamesTheField": true
+  },
+  "loads": [
+    {
+      "readyMs": 414,
+      "importMs": 109,
+      "metaMs": 2,
+      "dictionaryMs": 6,
+      "engineMs": 296
+    },
+    {
+      "readyMs": 394,
+      "importMs": 105,
+      "metaMs": 2,
+      "dictionaryMs": 5,
+      "engineMs": 281
+    },
+    {
+      "readyMs": 407,
+      "importMs": 105,
+      "metaMs": 3,
+      "dictionaryMs": 6,
+      "engineMs": 293
+    }
+  ],
+  "compute": {
+    "inWorkerMs": {
+      "n": 177,
+      "first": 44,
+      "median": 10,
+      "p95": 20,
+      "max": 44
+    },
+    "roundTripMs": {
+      "n": 177,
+      "first": 45,
+      "median": 10,
+      "p95": 21,
+      "max": 45
+    },
+    "amountsCompared": 4248,
+    "offNode": [],
+    "offVerifier": []
+  },
+  "trace": {
+    "inWorkerMs": {
+      "n": 59,
+      "first": 29,
+      "median": 9,
+      "p95": 21,
+      "max": 29
+    },
+    "ok": 59
+  },
+  "tamperedDictionary": "NO_DICTIONARY",
+  "outcome": "done"
+}

@@ -8,7 +8,7 @@
   "packageManager": "pnpm@10.11.0",
   "scripts": {
     "test": "node packages/engine/scripts/build-dictionary.mjs && vitest run",
-    "typecheck": "tsc --noEmit -p packages/engine/tsconfig.json && tsc --noEmit -p packages/contracts/tsconfig.json && tsc --noEmit -p packages/engine-cli/tsconfig.json",
+    "typecheck": "tsc --noEmit -p packages/engine/tsconfig.json && tsc --noEmit -p packages/contracts/tsconfig.json && tsc --noEmit -p packages/engine-cli/tsconfig.json && tsc --noEmit -p packages/engine-worker/tsconfig.json && tsc --noEmit -p tools/perf/tsconfig.worker.json && tsc --noEmit -p tools/perf/tsconfig.page.json",
     "generate:contracts": "node packages/contracts/scripts/generate-types.mjs",
     "check:vendor": "node packages/engine/scripts/check-vendor.mjs",
     "build:dictionary": "node packages/engine/scripts/build-dictionary.mjs",
@@ -23,7 +23,9 @@
     "audit:closure": "node packages/engine/scripts/build-dictionary.mjs && node tools/audit/run-audit.mjs",
     "audit:rounding": "node packages/engine/scripts/build-dictionary.mjs && node tools/audit/rounding.mjs",
     "check:closure-inputs": "node packages/engine/scripts/build-dictionary.mjs && node packages/engine/scripts/closure-inputs.mjs",
-    "engine-cli": "node packages/engine-cli/bin/engine-cli.mjs"
+    "engine-cli": "node packages/engine-cli/bin/engine-cli.mjs",
+    "build:worker": "node packages/engine/scripts/build-dictionary.mjs && node packages/engine-worker/scripts/build.mjs",
+    "perf": "node packages/engine/scripts/build-dictionary.mjs && node tools/perf/build.mjs && node tools/perf/serve.mjs"
   },
   "devDependencies": {
     "typescript": "5.9.3",

@@ -21,6 +21,8 @@ importers:
 
   packages/engine-cli: {}
 
+  packages/engine-worker: {}
+
 packages:
 
   '@esbuild/aix-ppc64@0.28.2':
