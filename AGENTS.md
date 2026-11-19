@@ -4,7 +4,7 @@ This copy at the repository root is the one to follow (`docs/AGENTS.md` is the o
 
 ## What this project is
 
-A browser-only app that helps a US taxpayer understand and check their federal return for tax year 2026. It computes with the IRS's published rules, running on the user's device. It does not file, is not tax advice, and is not an IRS product. Full context: `docs/START_HERE.md`.
+An iPhone app that helps a US taxpayer understand and check their federal return for tax year 2026, from their own W-2s and 1099s (D-117). It computes with the IRS's published rules, and reads documents and explains results with a language model shipped inside the app. Everything runs on the user's device. It does not file, is not tax advice, and is not an IRS product. Full context: `docs/START_HERE.md`.
 
 ## Never
 
@@ -21,7 +21,7 @@ A browser-only app that helps a US taxpayer understand and check their federal r
 11. **Never commit real tax documents or real personal data.** Test data is synthetic and obviously fake.
 12. **Never write your own answer key.** Expected values come from IRS files or from the verifier.
 13. **Never open the owner's real tax documents.** Only the owner runs them through the app, on the owner's machine (D-80). If you find one in the repository, stop and tell the owner without opening it.
-14. **Never let a model see anything but the trace**, and never show model text that fails the guards in `docs/DECISIONS.md` D-81. Runtime code is served from our own origin; only model weight files may come from the model host (D-83).
+14. **Never let a model see more than its role allows**, and never show model text that fails the guards in `docs/DECISIONS.md` D-81. The reading model sees only the document page it reads, and its values reach the engine only after the user confirms each one; the explaining model sees only the trace (D-118). The model and its runtime ship with the app; nothing is fetched from a model host (D-117).
 
 ## Always
 

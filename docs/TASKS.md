@@ -6,6 +6,8 @@ Roles: **A** architect, **I** implementer (Claude in the architect's session sin
 
 ## Order of attack
 
+Changed 2026-11-19 (D-117, D-118): v1 is an iPhone app with the model inside it. T-MOB-01, the iPhone architecture, is next for the architect. The engine and verifier cards go on as below. Browser-only cards (T-RT-01 as written, T-APP-12, T-PRV-01, T-PRV-02, T-LCH-08) wait for T-MOB-01 to replace or keep them.
+
 ```
 Week 1   T-ENG-01 → T-ENG-02 (gate G1) → T-ENG-04 (gate G1b)
          T-RT-01 (gate G-RT, two days at most, separate session)
@@ -17,7 +19,7 @@ Week 3   widen: T-APP-04, T-APP-11, 1099-DIV, T-ENG-13 and T-APP-05 (only if D-4
 Week 4   T-PRV-*, T-APP-07..09, code complete
          Weeks 3-4, only if G-RT and G2 passed: T-EXP-04, T-EXP-05, T-APP-12 (explain feature, D-70)
 January  T-LCH-03, T-LCH-04 (gate G4), T-VER-07, T-LCH-06, T-LCH-07, then the private trial
-Later    T-MOB-01 store app for iPhone and Android (D-89)
+Next     T-MOB-01 iPhone architecture, moved into v1 (D-117, D-118); Android after the iPhone
 ```
 
 ## Setup
@@ -81,8 +83,8 @@ Later    T-MOB-01 store app for iPhone and Android (D-89)
 
 | ID | Task | Role | Size | Status |
 |---|---|---|---|---|
-| T-RT-01 **Gate G-RT** | Runtime test for the optional explain feature: the smallest open text model that passes, any family, at most 1 GB first (up to 2 GB in tiers), in the browser on a laptop (phone-browser run optional) | I, measured by O | M (two days at most) | **card**: `docs/cards/T-RT-01.md`, with the addendum of 2026-11-17 (size tiers, two-stage test; D-84 to D-90) |
-| T-RT-02 | Photo and scan reading with a vision model (D-71 "next") | I | L | **deferred** to after v1 |
+| T-RT-01 **Gate G-RT** | Runtime test for the optional explain feature: the smallest open text model that passes, any family, at most 1 GB first (up to 2 GB in tiers), in the browser on a laptop (phone-browser run optional) | I, measured by O | M (two days at most) | **card**: `docs/cards/T-RT-01.md`, with the addendum of 2026-11-17 (size tiers, two-stage test; D-84 to D-90). **Replaced for the iPhone (D-118 c):** G-RT is measured on iPhones against the criteria T-MOB-01 proposes |
+| T-RT-02 | Photo and scan reading with a vision model (D-71 "next") | I | L | **v1** since 2026-11-19 (D-117 c), after T-MOB-01: the model proposes values, the user confirms each one (D-118 a) |
 | T-RT-03 | Fine-tune the explain model for format and style, synthetic data only (D-72) | I | M | todo, only after G2 and only if T-RT-01 or T-EXP-05 shows the base model cannot keep the format |
 
 ## Intake
@@ -97,7 +99,7 @@ Later    T-MOB-01 store app for iPhone and Android (D-89)
 | T-INT-06 | Confirm screen with source crops | I | M | T-INT-03 | todo | Every field traceable to a region or marked typed |
 | T-INT-07 | Synthetic document set for development: text-layer PDFs across several layouts, with ground-truth JSON | S | M | | todo | Checked in under `tests/documents/` |
 | T-INT-08 | Document type and year classifier, including "recognise only to refuse" types | I | M | T-INT-07 | todo | Each type in `SCOPE.md` section 7 has a test |
-| T-INT-09 | OCR or vision-model tiers | I | L | | **deferred** (D-55; photo reading is T-RT-02, after v1) | |
+| T-INT-09 | OCR or vision-model tiers | I | L | | **v1** through T-RT-02 since 2026-11-19 (D-117 c) | |
 
 ## Explanation
 
@@ -124,7 +126,7 @@ Later    T-MOB-01 store app for iPhone and Android (D-89)
 | T-APP-09 | Copy review for plain language | S with O | S | todo | |
 | T-APP-10 | Compare with my return (D-43; first feature cut if the schedule slips, D-77): the user types AGI, taxable income, total tax, total payments and refund or amount owed from their own return; the app shows the first line that differs | I | S | todo | Depends on T-SCOPE-04 for line ids |
 | T-APP-11 | Head of household checklist screen (D-59) | I | S | todo | Matches T-SCOPE-07 |
-| T-APP-12 | Model download screen: names the host and the size before anything is fetched; download only on tap (D-83) | I | S | todo, with T-EXP-05 | Nothing is requested from the model host before the tap |
+| T-APP-12 | Model download screen: names the host and the size before anything is fetched; download only on tap (D-83) | I | S | **replaced** 2026-11-19: the model ships with the app (D-117 b) | |
 
 ## Privacy
 
@@ -147,10 +149,10 @@ Later    T-MOB-01 store app for iPhone and Android (D-89)
 | T-LCH-05 | Name, hosting and domain; the owner decides the name before hosting in week 4 (D-78) | O, I | S | todo | |
 | T-LCH-06 | A human tax preparer spot-checks ten hand fixtures and the disclaimer (D-47) | O | S | todo | Before the trial |
 | T-LCH-07 | Model licence terms: the verifier summarises them with citations, then a lawyer confirms (D-76) | V, O | S | todo, only if G-RT passed | Before any model reaches trial users |
-| T-LCH-08 | Revisit self-hosting the model files: licence result and bandwidth cost (D-75) | O | S | todo | Before public launch |
+| T-LCH-08 | Revisit self-hosting the model files: licence result and bandwidth cost (D-75) | O | S | **replaced** 2026-11-19: the model ships with the app (D-117 b) | |
 
 ## After v1
 
 | ID | Task | Role | Size | Status | Done when |
 |---|---|---|---|---|---|
-| T-MOB-01 | Store app for iPhone and Android (D-89): architecture review covering how the rules engine and the explain model run in a native app, the store privacy and review rules, and the model size limit on phones measured with native runtimes. The model, instruction and guard chosen by T-RT-01 carry over where they can. | A, then O decides | M | deferred, after the private trial | A written plan the owner approves |
+| T-MOB-01 | Store app for iPhone and Android (D-89): architecture review covering how the rules engine and the explain model run in a native app, the store privacy and review rules, and the model size limit on phones measured with native runtimes. The model, instruction and guard chosen by T-RT-01 carry over where they can. | A, then O decides | M | **v1, next** since 2026-11-19 (D-117, D-118 c): iPhone first, with the model inside the app reading documents and explaining; the plan also estimates the schedule (D-118 d) | A written plan the owner approves |

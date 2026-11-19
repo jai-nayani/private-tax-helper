@@ -1,5 +1,7 @@
 # Start here
 
+> **Updated 2026-11-19.** v1 is now an iPhone app with the language model inside it. The model reads the user's documents (the user confirms every value) and explains the result; the IRS rules engine still computes every amount (D-117, D-118). Where this file or the 2026-11-16 note below says browser, web app, optional model or no photo reading, `DECISIONS.md` wins.
+
 > **Updated 2026-11-16.** The architect's review and the owner's answers changed parts of this folder. `DECISIONS.md` wins wherever it differs from this file, `BLUEPRINT.md`, `SCOPE.md` or the prompts. The main changes: the only AI in v1 is an optional "explain in plain words" feature, and only if a two-day runtime test passes (D-70, D-82); no photo reading in v1 (D-55); married filing separately and surviving spouse refused (D-44); W-2 tips and overtime refused until the rule is cited (D-45); changes to IRS rules are allowed when recorded (D-50); the three gates below are replaced by gates G1 to G4 in `DECISIONS.md`. This folder is now `docs/` inside the repository, so the spike is at `docs/SPIKE`. Task cards are in `docs/cards/`.
 
 **Private tax-return helper: handoff folder.** Written 2026-11-16 by Claude (Fable 5.2) for the owner and for the models taking over (Opus 5.5 as architect, Codex as implementer, Sonnet 5.5 for smaller tasks). It is meant to be complete without access to the original conversation or its author.
