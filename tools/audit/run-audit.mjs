@@ -49,7 +49,7 @@ for (const c of CLASSES) push(`| ${c} | ${totals[c]} |`);
 push('');
 const patchRows = audit.rows.filter((r) => r.class === 'needs patch');
 const pendingGroups = groups.filter((g) => g.pending);
-push(`- **Patches: ${patchRows.length}** (${patchRows.map((r) => code(r.path)).join(', ')}), plus at most one more if T-ENG-15 chooses a patch over a refusal for Schedule 8812 Part II-B. D-50 expects about ten at most.`);
+push(`- **Patches: ${patchRows.length}** (${patchRows.map((r) => code(r.path)).join(', ')}). The shipped dictionary replaces ${code('/minimumStandardDeduction')} (P-01) and ${code('/withheldFICA')} (P-03, T-ENG-15: Schedule 8812 line 21 from W-2 boxes 4 and 6), after which the two estimates it added are no longer read; ${code('/jobs/*/deductibleOvertimeCompensation')} waits for T-ENG-13. P-02 is a rounding fix (T-ENG-05), not one of these. D-50 expects about ten at most.`);
 push(`- **Overlay facts: ${totals['needs overlay']}** (${audit.rows.filter((r) => r.class === 'needs overlay').map((r) => code(r.path)).join(', ')}), as planned in D-51.`);
 push(`- Open checks for the verifier or other cards: ${groups.filter((g) => g.check).length} (listed below). Decisions that may change a class: ${pendingGroups.length}.`, '');
 
@@ -75,7 +75,7 @@ const findings = [
     `${inputs.map((r) => r.path).filter((p) => !oldInputs.includes(p)).map(code).join(', ')}. The input count in D-53 and T-ENG-14 is ${inputs.length}, not 118. Every input in the old list is also in the new one.`,
   'A writable collection that was never written has no value, so every total depending on it is incomplete. Adding one item and deleting it leaves a complete empty collection. The adapter must do this for `/pensions`, `/selfEmploymentSources`, `/socialSecuritySources` and an empty `/jobs`.',
   '`/minimumStandardDeduction` (filer who can be claimed as a dependent) uses total income + 450, not earned income + 450, against Rev. Proc. 2025-32 section 3.14(2). Classed needs patch; the shipped dictionary replaces it (P-01, T-ENG-16), and this audit reads the upstream rules.',
-  'Schedule 8812 Part II-B (three or more children) uses Social Security and Medicare tax estimated from box 1, not boxes 4 and 6, and subtracts the earned income credit, which D-53 switches off. T-ENG-15 decides refuse or patch.',
+  'Schedule 8812 Part II-B (three or more children) uses Social Security and Medicare tax estimated from box 1, not boxes 4 and 6, and subtracts the earned income credit, which D-53 switches off. Classed needs patch; the shipped dictionary reads boxes 4 and 6 (P-03, T-ENG-15, D-116), and this audit reads the upstream rules.',
   'Additional Medicare Tax uses box 1 as Medicare wages. The D-60 ceiling tests one person\'s box 5 against 200,000. If, as we read Form 8959, the joint threshold applies to combined wages, a couple over it with AGI under 250,000 gets through (D-95, pending T-SCOPE-05).',
   'Net investment income (Form 8960 line 8) adds ordinary dividends but not qualified dividends; with our mapping it would leave out box 1b. Zero below the D-60 ceiling.',
   'The alternative minimum tax (Schedule 2 line 1) is hard-coded to zero. v1 is right only where it cannot apply; the verifier is asked to cite that.',

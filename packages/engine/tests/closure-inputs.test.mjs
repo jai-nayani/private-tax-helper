@@ -31,11 +31,15 @@ const DIRECTION = { policy: ['none', 'conservative'], device: ['none'], refused:
 const text = (v) => typeof v === 'string' && v.trim().length > 0;
 
 describe('the table and the closure (D-53, D-94)', () => {
-  it('uses the audit roots plus the overlay results and lists exactly the 128 closure inputs, each once, with the dictionary type', () => {
+  it('uses the audit roots plus the overlay results and lists exactly the 130 closure inputs, each once, with the dictionary type', () => {
     expect(ROOTS).toEqual([...AUDIT_ROOTS, '/returnOverpayment', '/returnAmountOwed']);
-    expect(overlayInputs).toEqual(['/dividendFormsFederalIncomeTaxWithheld', '/interestFormsFederalIncomeTaxWithheld', '/jobs/*/w2FederalIncomeTaxWithheld']);
-    expect(inputs).toHaveLength(128);
-    expect(table.rows).toHaveLength(128);
+    expect(overlayInputs).toEqual([
+      '/dividendFormsFederalIncomeTaxWithheld', '/interestFormsFederalIncomeTaxWithheld', '/jobs/*/w2FederalIncomeTaxWithheld',
+      '/jobs/*/w2MedicareTaxWithheld', '/jobs/*/w2SocialSecurityTaxWithheld',
+    ]);
+    // 128 until T-ENG-15; patch P-03 adds W-2 boxes 4 and 6 (D-116).
+    expect(inputs).toHaveLength(130);
+    expect(table.rows).toHaveLength(130);
     expect(compareTable(inputs, table)).toEqual({ unlisted: [], notInClosure: [], duplicated: [], wrongType: [] });
   });
   it('the tool reports an unlisted input, a row that left the closure, a repeated row and a wrong type', () => {

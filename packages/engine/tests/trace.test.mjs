@@ -73,7 +73,8 @@ describe('every amount of every hand fixture and spike input', () => {
       expect(validateTraceNode(tree), path).toEqual([]);
       expect(node.basis, path).not.toBe('device');
       if (path.startsWith('/jobs/')) {
-        expect(['/jobs/*/income', '/jobs/*/w2FederalIncomeTaxWithheld', '/jobs/*/qualifiedTipIncome', '/jobs/*/deductibleOvertimeCompensation', '/jobs/*/overtimeCompensationTotal'], path)
+        expect(['/jobs/*/income', '/jobs/*/w2FederalIncomeTaxWithheld', '/jobs/*/w2SocialSecurityTaxWithheld', '/jobs/*/w2MedicareTaxWithheld',
+          '/jobs/*/qualifiedTipIncome', '/jobs/*/deductibleOvertimeCompensation', '/jobs/*/overtimeCompensationTotal'], path)
           .toContain(abstractPath(path));
       }
       for (const field of node.fields ?? []) {

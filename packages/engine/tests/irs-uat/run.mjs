@@ -3,7 +3,8 @@
 // reflects a fresh run. Node 24 loads the .ts modules directly.
 import { readFileSync } from 'node:fs';
 import { FactDictionaryFactory } from '../../vendor/irs/factgraph-3.1.0.mjs';
-import { readDictionary } from '../../scripts/read-dictionary.mjs';
+import { scenarioDictionary } from '../../scripts/build-dictionary.mjs';
+import { readUpstreamDictionary } from '../../scripts/read-dictionary.mjs';
 import { abstractPath, NotPortedError, parseScenario } from './mapping.ts';
 import { applySet, causeText, check, checkPlainAssert } from './checks.ts';
 
@@ -17,7 +18,9 @@ export function loadContext() {
   const index = readJson('index.json');
   const tables = readJson('scala-tables.json');
   const inventory = JSON.parse(readFileSync(new URL('../../../../docs/RESEARCH/generated/fact_inventory.json', import.meta.url), 'utf8'));
-  const dictionary = FactDictionaryFactory.importFromXml(readDictionary());
+  // The shipped dictionary, with upstream's fact where a patch reads data the IRS scenarios do
+  // not have (P-03, D-116).
+  const dictionary = FactDictionaryFactory.importFromXml(scenarioDictionary(readUpstreamDictionary()));
   const scenarios = index.scenarios.map(({ column, name }) => ({
     column,
     name,

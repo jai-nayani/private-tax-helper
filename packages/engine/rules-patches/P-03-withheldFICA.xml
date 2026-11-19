@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!-- Patch P-03 (T-ENG-15), listed in ../rules-patches.json. Replaces the upstream fact of the
+     same path in taxCalculations.xml. Upstream estimated the tax as the employee rates times
+     earned income; this reads W-2 boxes 4 and 6 through the overlay members of
+     ../rules-overlay/socialSecurityMedicareWithheld.xml. Not reviewed or endorsed by the IRS. -->
+<FactDictionaryModule>
+  <Facts>
+    <Fact path="/withheldFICA">
+      <Description>Social Security and Medicare tax withheld from Forms W-2, boxes 4 and 6, of
+        every job (both spouses on a joint return), the part of Schedule 8812 line 21 that is not
+        Additional Medicare Tax: "Withheld social security, Medicare, and Additional Medicare
+        taxes from Form(s) W-2, boxes 4 and 6. If married filing jointly, include your spouse's
+        amounts with yours" (Schedule 8812 (Form 1040) 2026, p.2, line 21). The amounts are
+        added with their cents and only the total is rounded to whole dollars (Instructions for
+        Form 1040 (2025), p.23; D-97). Patch P-03 (T-ENG-15): upstream multiplied earned income
+        by the employee rates, which a pre-tax deferral lowers while boxes 4 and 6 do not.</Description>
+      <Derived>
+        <Round>
+          <Add>
+            <CollectionSum>
+              <Dependency path="/jobs/*/w2SocialSecurityTaxWithheld"/>
+            </CollectionSum>
+            <CollectionSum>
+              <Dependency path="/jobs/*/w2MedicareTaxWithheld"/>
+            </CollectionSum>
+          </Add>
+        </Round>
+      </Derived>
+    </Fact>
+  </Facts>
+</FactDictionaryModule>

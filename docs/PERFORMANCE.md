@@ -49,7 +49,8 @@ The first trace also builds the trace's dictionary reader.
 
 The "0 differences" row covers both comparisons in every run. Every amount equals Node's, and
 every amount equals the verifier's except H51's additional child tax credit, total payments and
-refund. Those three are the known T-ENG-15 gap, which the Node tests also skip.
+refund. Those three were the T-ENG-15 gap, fixed since by patch P-03 (D-116); the benchmark page
+no longer skips them, and these measurements predate the fix.
 
 For comparison, Node 24.22.1 on the same Mac took 146 to 149 ms to import the engine and 252 to
 256 ms to build it from the XML. Its compute median was 12.2 ms and its 95th percentile 20 ms.
@@ -81,6 +82,27 @@ How to read these numbers:
   UI thread, as D-18 intended, that is acceptable at app start. Each compute or trace takes about
   10 ms, so the app can recompute on every confirmed change.
 
+## iOS Simulator: iPhone 17, iOS 26.2 (Xcode 27.2), on the same Mac (2026-11-19)
+
+Run after patch P-03 (T-ENG-15), in Safari in the iOS Simulator. **The Simulator runs on the Mac's
+processor, so these times are not a phone's.** The run checks that iPhone Safari's engine gives the
+same amounts and enforces the same policy.
+
+| | iOS Safari 26.2 (Simulator) |
+|---|---|
+| Shipped Worker, ready | 1,383 ms |
+| Benchmark Worker, ready (3 loads) | 1,006 to 1,273 ms |
+| … engine | 817 to 945 ms |
+| Compute, first / median / 95th percentile | 186 / 23 / 54 ms |
+| Trace of `/totalTax`, first / median / 95th percentile | 62 / 18 / 38 ms |
+| Amounts compared | 4,248; 0 differences from Node and 0 from the verifier, H51 included (P-03) |
+| CSP: code from a string, and a request to another origin | both stopped, each reported by the browser |
+| Dictionary with one byte changed | refused (`NO_DICTIONARY`) |
+
+Raw result: `reports/T-ENG-11/ios-simulator-26.2-run-1.json`. Real iPhones are measured inside the
+app (T-MOB-02, T-MOB-05; D-120). The benchmark server answers its bare address (`/`) with an empty
+404 and no content type, which iOS Safari offers to download; only `/tools/perf/` is the page.
+
 ## Not run yet
 
 Both need the owner.
@@ -88,4 +110,4 @@ Both need the owner.
 | Where | Why not | How |
 |---|---|---|
 | Firefox | Not installed on this Mac, and this session installs nothing | Install Firefox, run `corepack pnpm perf`, open the printed address in Firefox, and wait for "results saved". Results go to `tools/perf/dist/results/`. |
-| Two phones | No phones here. Phones are optional for v1 (D-74, D-89) | Run `corepack pnpm perf -- --host 0.0.0.0` and open `http://<the Mac's address>:8411/tools/perf/` on each phone, on the same Wi-Fi. This exposes the benchmark, which holds synthetic data only, to the local network while it runs; stop it with Ctrl-C. Over plain http the page is not a secure context. Whether the browser's integrity check runs there is not verified. |
+| Two phones | Superseded by D-120: v1 is an iPhone app, and phones are measured inside it (T-MOB-02, T-MOB-05). Kept for the record: no phones here, and phones were optional for the web app (D-74, D-89) | Run `corepack pnpm perf -- --host 0.0.0.0` and open `http://<the Mac's address>:8411/tools/perf/` on each phone, on the same Wi-Fi. This exposes the benchmark, which holds synthetic data only, to the local network while it runs; stop it with Ctrl-C. Over plain http the page is not a secure context. Whether the browser's integrity check runs there is not verified. |

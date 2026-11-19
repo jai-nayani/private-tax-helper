@@ -33,6 +33,24 @@
       ],
       "tests": ["packages/engine/tests/patches.test.mjs", "packages/engine/tests/rounding.test.mjs", "packages/engine/tests/patches.audit.mjs"],
       "fixtures": ["H53", "H54", "H56"]
+    },
+    {
+      "id": "P-03",
+      "card": "T-ENG-15",
+      "path": "/withheldFICA",
+      "module": "taxCalculations.xml",
+      "upstreamFactSha256": "633f11f1e7c0ab3bcc7ab8ab4e4c6f8ae78b267e08db6cb217bea21e067808fa",
+      "replacement": "rules-patches/P-03-withheldFICA.xml",
+      "change": "The sum of the two estimates (/socialSecurityTaxesWithheld, /medicareTaxesWithheld) is replaced by the rounded sum of W-2 box 4 and box 6 over every job, read from the overlay members /jobs/*/w2SocialSecurityTaxWithheld and /jobs/*/w2MedicareTaxWithheld (rules-overlay/socialSecurityMedicareWithheld.xml). Its only reader is /additionalMedicareTaxAndFICA, Schedule 8812 line 21.",
+      "reason": "Upstream estimates the withheld Social Security and Medicare tax as 6.2% and 1.45% of earned income (W-2 box 1). Schedule 8812 line 21 takes the amounts withheld, boxes 4 and 6, which a pre-tax deferral does not lower. With three or more children Part II-B then shows the additional child tax credit too low: H51 gave 1,725 where the verifier's worksheet gives 1,929 (T-ENG-03 run; IRS_ENGINE_NOTES section 7 rows 9 and 16; D-113).",
+      "citations": [
+        "Schedule 8812 (Form 1040) 2026 (final), p.2 (SCH8812-2026), line 21: \"Withheld social security, Medicare, and Additional Medicare taxes from Form(s) W-2, boxes 4 and 6. If married filing jointly, include your spouse's amounts with yours.\"",
+        "Instructions for Schedule 8812 (2026, draft), p.4, line 21 (SCH8812-INSTR-2026-DFT): Additional Medicare Tax enters only through its worksheet, which the D-60 and D-95 ceiling makes zero for every household the guard lets through (DEPENDENTS_2026.md B.1).",
+        "Instructions for Form 1040 (2025, final), p.23, Rounding Off to Whole Dollars: amounts added on one line are added with their cents and the total is rounded (D-97). The 2026 instructions are not published (T-VER-09)."
+      ],
+      "tests": ["packages/engine/tests/patches.test.mjs", "packages/engine/tests/compute.test.mjs", "packages/engine/tests/overlay.test.mjs"],
+      "fixtures": ["H21", "H51"],
+      "irsScenariosUseUpstream": "The IRS scenarios describe jobs by pay period and have no W-2 boxes 4 and 6, so test:irs keeps upstream's estimate for this one fact (D-116). The patch is tested against the verifier's fixtures and work() instead."
     }
   ]
 }

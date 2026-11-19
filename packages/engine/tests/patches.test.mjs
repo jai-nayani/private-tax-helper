@@ -3,10 +3,11 @@
 // line 40 rounded. Offline and deterministic. Expected
 // amounts come only from the verifier's hand fixtures (tests/fixtures/hand); no number here is
 // taken from the engine.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { appendOverlays, applyPatches, loadOverlays, loadPatches, mergeUpstream, replacementFact } from '../scripts/build-dictionary.mjs';
+import { appendOverlays, applyPatches, loadOverlays, loadPatches, mergeUpstream, replacementFact, scenarioDictionary } from '../scripts/build-dictionary.mjs';
 import { engineRoot, sha256 } from '../scripts/check-vendor.mjs';
 import { readDictionary, readUpstreamDictionary } from '../scripts/read-dictionary.mjs';
 import { loadEngine } from '../src/load.ts';
@@ -15,6 +16,8 @@ import { engineCents } from './irs-uat/checks.ts';
 import { ROOTS } from '../../../tools/audit/audit.mjs';
 import { buildGraph, closure, formula, repoRoot } from '../../../tools/audit/dictionary-graph.mjs';
 import { graphForTaxInput } from '../src/adapter.ts';
+import { computeReturn, engineInfoFromMeta } from '../src/compute.ts';
+import { work } from '../../../tests/fixtures/hand/tools/rules.mjs';
 import { buildHousehold, centsToString, loadPlan } from '../../../tools/audit/households.mjs';
 
 const patches = loadPatches();
@@ -90,14 +93,19 @@ describe('the shipped dictionary', () => {
       for (const id of patch.fixtures) expect(existsSync(join(repoRoot, `tests/fixtures/hand/${id}.json`)), id).toBe(true);
     }
   });
-  it('reaches the same 741 facts and 125 inputs from the totals as the upstream rules', () => {
+  it('reaches the upstream closure of the totals except where P-03 reads W-2 boxes 4 and 6: 739 facts and 127 inputs', () => {
     const shipped = buildGraph(shippedXml);
     const upstream = buildGraph(upstreamXml);
     const shippedClosure = closure(shipped, ROOTS);
     const upstreamClosure = closure(upstream, ROOTS);
-    expect([...shippedClosure].sort()).toEqual([...upstreamClosure].sort());
-    expect(shippedClosure.size).toBe(741);
-    expect([...shippedClosure].filter((p) => shipped.facts.get(p).kind === 'writable')).toHaveLength(125);
+    // P-01 and P-02 change no dependency the closure sees. P-03 (T-ENG-15) drops upstream's
+    // estimate of the two taxes, with its two rates, and adds the two W-2 inputs.
+    expect([...upstreamClosure].filter((p) => !shippedClosure.has(p)).sort())
+      .toEqual(['/medicareEmployeeTaxRate', '/medicareTaxesWithheld', '/socialSecurityEmployeeTaxRate', '/socialSecurityTaxesWithheld']);
+    expect([...shippedClosure].filter((p) => !upstreamClosure.has(p)).sort()).toEqual(['/jobs/*/w2MedicareTaxWithheld', '/jobs/*/w2SocialSecurityTaxWithheld']);
+    expect(upstreamClosure.size).toBe(741);
+    expect(shippedClosure.size).toBe(739);
+    expect([...shippedClosure].filter((p) => shipped.facts.get(p).kind === 'writable')).toHaveLength(127);
   });
 });
 
@@ -179,6 +187,107 @@ describe('P-02: Schedule 1-A line 40 rounded before line 41 subtracts it (T-ENG-
         const read = getFact(graph, path);
         expect({ complete: read.complete, cents: engineCents(String(read.value)) }, `${id} ${field}`).toEqual({ complete: true, cents: BigInt(fixture.expected[field]) });
       }
+    });
+  });
+});
+
+describe('P-03: Schedule 8812 line 21 from W-2 boxes 4 and 6 (T-ENG-15)', () => {
+  const p03 = patches.find((p) => p.id === 'P-03');
+  const fact = (xml) => buildGraph(xml).facts.get('/withheldFICA');
+  const info = engineInfoFromMeta(meta, '0.0.0-test');
+  const passGuard = () => ({ refusals: [], notices: [] });
+  const CREDIT = ['additionalChildTaxCredit', 'totalPayments', 'refund', 'amountOwed'];
+  let shippedEngine;
+  let withoutP03;
+  beforeAll(() => {
+    shippedEngine = loadEngine(shippedXml);
+    withoutP03 = loadEngine(appendOverlays(applyPatches(upstreamXml, patches.filter((p) => p.id !== 'P-03')).xml, loadOverlays()));
+  });
+  const amounts = (engine, input) => computeReturn(engine, input, info, passGuard).amounts;
+  const line21 = (engine, input) => getFact(graphForTaxInput(engine, input).graph, '/withheldFICA').value;
+
+  it('reads boxes 4 and 6 of every job where upstream estimated them from box 1, and only line 21 reads it', () => {
+    expect(formula(fact(upstreamXml))).toBe('Derived: Add(/socialSecurityTaxesWithheld, /medicareTaxesWithheld)');
+    expect(formula(fact(shippedXml))).toBe('Derived: Round(Add(CollectionSum(/jobs/*/w2SocialSecurityTaxWithheld), CollectionSum(/jobs/*/w2MedicareTaxWithheld)))');
+    for (const xml of [upstreamXml, shippedXml]) {
+      expect([...buildGraph(xml).facts.values()].filter((f) => f.deps.includes('/withheldFICA')).map((f) => f.path)).toEqual(['/additionalMedicareTaxAndFICA']);
+    }
+    expect(p03.fact).toContain('Form(s) W-2, boxes 4 and 6');
+  });
+  it('the IRS scenarios run on the shipped dictionary with only this fact left as upstream, since they have no boxes 4 and 6 (D-116)', () => {
+    expect(patches.filter((p) => p.irsScenariosUseUpstream !== undefined).map((p) => p.id)).toEqual(['P-03']);
+    const scenarios = scenarioDictionary(upstreamXml);
+    expect(formula(fact(scenarios))).toBe(formula(fact(upstreamXml)));
+    expect(applyPatches(scenarios, [p03]).xml).toBe(shippedXml);
+  });
+  it('a patch that keeps the upstream fact for the IRS scenarios must say why', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'patches-'));
+    try {
+      mkdirSync(join(dir, 'rules-patches'));
+      copyFileSync(join(engineRoot, p03.replacement), join(dir, p03.replacement));
+      const { fact: _, ...entry } = p03;
+      writeFileSync(join(dir, 'rules-patches.json'), JSON.stringify({ patches: [{ ...entry, irsScenariosUseUpstream: ' ' }] }));
+      expect(() => loadPatches(join(dir, 'rules-patches.json'))).toThrow('Patch P-03: "irsScenariosUseUpstream" must give the reason');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  describe("on the verifier's fixtures with three or more children", () => {
+    const fixtures = handFixtures().filter((f) => !f.tags.includes('scopePending') && f.input.dependents.childTaxCreditChildren >= 3);
+    it('are exactly the fixtures the patch lists', () => {
+      expect(fixtures.map((f) => f.fixtureId)).toEqual(p03.fixtures);
+    });
+    it.each(p03.fixtures)('%s: the credit, total payments, refund and amount owed are the expected ones', (id) => {
+      const fixture = fixtures.find((f) => f.fixtureId === id);
+      const got = amounts(shippedEngine, fixture.input);
+      for (const field of CREDIT) expect(got[field], `${id} ${field}`).toBe(fixture.expected[field]);
+    });
+    it('without P-03, H51 (Part II-B, a pre-tax deferral) gets the smaller credit and H21 (Part II-A decides) the same', () => {
+      const h51 = fixtures.find((f) => f.fixtureId === 'H51');
+      const h21 = fixtures.find((f) => f.fixtureId === 'H21');
+      expect(amounts(withoutP03, h51.input).additionalChildTaxCredit).toBeLessThan(h51.expected.additionalChildTaxCredit);
+      expect(amounts(withoutP03, h21.input).additionalChildTaxCredit).toBe(h21.expected.additionalChildTaxCredit);
+    });
+  });
+
+  describe("against the verifier's return (work()) where line 21 decides the credit", () => {
+    const h51 = () => structuredClone(handFixtures().find((f) => f.fixtureId === 'H51').input);
+    const withBoxes = (box4, box6) => {
+      const input = h51();
+      Object.assign(input.w2s[0], { box4SsWithheld: box4, box6MedicareWithheld: box6 });
+      return input;
+    };
+    it('boxes 4 and 6 are added with their cents and the total is rounded once: 1,800.49 gives 1,800 and 1,800.50 gives 1,801', () => {
+      const credits = [];
+      for (const input of [withBoxes(125_000, 55_049), withBoxes(125_000, 55_050)]) {
+        const { x, L } = work(input);
+        expect(L.s8812.partIIB).toBe(true);
+        expect(amounts(shippedEngine, input).additionalChildTaxCredit).toBe(x.additionalChildTaxCredit);
+        expect(line21(shippedEngine, input)).toBe(`${L.s8812.l21 / 100}.00`);
+        credits.push(x.additionalChildTaxCredit);
+      }
+      expect(credits[1] - credits[0]).toBe(100);
+    });
+    it('on a joint return both spouses\' boxes count', () => {
+      const input = h51();
+      const [w2] = input.w2s;
+      Object.assign(input, { filingStatus: 'marriedFilingJointly', spouse: { ...input.primary } });
+      input.w2s = [
+        { ...w2, box4SsWithheld: 60_000, box6MedicareWithheld: 14_000 },
+        { ...w2, id: 'w2-spouse', owner: 'spouse', box1Wages: 0, box2FederalWithheld: 0, box3SsWages: 1_000_000, box4SsWithheld: 62_000, box5MedicareWages: 1_000_000, box6MedicareWithheld: 14_500, box12: [] },
+      ];
+      const { x, L } = work(input);
+      expect(L.s8812.partIIB).toBe(true);
+      expect(L.s8812.l21).toBe(150_500);
+      expect(amounts(shippedEngine, input).additionalChildTaxCredit).toBe(x.additionalChildTaxCredit);
+      expect(line21(shippedEngine, input)).toBe('1505.00');
+    });
+    it('box 1 no longer moves line 21; upstream\'s estimate did', () => {
+      const higher = h51();
+      higher.w2s[0].box1Wages += 100_000;
+      expect(line21(shippedEngine, higher)).toBe(line21(shippedEngine, h51()));
+      expect(line21(withoutP03, higher)).not.toBe(line21(withoutP03, h51()));
     });
   });
 });

@@ -47,9 +47,21 @@ export function loadPatches(listPath = patchListPath) {
       }
     }
     if (!/^[a-f0-9]{64}$/.test(entry.upstreamFactSha256)) throw new Error(`Patch ${entry.id}: bad upstreamFactSha256`);
+    if ('irsScenariosUseUpstream' in entry && (typeof entry.irsScenariosUseUpstream !== 'string' || entry.irsScenariosUseUpstream.trim() === '')) {
+      throw new Error(`Patch ${entry.id}: "irsScenariosUseUpstream" must give the reason`);
+    }
     const text = readFileSync(join(dirname(listPath), entry.replacement), 'utf8');
     return { ...entry, fact: replacementFact(text, entry) };
   });
+}
+
+/**
+ * The dictionary the IRS scenarios run on (test:irs, D-99, D-116): the shipped one, except that a
+ * patch marked irsScenariosUseUpstream keeps the upstream fact, because the scenarios have no data
+ * for what the patch reads. Built from the upstream merge, so it never drifts from the shipped one.
+ */
+export function scenarioDictionary(upstreamXml, patches = loadPatches(), overlays = loadOverlays()) {
+  return appendOverlays(applyPatches(upstreamXml, patches.filter((p) => p.irsScenariosUseUpstream === undefined)).xml, overlays);
 }
 
 /** The module comment a position in the merged text falls under. */

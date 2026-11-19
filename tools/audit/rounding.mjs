@@ -79,9 +79,10 @@ export function roundingHousehold(seed) {
 
 /**
  * Engine against work() for one household. `class` is null when every amount must agree, or
- * names why only the amounts outside CREDIT_FIELDS must: 'part-II-B' (T-ENG-15) or
- * 'line-20-cents' (the verifier's additional child tax credit is not a whole dollar, which D-97
- * does not allow; question to the verifier).
+ * 'line-20-cents' when only the amounts outside CREDIT_FIELDS must (the verifier's additional
+ * child tax credit is not a whole dollar, which D-97 does not allow; question to the verifier).
+ * `partIIB` marks the households where Schedule 8812 Part II-B decides the credit; since patch
+ * P-03 (T-ENG-15) they are compared like any other.
  */
 export function compare(engine, info, input) {
   const errors = validateTaxInput(input);
@@ -89,11 +90,11 @@ export function compare(engine, info, input) {
   const { x: expected, L } = work(input);
   if (expected.agi > CEILING[input.filingStatus]) return { outside: true };
   const { amounts } = computeReturn(engine, input, info, () => ({ refusals: [], notices: [] }));
-  const cls = L.s8812?.partIIB ? 'part-II-B' : expected.additionalChildTaxCredit % 100 !== 0 ? 'line-20-cents' : null;
+  const cls = expected.additionalChildTaxCredit % 100 !== 0 ? 'line-20-cents' : null;
   const fields = Object.keys(expected).filter((field) => cls === null || !CREDIT_FIELDS.includes(field));
   const diffs = fields.filter((field) => amounts[field] !== expected[field]).map((field) => ({ field, expected: expected[field], engine: amounts[field] }));
   const creditDiffs = cls === null ? [] : CREDIT_FIELDS.filter((field) => amounts[field] !== expected[field]);
-  return { outside: false, cls, diffs, creditDiffs, fields: fields.length };
+  return { outside: false, cls, partIIB: L.s8812?.partIIB === true, diffs, creditDiffs, fields: fields.length };
 }
 
 /** Which lines of the household carry cents: the cases the audit is about. */
@@ -131,10 +132,6 @@ export const CENTS_NOTES = [
     facts: ['/lowerOfCdccEarnedIncome', '/lowerOfCdccEarnedIncomeMfj', '/cdccLowerOfEarnedIncomeAndExpenses'],
   },
   {
-    why: 'Schedule 8812 Part II-B: the engine estimates Social Security and Medicare tax from earned income times the rates instead of reading W-2 boxes 4 and 6 (T-ENG-15). Rounded at `/maximumActc`; the households where it decides the credit are the part-II-B class above.',
-    facts: ['/socialSecurityTaxesWithheld', '/medicareTaxesWithheld', '/withheldFICA', '/additionalMedicareTaxAndFICA', '/additionalMedicareTaxAndFICAAndSETaxDeduction'],
-  },
-  {
     why: 'Schedule SE. There is no self-employment income in v1 (the collection is written empty and the guard refuses it), so no tax comes from these lines.',
     facts: ['/scheduleSELine8dSelf', '/scheduleSELine8dSpouse', '/scheduleSELine9Self', '/scheduleSELine9Spouse'],
   },
@@ -168,9 +165,13 @@ export function staticInventory(xml) {
   const amounts = Object.values(AMOUNT_FACTS);
   const all = closure(graph, amounts);
   const sites = [...all].sort().map((path) => ({ path, tags: [...tagsIn(graph.facts.get(path).node)].sort() })).filter((s) => s.tags.length > 0);
-  // After D-105 the only inputs whose values can carry cents are W-2 box 1 per job and the
-  // three withholding inputs of the overlay; lines 2a, 2b, 3a and 3b arrive whole.
-  const sources = ['/jobs/*/yearToDateIncome', '/jobs/*/w2FederalIncomeTaxWithheld', '/interestFormsFederalIncomeTaxWithheld', '/dividendFormsFederalIncomeTaxWithheld'];
+  // After D-105 the only inputs whose values can carry cents are W-2 box 1 per job, the three
+  // withholding inputs of the overlay and W-2 boxes 4 and 6 (T-ENG-15); lines 2a, 2b, 3a and
+  // 3b arrive whole.
+  const sources = [
+    '/jobs/*/yearToDateIncome', '/jobs/*/w2FederalIncomeTaxWithheld', '/jobs/*/w2SocialSecurityTaxWithheld', '/jobs/*/w2MedicareTaxWithheld',
+    '/interestFormsFederalIncomeTaxWithheld', '/dividendFormsFederalIncomeTaxWithheld',
+  ];
   // Walk forward from the sources and stop at any fact that rounds: what is left are the facts
   // whose value can still hold cents. (A fact counts as rounding if any of its operators is one
   // of ROUNDING_TAGS; the differential checks the consequence.)
@@ -236,9 +237,8 @@ export function renderReport({ inventory, rows, meta }) {
     '|---|---|---|---|',
     `| All 24 amounts | ${byClass(null).length} | 24 | ${byClass(null).filter((r) => r.diffs.length > 0).length} |`,
     `| Schedule 8812 line 20 with cents in the verifier's return (question to the verifier) | ${byClass('line-20-cents').length} | 20 | ${byClass('line-20-cents').filter((r) => r.diffs.length > 0).length} |`,
-    `| Schedule 8812 Part II-B (T-ENG-15) | ${byClass('part-II-B').length} | 20 | ${byClass('part-II-B').filter((r) => r.diffs.length > 0).length} |`,
     '',
-    `In the two classes, the additional child tax credit, total payments, refund and amount owed are not compared. They differ in ${byClass('line-20-cents').filter((r) => r.creditDiffs.length > 0).length} and ${byClass('part-II-B').filter((r) => r.creditDiffs.length > 0).length} households respectively.`,
+    `In the line 20 class, the additional child tax credit, total payments, refund and amount owed are not compared; they differ in ${byClass('line-20-cents').filter((r) => r.creditDiffs.length > 0).length} households. Schedule 8812 Part II-B decides the credit in ${count((r) => r.partIIB)} households; since patch P-03 (T-ENG-15) reads W-2 boxes 4 and 6 for line 21, ${count((r) => r.partIIB && r.cls === null)} of them are compared on all 24 amounts, with a difference in ${count((r) => r.partIIB && r.diffs.length > 0)}.`,
     '',
   ];
   if (mismatched.length > 0) {
@@ -250,7 +250,7 @@ export function renderReport({ inventory, rows, meta }) {
     '## Open points',
     '',
     '- **Schedule 8812 line 20 (question for the verifier).** Line 20 is 15% of line 19 and can have cents. D-97 rounds every amount, and the engine rounds it; `work()` and `check.mjs` keep the cents (for example $62.70 where a filer who rounds enters $63). No hand fixture has an additional child tax credit with cents, so no fixture is affected. Those households are compared on the other 20 amounts until the verifier answers.',
-    '- **Schedule 8812 Part II-B (T-ENG-15).** With three or more children the engine estimates the withheld Social Security and Medicare tax from earned income; the form reads W-2 boxes 4 and 6. Those households are compared on the other 20 amounts.',
+    '- **Schedule 8812 Part II-B: settled by T-ENG-15.** Upstream estimated the withheld Social Security and Medicare tax from earned income; patch P-03 reads W-2 boxes 4 and 6, added with their cents and rounded once, as the form and `work()` do. Those households are no longer a class of their own.',
     '- **Qualified dividends worksheet line 21 (20%).** The 20% rate starts at taxable income of $545,500 (single), $613,700 (joint) and $579,600 (head of household) (Rev. Proc. 2025-32 section 4.03), above the D-60 ceiling, so line 21 is zero for every household v1 accepts and the differential cannot exercise its rounding.',
     '- **Output mapping.** Line 16 can still carry cents (the qualified dividends worksheet; H45) and so can the standard deduction of a filer who can be claimed as a dependent; the output mapping rounds both (D-104), and the totals built on them round once, which gives the same result.',
     '',
