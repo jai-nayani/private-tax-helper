@@ -112,8 +112,9 @@ describe('the contract schema', () => {
 });
 
 describe("the verifier's hand fixtures", () => {
-  it('there are 68', () => {
-    expect(fixtures).toHaveLength(68);
+  // 68 from T-VER-01, and H69 to H72 from T-SCOPE-02 (D-114).
+  it('there are 72', () => {
+    expect(fixtures).toHaveLength(72);
   });
   it.each(fixtures.map((f) => [f.fixtureId, f]))('%s: input is a valid TaxInput and expected a valid Amounts', (_, f) => {
     expect(at(validateTaxInput(f.input))).toEqual([]);

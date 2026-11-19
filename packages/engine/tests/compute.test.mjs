@@ -148,9 +148,9 @@ describe('refusals (AGENTS.md Never 8)', () => {
       expect(output.notices.every((n) => n.class !== 'refuse'), fixture.fixtureId).toBe(true);
     }
   });
-  it('the shipped guard refuses the 9 fixtures tagged scopePending, by their capital gain distributions or tips and overtime, without the engine', () => {
+  it('the shipped guard refuses the 13 fixtures tagged scopePending, by their capital gain distributions or tips and overtime, without the engine', () => {
     const pending = fixtures.filter((f) => f.tags.includes('scopePending'));
-    expect(pending).toHaveLength(9);
+    expect(pending).toHaveLength(13);
     for (const fixture of pending) {
       const output = computeReturn(untouchable, withNoScreening(fixture.input), info);
       expect(validateEngineOutput(output), fixture.fixtureId).toEqual([]);

@@ -1,0 +1,84 @@
+SOURCE: https://www.irs.gov/draft-tax-forms?find=1040&items_per_page=200&order=picklist_revision_date_iso&sort=desc  (IRS "Draft Tax Forms" index, searched for "1040", newest revision first)
+FETCHED: 2026-11-17, over HTTPS, by the T-VER-01 verifier session (192,551 bytes of HTML, SHA-256 12a8aa85e1903a652d0f57b15eca63a3efacdb2d99d227adca2a5f1cd91c8e66).
+FORM OF THIS FILE: the rows of the result table (product number, title, revision date, posted date, and the draft PDF's path where the row has one), taken on 2026-11-18 from the committed copy of that HTML page with all scripts and markup removed. It replaces the earlier copy of the whole page, which carried a Google Tag Manager script. Nothing in the rows was changed.
+
+---
+Product Number | Title | Revision Date | Posted Date
+Form 1040 (Schedule F) | Profit or Loss From Farming | 2026 | 04/27/2026 | /pub/irs-dft/f1040sf--dft.pdf
+Form 1040 (Schedule F) (sp) | Profit or Loss From Farming (Spanish Version) | 2026 | 04/30/2026 | /pub/irs-dft/f1040sfs--dft.pdf
+Form 1040-V | Payment Voucher for Individuals | 2026 | 05/27/2026 | /pub/irs-dft/f1040v--dft.pdf
+Form 1040 (Schedule C) | Profit or Loss From Business (Sole Proprietorship) | 2026 | 05/28/2026 | /pub/irs-dft/f1040sc--dft.pdf
+Form 1040-NR (Schedule A) | Itemized Deductions | 2026 | 05/29/2026 | /pub/irs-dft/f1040nra--dft.pdf
+Form 1040 (Schedule D) | Capital Gains and Losses | 2026 | 05/15/2026 | /pub/irs-dft/f1040sd--dft.pdf
+Form 1040 (Schedule R) | Credit for the Elderly or the Disabled | 2026 | 05/15/2026 | /pub/irs-dft/f1040sr--dft.pdf
+Form 1040 (Schedule B) | Interest and Ordinary Dividends | 2026 | 05/20/2026 | /pub/irs-dft/f1040sb--dft.pdf
+Form 1040 (Schedule E) | Supplemental Income and Loss | 2026 | 05/19/2026 | /pub/irs-dft/f1040se--dft.pdf
+Form 1040 (Schedule 8812) | Credits for Qualifying Children and Other Dependents | 2026 | 05/19/2026 | /pub/irs-dft/f1040s8--dft.pdf
+Form 1040 (Schedule J) | Income Averaging for Individuals With Income from Farming or Fishing | 2026 | 05/14/2026 | /pub/irs-dft/f1040sj--dft.pdf
+Form 1040 (Schedule H) | Household Employment Taxes | 2026 | 05/14/2026 | /pub/irs-dft/f1040sh--dft.pdf
+Form 1040 (Schedule SE) | Self-Employment Tax (Schedule SE) | 2026 | 05/21/2026 | /pub/irs-dft/f1040sse--dft.pdf
+Form 1040 (Schedule C) (sp) | Profit or Loss From Business (Sole Proprietorship) (Spanish Version) | 2026 | 05/21/2026 | /pub/irs-dft/f1040scs--dft.pdf
+Form 1040 (Schedule H) (sp) | Household Employment Taxes (Spanish Version) | 2026 | 05/21/2026 | /pub/irs-dft/f1040shs--dft.pdf
+Form 1040 (Schedule 2) (sp) | Additional Taxes (Spanish Version) | 2026 | 06/16/2026 | /pub/irs-dft/f1040s2s--dft.pdf
+Form 1040 (Schedule 3) (sp) | Additional Credits and Payments (Spanish Version) | 2026 | 06/17/2026 | /pub/irs-dft/f1040s3s--dft.pdf
+Form 1040 (Schedule EIC) | Earned Income Credit Qualifying Child Information | 2026 | 06/08/2026 | /pub/irs-dft/f1040sei--dft.pdf
+Form 1040 (Schedule 1) | Additional Income and Adjustments to Income | 2026 | 06/08/2026 | /pub/irs-dft/f1040s1--dft.pdf
+Form 1040 (Schedule 3) | Additional Credits and Payments | 2026 | 06/08/2026 | /pub/irs-dft/f1040s3--dft.pdf
+Form 1040 (Schedule A) | Itemized Deductions | 2026 | 06/08/2026 | /pub/irs-dft/f1040sa--dft.pdf
+Form 1040 (Schedule 2) | Additional Taxes | 2026 | 06/04/2026 | /pub/irs-dft/f1040s2--dft.pdf
+Form 1040 (Schedule SE) (sp) | Self-Employment Tax (Spanish Version) | 2026 | 06/08/2026 | /pub/irs-dft/f1040ssp--dft.pdf
+Form 1040-NR (Schedule A) (sp) | Itemized Deductions (Spanish Version) | 2026 | 06/08/2026 | /pub/irs-dft/f1040nas--dft.pdf
+Form 1040 (Schedule 8812) (sp) | Credits for Qualifying Children and Other Dependents (Spanish Version) | 2026 | 06/08/2026 | /pub/irs-dft/f1040s8s--dft.pdf
+Form 1040 (Schedule EIC) (sp) | Earned Income Credit Qualifying Child Information (Spanish Version) | 2026 | 06/08/2026 | /pub/irs-dft/f1040sep--dft.pdf
+Form 1040 (Schedule 1) (sp) | Additional Income and Adjustments to Income (Spanish Version) | 2026 | 06/16/2026 | /pub/irs-dft/f1040s1s--dft.pdf
+Instruction 1040 (Schedule SE) | Instructions for Schedule SE (Form 1040), Self-Employment Tax | 2026 | 08/14/2026 | /pub/irs-dft/i1040sse--dft.pdf
+Instruction 1040 (Schedule SE) (sp) | Instructions for Schedule SE (Form 1040), Self-Employment Tax (Spanish Version) | 2026 | 08/13/2026 | /pub/irs-dft/i1040ssp--dft.pdf
+Form 1040 (Schedule 3-A) | Federal Public Benefit | 2026 | 08/20/2026 | /pub/irs-dft/f1040s3a--dft.pdf
+Instruction 1040 (Schedule 8812) | Instructions for Schedule 8812 (Form 1040), Credits for Qualifying Children and Other Dependents | 2026 | 08/21/2026 | /pub/irs-dft/i1040s8--dft.pdf
+Instruction 1040 (Schedule H) (sp) | Instructions for Schedule H (Form 1040), Household Employment Taxes (Spanish Version) | 2026 | 09/11/2026 | /pub/irs-dft/i1040shs--dft.pdf
+Publication 1040 | Tax and Earned Income Credit Tables | 2026 | 09/16/2026 | /pub/irs-dft/p1040--dft.pdf
+Form 1040 | U.S. Individual Income Tax Return | 2026 | 09/17/2026 | /pub/irs-dft/f1040--dft.pdf
+Form 1040-NR | U.S. Nonresident Alien Income Tax Return | 2026 | 09/17/2026 | /pub/irs-dft/f1040nr--dft.pdf
+Form 1040-SR | U.S. Income Tax Return for Seniors | 2026 | 09/17/2026 | /pub/irs-dft/f1040s--dft.pdf
+Instruction 1040 (Schedule F) | Instructions for Schedule F (Form 1040), Profit or Loss From Farming | 2026 | 09/18/2026 | /pub/irs-dft/i1040sf--dft.pdf
+Form 1040-SS | U.S. Self-Employment Tax Return (Including the Additional Child Tax Credit for Bona Fide Residents of Puerto Rico) | 2026 | 09/22/2026 | /pub/irs-dft/f1040ss--dft.pdf
+Form 1040-SR (sp) | U.S. Income Tax Return for Seniors (Spanish Version) | 2026 | 09/28/2026 | /pub/irs-dft/f1040srs--dft.pdf
+Instruction 1040 (Schedule C) | Instructions for Schedule C (Form 1040), Profit or Loss From Business | 2026 | 10/08/2026 | /pub/irs-dft/i1040sc--dft.pdf
+Instruction 1040 (Schedule E) | Instructions for Schedule E (Form 1040), Supplemental Income and Loss | 2026 | 09/24/2026 | /pub/irs-dft/i1040se--dft.pdf
+Instruction 1040 (Schedule F) (sp) | Instructions for Schedule F (Form 1040), Profit or Loss From Farming (Spanish Version) | 2026 | 09/25/2026 | /pub/irs-dft/i1040sfs--dft.pdf
+Form 1040 (Schedule 1-A) (sp) | Additional Deductions (Spanish Version) | 2026 | 09/09/2026 | /pub/irs-dft/f1040asp--dft.pdf
+Instruction 1040 (Schedule 8812) (sp) | Instructions for Schedule 8812 (Form 1040), Credits for Qualifying Children and Other Dependents (Spanish Version) | 2026 | 09/03/2026 | /pub/irs-dft/i1040s8s--dft.pdf
+Form 1040 (Schedule 1-A) | Additional Deductions | 2026 | 09/04/2026 | /pub/irs-dft/f1040s1a--dft.pdf
+Form 1040 (sp) | U.S. Individual Income Tax Return (Spanish Version) | 2026 | 09/23/2026 | /pub/irs-dft/f1040sp--dft.pdf
+Form 1040-NR (sp) | U.S. Nonresident Alien Income Tax Return (Spanish Version) | 2026 | 09/30/2026 | /pub/irs-dft/f1040nrs--dft.pdf
+Form 1040-SS (sp) | U.S. Self-Employment Tax Return (Including the Additional Child Tax Credit for Bona Fide Residents of Puerto Rico) (Spanish Version) | 2026 | 09/30/2026 | /pub/irs-dft/f1040sss--dft.pdf
+Instruction 1040 (Schedule B) | Instructions for Schedule B (Form 1040) Interest and Ordinary Dividends | 2026 | 08/12/2026 | /pub/irs-dft/i1040sb--dft.pdf
+Instruction 1040 (Schedule H) | Instructions for Schedule H (Form 1040), Household Employment Taxes | 2026 | 08/24/2026 | /pub/irs-dft/i1040sh--dft.pdf
+Form 1040 (Schedule 3-A) (sp) | Federal Public Benefit (Spanish Version) | 2026 | 08/28/2026 | /pub/irs-dft/f10403as--dft.pdf
+Instruction 1040 (Schedule R) | Instructions for Schedule R (Form 1040), Credit for the Elderly or the Disabled | 2026 | 08/04/2026 | /pub/irs-dft/i1040sr--dft.pdf
+Instruction 1041 (Schedule K-1) | Instructions for Schedule K-1 (Form 1041) for a Beneficiary Filing Form 1040 or 1040-SR | 2026 | 08/25/2026 | /pub/irs-dft/i1041sk1--dft.pdf
+Instruction 1040 (Schedule C) (sp) | Instructions for Schedule C (Form 1040), Profit or Loss From Business (Spanish Version) | 2026 | 10/30/2026 | /pub/irs-dft/i1040scs--dft.pdf
+Form 1040 (Schedule LEP) | Request for Change in Language Preference | Dec 2026 | 07/09/2026 | /pub/irs-dft/f1040lep--dft.pdf
+Form 1040 (Schedule LEP) (sp) | Request for Change in Language Preference (Spanish Version) | Dec 2026 | 08/31/2026 | /pub/irs-dft/f1040les--dft.pdf
+Form 1040-X | Amended U.S. Individual Income Tax Return | Dec 2026 | 10/19/2026 | /pub/irs-dft/f1040x--dft.pdf
+Instruction 1040-C | Instructions for Form 1040-C, U.S. Departing Alien Income Tax Return | Jan 2026 | 02/02/2026 | /pub/irs-dft/i1040c--dft.pdf
+Instruction 1040-NR | Instructions for Form 1040-NR, U.S. Nonresident Alien Income Tax Return | 2025 | 12/04/2025 | /pub/irs-dft/i1040nr--dft.pdf
+Instruction 1040 (Schedule A) | Instructions for Schedule A (From 1040), Itemized Deductions | 2025 | 12/01/2025 | /pub/irs-dft/i1040sca--dft.pdf
+Instruction 1040-SS | Instructions for Form 1040-SS, U.S. Self-Employment Tax Return (Including the Refundable Child Tax Credit for Bona Fide Residents of Puerto Rico) | 2025 | 12/09/2025 | /pub/irs-dft/i1040ss--dft.pdf
+Instruction 1040 (Schedule J) | Instructions for Schedule J (Form 1040), Income Averaging for Individuals With Income from Farming or Fishing | 2025 | 11/21/2025 | /pub/irs-dft/i1040sj--dft.pdf
+Instruction 1040 (Schedule D) | Instructions for Schedule D (Form 1040), Capital Gains and Losses | 2025 | 12/11/2025 | /pub/irs-dft/i1040sd--dft.pdf
+Form 1040-NR (Schedule NEC) | Tax on Income Not Effectively Connected With a U.S. Trade or Business | 2025 | 05/12/2025 | /pub/irs-dft/f1040nrn--dft.pdf
+Form 1040-NR (Schedule OI) | Other Information | 2025 | 05/12/2025 | /pub/irs-dft/f1040nro--dft.pdf
+Form 1040-NR (Sch OI) (sp) | Other Information (Spanish Version) | 2025 | 05/16/2025 | /pub/irs-dft/f1040ois--dft.pdf
+Instruction 1040 | Instructions for Form 1040 (and Form 1040-SR) | 2025 | 02/26/2026 | /pub/irs-dft/i1040gi--dft.pdf
+Instruction 1040-SS (sp) | Instructions for Form 1040-SS, U.S. Self-Employment Tax Return (Including the Additional Child Tax Credit for Bona Fide Residents of Puerto Rico) (Spanish Version) | 2025 | 03/05/2026 | /pub/irs-dft/i1040sss--dft.pdf
+Instruction 1040 (sp) | Instructions for Form 1040 (and Form 1040-SR) (Spanish Version) | 2025 | 02/26/2026 | /pub/irs-dft/i1040sp--dft.pdf
+Form 1040-NR (Schedule P) | Foreign Partner's Interests in Certain Partnerships Transferred During Tax Year | 2025 | 05/13/2025 | /pub/irs-dft/f1040nrp--dft.pdf
+Form 1040-NR (Sch NEC) (sp) | Tax on Income Not Effectively Connected With a U.S. Trade or Business (Spanish Version) | 2025 | 05/16/2025 | /pub/irs-dft/f1040nec--dft.pdf
+Instruction 1040-NR (sp) | Instructions for Form 1040-NR, U.S. Nonresident Alien Income Tax Return (Spanish Version) | 2025 | 03/06/2026 | /pub/irs-dft/i1040nrs--dft.pdf
+Instruction 1040-X | Instructions for Form 1040-X, Amended U.S. Individual Income Tax Return | Dec 2025 | 02/25/2026 | /pub/irs-dft/i1040x--dft.pdf
+Instruction 1040 (Schedule LEP) | Instructions for Schedule LEP (Form 1040), Request for Change in Language Preference | 2024 | 09/04/2024 | /pub/irs-dft/i1040lep--dft.pdf
+Form 1040-C | U.S. Departing Alien Income Tax Return | Jan 2024 | 06/22/2023 | /pub/irs-dft/f1040c--dft.pdf
+Form 1040 (PR) (Schedule H) | Household Employment Tax (Puerto Rico Version) | 2022 | 09/21/2022 | /pub/irs-dft/f1040prh--dft.pdf
+Instruction 1040 (PR) (Sch H-PR) | Instrucciones para el Anexo H-PR (Formulario 1040-PR), Contribuciones sobre el Empleo de Empleados Domesticos | 2022 | 12/14/2022 | /pub/irs-dft/i1040prh--dft.pdf
+Form 1040-ES | Estimated Tax for Individuals | 2018 | 03/02/2018 | /pub/irs-dft/f1040es--dft.pdf

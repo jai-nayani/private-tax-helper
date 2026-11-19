@@ -78,8 +78,9 @@ describe("the verifier's fixtures the guard would not refuse", () => {
     overtimeDeduction: ['/overtimeCompensationDeduction'], seniorDeduction: ['/seniorDeduction'], totalDeductions: ['/totalDeductions'],
     taxableIncome: ['/taxableIncome'], nonrefundableChildAndDependentCredits: ['/totalCtcAndOdc'], totalTax: ['/totalTax'],
   };
-  it('are every fixture except the nine the verifier tagged scopePending (codes TP, TT, 1099-DIV box 2a)', () => {
-    expect(fixtures).toHaveLength(68);
+  it('are every fixture except the 13 the verifier tagged scopePending (codes TP, TT, 1099-DIV box 2a)', () => {
+    // 68 from T-VER-01, and H69 to H72 (tips and overtime) from T-SCOPE-02 (D-114).
+    expect(fixtures).toHaveLength(72);
     expect(fixtures.filter((f) => refusedNow(f.input)).map((f) => f.fixtureId))
       .toEqual(fixtures.filter((f) => f.tags.includes('scopePending')).map((f) => f.fixtureId));
     expect(inScope).toHaveLength(59);

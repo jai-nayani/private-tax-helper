@@ -27,6 +27,6 @@ G2 harness compares them directly. The schema accepts all five filing statuses a
 box 12 code shape on purpose: refusing them is the scope guard's job (T-ENG-07), with its own
 sentence for the user.
 
-Tests: `tests/contracts.test.mjs` (in `pnpm test`) checks each validator keyword, all 68 hand
+Tests: `tests/contracts.test.mjs` (in `pnpm test`) checks each validator keyword, all 72 hand
 fixtures, one negative case per rule and the generated types; `tests/samples.ts` is compiled by
 `pnpm typecheck`, including lines that must fail to compile.

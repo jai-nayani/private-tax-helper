@@ -277,4 +277,17 @@ export const FIXTURES = [
   F('H66', 'Single, half-dollar rounding edges: $0.49 interest rounds down, $0.50 dividends round up, withholding $2,658.50 rounds up to equal the tax', { f: 's', rows: 'G,C', ti: 2420100, alt: true, tags: ['rounding', 'cents-in-inputs', 'half-dollar', 'interest', 'dividends', 'no-qualified-dividends', 'tax-table'],
     desc: 'A single filer with one W-2 of $40,000 with $2,658.50 withheld, a Form 1099-INT with $100.49 and a Form 1099-DIV with $200.50 of ordinary dividends. Rounded to whole dollars the interest is $100, the dividends $201 and the withholding $2,659, exactly the tax; with cents the filer would owe $0.50.',
     w2: [w2(1, 'primary', { wages: 40000, withheld: '2658.50' })], int: [int(1, 'primary', { b1: '100.49' })], div: [div(1, 'primary', { a: '200.50', q: 0 })] }),
+  // ---------- E. Tips and overtime, added for T-SCOPE-02: the rules that card quotes ----------
+  F('H69', 'Married filing jointly, qualified tips on both W-2s: TP $18,000 and $12,000, combined $30,000 limited to the one $25,000 cap', { f: 'j', rows: 'E,F', ti: 5280000, tags: ['newLaw', 'scopePending', 'qualified-tips', 'joint-cap', 'both-spouses', 'one-w2-each', 'tax-table'],
+    desc: 'A married couple filing jointly, one W-2 each, both with box 12 code TP: $18,000 (box 14b code 102) and $12,000 (box 14b codes 101 and 109, two occupations). The $25,000 limit applies to the combined $30,000, not to each spouse.',
+    w2: [w2(1, 'primary', { wages: 60000, withheld: 6000, tp: 18000, b14b: ['102'] }), w2(2, 'spouse', { wages: 50000, withheld: 5000, tp: 12000, b14b: ['101', '109'] })] }),
+  F('H70', 'Single, qualified overtime inside the phase-out with a part of $1,000: MAGI $152,500 is 2.5 thousand over, counted as 2, deduction cut by $200', { f: 's', rows: 'E', ti: 12660000, tags: ['newLaw', 'scopePending', 'qualified-overtime', 'inside-phase-out', 'partial-thousand-rounded-down', 'tax-computation-worksheet'],
+    desc: 'A single filer paid hourly: one W-2 with box 1 of $152,500 and box 12 code TT of $10,000. MAGI is $2,500 over $150,000; the form divides by $1,000 and decreases 2.5 to 2, so the deduction is cut by $200, not $300.',
+    w2: [w2(1, 'primary', { wages: 152500, withheld: 28000, tt: 10000 })] }),
+  F('H71', 'Single, qualified tips with MAGI $999 over the threshold: a part of $1,000 below one whole thousand counts as zero, no reduction', { f: 's', rows: 'E', ti: 12589900, tags: ['newLaw', 'scopePending', 'qualified-tips', 'at-phase-out-start', 'partial-thousand-rounded-down', 'tax-computation-worksheet'],
+    desc: 'A single filer, a server: one W-2 with box 1 of $150,999 including $9,000 of cash tips (box 12 code TP, box 14b code 102). MAGI is $999 over $150,000; the form divides by $1,000 and decreases 0.999 to 0, so nothing is cut.',
+    w2: [w2(1, 'primary', { wages: 150999, withheld: 27000, tp: 9000, b14b: ['102'] })] }),
+  F('H72', 'Single, qualified overtime from two employers: two W-2s each with code TT ($4,000 and $3,500), combined $7,500', { f: 's', rows: 'E,F', ti: 5140000, tags: ['newLaw', 'scopePending', 'qualified-overtime', 'two-employers', 'two-w2s', 'tax-table'],
+    desc: 'A single filer who held two hourly jobs: two W-2s, each with box 12 code TT. The amounts are added on Schedule 1-A line 16 (one row per employer) before the $12,500 limit.',
+    w2: [w2(1, 'primary', { wages: 45000, withheld: 4500, tt: 4000 }), w2(2, 'primary', { wages: 30000, withheld: 3000, tt: 3500 })] }),
 ];
