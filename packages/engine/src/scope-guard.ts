@@ -189,8 +189,12 @@ const COMPUTED: Record<string, (input: TaxInput, detect: Detect, where: string) 
   socialSecurityTaxNotRate: (input, detect, where) => {
     const rate = number(detect, 'basisPoints', where);
     const tolerance = number(detect, 'toleranceCents', where);
+    // Box 4 includes the tax on box 7 tips and leaves out the tax on tips the employer could not
+    // collect, shown with code A (IW2W3-2026 pp.19 and 20; D-115).
     return input.w2s.flatMap((w2, i) => {
-      const difference = BigInt(w2.box4SsWithheld) * TEN_THOUSAND - rateProduct(w2.box3SsWages, rate);
+      const uncollected = sum(w2.box12.filter((e) => e.code === 'A').map((e) => e.amount), where);
+      const withheld = sum([w2.box4SsWithheld, uncollected], where);
+      const difference = BigInt(withheld) * TEN_THOUSAND - rateProduct(sum([w2.box3SsWages, w2.box7SsTips ?? 0], where), rate);
       return (difference < 0n ? -difference : difference) > BigInt(tolerance) * TEN_THOUSAND ? [`/w2s/${i}/box4SsWithheld`] : [];
     });
   },

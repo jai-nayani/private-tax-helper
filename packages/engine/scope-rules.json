@@ -607,9 +607,9 @@
         "basisPoints": 620,
         "toleranceCents": 100
       },
-      "what": "Social Security tax (box 4) on a W-2 is not 6.2% of its Social Security wages (box 3).",
+      "what": "Social Security tax (box 4) on a W-2 is not 6.2% of its Social Security wages and tips (boxes 3 and 7), less any uncollected tax on tips (box 12 code A).",
       "why": "These numbers do not fit together the way they normally do on this form. Check them against the form.",
-      "source": "SCOPE_2026_CHECKED.md W2-4; THRESHOLDS_2026.md TH-04"
+      "source": "SCOPE_2026_CHECKED.md W2-4; THRESHOLDS_2026.md TH-04; IW2W3-2026 p.19 (box 4 includes the tax on tips) and p.20 (code A); TIPS_OVERTIME_2026.md D.3 (D-115)"
     },
     {
       "id": "W2-4/one",
@@ -802,6 +802,40 @@
       "source": "SCOPE_2026_CHECKED.md W2-12-D; N2025-67 p.1"
     },
     {
+      "id": "W2-12-D/simple",
+      "row": "W2-12-D",
+      "verifierClass": "I; K or R when the deferrals exceed the limit",
+      "class": "refuse",
+      "detect": {
+        "computed": "electiveDeferralsAboveLimit",
+        "codes": [
+          "S"
+        ],
+        "limitDollars": 17000,
+        "age65LimitDollars": 21000
+      },
+      "what": "One person's SIMPLE plan deferrals (box 12 code S) add up to more than the 2026 SIMPLE limit.",
+      "why": "The excess is income that must be added to wages, and this version does not do that.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-S (the limit is generally 17,000: W2 p.7); N2025-67 p.2 (17,000; catch-up 4,000 at 50 or over); TIPS_OVERTIME_2026.md D.2"
+    },
+    {
+      "id": "W2-12-D/simplecatchup",
+      "row": "W2-12-D",
+      "verifierClass": "I; K or R when the deferrals exceed the limit",
+      "class": "check",
+      "detect": {
+        "computed": "electiveDeferralsCatchUp",
+        "codes": [
+          "S"
+        ],
+        "limitDollars": 17000,
+        "age65LimitDollars": 21000
+      },
+      "what": "SIMPLE plan deferrals (box 12 code S) for a filer 65 or older add up to more than $17,000 but not more than $21,000.",
+      "why": "That is allowed with the SIMPLE catch-up contribution for age 50 and over. Check it against the W-2s.",
+      "source": "SCOPE_2026_CHECKED.md W2-12-S (the limit is generally 17,000: W2 p.7); N2025-67 p.2 (17,000; catch-up 4,000 at 50 or over); TIPS_OVERTIME_2026.md D.2"
+    },
+    {
       "id": "W2-12-E",
       "row": "W2-12-E",
       "verifierClass": "I; see W2-12-D",
@@ -822,7 +856,7 @@
       "row": "W2-12-S",
       "verifierClass": "I; see W2-12-D",
       "class": null,
-      "notActedOn": "Covered by W2-12-D, W2-12-D/catchup.",
+      "notActedOn": "Covered by W2-12-D, W2-12-D/catchup, W2-12-D/simple, W2-12-D/simplecatchup.",
       "source": "SCOPE_2026_CHECKED.md W2-12-S"
     },
     {
