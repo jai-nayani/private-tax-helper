@@ -147,6 +147,14 @@ const COMPUTED_TRIGGERS = {
     fires: household({ primary: filer({ age65OrOlder: true, seniorDeductionEligible: false }), w2s: code('AA', 3_250_000) }),
     quiet: household({ primary: filer({ age65OrOlder: true, seniorDeductionEligible: false }), w2s: code('AA', 2_450_000) }),
   },
+  'W2-12-D/simple': {
+    fires: household({ w2s: code('S', 1_700_001) }),
+    quiet: household({ w2s: code('S', 1_700_000) }),
+  },
+  'W2-12-D/simplecatchup': {
+    fires: household({ primary: filer({ age65OrOlder: true, seniorDeductionEligible: false }), w2s: code('S', 2_100_000) }),
+    quiet: household({ primary: filer({ age65OrOlder: true, seniorDeductionEligible: false }), w2s: code('S', 1_700_000) }),
+  },
   'W2-12-V': {
     fires: household({ w2s: code('V', 7_000_001) }),
     quiet: household({ w2s: code('V', 7_000_000) }),
@@ -224,6 +232,19 @@ describe('the rules against the verifier\'s tables (SCOPE_2026_CHECKED.md)', () 
     expect(decided.sort()).toEqual(Object.keys(DECIDED).sort());
     expect(['W2-12-Q', 'W2-12-II'].map((id) => ruleById.get(id).class)).toEqual(['refuse', 'refuse']);
   });
+  it('the rules that refuse are exactly these 61: relaxing any of them needs a decision and this list changed with it', () => {
+    // The verifier's cells name R for these, alone or with another class; D-111 keeps Q and II;
+    // D-115 adds the SIMPLE limit. A test that read each rule's class from the file it tests
+    // could not see a refusal turned into a notice.
+    expect(acting.filter((rule) => rule.class === 'refuse').map((rule) => rule.id)).toEqual([
+      'D-44/mfs', 'D-44/qss', 'D-101c', 'H-01/agi', 'H-01/box5', 'H-01/box5joint', 'H-01/box6', 'H-04', 'H-05', 'H-06', 'H-07',
+      'H-08', 'H-09', 'H-10', 'H-11', 'H-12', 'H-13', 'H-14', 'H-15a', 'H-15b', 'H-15c', 'H-15d', 'W2-8', 'W2-10', 'W2-11',
+      'W2-12-A', 'W2-12-B', 'W2-12-D', 'W2-12-D/simple', 'W2-12-K', 'W2-12-M', 'W2-12-N', 'W2-12-Q', 'W2-12-R', 'W2-12-T',
+      'W2-12-W', 'W2-12-Z', 'W2-12-II', 'W2-12-TP', 'W2-12-TT', 'W2-12-other', 'W2-13-statutory', 'W2-14a', 'INT-9', 'INT-10',
+      'DIV-2a', 'DIV-2b', 'DIV-2c', 'DIV-2d', 'DIV-3/basis', 'DIV-9', 'DIV-10', 'DIV-13', 'B-10', 'B-13', 'B-15', 'B-16', 'B-17',
+      'B-18', 'B-20c', 'B-22',
+    ]);
+  });
   it('a row whose cell is R alone is refused by its own rule or by the rule it names', () => {
     for (const [id, cell] of rows.filter(([, c]) => /^R\b/.test(c) && !/[CKI]\b/.test(c))) {
       const own = SCOPE_RULES.filter((rule) => rule.row === id);
@@ -282,8 +303,8 @@ describe('the rules against the other tables', () => {
   it('W2-12-other knows exactly the 2026 box 12 codes of the contract', () => {
     expect(ruleById.get('W2-12-other').detect.codes2026).toEqual([...W2_BOX12_CODES_2026]);
   });
-  it('every threshold appears in THRESHOLDS_2026.md or in the verifier\'s rows, as written there', () => {
-    const sources = text('docs/RESEARCH/THRESHOLDS_2026.md') + text('docs/RESEARCH/SCOPE_2026_CHECKED.md');
+  it('every threshold appears in THRESHOLDS_2026.md, the verifier\'s rows or its answers to the guard\'s questions, as written there', () => {
+    const sources = text('docs/RESEARCH/THRESHOLDS_2026.md') + text('docs/RESEARCH/SCOPE_2026_CHECKED.md') + text('docs/RESEARCH/TIPS_OVERTIME_2026.md');
     const dollars = (n) => n.toLocaleString('en-US');
     const written = [];
     for (const rule of acting) {
@@ -386,6 +407,13 @@ describe('the computed checks at their edges', () => {
       expect(matches(ruleById.get('H-01/agi'), agi(status))).toEqual(['/']);
     }
   });
+  it('W2-4: box 4 is 6.2% of boxes 3 and 7, less the uncollected tax of code A (D-115)', () => {
+    const w4 = (changes) => matches(ruleById.get('W2-4'), household({ w2s: [w2('w-1', 'primary', 7_500_000, { box3SsWages: 7_000_000, box7SsTips: 500_000, ...changes })] }));
+    expect(w4({ box4SsWithheld: 465_000 })).toEqual([]);
+    expect(w4({ box4SsWithheld: 434_000 })).toEqual(['/w2s/0/box4SsWithheld']);
+    expect(w4({ box4SsWithheld: 455_000, box12: [{ code: 'A', amount: 10_000 }] })).toEqual([]);
+    expect(w4({ box4SsWithheld: 455_000 })).toEqual(['/w2s/0/box4SsWithheld']);
+  });
   it('W2-4: box 4 too low by more than 1.00 is found as well as too high', () => {
     const low = (box4) => matches(ruleById.get('W2-4'), household({ w2s: [w2('w-1', 'primary', 7_000_000, { box4SsWithheld: box4 })] }));
     expect(low(433_899)).toEqual(['/w2s/0/box4SsWithheld']);
@@ -405,6 +433,15 @@ describe('the computed checks at their edges', () => {
     expect(codes(found(split))).toEqual([]);
     const senior = household({ primary: filer({ age65OrOlder: true, seniorDeductionEligible: true }), w2s: code('D', 3_250_001) });
     expect(codes(found(senior))).toEqual(['W2-12-D']);
+  });
+  it('W2-12-D simple: code S has its own limit, 17,000 (21,000 at 65 or over), and still counts toward the 24,500 (D-115)', () => {
+    const senior = { primary: filer({ age65OrOlder: true, seniorDeductionEligible: true }) };
+    const s = (amount, extra = {}) => codes(found(household({ w2s: code('S', amount), ...extra })));
+    expect(s(1_700_001)).toEqual(['W2-12-D-SIMPLE']);
+    expect(s(2_100_000, senior)).toEqual(['W2-12-D-SIMPLECATCHUP']);
+    expect(s(2_100_001, senior)).toEqual(['W2-12-D-SIMPLE']);
+    const both = household({ w2s: [w2('w-1', 'primary', 7_000_000, { box12: [{ code: 'S', amount: 1_500_000 }, { code: 'D', amount: 1_000_000 }] })] });
+    expect(codes(found(both))).toEqual(['W2-12-D']);
   });
   it('H-19c codes: any of the retirement codes, with AGI at most the limit for the filing status', () => {
     const saver = (status, wages, extra = {}) => codes(found(household({ filingStatus: status, w2s: [w2('w-1', 'primary', wages, { box12: [{ code: 'EE', amount: 10_000 }] })], ...extra })));
