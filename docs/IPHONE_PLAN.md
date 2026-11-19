@@ -1,6 +1,6 @@
 # The iPhone plan (T-MOB-01)
 
-**Status: proposed 2026-11-19, waiting for the owner's approval.** Written by the architect after the owner's decision that v1 is an iPhone app with the model inside it (D-117, D-118). Nothing here is decided until the owner approves it. Then the architect records the decisions in `DECISIONS.md` and issues the cards in section 10.
+**Status: approved by the owner on 2026-11-19, with schedule (a)** (D-119; the architecture is recorded as D-120, and the cards of section 10 are issued in `TASKS.md`). Written by the architect after the owner's decision that v1 is an iPhone app with the model inside it (D-117, D-118).
 
 Facts are marked **[SOURCED]** (a page fetched on 2026-11-19, listed at the end) or **[ASSUMED]** (to be measured or checked). Nothing here was built or run. Model sizes were read from the Hugging Face file listings on 2026-11-19.
 

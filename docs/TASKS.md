@@ -6,20 +6,23 @@ Roles: **A** architect, **I** implementer (Claude in the architect's session sin
 
 ## Order of attack
 
-Changed 2026-11-19 (D-117, D-118): v1 is an iPhone app with the model inside it. T-MOB-01, the iPhone architecture, is next for the architect. The engine and verifier cards go on as below. Browser-only cards (T-RT-01 as written, T-APP-12, T-PRV-01, T-PRV-02, T-LCH-08) wait for T-MOB-01 to replace or keep them.
+Changed 2026-11-19 (D-117 to D-120): v1 is an iPhone app with the model inside it. The plan is `IPHONE_PLAN.md`, approved with schedule (a); the weeks follow the plan in `DECISIONS.md`.
 
 ```
 Week 1   T-ENG-01 → T-ENG-02 (gate G1) → T-ENG-04 (gate G1b)
-         T-RT-01 (gate G-RT, two days at most, separate session)
          T-VER-01, T-VER-02, T-SCOPE-01..05, T-SCOPE-07      (verifier, in parallel from day 1)
-Week 2   T-INT-01 → T-ENG-14 → T-ENG-03 → T-ENG-06 → T-ENG-07 → T-ENG-10 → T-VER-03 (gate G2)
-         thin slice in the browser: T-INT-02, T-APP-01..03, T-APP-06, T-ENG-08, T-ENG-11, T-PRV-02
-Week 3   widen: T-APP-04, T-APP-11, 1099-DIV, T-ENG-13 and T-APP-05 (only if D-45 is lifted),
-         T-INT-03..08 (gate G3), T-APP-10, T-EXP-*
-Week 4   T-PRV-*, T-APP-07..09, code complete
-         Weeks 3-4, only if G-RT and G2 passed: T-EXP-04, T-EXP-05, T-APP-12 (explain feature, D-70)
-January  T-LCH-03, T-LCH-04 (gate G4), T-VER-07, T-LCH-06, T-LCH-07, then the private trial
-Next     T-MOB-01 iPhone architecture, moved into v1 (D-117, D-118); Android after the iPhone
+         T-MOB-01 iPhone plan (approved, D-119)
+Week 2   T-INT-01 → T-ENG-14 → T-ENG-03 → T-ENG-06 → T-ENG-07 → T-ENG-10 → T-ENG-15
+         T-VER-03 (gate G2), T-ENG-13 (as D-45 allows)
+         T-MOB-02 (needs Xcode), T-MOB-04, T-INT-07, T-INT-02, T-APP-02, T-APP-03
+Week 3   T-MOB-03, T-MOB-05 (gate G-RT, on the owner's iPhones, needs the developer membership)
+         T-APP-04, T-APP-06, T-APP-11, 1099-DIV, T-APP-05 (if D-45 is lifted)
+Week 4   T-MOB-06, T-INT-05, T-INT-06 (gate G3), T-EXP-01..05
+Week 5   T-APP-07..10, T-PRV-03, T-PRV-05, T-MOB-07 (first internal TestFlight build)
+Holidays buffer; code complete in early January (D-119)
+January  T-LCH-03, T-LCH-04 (gate G4), T-VER-07, T-LCH-06, T-LCH-07
+Late Feb private trial through TestFlight (D-119)
+Later    T-MOB-08 Android (D-117)
 ```
 
 ## Setup
@@ -44,7 +47,7 @@ Next     T-MOB-01 iPhone architecture, moved into v1 (D-117, D-118); Android aft
 | T-ENG-08 | Trace: our own dependency parse plus values; estimator-only facts (pay periods) never shown to the user | I | M | T-ENG-03 | **done** 2026-11-18: `traceReturn` and `Tracer` in `packages/engine/src/trace.ts`; `TraceNode` in the contract; case C's `/totalTax` to depth 3 equals a reviewed snapshot; every amount of all 68 hand fixtures and the spike inputs walks on the taken branch with no device row and no document text. Choices in D-106; card `cards/T-ENG-08.md` | Trace of `/totalTax` to depth 3 for case C matches a reviewed snapshot |
 | T-ENG-09 | Missing-input reporting mapped to `TaxInput` field names | I | S | T-ENG-03 | **done** 2026-11-18: `checkTaxInput` (contracts) and `incompleteReturn` (engine); engine-cli prints status "incomplete" without loading the engine. Removing any one field from each of the 68 hand fixtures and the synthetic samples gives exactly that field, or a valid input when it was optional; all 52 required fields of the schema are hit. The schema's two conditions now require the field they test. Choices in D-107; card `cards/T-ENG-09.md` | Removing any required field yields exactly that field in `missing` |
 | T-ENG-10 | `engine-cli`: `TaxInput` JSON on stdin, `EngineOutput` JSON on stdout. The amounts are rounded per line as a whole-dollar filer does (D-97, D-102); H64 to H66 and H45 check it | I | S | T-ENG-06 | **done** 2026-11-18: `computeReturn` in `packages/engine/src/compute.ts` and `packages/engine-cli` (`pnpm --silent engine-cli`, `--lines`); the 58 fixtures not tagged scopePending other than H51 give all 24 expected amounts, H51 differs only by the T-ENG-15 gap; line 3b from a new overlay fact. Until T-ENG-07 the interim guard refuses every input, so the program prints no amounts. Choices in D-104; card `cards/T-ENG-10.md` | Used by the differential harness |
-| T-ENG-11 | Worker entry; run the engine in Chrome, Safari and Firefox; record load and compute times on a laptop and two phones | I | M | T-ENG-03 | **partly done** 2026-11-18: `packages/engine-worker` (Worker, client, browser build without a bundler) and `tools/perf` (benchmark under the app's CSP). Chrome 157 and Safari 26.6.2 on the M2 laptop: ready in about 0.3 and 0.4 s, about 10 ms per return, all amounts equal to Node's and the verifier's (T-ENG-15 gap aside), a changed dictionary refused. Safari needed JSON modules replaced in the Worker build. Choices in D-108; card `cards/T-ENG-11.md`. **Open, for the owner:** Firefox (not installed) and two phones; steps in `docs/PERFORMANCE.md` | Timings in `docs/PERFORMANCE.md` |
+| T-ENG-11 | Worker entry; run the engine in Chrome, Safari and Firefox; record load and compute times on a laptop and two phones | I | M | T-ENG-03 | **partly done** 2026-11-18: `packages/engine-worker` (Worker, client, browser build without a bundler) and `tools/perf` (benchmark under the app's CSP). Chrome 157 and Safari 26.6.2 on the M2 laptop: ready in about 0.3 and 0.4 s, about 10 ms per return, all amounts equal to Node's and the verifier's (T-ENG-15 gap aside), a changed dictionary refused. Safari needed JSON modules replaced in the Worker build. Choices in D-108; card `cards/T-ENG-11.md`. **Open, for the owner:** Firefox (not installed) and two phones; steps in `docs/PERFORMANCE.md`. Since D-120 the phone runs are T-MOB-02 and T-MOB-05, inside the app, and Firefox is not needed for v1 | Timings in `docs/PERFORMANCE.md` |
 | T-ENG-12 | Property tests (blueprint L4) | I | S | T-ENG-06 | **done** 2026-11-18: `tests/properties/`, five files in `pnpm test`; each property passes on 1,000 seeded households (P1 withholding, P2 wages, P3 zero taxable income, P4 refund and amount owed, P5 refused input on every path); a planted fault for each is caught. Choices in D-109; card `cards/T-ENG-12.md` | Pass with 1,000 runs each |
 | T-ENG-13 | Overtime patch (D-52) in `rules-patches.json`; lifts D-45 together with T-SCOPE-02 | A then I | S | T-SCOPE-02 | todo; unblocked 2026-11-18 (D-114): D-52 confirmed. D-45 still refuses TP and TT until the 2026 Schedule 1-A instructions are checked | Patch recorded with the Schedule 1-A citation; fixtures pass |
 | T-ENG-14 | `packages/engine/closure-inputs.json` (D-53): I generates the list of closure inputs with a tool; A fills the value, source and direction of error for each, using the verifier's citations; I adds the test that fails on an unlisted input | I, A | M | T-ENG-01, T-ENG-04 | **done** 2026-11-17: 125 reviewed rows, 128 with the overlay's three inputs (T-ENG-06); `pnpm check:closure-inputs`; tests in `pnpm test`; choices in D-101; 36 rows name a citation still owed (T-SCOPE-01, T-SCOPE-03); card `cards/T-ENG-14.md` | 125 rows (D-94), each reviewed, starting from `tools/audit/v1-input-plan.json`; test in place |
@@ -79,12 +82,24 @@ Next     T-MOB-01 iPhone architecture, moved into v1 (D-117, D-118); Android aft
 | T-SCOPE-07 | Head of household checklist from the 2026 Form 1040 instructions (D-59) | V | S | todo | Checklist text with citations |
 | T-SCOPE-08 | Fold the 2026-11-16 changes and the T-SCOPE results into the body of `SCOPE.md` | A | S | todo | The banner at the top of `SCOPE.md` is no longer needed |
 
+## iPhone app (D-117 to D-120)
+
+| ID | Task | Role | Size | Depends | Status | Done when |
+|---|---|---|---|---|---|---|
+| T-MOB-01 | The iPhone architecture (D-117, D-118 c) | A, then O decides | M | | **done** 2026-11-19: `IPHONE_PLAN.md`, approved by the owner with schedule (a) (D-119, D-120); card `cards/T-MOB-01.md` | A written plan the owner approves |
+| T-MOB-02 | The Xcode project: a native shell; a web view that loads only the app's own files, holding the engine Worker and the screens; the bridge to the native parts; the engine measured inside the app on the Simulator and an iPhone (the phone runs of T-ENG-11) | I | M | Xcode (the owner) | todo | Every fixture in scope gives the verifier's 24 amounts inside the app; load and compute times recorded |
+| T-MOB-03 | Capture (Apple's document scanner, Files) and text: Apple's PDF framework for text-layer PDFs, Vision text recognition for photos and scans, each word with its position | I | M | T-MOB-02, T-INT-07 | todo | Text and positions recorded for every document in T-INT-07 |
+| T-MOB-04 | "Sends nothing" on the iPhone (D-120 h): no network code, content rules on the web view, the privacy manifest, the no-network end-to-end test and the build check. Replaces T-PRV-01, T-PRV-02 and T-PRV-04 | I | S | T-MOB-02 | todo | A planted network request fails the test; the App Privacy Report lists no domain after a full run |
+| T-MOB-05 **Gate G-RT** | llama.cpp in the app; the candidates of `IPHONE_PLAN.md` section 4; the measurements of section 9 on real iPhones. Replaces T-RT-01 | I, measured on the owner's iPhones | M | T-MOB-02, T-INT-07, the developer membership (the owner) | todo | All five criteria recorded for each candidate tried; the model chosen by D-86's rule |
+| T-MOB-06 | Reading: the model's box proposals, the reading guard (D-120 e), the crops for the confirm screen. Replaces T-RT-02 | I | M | T-MOB-03, T-MOB-05 | todo | A planted invented value, a value from the wrong place and a wrongly formatted value are each dropped; G3's holdout result recorded |
+| T-MOB-07 | TestFlight: the app record, the privacy label, the privacy-policy page, the first internal build, then the external Beta App Review | I with O | S | T-MOB-04, the developer membership, the product name (D-78) | todo | A build installs from TestFlight on the owner's iPhone |
+
 ## Runtime
 
 | ID | Task | Role | Size | Status |
 |---|---|---|---|---|
-| T-RT-01 **Gate G-RT** | Runtime test for the optional explain feature: the smallest open text model that passes, any family, at most 1 GB first (up to 2 GB in tiers), in the browser on a laptop (phone-browser run optional) | I, measured by O | M (two days at most) | **card**: `docs/cards/T-RT-01.md`, with the addendum of 2026-11-17 (size tiers, two-stage test; D-84 to D-90). **Replaced for the iPhone (D-118 c):** G-RT is measured on iPhones against the criteria T-MOB-01 proposes |
-| T-RT-02 | Photo and scan reading with a vision model (D-71 "next") | I | L | **v1** since 2026-11-19 (D-117 c), after T-MOB-01: the model proposes values, the user confirms each one (D-118 a) |
+| T-RT-01 **Gate G-RT** | Runtime test for the optional explain feature: the smallest open text model that passes, any family, at most 1 GB first (up to 2 GB in tiers), in the browser on a laptop (phone-browser run optional) | I, measured by O | M (two days at most) | **card**: `docs/cards/T-RT-01.md`, with the addendum of 2026-11-17 (size tiers, two-stage test; D-84 to D-90). **Replaced by T-MOB-05** (D-120 i): G-RT is measured on real iPhones |
+| T-RT-02 | Photo and scan reading with a vision model (D-71 "next") | I | L | **Replaced by T-MOB-06** (D-120) |
 | T-RT-03 | Fine-tune the explain model for format and style, synthetic data only (D-72) | I | M | todo, only after G2 and only if T-RT-01 or T-EXP-05 shows the base model cannot keep the format |
 
 ## Intake
@@ -93,11 +108,11 @@ Next     T-MOB-01 iPhone architecture, moved into v1 (D-117, D-118); Android aft
 |---|---|---|---|---|---|---|
 | T-INT-01 | `packages/contracts`: types and JSON Schemas, verified against the 2026 forms | I | M | T-SCOPE-01 | **done** 2026-11-17: schema, generated types and our own validator; all 68 hand fixtures validate; went ahead before T-SCOPE-01 (D-100); card `cards/T-INT-01.md` | Schemas validate all fixtures |
 | T-INT-02 | Typed entry for W-2, 1099-INT, 1099-DIV | I | M | T-INT-01 | todo | Keyboard-only entry works |
-| T-INT-03 | Tier 1 W-2 parser: pdf.js text items, label anchoring, multi-copy de-duplication | I | L | T-INT-07 | todo | Result on the holdout set recorded (G3) |
-| T-INT-04 | Tier 1 parsers for 1099-INT and 1099-DIV; detection of consolidated statements | I | M | T-INT-07 | todo | Same |
+| T-INT-03 | Tier 1 W-2 parser: pdf.js text items, label anchoring, multi-copy de-duplication | I | L | T-INT-07 | **on hold** (D-120 j): cut if T-MOB-06 passes G-RT; otherwise the no-model path for PDFs | Result on the holdout set recorded (G3) |
+| T-INT-04 | Tier 1 parsers for 1099-INT and 1099-DIV; detection of consolidated statements | I | M | T-INT-07 | **on hold**, as T-INT-03 | Same |
 | T-INT-05 | Cross-checks (blueprint 8.3) | I | S | T-INT-01 | todo | One test per check |
-| T-INT-06 | Confirm screen with source crops | I | M | T-INT-03 | todo | Every field traceable to a region or marked typed |
-| T-INT-07 | Synthetic document set for development: text-layer PDFs across several layouts, with ground-truth JSON | S | M | | todo | Checked in under `tests/documents/` |
+| T-INT-06 | Confirm screen with source crops | I | M | T-MOB-03 (was T-INT-03) | todo; the crops come from the text-recognition positions (D-120 b) | Every field traceable to a region or marked typed |
+| T-INT-07 | Synthetic document set for development: text-layer PDFs across several layouts, with ground-truth JSON; since D-120 also photos and scans of them (angles, blur, folds), and a holdout set kept apart for G3 | I | M | | todo | Checked in under `tests/documents/` |
 | T-INT-08 | Document type and year classifier, including "recognise only to refuse" types | I | M | T-INT-07 | todo | Each type in `SCOPE.md` section 7 has a test |
 | T-INT-09 | OCR or vision-model tiers | I | L | | **v1** through T-RT-02 since 2026-11-19 (D-117 c) | |
 
@@ -108,8 +123,8 @@ Next     T-MOB-01 iPhone architecture, moved into v1 (D-117, D-118); Android aft
 | T-EXP-01 | `labels.en.json`: plain-language label, one-line definition and verified 2026 form line for each user-visible fact | S, reviewed by V | M | todo | Every fact in `EngineOutput.amounts` has an entry |
 | T-EXP-02 | Sentence templates per fact, driven by the trace; bound wording for class C results (D-62) | S | M | todo | Snapshot tests |
 | T-EXP-03 | "Why" outline view | I | M | todo | Three levels deep; keyboard accessible |
-| T-EXP-04 | Guards for model text (D-81), as a tested module | I | S | todo, after G2 and only if G-RT passed | A planted wrong number, a percentage and "you should" are each rejected |
-| T-EXP-05 | Explain feature with the chosen model, in a Web Worker, falling back to templates (D-70, D-81) | I | M | todo, after G2 and only if G-RT passed | Meets D-82 on the production trace; template text one tap away |
+| T-EXP-04 | Guards for model text (D-81), as a tested module | I | S | todo, after G2 | A planted wrong number, a percentage and "you should" are each rejected |
+| T-EXP-05 | Explain feature with the chosen model, run natively in the app (D-120 c), falling back to templates (D-81, D-118) | I | M | todo, after G2 and T-MOB-05 | Meets G-RT criterion 5 on the production trace; template text one tap away |
 
 ## App
 
@@ -132,10 +147,10 @@ Next     T-MOB-01 iPhone architecture, moved into v1 (D-117, D-118); Android aft
 
 | ID | Task | Role | Size | Status | Done when |
 |---|---|---|---|---|---|
-| T-PRV-01 | Content-Security-Policy and other headers on the chosen host; model-host origins only as recorded by T-RT-01 (D-83) | I | S | todo | Policy blocks a test request to another origin |
-| T-PRV-02 | Service worker; offline after first load | I | M | todo | Airplane-mode test passes end to end |
-| T-PRV-03 | "What left this device" panel | I | S | todo | Shows nothing after load in normal use; lists the model download when the user chose it |
-| T-PRV-04 | End-to-end test that fails on any unexpected network request | I | S | todo | In CI; model-host origins allowed only in the model flow (D-83) |
+| T-PRV-01 | Content-Security-Policy and other headers on the chosen host; model-host origins only as recorded by T-RT-01 (D-83) | I | S | **replaced by T-MOB-04** (D-120 h) | Policy blocks a test request to another origin |
+| T-PRV-02 | Service worker; offline after first load | I | M | **replaced by T-MOB-04** (D-120 h): the app works offline from install | Airplane-mode test passes end to end |
+| T-PRV-03 | "What left this device" panel | I | S | todo; in the app it points to iOS's App Privacy Report (D-120 h) | Shows nothing after load in normal use; lists the model download when the user chose it |
+| T-PRV-04 | End-to-end test that fails on any unexpected network request | I | S | **replaced by T-MOB-04** (D-120 h) | In CI; model-host origins allowed only in the model flow (D-83) |
 | T-PRV-05 | About screen: rules commit, hashes, patches, licences, disclaimers (D-64) | I | S | todo | |
 
 ## Launch
@@ -146,7 +161,7 @@ Next     T-MOB-01 iPhone architecture, moved into v1 (D-117, D-118); Android aft
 | T-LCH-02 | Final disclaimer and landing copy | O with S | S | todo | |
 | T-LCH-03 | January re-verification: re-pull upstream, final forms and instructions, all gates | V, I | M | todo | |
 | T-LCH-04 **Gate G4** | Real-document trial with the owner's own and volunteers' documents, run through the app by the owner or the volunteer themselves; no agent or cloud model opens them (D-80) | O | M | todo | Refusal rate known |
-| T-LCH-05 | Name, hosting and domain; the owner decides the name before hosting in week 4 (D-78) | O, I | S | todo | |
+| T-LCH-05 | Name, hosting and domain; the owner decides the name before hosting in week 4 (D-78) | O, I | S | todo; hosting is now only the privacy-policy page and the App Store listing (D-120) | |
 | T-LCH-06 | A human tax preparer spot-checks ten hand fixtures and the disclaimer (D-47) | O | S | todo | Before the trial |
 | T-LCH-07 | Model licence terms: the verifier summarises them with citations, then a lawyer confirms (D-76) | V, O | S | todo, only if G-RT passed | Before any model reaches trial users |
 | T-LCH-08 | Revisit self-hosting the model files: licence result and bandwidth cost (D-75) | O | S | **replaced** 2026-11-19: the model ships with the app (D-117 b) | |
@@ -155,4 +170,4 @@ Next     T-MOB-01 iPhone architecture, moved into v1 (D-117, D-118); Android aft
 
 | ID | Task | Role | Size | Status | Done when |
 |---|---|---|---|---|---|
-| T-MOB-01 | Store app for iPhone and Android (D-89): architecture review covering how the rules engine and the explain model run in a native app, the store privacy and review rules, and the model size limit on phones measured with native runtimes. The model, instruction and guard chosen by T-RT-01 carry over where they can. | A, then O decides | M | **v1** since 2026-11-19 (D-117, D-118 c). **Plan written 2026-11-19, waiting for the owner's approval:** `IPHONE_PLAN.md` (web view for the screens and engine, Apple text recognition, llama.cpp with a model of about 0.7 GB inside the app, G-RT on real iPhones, new cards T-MOB-02 to T-MOB-07, schedule options (a) and (b)); card `cards/T-MOB-01.md` | A written plan the owner approves |
+| T-MOB-08 | Android app: the same screens, engine and model format (llama.cpp, GGUF) as the iPhone app (D-117) | A, then I | L | todo, after the iPhone trial | A plan the owner approves, then the app |
