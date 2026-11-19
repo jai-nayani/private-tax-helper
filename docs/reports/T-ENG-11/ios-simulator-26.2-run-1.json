@@ -1,0 +1,91 @@
+{
+  "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1",
+  "cores": 8,
+  "started": "2026-11-19T06:24:19.229Z",
+  "rounds": 3,
+  "csp": {
+    "evalBlocked": true,
+    "otherOriginBlocked": true,
+    "violations": [
+      "script-src eval",
+      "connect-src http://127.0.0.1:8412/tools/perf/"
+    ]
+  },
+  "fixtures": 59,
+  "shipped": {
+    "readyMs": 1383,
+    "timings": {
+      "importMs": 440,
+      "metaMs": 23,
+      "dictionaryMs": 24,
+      "engineMs": 888
+    },
+    "engine": {
+      "upstreamCommit": "31e040b58d57c68d17309f8c1942969d2dae93b4",
+      "rulesSha256": "93a10ab35c6ed5c44df75dc483d4cfda13bee0f033426cf700813e9835b6a49d",
+      "upstreamRulesSha256": "6a4114c0bc94b9d4888cadff3cc999e7cc56d16ad2c3018948a079c12ecf1ea0",
+      "patches": [
+        "P-01",
+        "P-02",
+        "P-03"
+      ],
+      "appVersion": "0.0.0"
+    },
+    "refusesWithoutAmounts": true,
+    "incompleteNamesTheField": true
+  },
+  "loads": [
+    {
+      "readyMs": 1006,
+      "importMs": 177,
+      "metaMs": 4,
+      "dictionaryMs": 6,
+      "engineMs": 817
+    },
+    {
+      "readyMs": 1273,
+      "importMs": 315,
+      "metaMs": 7,
+      "dictionaryMs": 5,
+      "engineMs": 945
+    },
+    {
+      "readyMs": 1069,
+      "importMs": 215,
+      "metaMs": 5,
+      "dictionaryMs": 9,
+      "engineMs": 838
+    }
+  ],
+  "compute": {
+    "inWorkerMs": {
+      "n": 177,
+      "first": 186,
+      "median": 23,
+      "p95": 54,
+      "max": 186
+    },
+    "roundTripMs": {
+      "n": 177,
+      "first": 190,
+      "median": 23,
+      "p95": 54,
+      "max": 190
+    },
+    "amountsCompared": 4248,
+    "offNode": [],
+    "offVerifier": []
+  },
+  "trace": {
+    "inWorkerMs": {
+      "n": 59,
+      "first": 62,
+      "median": 18,
+      "p95": 38,
+      "max": 62
+    },
+    "ok": 59
+  },
+  "tamperedDictionary": "NO_DICTIONARY",
+  "outcome": "done"
+}
