@@ -11,8 +11,6 @@ interface Stats { n: number; first: number; median: number; p95: number; max: nu
 
 const LOADS = 3;
 const ROUNDS = 3;
-// Known gap, as in packages/engine/tests/compute.test.mjs: Schedule 8812 Part II-B (T-ENG-15).
-const KNOWN_GAPS: Readonly<Record<string, readonly string[]>> = { H51: ['additionalChildTaxCredit', 'totalPayments', 'refund'] };
 
 const out = document.getElementById('out') as HTMLElement;
 const log = (line: string): void => { out.textContent += `${line}\n`; };
@@ -86,7 +84,7 @@ async function run(result: Record<string, unknown>): Promise<void> {
         compared += 1;
         const value = output.amounts[field];
         if (value !== fixture.node[field]) offNode.push(`${fixture.id} ${field}: ${value} in the browser, ${fixture.node[field]} in Node`);
-        if (value !== fixture.expected[field] && !(KNOWN_GAPS[fixture.id] ?? []).includes(field)) offVerifier.push(`${fixture.id} ${field}: ${value}, expected ${fixture.expected[field]}`);
+        if (value !== fixture.expected[field]) offVerifier.push(`${fixture.id} ${field}: ${value}, expected ${fixture.expected[field]}`);
       }
     }
   }

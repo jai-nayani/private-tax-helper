@@ -27,7 +27,7 @@ const cents = (graph, path) => engineCents(getFact(graph, path).value);
 
 describe('the overlay in the build', () => {
   it('appends each module once under its own module comment, and records its hash and facts', () => {
-    expect(overlays.map((o) => o.name)).toEqual(['incomeLines.xml', 'returnPayments.xml']);
+    expect(overlays.map((o) => o.name)).toEqual(['incomeLines.xml', 'returnPayments.xml', 'socialSecurityMedicareWithheld.xml']);
     expect(meta.overlays).toEqual(overlays.map((o) => ({ module: `overlay/${o.name}`, sha256: o.sha256, facts: o.paths })));
     for (const overlay of overlays) {
       expect(shippedXml.split(`<!-- module: overlay/${overlay.name} -->`), overlay.name).toHaveLength(2);
@@ -57,6 +57,7 @@ describe('a derivation the trace can follow (T-ENG-08)', () => {
   const CITES = {
     'incomeLines.xml': { card: 'T-ENG-10', line: /Form 1040 line 3b \(draft 2026 form\)/ },
     'returnPayments.xml': { card: 'T-ENG-06', line: /Form 1040 line (25a|25b|25d|33|34|37) \(draft 2026 form\)/ },
+    'socialSecurityMedicareWithheld.xml': { card: 'T-ENG-15', line: /Schedule 8812 line 21/ },
   };
   it.each(overlays.map((o) => [o.name, o]))('%s: every fact resolves, cites its card, and the derived ones name their line', (name, overlay) => {
     for (const path of overlay.paths) {
@@ -110,20 +111,9 @@ const refusedNow = (i) => i.w2s.some((w) => w.box12.some((b) => b.code === 'TP' 
 
 describe("the verifier's fixtures the guard would not refuse", () => {
   const inScope = fixtures.filter((f) => !refusedNow(f.input));
-  it.each(inScope.filter((f) => f.fixtureId !== 'H51').map((f) => [f.fixtureId, f]))('%s: lines 25a, 25b, 33, 34 and 37', (_, fixture) => {
+  it.each(inScope.map((f) => [f.fixtureId, f]))('%s: lines 25a, 25b, 33, 34 and 37', (_, fixture) => {
     const graph = fixtureGraph(fixture);
     for (const [field, path] of Object.entries(LINES)) expect(cents(graph, path), `${field} ${path}`).toBe(BigInt(fixture.expected[field]));
-  });
-  it('H51: withholding agrees; payments and refund differ by exactly the additional child tax credit difference (T-ENG-15)', () => {
-    const fixture = fixtures.find((f) => f.fixtureId === 'H51');
-    const graph = fixtureGraph(fixture);
-    const actcGap = cents(graph, '/additionalCtc') - BigInt(fixture.expected.additionalChildTaxCredit);
-    expect(actcGap).not.toBe(0n);
-    expect(cents(graph, LINES.withholdingW2)).toBe(BigInt(fixture.expected.withholdingW2));
-    expect(cents(graph, LINES.withholding1099)).toBe(BigInt(fixture.expected.withholding1099));
-    expect(cents(graph, LINES.totalPayments) - BigInt(fixture.expected.totalPayments)).toBe(actcGap);
-    expect(cents(graph, LINES.refund) - BigInt(fixture.expected.refund)).toBe(actcGap);
-    expect([cents(graph, LINES.amountOwed), BigInt(fixture.expected.amountOwed)]).toEqual([0n, 0n]);
   });
   it.each(fixtures.map((f) => [f.fixtureId, f]))('%s: lines 34 and 37 are never both above zero, and one is |33 - 24c|', (_, fixture) => {
     const graph = fixtureGraph(fixture);

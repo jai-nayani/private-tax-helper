@@ -9,11 +9,11 @@
  ],
  "households": 300,
  "classes": {
-  "fine": 224,
+  "fine": 227,
   "handled by adapter": 235,
   "needs overlay": 3,
-  "needs patch": 2,
-  "refused": 277
+  "needs patch": 5,
+  "refused": 271
  },
  "facts": [
   {
@@ -77,7 +77,7 @@
    "status": "effective",
    "value": null,
    "class": "refused",
-   "source": "group 21"
+   "source": "group 22"
   },
   {
    "path": "/additionalMedicareTaxAndFICA",
@@ -85,8 +85,8 @@
    "kind": "derived",
    "status": "effective",
    "value": null,
-   "class": "refused",
-   "source": "group 19"
+   "class": "fine",
+   "source": "group 20"
   },
   {
    "path": "/additionalMedicareTaxAndFICAAndSETaxDeduction",
@@ -94,8 +94,8 @@
    "kind": "derived",
    "status": "effective",
    "value": null,
-   "class": "refused",
-   "source": "group 19"
+   "class": "fine",
+   "source": "group 20"
   },
   {
    "path": "/additionalMedicareTaxMultiplier",
@@ -113,7 +113,7 @@
    "status": "effective",
    "value": null,
    "class": "refused",
-   "source": "group 21"
+   "source": "group 22"
   },
   {
    "path": "/additionalMedicareTaxOnRRTAForm8959Line17",
@@ -122,7 +122,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/additionalMedicareTaxOnSelfEmploymentIncomeForm8959Line13",
@@ -143,7 +143,7 @@
    "status": "effective",
    "value": null,
    "class": "refused",
-   "source": "group 21"
+   "source": "group 22"
   },
   {
    "path": "/additionalMedicareTaxThresholdForAllOtherTPs",
@@ -265,7 +265,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/adoptionCreditLimitWorksheetLine1",
@@ -326,7 +326,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/adoptionCreditMagi",
@@ -449,7 +449,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/amountOfItemizedDeductionsToSubtract",
@@ -684,7 +684,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/cdccCreditLimit",
@@ -705,7 +705,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/cdccMaxClaimableExpenseWithOneQP",
@@ -762,7 +762,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/charitableContributions",
@@ -784,7 +784,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/contributionsForNonItemizerCharitableContributionDeduction",
@@ -807,7 +807,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/creditLimitWorksheetALine2",
@@ -873,7 +873,7 @@
    "status": "constant",
    "value": "365",
    "class": "fine",
-   "source": "group 32"
+   "source": "group 33"
   },
   {
    "path": "/daysInYear",
@@ -999,7 +999,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 24"
+   "source": "group 25"
   },
   {
    "path": "/earnedIncomeSelf",
@@ -1156,7 +1156,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/educationCreditPhaseoutBuffer",
@@ -1213,7 +1213,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/eitcCompletedPhaseoutAmount",
@@ -1464,7 +1464,7 @@
    "status": "effective",
    "value": null,
    "class": "refused",
-   "source": "group 21"
+   "source": "group 22"
   },
   {
    "path": "/excessAmountQPVLIDForMFJFiler",
@@ -1497,7 +1497,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/excessBusinessLossThreshold",
@@ -1551,7 +1551,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/excessTaxableIncomeOverTopTaxBracket",
@@ -1560,7 +1560,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "fine",
-   "source": "group 27"
+   "source": "group 28"
   },
   {
    "path": "/ficaAndSETaxDeductionExcessOverEITC",
@@ -1568,8 +1568,8 @@
    "kind": "derived",
    "status": "effective",
    "value": null,
-   "class": "refused",
-   "source": "group 19"
+   "class": "fine",
+   "source": "group 20"
   },
   {
    "path": "/fifteenPercentTaxRate",
@@ -1596,7 +1596,7 @@
    "status": "gate",
    "value": "false",
    "class": "handled by adapter",
-   "source": "group 24"
+   "source": "group 25"
   },
   {
    "path": "/filersUnder65AgeTestForEitcWithNoQC",
@@ -1644,7 +1644,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/form461Line10",
@@ -1665,7 +1665,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/form461Line12",
@@ -1734,7 +1734,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/form461Line5",
@@ -1758,7 +1758,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/form461Line8",
@@ -1767,7 +1767,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/form461Line9",
@@ -1788,7 +1788,7 @@
    "status": "effective",
    "value": null,
    "class": "refused",
-   "source": "group 22"
+   "source": "group 23"
   },
   {
    "path": "/form8960Line13",
@@ -1797,7 +1797,7 @@
    "status": "effective",
    "value": null,
    "class": "refused",
-   "source": "group 22"
+   "source": "group 23"
   },
   {
    "path": "/form8960Line14",
@@ -1806,7 +1806,7 @@
    "status": "effective",
    "value": null,
    "class": "refused",
-   "source": "group 22"
+   "source": "group 23"
   },
   {
    "path": "/form8960Line15",
@@ -1815,7 +1815,7 @@
    "status": "effective",
    "value": null,
    "class": "refused",
-   "source": "group 22"
+   "source": "group 23"
   },
   {
    "path": "/form8960Line16",
@@ -1824,7 +1824,7 @@
    "status": "effective",
    "value": null,
    "class": "refused",
-   "source": "group 22"
+   "source": "group 23"
   },
   {
    "path": "/form8995aLine10",
@@ -1907,7 +1907,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/form8995aLine17",
@@ -2037,7 +2037,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/form8995aLine26",
@@ -2046,7 +2046,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/form8995aLine27",
@@ -2082,7 +2082,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/form8995aLine29",
@@ -2091,7 +2091,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/form8995aLine30",
@@ -2193,7 +2193,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/form8995aLine38",
@@ -2202,7 +2202,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/form8995aLine4",
@@ -2211,7 +2211,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/form8995aLine5",
@@ -2238,7 +2238,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/form8995aLine8",
@@ -2307,7 +2307,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/incomeToIncludeForOB3MAGI",
@@ -2343,7 +2343,7 @@
    "status": "gate",
    "value": "false",
    "class": "handled by adapter",
-   "source": "group 24"
+   "source": "group 25"
   },
   {
    "path": "/isEligibleForApplicableTaxpayerQBIDeduction",
@@ -2451,7 +2451,7 @@
    "status": "gate",
    "value": "false",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/isFilingStatusQSS",
@@ -2460,7 +2460,7 @@
    "status": "gate",
    "value": "false",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/isFilingStatusSingle",
@@ -3580,7 +3580,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/line16Pub915TaxablePortionFor85",
@@ -3836,7 +3836,7 @@
    "status": "masked",
    "value": null,
    "class": "refused",
-   "source": "group 33"
+   "source": "group 34"
   },
   {
    "path": "/maxIncomeForStudentLoanInterestDeduction",
@@ -3933,7 +3933,7 @@
    "status": "constant",
    "value": "2000.00",
    "class": "refused",
-   "source": "group 33"
+   "source": "group 34"
   },
   {
    "path": "/maxSeniorDeductionAmountPerEligibleTaxpayer",
@@ -4002,7 +4002,7 @@
    "status": "gate",
    "value": "false",
    "class": "handled by adapter",
-   "source": "group 24"
+   "source": "group 25"
   },
   {
    "path": "/maybeEligibleForEitcWithoutQcWithoutOver25AgeTest",
@@ -4062,7 +4062,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/medicareEmployeeTaxRate",
@@ -4088,7 +4088,7 @@
    "kind": "derived",
    "status": "effective",
    "value": null,
-   "class": "refused",
+   "class": "needs patch",
    "source": "group 19"
   },
   {
@@ -4098,7 +4098,7 @@
    "status": "effective",
    "value": null,
    "class": "refused",
-   "source": "group 21"
+   "source": "group 22"
   },
   {
    "path": "/minimumDeductionForActiveQBIAmount",
@@ -4209,7 +4209,7 @@
    "status": "effective",
    "value": null,
    "class": "refused",
-   "source": "group 22"
+   "source": "group 23"
   },
   {
    "path": "/netInvestmentIncomeTaxRate",
@@ -4251,7 +4251,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/netSelfEmploymentIncomeTotal",
@@ -4260,7 +4260,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/netShortTermGainOrLoss",
@@ -4300,7 +4300,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/nonItemizerCharitableContributionDeductionAmount",
@@ -4354,7 +4354,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/normalStandardDeduction",
@@ -4435,7 +4435,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/overtimeCompensationDeduction",
@@ -4576,7 +4576,7 @@
    "status": "gate",
    "value": "(no items)",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/pensions/*/fullPayPeriods",
@@ -5021,7 +5021,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/pensionsIncomeTotal",
@@ -5282,7 +5282,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/pub915Worksheet1Line1",
@@ -5335,7 +5335,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/pub915Worksheet1Line6",
@@ -5386,7 +5386,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/qBIDeductionOverrideAmount",
@@ -5661,7 +5661,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/qualifiedMortgageInsurancePremiumExcessOverThreshold",
@@ -5850,7 +5850,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/reducedLlcAfterPhaseout",
@@ -5859,7 +5859,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/regularMaximumActc",
@@ -5922,7 +5922,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/retirementSavingsContributionsMaximumAmount",
@@ -6057,7 +6057,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/saltWorksheetLine4",
@@ -6090,7 +6090,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/saltWorksheetLine7",
@@ -6145,7 +6145,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/schedule3Line11",
@@ -6154,7 +6154,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 30"
+   "source": "group 31"
   },
   {
    "path": "/schedule3Line12",
@@ -6163,7 +6163,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/schedule3Line13",
@@ -6172,7 +6172,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/schedule3Line2",
@@ -6217,7 +6217,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/schedule3Line5b",
@@ -6226,7 +6226,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/schedule3Line6a",
@@ -6244,7 +6244,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/schedule3Line6c",
@@ -6282,7 +6282,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/schedule3Line6f",
@@ -6291,7 +6291,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/schedule3Line6g",
@@ -6312,7 +6312,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/schedule3Line6i",
@@ -6321,7 +6321,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/schedule3Line6j",
@@ -6330,7 +6330,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/schedule3Line6k",
@@ -6339,7 +6339,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/schedule3Line6l",
@@ -6348,7 +6348,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/schedule3Line6m",
@@ -6357,7 +6357,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/schedule3Line6z",
@@ -6399,7 +6399,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/schedule3NonRefundableCreditsTotal",
@@ -6460,7 +6460,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/scheduleSELine10Spouse",
@@ -6469,7 +6469,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/scheduleSELine11Self",
@@ -6617,7 +6617,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/scheduleSELine4bSpouse",
@@ -6626,7 +6626,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/scheduleSELine4cSelf",
@@ -6662,7 +6662,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/scheduleSELine5aSpouse",
@@ -6671,7 +6671,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/scheduleSELine5bSelf",
@@ -6899,7 +6899,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/selfEmploymentHealthInsuranceDeductionForm7206Line13",
@@ -6949,7 +6949,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/selfEmploymentHealthInsuranceDeductionForm7206Line3",
@@ -7074,7 +7074,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/selfEmploymentRetirementPlanContributions",
@@ -7121,7 +7121,7 @@
    "status": "gate",
    "value": "(no items)",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/selfEmploymentSources/*/grossIncome",
@@ -7402,7 +7402,7 @@
    "kind": "derived",
    "status": "effective",
    "value": null,
-   "class": "refused",
+   "class": "needs patch",
    "source": "group 19"
   },
   {
@@ -7421,7 +7421,7 @@
    "status": "gate",
    "value": "false",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/ssaBenefitsTaxableAmount",
@@ -7430,7 +7430,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/standardDeduction",
@@ -7448,7 +7448,7 @@
    "status": "gate",
    "value": "true",
    "class": "handled by adapter",
-   "source": "group 26"
+   "source": "group 27"
   },
   {
    "path": "/standardOrItemizedDeduction",
@@ -7530,7 +7530,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/studentLoanInterestAmount",
@@ -7548,7 +7548,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/studentLoanPhaseOutRange",
@@ -7643,7 +7643,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/tentativeLimitationOnLosses",
@@ -7769,7 +7769,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/tentativeRefundableAdoptionCreditAmount",
@@ -7848,7 +7848,7 @@
    "status": "gate",
    "value": "true",
    "class": "handled by adapter",
-   "source": "group 25"
+   "source": "group 26"
   },
   {
    "path": "/threeOrMoreCtcEligibleDependents",
@@ -7890,7 +7890,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 31"
+   "source": "group 32"
   },
   {
    "path": "/totalCtcAndOdc",
@@ -7940,7 +7940,7 @@
    "status": "gate",
    "value": "0.00",
    "class": "refused",
-   "source": "group 28"
+   "source": "group 29"
   },
   {
    "path": "/totalEstimatedTaxesPaid",
@@ -7958,7 +7958,7 @@
    "status": "effective",
    "value": null,
    "class": "refused",
-   "source": "group 22"
+   "source": "group 23"
   },
   {
    "path": "/totalMaxAdoptionCredit",
@@ -7979,7 +7979,7 @@
    "status": "effective",
    "value": null,
    "class": "refused",
-   "source": "group 21"
+   "source": "group 22"
   },
   {
    "path": "/totalNonRefundableCredits",
@@ -8006,7 +8006,7 @@
    "status": "effective",
    "value": null,
    "class": "needs overlay",
-   "source": "group 23"
+   "source": "group 24"
   },
   {
    "path": "/totalPayments",
@@ -8015,7 +8015,7 @@
    "status": "effective",
    "value": null,
    "class": "needs overlay",
-   "source": "group 23"
+   "source": "group 24"
   },
   {
    "path": "/totalPotentialActc",
@@ -8060,7 +8060,7 @@
    "status": "effective",
    "value": null,
    "class": "needs overlay",
-   "source": "group 23"
+   "source": "group 24"
   },
   {
    "path": "/totalRefundableCredits",
@@ -8069,7 +8069,7 @@
    "status": "effective",
    "value": null,
    "class": "handled by adapter",
-   "source": "group 20"
+   "source": "group 21"
   },
   {
    "path": "/totalTax",
@@ -8135,7 +8135,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/unemploymentIncome",
@@ -8153,7 +8153,7 @@
    "status": "constant",
    "value": "0.00",
    "class": "refused",
-   "source": "group 29"
+   "source": "group 30"
   },
   {
    "path": "/wantsDerivedQBIDeduction",
@@ -8203,7 +8203,7 @@
    "kind": "derived",
    "status": "effective",
    "value": null,
-   "class": "refused",
+   "class": "needs patch",
    "source": "group 19"
   },
   {

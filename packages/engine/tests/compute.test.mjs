@@ -75,7 +75,6 @@ describe('the amount facts', () => {
 });
 
 describe("the verifier's fixtures not tagged scopePending, with a guard that refuses nothing", () => {
-  const ACTC = ['additionalChildTaxCredit', 'totalPayments', 'refund'];
   it('are 59', () => {
     expect(inScope).toHaveLength(59);
   });
@@ -83,17 +82,7 @@ describe("the verifier's fixtures not tagged scopePending, with a guard that ref
     const output = okOutput(fixture);
     expect(validateEngineOutput(output)).toEqual([]);
     expect([output.status, output.refusals, output.missing, output.assumedZero]).toEqual(['ok', [], [], ASSUMED]);
-    for (const field of Object.keys(AMOUNT_FACTS)) {
-      if (id === 'H51' && ACTC.includes(field)) continue;
-      expect(output.amounts[field], field).toBe(fixture.expected[field]);
-    }
-  });
-  it('H51: the additional child tax credit, total payments and refund differ by the same amount (T-ENG-15)', () => {
-    const fixture = byId('H51');
-    const { amounts } = okOutput(fixture);
-    const gaps = ACTC.map((field) => amounts[field] - fixture.expected[field]);
-    expect(gaps[0]).not.toBe(0);
-    expect(gaps).toEqual([gaps[0], gaps[0], gaps[0]]);
+    for (const field of Object.keys(AMOUNT_FACTS)) expect(output.amounts[field], `${id} ${field}`).toBe(fixture.expected[field]);
   });
   it.each([['H66', 'taxableInterest'], ['H66', 'ordinaryDividends']])(
     '%s %s: boxes with cents give a whole-dollar line in the engine (D-105), the fixture\'s',

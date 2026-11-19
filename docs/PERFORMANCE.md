@@ -49,7 +49,8 @@ The first trace also builds the trace's dictionary reader.
 
 The "0 differences" row covers both comparisons in every run. Every amount equals Node's, and
 every amount equals the verifier's except H51's additional child tax credit, total payments and
-refund. Those three are the known T-ENG-15 gap, which the Node tests also skip.
+refund. Those three were the T-ENG-15 gap, fixed since by patch P-03 (D-116); the benchmark page
+no longer skips them, and these measurements predate the fix.
 
 For comparison, Node 24.22.1 on the same Mac took 146 to 149 ms to import the engine and 252 to
 256 ms to build it from the XML. Its compute median was 12.2 ms and its 95th percentile 20 ms.

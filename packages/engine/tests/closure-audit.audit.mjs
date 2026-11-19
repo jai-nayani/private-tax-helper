@@ -41,7 +41,7 @@ describe('classification (gate G1b)', () => {
 
   it('knows the patch count and the overlay', () => {
     expect(audit.rows.filter((r) => r.class === 'needs patch').map((r) => r.path).sort())
-      .toEqual(['/jobs/*/deductibleOvertimeCompensation', '/minimumStandardDeduction']);
+      .toEqual(['/jobs/*/deductibleOvertimeCompensation', '/medicareTaxesWithheld', '/minimumStandardDeduction', '/socialSecurityTaxesWithheld', '/withheldFICA']);
     expect(audit.rows.filter((r) => r.class === 'needs overlay').map((r) => r.path).sort())
       .toEqual(['/totalOwed', '/totalPayments', '/totalRefund']);
   });

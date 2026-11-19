@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- Overlay (T-ENG-15): the Social Security and Medicare tax withheld on each Form W-2, which
+     Schedule 8812 line 21 adds (SCH8812-2026 p.2: "Withheld social security, Medicare, and
+     Additional Medicare taxes from Form(s) W-2, boxes 4 and 6"). Patch P-03 reads them in place
+     of upstream's estimate. Not reviewed or endorsed by the IRS. -->
+<FactDictionaryModule>
+  <Facts>
+    <Fact path="/jobs/*/w2SocialSecurityTaxWithheld">
+      <Description>Social Security tax withheld shown in box 4 of the Form W-2 this job stands for
+        (D-50). Written by the adapter. Overlay, T-ENG-15.</Description>
+      <Writable>
+        <Dollar/>
+      </Writable>
+    </Fact>
+    <Fact path="/jobs/*/w2MedicareTaxWithheld">
+      <Description>Medicare tax withheld shown in box 6 of the Form W-2 this job stands for
+        (D-50). Written by the adapter. Overlay, T-ENG-15.</Description>
+      <Writable>
+        <Dollar/>
+      </Writable>
+    </Fact>
+  </Facts>
+</FactDictionaryModule>

@@ -544,6 +544,26 @@
       "ref": "Overlay (T-ENG-06): draft 2026 Form 1040 line 25a"
     },
     {
+      "path": "/jobs/*/w2MedicareTaxWithheld",
+      "type": "Dollar",
+      "kind": "input",
+      "fields": [
+        "/w2s/*/box6MedicareWithheld"
+      ],
+      "rule": "W-2 box 6 of the W-2 the job stands for.",
+      "ref": "Overlay (T-ENG-15), read by patch P-03: Schedule 8812 (2026) line 21"
+    },
+    {
+      "path": "/jobs/*/w2SocialSecurityTaxWithheld",
+      "type": "Dollar",
+      "kind": "input",
+      "fields": [
+        "/w2s/*/box4SsWithheld"
+      ],
+      "rule": "W-2 box 4 of the W-2 the job stands for.",
+      "ref": "Overlay (T-ENG-15), read by patch P-03: Schedule 8812 (2026) line 21"
+    },
+    {
       "path": "/jobs/*/writableEndDate",
       "type": "Day",
       "kind": "fixed",

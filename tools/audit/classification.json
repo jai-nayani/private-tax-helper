@@ -96,10 +96,14 @@
       "facts": ["/schedule8812CreditLimit", "/creditLimitWorksheetALine4"]
     },
     {
-      "class": "refused",
-      "why": "Social Security and Medicare tax are estimated as the employee rates times W-2 box 1, not read from boxes 4 and 6. They are used only by Schedule 8812 Part II-B (three or more children), which takes the larger of Part II-A and this estimate less the earned income credit; with the credit switched off (D-53) nothing is subtracted. The case where Part II-B wins looks narrow (earned income under roughly 5,100).",
-      "pending": "T-ENG-15 decides: refuse the households where Part II-B can exceed Part II-A, or patch these facts to read W-2 boxes 4 and 6 (one patch).",
-      "facts": ["/ficaAndSETaxDeductionExcessOverEITC", "/withheldFICA", "/socialSecurityTaxesWithheld", "/medicareTaxesWithheld", "/additionalMedicareTaxAndFICA", "/additionalMedicareTaxAndFICAAndSETaxDeduction"]
+      "class": "needs patch",
+      "why": "Social Security and Medicare tax are estimated as the employee rates times W-2 box 1, not read from boxes 4 and 6, which a pre-tax deferral does not lower. Only Schedule 8812 line 21 reads them, and Part II-B (three or more children) can then give the additional child tax credit too low (H51). Patch P-03 (T-ENG-15, D-116) replaces /withheldFICA with the rounded sum of boxes 4 and 6 over every job, so the two estimates leave the shipped closure.",
+      "facts": ["/withheldFICA", "/socialSecurityTaxesWithheld", "/medicareTaxesWithheld"]
+    },
+    {
+      "class": "fine",
+      "why": "Schedule 8812 lines 21, 23 and 25 as the 2026 form writes them (SCH8812-2026 p.2). Line 21 adds Additional Medicare Tax, zero under the D-60 and D-95 ceiling; line 23 adds the self-employment lines, zero because self-employment is refused; line 25 subtracts the earned income credit, which D-53 switches off. Their input, /withheldFICA, is patched (P-03).",
+      "facts": ["/additionalMedicareTaxAndFICA", "/additionalMedicareTaxAndFICAAndSETaxDeduction", "/ficaAndSETaxDeductionExcessOverEITC"]
     },
     {
       "class": "handled by adapter",

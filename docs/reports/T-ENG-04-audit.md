@@ -12,15 +12,15 @@ Every one of the **741 facts** in the closure of `/totalTax`, `/totalOwed`, `/to
 
 | Class | Facts |
 |---|---:|
-| fine | 224 |
+| fine | 227 |
 | handled by adapter | 235 |
 | needs overlay | 3 |
-| needs patch | 2 |
-| refused | 277 |
+| needs patch | 5 |
+| refused | 271 |
 
-- **Patches: 2** (`/jobs/*/deductibleOvertimeCompensation`, `/minimumStandardDeduction`), plus at most one more if T-ENG-15 chooses a patch over a refusal for Schedule 8812 Part II-B. D-50 expects about ten at most.
+- **Patches: 5** (`/jobs/*/deductibleOvertimeCompensation`, `/medicareTaxesWithheld`, `/minimumStandardDeduction`, `/socialSecurityTaxesWithheld`, `/withheldFICA`). The shipped dictionary replaces `/minimumStandardDeduction` (P-01) and `/withheldFICA` (P-03, T-ENG-15: Schedule 8812 line 21 from W-2 boxes 4 and 6), after which the two estimates it added are no longer read; `/jobs/*/deductibleOvertimeCompensation` waits for T-ENG-13. P-02 is a rounding fix (T-ENG-05), not one of these. D-50 expects about ten at most.
 - **Overlay facts: 3** (`/totalOwed`, `/totalPayments`, `/totalRefund`), as planned in D-51.
-- Open checks for the verifier or other cards: 6 (listed below). Decisions that may change a class: 1.
+- Open checks for the verifier or other cards: 6 (listed below). Decisions that may change a class: 0.
 
 ## Method
 
@@ -46,7 +46,7 @@ Every one of the **741 facts** in the closure of `/totalTax`, `/totalOwed`, `/to
 1. The 2026-11-16 Python inventory (`docs/RESEARCH/generated/`) misread `<Filter>` conditions and collection membership, so it missed seven inputs: `/jobs`, `/jobs/*/filerAssignment`, `/pensions`, `/pensions/*/filerAssignment`, `/selfEmploymentSources`, `/selfEmploymentSources/*/filerAssignment`, `/socialSecuritySources`. The input count in D-53 and T-ENG-14 is 125, not 118. Every input in the old list is also in the new one.
 2. A writable collection that was never written has no value, so every total depending on it is incomplete. Adding one item and deleting it leaves a complete empty collection. The adapter must do this for `/pensions`, `/selfEmploymentSources`, `/socialSecuritySources` and an empty `/jobs`.
 3. `/minimumStandardDeduction` (filer who can be claimed as a dependent) uses total income + 450, not earned income + 450, against Rev. Proc. 2025-32 section 3.14(2). Classed needs patch; the shipped dictionary replaces it (P-01, T-ENG-16), and this audit reads the upstream rules.
-4. Schedule 8812 Part II-B (three or more children) uses Social Security and Medicare tax estimated from box 1, not boxes 4 and 6, and subtracts the earned income credit, which D-53 switches off. T-ENG-15 decides refuse or patch.
+4. Schedule 8812 Part II-B (three or more children) uses Social Security and Medicare tax estimated from box 1, not boxes 4 and 6, and subtracts the earned income credit, which D-53 switches off. Classed needs patch; the shipped dictionary reads boxes 4 and 6 (P-03, T-ENG-15, D-116), and this audit reads the upstream rules.
 5. Additional Medicare Tax uses box 1 as Medicare wages. The D-60 ceiling tests one person's box 5 against 200,000. If, as we read Form 8959, the joint threshold applies to combined wages, a couple over it with AGI under 250,000 gets through (D-95, pending T-SCOPE-05).
 6. Net investment income (Form 8960 line 8) adds ordinary dividends but not qualified dividends; with our mapping it would leave out box 1b. Zero below the D-60 ceiling.
 7. The alternative minimum tax (Schedule 2 line 1) is hard-coded to zero. v1 is right only where it cannot apply; the verifier is asked to cite that.
@@ -63,8 +63,8 @@ Every one of the **741 facts** in the closure of `/totalTax`, `/totalOwed`, `/to
 |---|---|---|---|---|
 | 6 | `/minimumStandardDeduction` | needs patch | For a filer who can be claimed as a dependent the engine uses the greater of 1,350 and (/incomeTotal + 450). Rev. Proc. 2025-32 p.18, section 3.14(2) (final) limits it to the greater of $1,350 or the sum of $450 and the individual's earned income, so a dependent with interest or dividends gets a larger deduction than the law allows. The shipped dictionary replaces it (P-01, T-ENG-16); this audit reads the upstream rules. |  |
 | 12 | `/jobs/*/deductibleOvertimeCompensation` | needs patch | Takes 1/3 (or 1/4) of total overtime pay. W-2 box 12 code TT reports the qualified amount itself, so the patch reads it directly (D-52, T-ENG-13). |  |
-| 19 | `/ficaAndSETaxDeductionExcessOverEITC`, `/withheldFICA`, `/socialSecurityTaxesWithheld`, `/medicareTaxesWithheld`, `/additionalMedicareTaxAndFICA`, `/additionalMedicareTaxAndFICAAndSETaxDeduction` | refused | Social Security and Medicare tax are estimated as the employee rates times W-2 box 1, not read from boxes 4 and 6. They are used only by Schedule 8812 Part II-B (three or more children), which takes the larger of Part II-A and this estimate less the earned income credit; with the credit switched off (D-53) nothing is subtracted. The case where Part II-B wins looks narrow (earned income under roughly 5,100). | T-ENG-15 decides: refuse the households where Part II-B can exceed Part II-A, or patch these facts to read W-2 boxes 4 and 6 (one patch). |
-| 23 | `/totalPayments`, `/totalOwed`, `/totalRefund` | needs overlay | Upstream payments are estimated payments + Social Security withholding + refundable credits, without W-2 or 1099 withholding; amount owed and refund follow from it. The overlay replaces all three (D-51, T-ENG-06). |  |
+| 19 | `/withheldFICA`, `/socialSecurityTaxesWithheld`, `/medicareTaxesWithheld` | needs patch | Social Security and Medicare tax are estimated as the employee rates times W-2 box 1, not read from boxes 4 and 6, which a pre-tax deferral does not lower. Only Schedule 8812 line 21 reads them, and Part II-B (three or more children) can then give the additional child tax credit too low (H51). Patch P-03 (T-ENG-15, D-116) replaces /withheldFICA with the rounded sum of boxes 4 and 6 over every job, so the two estimates leave the shipped closure. |  |
+| 24 | `/totalPayments`, `/totalOwed`, `/totalRefund` | needs overlay | Upstream payments are estimated payments + Social Security withholding + refundable credits, without W-2 or 1099 withholding; amount owed and refund follow from it. The overlay replaces all three (D-51, T-ENG-06). |  |
 
 ## Open checks
 
@@ -74,8 +74,8 @@ Every one of the **741 facts** in the closure of `/totalTax`, `/totalOwed`, `/to
 | 11 | `/isEligibleForOvertimeCompensationDeduction`, `/overtimeCompensationDeduction`, `/overtimeCompensationDeductionExcessOverThreshold`, `/overtimeCompensationDeductionMax`, `/overtimeCompensationDeductionPhaseOut`, `/overtimeCompensationDeductionPhaseOutThreshold`, `/totalDeductibleOvertimeCompensation` | T-SCOPE-02: the same phase-out question as for tips. |
 | 15 | `/totalOtherTaxes` | T-SCOPE-01: confirm that list against the 2026 Schedule 2 instructions. |
 | 18 | `/schedule8812CreditLimit`, `/creditLimitWorksheetALine4` | T-SCOPE-03: quote Credit Limit Worksheet A line 4 from the 2026 Schedule 8812 instructions and confirm it is zero for v1 households. |
-| 21 | `/additionalMedicareTax`, `/additionalMedicareTaxOnMedicareWagesForm5969Line7`, `/additionalMedicareTaxThreshold`, `/excessAdditionalMedicareTaxForm5969Line6`, `/medicareWagesAndTipsForm8959Line1`, `/totalMedicareWagesForm8959Line4` | T-SCOPE-05: cite the 2026 Form 8959 thresholds; D-60 to add a combined box 5 test for married filing jointly. |
-| 31 | `/totalAdditionalTaxesOwed` | T-SCOPE-01: from the 2026 Form 6251 instructions, state whether a filer with only W-2 wages, interest and dividends, the standard deduction and AGI under the D-60 ceiling can owe the alternative minimum tax, and if so the screening question that refuses them. |
+| 22 | `/additionalMedicareTax`, `/additionalMedicareTaxOnMedicareWagesForm5969Line7`, `/additionalMedicareTaxThreshold`, `/excessAdditionalMedicareTaxForm5969Line6`, `/medicareWagesAndTipsForm8959Line1`, `/totalMedicareWagesForm8959Line4` | T-SCOPE-05: cite the 2026 Form 8959 thresholds; D-60 to add a combined box 5 test for married filing jointly. |
+| 32 | `/totalAdditionalTaxesOwed` | T-SCOPE-01: from the 2026 Form 6251 instructions, state whether a filer with only W-2 wages, interest and dividends, the standard deduction and AGI under the D-60 ceiling can owe the alternative minimum tax, and if so the screening question that refuses them. |
 
 ## Input plan and sensitivity
 
@@ -327,21 +327,25 @@ Check: T-SCOPE-03: quote Credit Limit Worksheet A line 4 from the 2026 Schedule 
 
 `/schedule8812CreditLimit`, `/creditLimitWorksheetALine4`
 
-### Group 19: refused
+### Group 19: needs patch
 
-Social Security and Medicare tax are estimated as the employee rates times W-2 box 1, not read from boxes 4 and 6. They are used only by Schedule 8812 Part II-B (three or more children), which takes the larger of Part II-A and this estimate less the earned income credit; with the credit switched off (D-53) nothing is subtracted. The case where Part II-B wins looks narrow (earned income under roughly 5,100).
+Social Security and Medicare tax are estimated as the employee rates times W-2 box 1, not read from boxes 4 and 6, which a pre-tax deferral does not lower. Only Schedule 8812 line 21 reads them, and Part II-B (three or more children) can then give the additional child tax credit too low (H51). Patch P-03 (T-ENG-15, D-116) replaces /withheldFICA with the rounded sum of boxes 4 and 6 over every job, so the two estimates leave the shipped closure.
 
-Pending: T-ENG-15 decides: refuse the households where Part II-B can exceed Part II-A, or patch these facts to read W-2 boxes 4 and 6 (one patch).
+`/withheldFICA`, `/socialSecurityTaxesWithheld`, `/medicareTaxesWithheld`
 
-`/ficaAndSETaxDeductionExcessOverEITC`, `/withheldFICA`, `/socialSecurityTaxesWithheld`, `/medicareTaxesWithheld`, `/additionalMedicareTaxAndFICA`, `/additionalMedicareTaxAndFICAAndSETaxDeduction`
+### Group 20: fine
 
-### Group 20: handled by adapter
+Schedule 8812 lines 21, 23 and 25 as the 2026 form writes them (SCH8812-2026 p.2). Line 21 adds Additional Medicare Tax, zero under the D-60 and D-95 ceiling; line 23 adds the self-employment lines, zero because self-employment is refused; line 25 subtracts the earned income credit, which D-53 switches off. Their input, /withheldFICA, is patched (P-03).
+
+`/additionalMedicareTaxAndFICA`, `/additionalMedicareTaxAndFICAAndSETaxDeduction`, `/ficaAndSETaxDeductionExcessOverEITC`
+
+### Group 21: handled by adapter
 
 Sum of the earned income credit (switched off by D-53), the refundable child credit, the refundable education and adoption credits (pinned at zero) and Schedule 3 other payments (hard-coded zero).
 
 `/totalRefundableCredits`
 
-### Group 21: refused
+### Group 22: refused
 
 Additional Medicare Tax takes Form 8959 line 1 from W-2 box 1 (/jobsIncomeTotal), not box 5 Medicare wages (IRS_ENGINE_NOTES section 7, row 9). Refused by the D-60 ceiling. As written, D-60 tests one person's box 5 against 200,000. If, as we read Form 8959, the joint threshold applies to the couple's combined box 5, a couple over it with AGI under 250,000 (large pre-tax deferrals) would get through.
 
@@ -349,61 +353,61 @@ Check: T-SCOPE-05: cite the 2026 Form 8959 thresholds; D-60 to add a combined bo
 
 `/additionalMedicareTax`, `/additionalMedicareTaxOnMedicareWagesForm5969Line7`, `/additionalMedicareTaxThreshold`, `/excessAdditionalMedicareTaxForm5969Line6`, `/medicareWagesAndTipsForm8959Line1`, `/totalMedicareWagesForm8959Line4`
 
-### Group 22: refused
+### Group 23: refused
 
 Net investment income tax is zero when AGI is at or under the Form 8960 threshold, so the D-60 ceiling refuses every household where it applies. Line 8 adds taxable interest and /ordinaryDividendsIncome but not /qualifiedDividendsIncome; with our dividend mapping box 1b would be left out, so a patch is needed before the ceiling could be lifted (IRS_ENGINE_NOTES section 7, row 10).
 
 `/form8960Line12`, `/form8960Line13`, `/form8960Line14`, `/form8960Line15`, `/form8960Line16`, `/netInvestmentIncomeTax`, `/totalInvestmentIncomeForm8960Line8`
 
-### Group 23: needs overlay
+### Group 24: needs overlay
 
 Upstream payments are estimated payments + Social Security withholding + refundable credits, without W-2 or 1099 withholding; amount owed and refund follow from it. The overlay replaces all three (D-51, T-ENG-06).
 
 `/totalPayments`, `/totalOwed`, `/totalRefund`
 
-### Group 24: handled by adapter
+### Group 25: handled by adapter
 
 Constant because the earned income credit is switched off: no qualifying children and both age-25 flags false (D-46, D-53). Zero in every household.
 
 `/earnedIncomeCredit`, `/filersOver25AgeTestForEitcWithNoQC`, `/isEitcQualified`, `/maybeEligibleForEitcWithoutQc`
 
-### Group 25: handled by adapter
+### Group 26: handled by adapter
 
 Constant because a class C item is pinned at zero (SCOPE.md section 3): child care, education, itemized deductions, mortgage insurance, SALT, student loan interest, vehicle loan interest, non-itemizer charity, saver's credit.
 
 `/cdccLowerOfEarnedIncomeAndExpenses`, `/cdccTentativeExpenseAmount`, `/creditForChildAndDependentCareExpenses`, `/americanOpportunityCredit`, `/educationCreditLimitWorksheetLine7`, `/lifetimeLearningCredit`, `/reducedAotcAfterPhaseout`, `/reducedLlcAfterPhaseout`, `/charitableContributionsTotal`, `/medicalAndDentalExpensesTotal`, `/qualifiedMortgageInsurancePremiumDeductionTotal`, `/saltWorksheetLine6`, `/studentLoanAmountPhaseOutAmount`, `/studentLoanInterestDeduction`, `/tentativeQualifiedPersonalVehicleLoanInterestDeduction`, `/hypotheticalNonItemizerCharitableContributionDeduction`, `/nonItemizerCharitableContributionDeduction`, `/tentativelyEligibleForNonItemizerCharitableContributionDeduction`, `/retirementSavingsContributionsCredit`, `/cdccCreditForPriorYearExpenses`
 
-### Group 26: handled by adapter
+### Group 27: handled by adapter
 
 Always true: itemized deductions are pinned at zero, so the standard deduction is never smaller (D-53 also pins /wantsStandardDeduction, which this rule reads only for married filing separately).
 
 `/standardDeductionWillBeUsed`
 
-### Group 27: fine
+### Group 28: fine
 
 Excess of taxable income over the top bracket, used only by the itemized deduction limit; zero below the D-60 ceiling.
 
 `/excessTaxableIncomeOverTopTaxBracket`
 
-### Group 28: refused
+### Group 29: refused
 
 Constant because a refused or unlisted feature is pinned at zero or left empty: self-employment, pensions, Social Security benefits, business income, adoption, educator expenses, the elderly or disabled credit, married filing separately and qualifying surviving spouse (D-44).
 
 `/excessSelfEmploymentIncomeOfExcessMedicareTaxForm5969Line12`, `/selfEmploymentIncomeForm8959Line8`, `/adoptionCreditLimitWorksheetLine5`, `/tentativeAdoptionCreditAmount`, `/educatorExpensesAdjustment`, `/totalEdc`, `/excessBusinessLossAdjustment`, `/isFilingStatusMFS`, `/isFilingStatusQSS`, `/pensionsIncomeSpouse`, `/pensions/*/filerAssignment`, `/form8995aLine25`, `/form8995aLine26`, `/form8995aLine37`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment`, `/spouseHasSelfEmploymentIncome`, `/pub915TaxablePortionFor50Line15`, `/ssaBenefitsTaxableAmount`
 
-### Group 29: refused
+### Group 30: refused
 
 Hard-coded zero for a form or line that only applies to an item SCOPE.md refuses or does not list: self-employment, business losses, the business income deduction, adoption carryforward, foreign and territory income, nontaxable combat pay (W-2 code Q), Railroad Retirement, unreported tips and uncollected tax (codes A, B, M, N; box 8), premium tax credit (1095-A), energy and vehicle credits, prior-year minimum tax, other Schedule 3 credits and payments.
 
 `/additionalMedicareTaxOnRRTAForm8959Line17`, `/adoptionCreditCarryforward`, `/foreignEarnedIncome`, `/form461Line11`, `/form461Line4`, `/form461Line6`, `/form461Line8`, `/form8995aLine14`, `/form8995aLine28`, `/form8995aLine29`, `/form8995aLine38`, `/form8995aLine4`, `/form8995aLine7`, `/nonTaxableCombatPay`, `/overseasTerritoryIncome`, `/pub915Worksheet1Line5`, `/puertoRicoEarnedIncome`, `/saltWorksheetLine3e`, `/schedule3Line10`, `/schedule3Line12`, `/schedule3Line13`, `/schedule3Line5a`, `/schedule3Line5b`, `/schedule3Line6b`, `/schedule3Line6e`, `/schedule3Line6f`, `/schedule3Line6h`, `/schedule3Line6i`, `/schedule3Line6j`, `/schedule3Line6k`, `/schedule3Line6l`, `/schedule3Line6m`, `/schedule3Line9`, `/scheduleSELine4bSelf`, `/scheduleSELine4bSpouse`, `/scheduleSELine5aSelf`, `/scheduleSELine5aSpouse`, `/selfEmploymentHealthInsuranceDeductionForm7206Line12`, `/selfEmploymentHealthInsuranceDeductionForm7206Line2`, `/uncollectedSSWagesForm8959Line3`, `/unreportedTipsForm8959Line2`
 
-### Group 30: handled by adapter
+### Group 31: handled by adapter
 
 Hard-coded zero: excess Social Security tax withheld by two or more employers is not calculated. SCOPE.md section 4 makes it class C, flagged when one person's box 4 total is over the cap.
 
 `/schedule3Line11`
 
-### Group 31: refused
+### Group 32: refused
 
 Hard-coded zero for Schedule 2 line 3 (alternative minimum tax and excess advance premium tax credit repayment). The premium tax credit is refused (1095-A). The engine never computes the alternative minimum tax, so v1 is only right where it cannot apply.
 
@@ -411,13 +415,13 @@ Check: T-SCOPE-01: from the 2026 Form 6251 instructions, state whether a filer w
 
 `/totalAdditionalTaxesOwed`
 
-### Group 32: fine
+### Group 33: fine
 
 Tagged 2025 and equal to 365: the number of days in 2025, the year before the tax year. Used only by pay-period projections, which are zero for a job that has ended.
 
 `/daysInPriorYear`
 
-### Group 33: refused
+### Group 34: refused
 
 Tagged 2025 instead of 2026, but used only by credits SCOPE.md does not list (elderly or disabled credit; mortgage interest credit), which are pinned at zero.
 
@@ -435,14 +439,14 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/actcRefundabilityThreshold` | ctcOdc | constant | fine | pins below | 2500.00 |
 | `/additionalCtc` | ctcOdc | effective | fine | group 17 | varies |
 | `/additionalDeductions` | deductions | effective | fine | group 7 | varies |
-| `/additionalMedicareTax` | additionalMedicareTax | effective | refused | group 21 | varies |
-| `/additionalMedicareTaxAndFICA` | taxCalculations | effective | refused | group 19 | varies |
-| `/additionalMedicareTaxAndFICAAndSETaxDeduction` | taxCalculations | effective | refused | group 19 | varies |
+| `/additionalMedicareTax` | additionalMedicareTax | effective | refused | group 22 | varies |
+| `/additionalMedicareTaxAndFICA` | taxCalculations | effective | fine | group 20 | varies |
+| `/additionalMedicareTaxAndFICAAndSETaxDeduction` | taxCalculations | effective | fine | group 20 | varies |
 | `/additionalMedicareTaxMultiplier` | additionalMedicareTax | constant | fine | pins below | 9/1000 |
-| `/additionalMedicareTaxOnMedicareWagesForm5969Line7` | additionalMedicareTax | effective | refused | group 21 | varies |
-| `/additionalMedicareTaxOnRRTAForm8959Line17` | additionalMedicareTax | constant | refused | group 29 | 0.00 |
+| `/additionalMedicareTaxOnMedicareWagesForm5969Line7` | additionalMedicareTax | effective | refused | group 22 | varies |
+| `/additionalMedicareTaxOnRRTAForm8959Line17` | additionalMedicareTax | constant | refused | group 30 | 0.00 |
 | `/additionalMedicareTaxOnSelfEmploymentIncomeForm8959Line13` | additionalMedicareTax | constant | refused | pins below | `/excessSelfEmploymentIncomeOfExcessMedicareTaxForm5969Line12` |
-| `/additionalMedicareTaxThreshold` | additionalMedicareTax | effective | refused | group 21 | varies |
+| `/additionalMedicareTaxThreshold` | additionalMedicareTax | effective | refused | group 22 | varies |
 | `/additionalMedicareTaxThresholdForAllOtherTPs` | additionalMedicareTax | constant | fine | pins below | 200000.00 |
 | `/additionalMedicareTaxThresholdForMFJ` | additionalMedicareTax | constant | fine | pins below | 250000.00 |
 | `/additionalMedicareTaxThresholdForMFS` | additionalMedicareTax | constant | fine | pins below | 125000.00 |
@@ -451,12 +455,12 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/additionalStandardDeductionMultiplier` | standardDeduction | effective | fine | group 5 | varies |
 | `/adjustmentsToIncome` | adjustments | constant | refused | pins below | `/alimonyPaid`, `/businessCreditsForEligible`, `/deductionForTraditionalIRAContribution`, `/hsaContributionAmount`, `/movingExpensesForArmedServicesMembers`, `/penaltyForEarlySavingsWithdrawal`, `/selfEmploymentHealthInsuranceContributions`, `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/educatorExpensesAdjustment`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment`, `/spouseHasSelfEmploymentIncome`, `/studentLoanInterestDeduction` |
 | `/adjustmentsToIncomeExcludingStudentLoanInterest` | adjustments | constant | refused | pins below | `/alimonyPaid`, `/businessCreditsForEligible`, `/deductionForTraditionalIRAContribution`, `/hsaContributionAmount`, `/movingExpensesForArmedServicesMembers`, `/penaltyForEarlySavingsWithdrawal`, `/selfEmploymentHealthInsuranceContributions`, `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/educatorExpensesAdjustment`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment`, `/spouseHasSelfEmploymentIncome` |
-| `/adoptionCreditCarryforward` | adoptionCredit | constant | refused | group 29 | 0.00 |
+| `/adoptionCreditCarryforward` | adoptionCredit | constant | refused | group 30 | 0.00 |
 | `/adoptionCreditLimitWorksheetLine1` | adoptionCredit | constant | refused | pins below | `/adoptionEligibleChildren`, `/estimatedTotalQualifiedAdoptionExpenses`, `/tentativeAdoptionCreditAmount` |
 | `/adoptionCreditLimitWorksheetLine2` | adoptionCredit | masked | refused | gates above | `/adoptionCreditLimitWorksheetLine5` |
 | `/adoptionCreditLimitWorksheetLine3` | adoptionCredit | masked | refused | gates above | `/adoptionCreditLimitWorksheetLine5` |
 | `/adoptionCreditLimitWorksheetLine4` | adoptionCredit | masked | refused | gates above | `/adoptionCreditLimitWorksheetLine5` |
-| `/adoptionCreditLimitWorksheetLine5` | adoptionCredit | gate | refused | group 28 | 0.00 |
+| `/adoptionCreditLimitWorksheetLine5` | adoptionCredit | gate | refused | group 29 | 0.00 |
 | `/adoptionCreditMagi` | adoptionCredit | masked | refused | gates above | `/tentativeAdoptionCreditAmount` |
 | `/adoptionCreditMagiBuffer` | adoptionCredit | masked | refused | gates above | `/tentativeAdoptionCreditAmount` |
 | `/adoptionCreditMultiplier` | adoptionCredit | masked | refused | gates above | `/tentativeAdoptionCreditAmount` |
@@ -467,7 +471,7 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/agi` | taxCalculations | effective | fine | group 2 | varies |
 | `/alimonyPaid` | adjustments | constant | refused | plan | 0.00 |
 | `/alternativeMinimumTaxCreditAmount` | schedule3 | constant | refused | plan | 0.00 |
-| `/americanOpportunityCredit` | educationCredits | gate | handled by adapter | group 25 | 0.00 |
+| `/americanOpportunityCredit` | educationCredits | gate | handled by adapter | group 26 | 0.00 |
 | `/amountOfItemizedDeductionsToSubtract` | itemizedDeduction | constant | refused | pins below | `/casualtyLossesTotal`, `/otherDeductionsTotal`, `/qualifiedMortgageInterestAndInvestmentInterestExpenses`, `/stateAndLocalTaxPayments`, `/charitableContributionsTotal`, `/excessTaxableIncomeOverTopTaxBracket`, `/isFilingStatusMFS`, `/medicalAndDentalExpensesTotal`, `/qualifiedMortgageInsurancePremiumDeductionTotal`, `/saltWorksheetLine6` |
 | `/amountOfNetGainsTaxedAt0` | qualifiedDividendsCapitalGainsWorksheet | effective | fine | group 16 | varies |
 | `/aotcNonRefundablePortion` | educationCredits | constant | handled by adapter | pins below | `/americanOpportunityCredit`, `/reducedAotcAfterPhaseout` |
@@ -488,25 +492,25 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/cdccCareExpensesInitialPhaseInStart` | cdcc | constant | fine | pins below | 15000.00 |
 | `/cdccCareExpensesInitialPhaseOutRate` | cdcc | constant | fine | pins below | 1/2000 |
 | `/cdccCareExpensesInitialPhaseOutThreshold` | cdcc | constant | fine | pins below | 45000.00 |
-| `/cdccCreditForPriorYearExpenses` | cdcc | constant | handled by adapter | group 25 | 0.00 |
+| `/cdccCreditForPriorYearExpenses` | cdcc | constant | handled by adapter | group 26 | 0.00 |
 | `/cdccCreditLimit` | cdcc | masked | handled by adapter | gates above | `/creditForChildAndDependentCareExpenses` |
-| `/cdccLowerOfEarnedIncomeAndExpenses` | cdcc | gate | handled by adapter | group 25 | 0.00 |
+| `/cdccLowerOfEarnedIncomeAndExpenses` | cdcc | gate | handled by adapter | group 26 | 0.00 |
 | `/cdccMaxClaimableExpenseWithOneQP` | cdcc | constant | fine | pins below | 3000.00 |
 | `/cdccMaxClaimableExpenseWithTwoQP` | cdcc | constant | fine | pins below | 6000.00 |
 | `/cdccQualifyingExpenseCap` | cdcc | constant | handled by adapter | pins below | `/cdccQualifyingPersons` |
 | `/cdccQualifyingExpenses` | cdcc | constant | handled by adapter | plan | 0.00 |
 | `/cdccQualifyingPersons` | cdcc | constant | handled by adapter | plan | 0 |
-| `/cdccTentativeExpenseAmount` | cdcc | gate | handled by adapter | group 25 | 0.00 |
+| `/cdccTentativeExpenseAmount` | cdcc | gate | handled by adapter | group 26 | 0.00 |
 | `/charitableContributions` | itemizedDeduction | constant | handled by adapter | pins below | `/cashCharitableContributions`, `/nonCashCharitableContributions` |
-| `/charitableContributionsTotal` | itemizedDeduction | gate | handled by adapter | group 25 | 0.00 |
+| `/charitableContributionsTotal` | itemizedDeduction | gate | handled by adapter | group 26 | 0.00 |
 | `/contributionsForNonItemizerCharitableContributionDeduction` | nonItemizerCharitableDeduction | constant | handled by adapter | pins below | `/cashCharitableContributions`, `/nonCashCharitableContributions`, `/nonItemizerCharitableContributionDeductionAmount` |
-| `/creditForChildAndDependentCareExpenses` | cdcc | gate | handled by adapter | group 25 | 0.00 |
+| `/creditForChildAndDependentCareExpenses` | cdcc | gate | handled by adapter | group 26 | 0.00 |
 | `/creditLimitWorksheetALine2` | ctcOdc | constant | refused | pins below | `/schedule3Line1`, `/creditForChildAndDependentCareExpenses`, `/lifetimeLearningCredit`, `/retirementSavingsContributionsCredit`, `/totalEdc` |
 | `/creditLimitWorksheetALine3` | ctcOdc | effective | fine | group 17 | varies |
 | `/creditLimitWorksheetALine4` | ctcOdc | constant | fine | group 18 | 0.00 |
 | `/ctcEligibleDependents` | ctcOdc | effective | handled by adapter | plan | varies |
 | `/currentAndLastYearExpenseAmount` | cdcc | constant | handled by adapter | pins below | `/cdccTentativeExpenseAmount` |
-| `/daysInPriorYear` | constants | constant | fine | group 32 | 365 |
+| `/daysInPriorYear` | constants | constant | fine | group 33 | 365 |
 | `/daysInYear` | constants | constant | fine | pins below | 365 |
 | `/deductionForTraditionalIRAContribution` | adjustments | constant | handled by adapter | plan | 0.00 |
 | `/deductionForTraditionalIRAContributionMax` | adjustments | constant | fine | pins below | 17200.00 |
@@ -518,7 +522,7 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/derivedQualifiedBusinessIncomeDeduction` | qualifiedBusinessIncomeDeduction | constant | refused | pins below | `/nonRentalRoyaltyScheduleEIncome`, `/rentalIncome`, `/royaltyIncome`, `/sCorpNonPassiveIncome`, `/selfEmploymentHealthInsuranceContributions`, `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/form8995aLine37`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment`, `/spouseHasSelfEmploymentIncome` |
 | `/earnedIncomeAboveActcRefundabilityThreshold` | ctcOdc | effective | fine | group 17 | varies |
 | `/earnedIncomeBump` | standardDeduction | constant | fine | pins below | 450.00 |
-| `/earnedIncomeCredit` | eitc | gate | handled by adapter | group 24 | 0.00 |
+| `/earnedIncomeCredit` | eitc | gate | handled by adapter | group 25 | 0.00 |
 | `/earnedIncomeSelf` | income | effective | fine | group 1 | varies |
 | `/earnedIncomeSpouse` | income | effective | fine | group 1 | varies |
 | `/earnedIncomeTotal` | income | effective | fine | group 1 | varies |
@@ -531,12 +535,12 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/educationCreditLimitWorksheetLine4` | educationCredits | masked | handled by adapter | gates above | `/educationCreditLimitWorksheetLine7` |
 | `/educationCreditLimitWorksheetLine5` | educationCredits | constant | refused | pins below | `/schedule3Line1`, `/creditForChildAndDependentCareExpenses`, `/totalEdc` |
 | `/educationCreditLimitWorksheetLine6` | educationCredits | masked | handled by adapter | gates above | `/educationCreditLimitWorksheetLine7` |
-| `/educationCreditLimitWorksheetLine7` | educationCredits | gate | handled by adapter | group 25 | 0.00 |
+| `/educationCreditLimitWorksheetLine7` | educationCredits | gate | handled by adapter | group 26 | 0.00 |
 | `/educationCreditPhaseoutBuffer` | educationCredits | masked | handled by adapter | gates above | `/reducedAotcAfterPhaseout`, `/reducedLlcAfterPhaseout` |
 | `/educationCreditPhaseoutRange` | educationCredits | masked | handled by adapter | gates above | `/reducedAotcAfterPhaseout`, `/reducedLlcAfterPhaseout` |
 | `/educationCreditPhaseoutThreshold` | educationCredits | masked | handled by adapter | gates above | `/reducedAotcAfterPhaseout`, `/reducedLlcAfterPhaseout` |
 | `/educatorExpenses` | educatorExpenseAdjustment | constant | refused | plan | 0.00 |
-| `/educatorExpensesAdjustment` | educatorExpenseAdjustment | gate | refused | group 28 | 0.00 |
+| `/educatorExpensesAdjustment` | educatorExpenseAdjustment | gate | refused | group 29 | 0.00 |
 | `/eitcCompletedPhaseoutAmount` | eitc | masked | handled by adapter | gates above | `/earnedIncomeCredit`, `/isEitcQualified` |
 | `/eitcInvestmentIncomeLimit` | eitc | constant | fine | pins below | 12200.00 |
 | `/eitcMaxCredit` | eitc | constant | handled by adapter | pins below | `/eitcQualifyingChildren` |
@@ -559,47 +563,47 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/eligibleIncomeForQualifiedBusinessIncomeDeduction` | qualifiedBusinessIncomeDeduction | constant | refused | pins below | `/nonRentalRoyaltyScheduleEIncome`, `/rentalIncome`, `/royaltyIncome`, `/sCorpNonPassiveIncome`, `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment` |
 | `/eligibleTaxpayersForSeniorDeduction` | seniorDeduction | effective | handled by adapter | group 8 | varies |
 | `/estimatedTotalQualifiedAdoptionExpenses` | adoptionCredit | constant | refused | plan | 0.00 |
-| `/excessAdditionalMedicareTaxForm5969Line6` | additionalMedicareTax | effective | refused | group 21 | varies |
+| `/excessAdditionalMedicareTaxForm5969Line6` | additionalMedicareTax | effective | refused | group 22 | varies |
 | `/excessAmountQPVLIDForMFJFiler` | qualifiedPersonalVehicleLoanInterestDeduction | masked | handled by adapter | gates above | `/tentativeQualifiedPersonalVehicleLoanInterestDeduction` |
 | `/excessAmountQpvlidForNonMFJFiler` | qualifiedPersonalVehicleLoanInterestDeduction | masked | handled by adapter | gates above | `/tentativeQualifiedPersonalVehicleLoanInterestDeduction` |
-| `/excessBusinessLossAdjustment` | excessBusinessLossAdjustment | gate | refused | group 28 | 0.00 |
+| `/excessBusinessLossAdjustment` | excessBusinessLossAdjustment | gate | refused | group 29 | 0.00 |
 | `/excessBusinessLossThreshold` | excessBusinessLossAdjustment | masked | refused | gates above | `/excessBusinessLossAdjustment` |
 | `/excessMedicareTaxForm5969Line11` | additionalMedicareTax | masked | refused | gates above | `/excessSelfEmploymentIncomeOfExcessMedicareTaxForm5969Line12` |
 | `/excessOverThresholdQPVLID` | qualifiedPersonalVehicleLoanInterestDeduction | masked | handled by adapter | gates above | `/tentativeQualifiedPersonalVehicleLoanInterestDeduction` |
 | `/excessOverThresholdSeniorDeduction` | seniorDeduction | effective | fine | group 9 | varies |
-| `/excessSelfEmploymentIncomeOfExcessMedicareTaxForm5969Line12` | additionalMedicareTax | gate | refused | group 28 | 0.00 |
-| `/excessTaxableIncomeOverTopTaxBracket` | taxCalculations | gate | fine | group 27 | 0.00 |
-| `/ficaAndSETaxDeductionExcessOverEITC` | ctcOdc | effective | refused | group 19 | varies |
+| `/excessSelfEmploymentIncomeOfExcessMedicareTaxForm5969Line12` | additionalMedicareTax | gate | refused | group 29 | 0.00 |
+| `/excessTaxableIncomeOverTopTaxBracket` | taxCalculations | gate | fine | group 28 | 0.00 |
+| `/ficaAndSETaxDeductionExcessOverEITC` | ctcOdc | effective | fine | group 20 | varies |
 | `/fifteenPercentTaxRate` | qualifiedDividendsCapitalGainsWorksheet | constant | fine | pins below | 15/100 |
 | `/filerAssignmentOption` | jobs | constant | fine | pins below | List(self, spouse) |
-| `/filersOver25AgeTestForEitcWithNoQC` | eitc | gate | handled by adapter | group 24 | false |
+| `/filersOver25AgeTestForEitcWithNoQC` | eitc | gate | handled by adapter | group 25 | false |
 | `/filersUnder65AgeTestForEitcWithNoQC` | eitc | masked | handled by adapter | gates above | `/maybeEligibleForEitcWithoutQc` |
 | `/filingStatus` | filingStatus | effective | handled by adapter | plan | varies |
 | `/filingStatusOptions` | filingStatus | constant | fine | pins below | List(marriedFilingJointly, marriedFilingSeparately, single, headOfHousehold, qualifiedSurvivingSpouse) |
 | `/filingStatusStandardDeduction` | standardDeduction | effective | fine | group 5 | varies |
-| `/foreignEarnedIncome` | income | constant | refused | group 29 | 0.00 |
+| `/foreignEarnedIncome` | income | constant | refused | group 30 | 0.00 |
 | `/form461Line10` | excessBusinessLossAdjustment | constant | refused | pins below | `/nonRentalRoyaltyScheduleEIncome` |
-| `/form461Line11` | excessBusinessLossAdjustment | constant | refused | group 29 | 0.00 |
+| `/form461Line11` | excessBusinessLossAdjustment | constant | refused | group 30 | 0.00 |
 | `/form461Line12` | excessBusinessLossAdjustment | constant | refused | pins below | `/nonRentalRoyaltyScheduleEIncome` |
 | `/form461Line13` | excessBusinessLossAdjustment | constant | refused | pins below | `/nonRentalRoyaltyScheduleEIncome` |
 | `/form461Line14` | excessBusinessLossAdjustment | masked | refused | gates above | `/excessBusinessLossAdjustment` |
 | `/form461Line2` | excessBusinessLossAdjustment | constant | refused | pins below | `/netSelfEmploymentIncomeTotal` |
 | `/form461Line3` | excessBusinessLossAdjustment | masked | refused | gates above | `/excessBusinessLossAdjustment` |
-| `/form461Line4` | excessBusinessLossAdjustment | constant | refused | group 29 | 0.00 |
+| `/form461Line4` | excessBusinessLossAdjustment | constant | refused | group 30 | 0.00 |
 | `/form461Line5` | excessBusinessLossAdjustment | constant | refused | pins below | `/rentalIncome`, `/royaltyIncome`, `/sCorpNonPassiveIncome`, `/sCorpPassiveIncome` |
-| `/form461Line6` | excessBusinessLossAdjustment | constant | refused | group 29 | 0.00 |
-| `/form461Line8` | excessBusinessLossAdjustment | constant | refused | group 29 | 0.00 |
+| `/form461Line6` | excessBusinessLossAdjustment | constant | refused | group 30 | 0.00 |
+| `/form461Line8` | excessBusinessLossAdjustment | constant | refused | group 30 | 0.00 |
 | `/form461Line9` | excessBusinessLossAdjustment | masked | refused | gates above | `/excessBusinessLossAdjustment` |
-| `/form8960Line12` | netInvestmentIncomeTax | effective | refused | group 22 | varies |
-| `/form8960Line13` | netInvestmentIncomeTax | effective | refused | group 22 | varies |
-| `/form8960Line14` | netInvestmentIncomeTax | effective | refused | group 22 | varies |
-| `/form8960Line15` | netInvestmentIncomeTax | effective | refused | group 22 | varies |
-| `/form8960Line16` | netInvestmentIncomeTax | effective | refused | group 22 | varies |
+| `/form8960Line12` | netInvestmentIncomeTax | effective | refused | group 23 | varies |
+| `/form8960Line13` | netInvestmentIncomeTax | effective | refused | group 23 | varies |
+| `/form8960Line14` | netInvestmentIncomeTax | effective | refused | group 23 | varies |
+| `/form8960Line15` | netInvestmentIncomeTax | effective | refused | group 23 | varies |
+| `/form8960Line16` | netInvestmentIncomeTax | effective | refused | group 23 | varies |
 | `/form8995aLine10` | qualifiedBusinessIncomeDeduction | constant | fine | pins below | 0.00 |
 | `/form8995aLine11` | qualifiedBusinessIncomeDeduction | constant | refused | pins below | `/nonRentalRoyaltyScheduleEIncome`, `/rentalIncome`, `/royaltyIncome`, `/sCorpNonPassiveIncome`, `/selfEmploymentHealthInsuranceContributions`, `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment`, `/spouseHasSelfEmploymentIncome` |
 | `/form8995aLine12` | qualifiedBusinessIncomeDeduction | constant | refused | pins below | `/form8995aLine26` |
 | `/form8995aLine13` | qualifiedBusinessIncomeDeduction | constant | refused | pins below | `/nonRentalRoyaltyScheduleEIncome`, `/rentalIncome`, `/royaltyIncome`, `/sCorpNonPassiveIncome`, `/selfEmploymentHealthInsuranceContributions`, `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/form8995aLine26`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment`, `/spouseHasSelfEmploymentIncome` |
-| `/form8995aLine14` | qualifiedBusinessIncomeDeduction | constant | refused | group 29 | 0.00 |
+| `/form8995aLine14` | qualifiedBusinessIncomeDeduction | constant | refused | group 30 | 0.00 |
 | `/form8995aLine17` | qualifiedBusinessIncomeDeduction | constant | refused | pins below | `/nonRentalRoyaltyScheduleEIncome`, `/rentalIncome`, `/royaltyIncome`, `/sCorpNonPassiveIncome`, `/selfEmploymentHealthInsuranceContributions`, `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment`, `/spouseHasSelfEmploymentIncome` |
 | `/form8995aLine18` | qualifiedBusinessIncomeDeduction | constant | fine | pins below | 0.00 |
 | `/form8995aLine19` | qualifiedBusinessIncomeDeduction | constant | refused | pins below | `/nonRentalRoyaltyScheduleEIncome`, `/rentalIncome`, `/royaltyIncome`, `/sCorpNonPassiveIncome`, `/selfEmploymentHealthInsuranceContributions`, `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment`, `/spouseHasSelfEmploymentIncome` |
@@ -608,11 +612,11 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/form8995aLine22` | qualifiedBusinessIncomeDeduction | masked | refused | gates above | `/form8995aLine25` |
 | `/form8995aLine23` | qualifiedBusinessIncomeDeduction | masked | refused | gates above | `/form8995aLine25` |
 | `/form8995aLine24` | qualifiedBusinessIncomeDeduction | masked | refused | gates above | `/form8995aLine25` |
-| `/form8995aLine25` | qualifiedBusinessIncomeDeduction | gate | refused | group 28 | 0.00 |
-| `/form8995aLine26` | qualifiedBusinessIncomeDeduction | gate | refused | group 28 | 0.00 |
+| `/form8995aLine25` | qualifiedBusinessIncomeDeduction | gate | refused | group 29 | 0.00 |
+| `/form8995aLine26` | qualifiedBusinessIncomeDeduction | gate | refused | group 29 | 0.00 |
 | `/form8995aLine27` | qualifiedBusinessIncomeDeduction | constant | refused | pins below | `/nonRentalRoyaltyScheduleEIncome`, `/rentalIncome`, `/royaltyIncome`, `/sCorpNonPassiveIncome`, `/selfEmploymentHealthInsuranceContributions`, `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/form8995aLine26`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment`, `/spouseHasSelfEmploymentIncome` |
-| `/form8995aLine28` | qualifiedBusinessIncomeDeduction | constant | refused | group 29 | 0.00 |
-| `/form8995aLine29` | qualifiedBusinessIncomeDeduction | constant | refused | group 29 | 0.00 |
+| `/form8995aLine28` | qualifiedBusinessIncomeDeduction | constant | refused | group 30 | 0.00 |
+| `/form8995aLine29` | qualifiedBusinessIncomeDeduction | constant | refused | group 30 | 0.00 |
 | `/form8995aLine30` | qualifiedBusinessIncomeDeduction | constant | fine | pins below | 0.00 |
 | `/form8995aLine31` | qualifiedBusinessIncomeDeduction | constant | fine | pins below | 0.00 |
 | `/form8995aLine32` | qualifiedBusinessIncomeDeduction | constant | refused | pins below | `/nonRentalRoyaltyScheduleEIncome`, `/rentalIncome`, `/royaltyIncome`, `/sCorpNonPassiveIncome`, `/selfEmploymentHealthInsuranceContributions`, `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/form8995aLine26`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment`, `/spouseHasSelfEmploymentIncome` |
@@ -620,23 +624,23 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/form8995aLine34` | qualifiedBusinessIncomeDeduction | masked | refused | gates above | `/form8995aLine37` |
 | `/form8995aLine35` | qualifiedBusinessIncomeDeduction | masked | refused | gates above | `/form8995aLine37` |
 | `/form8995aLine36` | qualifiedBusinessIncomeDeduction | masked | refused | gates above | `/form8995aLine37` |
-| `/form8995aLine37` | qualifiedBusinessIncomeDeduction | gate | refused | group 28 | 0.00 |
-| `/form8995aLine38` | qualifiedBusinessIncomeDeduction | constant | refused | group 29 | 0.00 |
-| `/form8995aLine4` | qualifiedBusinessIncomeDeduction | constant | refused | group 29 | 0.00 |
+| `/form8995aLine37` | qualifiedBusinessIncomeDeduction | gate | refused | group 29 | 0.00 |
+| `/form8995aLine38` | qualifiedBusinessIncomeDeduction | constant | refused | group 30 | 0.00 |
+| `/form8995aLine4` | qualifiedBusinessIncomeDeduction | constant | refused | group 30 | 0.00 |
 | `/form8995aLine5` | qualifiedBusinessIncomeDeduction | constant | fine | pins below | 0.00 |
 | `/form8995aLine6` | qualifiedBusinessIncomeDeduction | constant | fine | pins below | 0.00 |
-| `/form8995aLine7` | qualifiedBusinessIncomeDeduction | constant | refused | group 29 | 0.00 |
+| `/form8995aLine7` | qualifiedBusinessIncomeDeduction | constant | refused | group 30 | 0.00 |
 | `/form8995aLine8` | qualifiedBusinessIncomeDeduction | constant | fine | pins below | 0.00 |
 | `/form8995aLine9` | qualifiedBusinessIncomeDeduction | constant | fine | pins below | 0.00 |
 | `/hasEarnedIncome` | eitc | masked | handled by adapter | gates above | `/isEitcQualified` |
 | `/hsaContributionAmount` | adjustments | constant | refused | plan | 0.00 |
 | `/hsaDeduction` | adjustments | constant | refused | pins below | `/hsaContributionAmount` |
 | `/hsaTotalDeductibleAmountMax` | adjustments | constant | fine | pins below | 17000.00 |
-| `/hypotheticalNonItemizerCharitableContributionDeduction` | nonItemizerCharitableDeduction | gate | handled by adapter | group 25 | 0.00 |
+| `/hypotheticalNonItemizerCharitableContributionDeduction` | nonItemizerCharitableDeduction | gate | handled by adapter | group 26 | 0.00 |
 | `/incomeToIncludeForOB3MAGI` | income | constant | fine | pins below | 0.00 |
 | `/incomeTotal` | income | effective | fine | group 2 | varies |
 | `/incomeTotalMinusTaxableSSABenefits` | income | effective | fine | group 1 | varies |
-| `/isEitcQualified` | eitc | gate | handled by adapter | group 24 | false |
+| `/isEitcQualified` | eitc | gate | handled by adapter | group 25 | false |
 | `/isEligibleForApplicableTaxpayerQBIDeduction` | qualifiedBusinessIncomeDeduction | constant | refused | pins below | `/nonRentalRoyaltyScheduleEIncome`, `/rentalIncome`, `/royaltyIncome`, `/sCorpNonPassiveIncome`, `/selfEmploymentHealthInsuranceContributions`, `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment`, `/spouseHasSelfEmploymentIncome` |
 | `/isEligibleForEducationCredits` | educationCredits | masked | handled by adapter | gates above | `/americanOpportunityCredit`, `/lifetimeLearningCredit` |
 | `/isEligibleForOvertimeCompensationDeduction` | overtimeCompensationDeduction | effective | fine | group 11 | varies |
@@ -645,8 +649,8 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/isEligibleForStudentLoanInterestDeduction` | studentLoanInterestDeduction | masked | handled by adapter | gates above | `/studentLoanInterestDeduction` |
 | `/isFilingStatusHOH` | filingStatus | effective | fine | group 4 | varies |
 | `/isFilingStatusMFJ` | filingStatus | effective | fine | group 4 | varies |
-| `/isFilingStatusMFS` | filingStatus | gate | refused | group 28 | false |
-| `/isFilingStatusQSS` | filingStatus | gate | refused | group 28 | false |
+| `/isFilingStatusMFS` | filingStatus | gate | refused | group 29 | false |
+| `/isFilingStatusQSS` | filingStatus | gate | refused | group 29 | false |
 | `/isFilingStatusSingle` | filingStatus | effective | fine | group 4 | varies |
 | `/isMFSLivedTogether` | income | constant | refused | plan | false |
 | `/itemizedDeduction` | itemizedDeduction | constant | refused | pins below | `/casualtyLossesTotal`, `/otherDeductionsTotal`, `/qualifiedMortgageInterestAndInvestmentInterestExpenses`, `/stateAndLocalTaxPayments`, `/charitableContributionsTotal`, `/excessTaxableIncomeOverTopTaxBracket`, `/isFilingStatusMFS`, `/medicalAndDentalExpensesTotal`, `/qualifiedMortgageInsurancePremiumDeductionTotal`, `/saltWorksheetLine6` |
@@ -733,7 +737,7 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/jobsIncomeSelf` | income | effective | fine | group 1 | varies |
 | `/jobsIncomeSpouse` | income | effective | fine | group 1 | varies |
 | `/jobsIncomeTotal` | income | effective | fine | group 1 | varies |
-| `/lifetimeLearningCredit` | educationCredits | gate | handled by adapter | group 25 | 0.00 |
+| `/lifetimeLearningCredit` | educationCredits | gate | handled by adapter | group 26 | 0.00 |
 | `/line16Pub915TaxablePortionFor85` | socialSecurity | masked | refused | gates above | `/ssaBenefitsTaxableAmount` |
 | `/llcAdjustedQualifiedEducationExpenses` | educationCredits | constant | handled by adapter | pins below | `/llcQualifiedEducationExpenses` |
 | `/llcCappedExpenses` | educationCredits | constant | handled by adapter | pins below | `/llcQualifiedEducationExpenses` |
@@ -758,7 +762,7 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/maxEitcWith1QualifyingChild` | eitc | constant | fine | pins below | 4426.80 |
 | `/maxEitcWith2QualifyingChildren` | eitc | constant | fine | pins below | 7316.00 |
 | `/maxEitcWith3OrMoreQualifyingChildren` | eitc | constant | fine | pins below | 8230.50 |
-| `/maxElderlyAndDisabledTaxCredit` | elderlyAndDisabled | masked | refused | group 33 | varies |
+| `/maxElderlyAndDisabledTaxCredit` | elderlyAndDisabled | masked | refused | group 34 | varies |
 | `/maxIncomeForStudentLoanInterestDeduction` | studentLoanInterestDeduction | masked | handled by adapter | gates above | `/studentLoanAmountPhaseOutAmount`, `/studentLoanInterestDeduction` |
 | `/maxIncomeSubjectToSocialSecurityTax` | taxCalculations | constant | fine | pins below | 184500.00 |
 | `/maxLlcAmountForTaxYear` | educationCredits | constant | fine | pins below | 2000.00 |
@@ -768,24 +772,24 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/maxQPVLIDAmount` | qualifiedPersonalVehicleLoanInterestDeduction | constant | fine | pins below | 10000.00 |
 | `/maxQualifiedTipDeductionAmount` | qualifiedTipDeduction | constant | fine | pins below | 25000.00 |
 | `/maxRefundableAdoptionCreditAmount` | adoptionCredit | constant | refused | pins below | `/adoptionEligibleChildren` |
-| `/maxSchedule3Line6g` | schedule3 | constant | refused | group 33 | 2000.00 |
+| `/maxSchedule3Line6g` | schedule3 | constant | refused | group 34 | 2000.00 |
 | `/maxSeniorDeductionAmountPerEligibleTaxpayer` | seniorDeduction | constant | fine | pins below | 6000.00 |
 | `/maxStudentLoanDeduction` | studentLoanInterestDeduction | constant | fine | pins below | 2500.00 |
 | `/maximumActc` | ctcOdc | effective | fine | group 17 | varies |
 | `/maybeEligibleForCtc` | ctcOdc | effective | fine | group 17 | varies |
 | `/maybeEligibleForEitcBase` | eitc | masked | handled by adapter | gates above | `/isEitcQualified` |
 | `/maybeEligibleForEitcWithQc` | eitc | constant | handled by adapter | pins below | `/eitcQualifyingChildren` |
-| `/maybeEligibleForEitcWithoutQc` | eitc | gate | handled by adapter | group 24 | false |
+| `/maybeEligibleForEitcWithoutQc` | eitc | gate | handled by adapter | group 25 | false |
 | `/maybeEligibleForEitcWithoutQcWithoutOver25AgeTest` | eitc | masked | handled by adapter | gates above | `/maybeEligibleForEitcWithoutQc` |
 | `/maybeEligibleForOdc` | ctcOdc | effective | fine | group 17 | varies |
 | `/medicalAndDentalExpenses` | itemizedDeduction | constant | handled by adapter | plan | 0.00 |
 | `/medicalAndDentalExpensesFloor` | itemizedDeduction | masked | handled by adapter | gates above | `/medicalAndDentalExpensesTotal` |
 | `/medicalAndDentalExpensesRate` | itemizedDeduction | constant | fine | pins below | 75/1000 |
-| `/medicalAndDentalExpensesTotal` | itemizedDeduction | gate | handled by adapter | group 25 | 0.00 |
+| `/medicalAndDentalExpensesTotal` | itemizedDeduction | gate | handled by adapter | group 26 | 0.00 |
 | `/medicareEmployeeTaxRate` | taxCalculations | constant | fine | pins below | 145/10000 |
 | `/medicareSelfEmploymentTaxPortion` | selfEmployment | constant | fine | pins below | 29/1000 |
-| `/medicareTaxesWithheld` | taxCalculations | effective | refused | group 19 | varies |
-| `/medicareWagesAndTipsForm8959Line1` | additionalMedicareTax | effective | refused | group 21 | varies |
+| `/medicareTaxesWithheld` | taxCalculations | effective | needs patch | group 19 | varies |
+| `/medicareWagesAndTipsForm8959Line1` | additionalMedicareTax | effective | refused | group 22 | varies |
 | `/minimumDeductionForActiveQBIAmount` | qualifiedBusinessIncomeDeduction | constant | fine | pins below | 400.00 |
 | `/minimumQBIThresholdForApplicableTaxpayer` | qualifiedBusinessIncomeDeduction | constant | fine | pins below | 1000.00 |
 | `/minimumStandardDeduction` | standardDeduction | effective | needs patch | group 6 | varies |
@@ -796,22 +800,22 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/netCapitalGainsWithoutQualifiedDividends` | income | masked | refused | gates above | `/form8995aLine37` |
 | `/netGainTaxAmountWith15PercentTax` | qualifiedDividendsCapitalGainsWorksheet | effective | fine | group 16 | varies |
 | `/netGainTaxAmountWith20PercentTax` | qualifiedDividendsCapitalGainsWorksheet | constant | fine | pins below | `/remainingTaxableFor20` |
-| `/netInvestmentIncomeTax` | netInvestmentIncomeTax | effective | refused | group 22 | varies |
+| `/netInvestmentIncomeTax` | netInvestmentIncomeTax | effective | refused | group 23 | varies |
 | `/netInvestmentIncomeTaxRate` | netInvestmentIncomeTax | constant | fine | pins below | 38/1000 |
 | `/netLongTermGainOrLoss` | income | effective | fine | group 1 | varies |
 | `/netSelfEmploymentIncomeSelf` | selfEmployment | constant | refused | pins below | `/selfEmploymentSources`, `/selfEmploymentSources/*/filerAssignment` |
-| `/netSelfEmploymentIncomeSpouse` | selfEmployment | gate | refused | group 28 | 0.00 |
-| `/netSelfEmploymentIncomeTotal` | selfEmployment | gate | refused | group 28 | 0.00 |
+| `/netSelfEmploymentIncomeSpouse` | selfEmployment | gate | refused | group 29 | 0.00 |
+| `/netSelfEmploymentIncomeTotal` | selfEmployment | gate | refused | group 29 | 0.00 |
 | `/netShortTermGainOrLoss` | income | constant | refused | pins below | `/shortTermCapitalGainsIncome`, `/shortTermCapitalLoss` |
 | `/netSocialSecurityBenefitsIncome` | socialSecurity | constant | fine | pins below | 0.00 |
 | `/nonCashCharitableContributions` | itemizedDeduction | constant | handled by adapter | plan | 0.00 |
-| `/nonItemizerCharitableContributionDeduction` | nonItemizerCharitableDeduction | gate | handled by adapter | group 25 | 0.00 |
+| `/nonItemizerCharitableContributionDeduction` | nonItemizerCharitableDeduction | gate | handled by adapter | group 26 | 0.00 |
 | `/nonItemizerCharitableContributionDeductionAmount` | nonItemizerCharitableDeduction | constant | handled by adapter | plan | 0.00 |
 | `/nonItemizerCharitableContributionDeductionMFJMax` | nonItemizerCharitableDeduction | constant | fine | pins below | 2000.00 |
 | `/nonItemizerCharitableContributionDeductionNonMFJMax` | nonItemizerCharitableDeduction | constant | fine | pins below | 1000.00 |
 | `/nonRentalRoyaltyScheduleEIncome` | income | constant | refused | plan | 0.00 |
 | `/nonSpecificOtherIncome` | income | constant | refused | plan | 0.00 |
-| `/nonTaxableCombatPay` | income | constant | refused | group 29 | 0.00 |
+| `/nonTaxableCombatPay` | income | constant | refused | group 30 | 0.00 |
 | `/normalStandardDeduction` | standardDeduction | effective | fine | group 5 | varies |
 | `/oB3Deductions` | deductions | effective | fine | group 7 | varies |
 | `/oB3DeductionsExcludingNonItemizerCharity` | deductions | effective | fine | group 7 | varies |
@@ -820,7 +824,7 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/otherDeductionsTotal` | itemizedDeduction | constant | handled by adapter | plan | 0.00 |
 | `/otherIncomeWithoutSSABenefitsTaxableAmountTotal` | income | effective | handled by adapter | group 3 | varies |
 | `/overrideDate` | utils | constant | handled by adapter | plan | 2026-12-31 |
-| `/overseasTerritoryIncome` | income | constant | refused | group 29 | 0.00 |
+| `/overseasTerritoryIncome` | income | constant | refused | group 30 | 0.00 |
 | `/overtimeCompensationDeduction` | overtimeCompensationDeduction | effective | fine | group 11 | varies |
 | `/overtimeCompensationDeductionExcessOverThreshold` | overtimeCompensationDeduction | effective | fine | group 11 | varies |
 | `/overtimeCompensationDeductionMax` | overtimeCompensationDeduction | effective | fine | group 11 | varies |
@@ -835,7 +839,7 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/pensions/*/effectiveEndDate` | pensionPayPeriodCalculations | constant | handled by adapter | pins below | `/overrideDate` |
 | `/pensions/*/endDate` | pensions | constant | refused | plan | (no items) |
 | `/pensions/*/extraDaysInLastPeriodForSemiMonthly` | pensionPayPeriodCalculations | constant | fine | pins below | (no items) |
-| `/pensions/*/filerAssignment` | pensions | gate | refused | group 28 | (no items) |
+| `/pensions/*/filerAssignment` | pensions | gate | refused | group 29 | (no items) |
 | `/pensions/*/fullPayPeriods` | pensionPayPeriodCalculations | constant | handled by adapter | pins below | `/overrideDate` |
 | `/pensions/*/hasPartialPayPeriod` | pensionPayPeriodCalculations | constant | handled by adapter | pins below | `/overrideDate` |
 | `/pensions/*/healthInsuranceContributions` | pensions | constant | handled by adapter | pins below | `/overrideDate` |
@@ -877,7 +881,7 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/pensionsAssignedToSelf` | pensions | constant | refused | pins below | `/pensions`, `/pensions/*/filerAssignment` |
 | `/pensionsAssignedToSpouse` | pensions | constant | refused | pins below | `/pensions`, `/pensions/*/filerAssignment` |
 | `/pensionsIncomeSelf` | income | constant | refused | pins below | `/overrideDate`, `/pensions`, `/pensions/*/filerAssignment` |
-| `/pensionsIncomeSpouse` | income | gate | refused | group 28 | 0.00 |
+| `/pensionsIncomeSpouse` | income | gate | refused | group 29 | 0.00 |
 | `/pensionsIncomeTotal` | income | constant | refused | pins below | `/overrideDate`, `/pensions`, `/pensions/*/filerAssignment`, `/pensionsIncomeSpouse` |
 | `/percentageOfSEIncomeSubjectToTax` | selfEmployment | constant | fine | pins below | 1847/2000 |
 | `/personalVehicleLoanInterestAmount` | qualifiedPersonalVehicleLoanInterestDeduction | constant | handled by adapter | plan | 0.00 |
@@ -902,15 +906,15 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/pub915IncomeExceedingBracketZeroLine10` | socialSecurity | masked | refused | gates above | `/pub915TaxablePortionFor50Line15`, `/ssaBenefitsTaxableAmount` |
 | `/pub915IncomeTaxableAt50Line13` | socialSecurity | masked | refused | gates above | `/pub915TaxablePortionFor50Line15` |
 | `/pub915MAGIForBenefitsTaxableAmountLine8` | socialSecurity | masked | refused | gates above | `/pub915TaxablePortionFor50Line15`, `/ssaBenefitsTaxableAmount` |
-| `/pub915TaxablePortionFor50Line15` | socialSecurity | gate | refused | group 28 | 0.00 |
+| `/pub915TaxablePortionFor50Line15` | socialSecurity | gate | refused | group 29 | 0.00 |
 | `/pub915Worksheet1Line1` | socialSecurity | constant | fine | pins below | 0.00 |
 | `/pub915Worksheet1Line2` | socialSecurity | constant | fine | pins below | 0.00 |
 | `/pub915Worksheet1Line3` | socialSecurity | masked | refused | gates above | `/pub915TaxablePortionFor50Line15`, `/ssaBenefitsTaxableAmount` |
 | `/pub915Worksheet1Line4` | socialSecurity | masked | refused | gates above | `/pub915TaxablePortionFor50Line15`, `/ssaBenefitsTaxableAmount` |
-| `/pub915Worksheet1Line5` | socialSecurity | constant | refused | group 29 | 0.00 |
+| `/pub915Worksheet1Line5` | socialSecurity | constant | refused | group 30 | 0.00 |
 | `/pub915Worksheet1Line6` | socialSecurity | masked | refused | gates above | `/pub915TaxablePortionFor50Line15`, `/ssaBenefitsTaxableAmount` |
 | `/pub915Worksheet1Line7` | socialSecurity | constant | refused | pins below | `/alimonyPaid`, `/businessCreditsForEligible`, `/deductionForTraditionalIRAContribution`, `/hsaContributionAmount`, `/movingExpensesForArmedServicesMembers`, `/penaltyForEarlySavingsWithdrawal`, `/selfEmploymentHealthInsuranceContributions`, `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/educatorExpensesAdjustment`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment`, `/spouseHasSelfEmploymentIncome` |
-| `/puertoRicoEarnedIncome` | income | constant | refused | group 29 | 0.00 |
+| `/puertoRicoEarnedIncome` | income | constant | refused | group 30 | 0.00 |
 | `/qBIDeductionOverrideAmount` | qualifiedBusinessIncomeDeduction | constant | refused | plan | 0.00 |
 | `/qbiComponentMultiplier` | qualifiedBusinessIncomeDeduction | constant | fine | pins below | 2/10 |
 | `/qbiPhaseInRange` | qualifiedBusinessIncomeDeduction | masked | refused | gates above | `/form8995aLine25` |
@@ -933,7 +937,7 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/qualifiedBusinessIncomeComponent` | qualifiedBusinessIncomeDeduction | constant | refused | pins below | `/nonRentalRoyaltyScheduleEIncome`, `/rentalIncome`, `/royaltyIncome`, `/sCorpNonPassiveIncome`, `/selfEmploymentHealthInsuranceContributions`, `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/form8995aLine26`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment`, `/spouseHasSelfEmploymentIncome` |
 | `/qualifiedBusinessIncomeDeduction` | qualifiedBusinessIncomeDeduction | constant | refused | pins below | `/nonRentalRoyaltyScheduleEIncome`, `/qBIDeductionOverrideAmount`, `/rentalIncome`, `/royaltyIncome`, `/sCorpNonPassiveIncome`, `/selfEmploymentHealthInsuranceContributions`, `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/wantsDerivedQBIDeduction`, `/form8995aLine37`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment`, `/spouseHasSelfEmploymentIncome` |
 | `/qualifiedDividendsIncome` | income | effective | handled by adapter | plan | varies |
-| `/qualifiedMortgageInsurancePremiumDeductionTotal` | mortgageInsurancePremiumDeduction | gate | handled by adapter | group 25 | 0.00 |
+| `/qualifiedMortgageInsurancePremiumDeductionTotal` | mortgageInsurancePremiumDeduction | gate | handled by adapter | group 26 | 0.00 |
 | `/qualifiedMortgageInsurancePremiumExcessOverThreshold` | mortgageInsurancePremiumDeduction | masked | handled by adapter | gates above | `/qualifiedMortgageInsurancePremiumDeductionTotal` |
 | `/qualifiedMortgageInsurancePremiumPhaseInLimit` | mortgageInsurancePremiumDeduction | constant | fine | pins below | 100000.00 |
 | `/qualifiedMortgageInsurancePremiumPhaseInThreshold` | mortgageInsurancePremiumDeduction | constant | refused | pins below | `/isFilingStatusMFS` |
@@ -951,15 +955,15 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/qualifiedTipDeductionPhaseOutThreshold` | qualifiedTipDeduction | effective | fine | group 10 | varies |
 | `/qualifiedTipIncome` | qualifiedTipDeduction | effective | fine | group 10 | varies |
 | `/qualifyingStudents` | educationCredits | constant | handled by adapter | plan | 0 |
-| `/reducedAotcAfterPhaseout` | educationCredits | gate | handled by adapter | group 25 | 0.00 |
-| `/reducedLlcAfterPhaseout` | educationCredits | gate | handled by adapter | group 25 | 0.00 |
+| `/reducedAotcAfterPhaseout` | educationCredits | gate | handled by adapter | group 26 | 0.00 |
+| `/reducedLlcAfterPhaseout` | educationCredits | gate | handled by adapter | group 26 | 0.00 |
 | `/regularMaximumActc` | ctcOdc | effective | fine | group 17 | varies |
 | `/remainingCtcAndOdc` | ctcOdc | effective | fine | group 17 | varies |
 | `/remainingPotentialActc` | ctcOdc | effective | fine | group 17 | varies |
 | `/remainingTaxableFor15` | qualifiedDividendsCapitalGainsWorksheet | effective | fine | group 16 | varies |
 | `/remainingTaxableFor20` | qualifiedDividendsCapitalGainsWorksheet | gate | fine | group 16 | 0.00 |
 | `/rentalIncome` | income | constant | refused | plan | 0.00 |
-| `/retirementSavingsContributionsCredit` | retirementSavingsContributionsTaxCredit | gate | handled by adapter | group 25 | 0.00 |
+| `/retirementSavingsContributionsCredit` | retirementSavingsContributionsTaxCredit | gate | handled by adapter | group 26 | 0.00 |
 | `/retirementSavingsContributionsMaximumAmount` | retirementSavingsContributionsTaxCredit | masked | handled by adapter | gates above | `/retirementSavingsContributionsCredit` |
 | `/retirementSavingsContributionsTaxCreditAmount` | retirementSavingsContributionsTaxCredit | constant | handled by adapter | plan | 0.00 |
 | `/retirementSavingsMaximumAmountMFJ` | retirementSavingsContributionsTaxCredit | constant | fine | pins below | 2000.00 |
@@ -973,45 +977,45 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/sCorpPassiveIncome` | income | constant | refused | plan | 0.00 |
 | `/saltWorksheetLine1` | stateAndLocalTaxDeduction | constant | fine | pins below | 40400.00 |
 | `/saltWorksheetLine2` | stateAndLocalTaxDeduction | masked | handled by adapter | gates above | `/saltWorksheetLine6` |
-| `/saltWorksheetLine3e` | stateAndLocalTaxDeduction | constant | refused | group 29 | 0.00 |
+| `/saltWorksheetLine3e` | stateAndLocalTaxDeduction | constant | refused | group 30 | 0.00 |
 | `/saltWorksheetLine4` | stateAndLocalTaxDeduction | masked | handled by adapter | gates above | `/saltWorksheetLine6` |
 | `/saltWorksheetLine5` | stateAndLocalTaxDeduction | constant | refused | pins below | `/isFilingStatusMFS` |
-| `/saltWorksheetLine6` | stateAndLocalTaxDeduction | gate | handled by adapter | group 25 | 0.00 |
+| `/saltWorksheetLine6` | stateAndLocalTaxDeduction | gate | handled by adapter | group 26 | 0.00 |
 | `/saltWorksheetLine7` | stateAndLocalTaxDeduction | constant | handled by adapter | pins below | `/saltWorksheetLine6` |
 | `/saltWorksheetLine8` | stateAndLocalTaxDeduction | constant | handled by adapter | pins below | `/saltWorksheetLine6` |
 | `/saltWorksheetLine9` | stateAndLocalTaxDeduction | constant | refused | pins below | `/isFilingStatusMFS`, `/saltWorksheetLine6` |
 | `/schedule3Line1` | schedule3 | constant | handled by adapter | plan | 0.00 |
-| `/schedule3Line10` | schedule3 | constant | refused | group 29 | 0.00 |
-| `/schedule3Line11` | schedule3 | constant | handled by adapter | group 30 | 0.00 |
-| `/schedule3Line12` | schedule3 | constant | refused | group 29 | 0.00 |
-| `/schedule3Line13` | schedule3 | constant | refused | group 29 | 0.00 |
+| `/schedule3Line10` | schedule3 | constant | refused | group 30 | 0.00 |
+| `/schedule3Line11` | schedule3 | constant | handled by adapter | group 31 | 0.00 |
+| `/schedule3Line12` | schedule3 | constant | refused | group 30 | 0.00 |
+| `/schedule3Line13` | schedule3 | constant | refused | group 30 | 0.00 |
 | `/schedule3Line2` | schedule3 | constant | handled by adapter | pins below | `/creditForChildAndDependentCareExpenses` |
 | `/schedule3Line3` | schedule3 | constant | handled by adapter | pins below | `/lifetimeLearningCredit` |
 | `/schedule3Line4` | schedule3 | constant | handled by adapter | pins below | `/retirementSavingsContributionsCredit` |
-| `/schedule3Line5a` | schedule3 | constant | refused | group 29 | 0.00 |
-| `/schedule3Line5b` | schedule3 | constant | refused | group 29 | 0.00 |
+| `/schedule3Line5a` | schedule3 | constant | refused | group 30 | 0.00 |
+| `/schedule3Line5b` | schedule3 | constant | refused | group 30 | 0.00 |
 | `/schedule3Line6a` | schedule3 | constant | refused | plan | 0.00 |
-| `/schedule3Line6b` | schedule3 | constant | refused | group 29 | 0.00 |
+| `/schedule3Line6b` | schedule3 | constant | refused | group 30 | 0.00 |
 | `/schedule3Line6c` | schedule3 | constant | refused | pins below | `/adoptionEligibleChildren`, `/estimatedTotalQualifiedAdoptionExpenses`, `/adoptionCreditLimitWorksheetLine5`, `/tentativeAdoptionCreditAmount` |
 | `/schedule3Line6d` | schedule3 | constant | refused | pins below | `/totalEdc` |
-| `/schedule3Line6e` | schedule3 | constant | refused | group 29 | 0.00 |
-| `/schedule3Line6f` | schedule3 | constant | refused | group 29 | 0.00 |
+| `/schedule3Line6e` | schedule3 | constant | refused | group 30 | 0.00 |
+| `/schedule3Line6f` | schedule3 | constant | refused | group 30 | 0.00 |
 | `/schedule3Line6g` | schedule3 | constant | refused | pins below | `/tentativeSchedule3Line6g` |
-| `/schedule3Line6h` | schedule3 | constant | refused | group 29 | 0.00 |
-| `/schedule3Line6i` | schedule3 | constant | refused | group 29 | 0.00 |
-| `/schedule3Line6j` | schedule3 | constant | refused | group 29 | 0.00 |
-| `/schedule3Line6k` | schedule3 | constant | refused | group 29 | 0.00 |
-| `/schedule3Line6l` | schedule3 | constant | refused | group 29 | 0.00 |
-| `/schedule3Line6m` | schedule3 | constant | refused | group 29 | 0.00 |
+| `/schedule3Line6h` | schedule3 | constant | refused | group 30 | 0.00 |
+| `/schedule3Line6i` | schedule3 | constant | refused | group 30 | 0.00 |
+| `/schedule3Line6j` | schedule3 | constant | refused | group 30 | 0.00 |
+| `/schedule3Line6k` | schedule3 | constant | refused | group 30 | 0.00 |
+| `/schedule3Line6l` | schedule3 | constant | refused | group 30 | 0.00 |
+| `/schedule3Line6m` | schedule3 | constant | refused | group 30 | 0.00 |
 | `/schedule3Line6z` | schedule3 | constant | refused | pins below | `/alternativeMinimumTaxCreditAmount` |
 | `/schedule3Line7` | schedule3 | constant | refused | pins below | `/adoptionEligibleChildren`, `/alternativeMinimumTaxCreditAmount`, `/estimatedTotalQualifiedAdoptionExpenses`, `/schedule3Line6a`, `/tentativeSchedule3Line6g`, `/adoptionCreditLimitWorksheetLine5`, `/tentativeAdoptionCreditAmount`, `/totalEdc` |
-| `/schedule3Line9` | schedule3 | constant | refused | group 29 | 0.00 |
+| `/schedule3Line9` | schedule3 | constant | refused | group 30 | 0.00 |
 | `/schedule3NonRefundableCreditsTotal` | schedule3 | constant | refused | pins below | `/adoptionEligibleChildren`, `/alternativeMinimumTaxCreditAmount`, `/estimatedTotalQualifiedAdoptionExpenses`, `/schedule3Line1`, `/schedule3Line6a`, `/tentativeSchedule3Line6g`, `/adoptionCreditLimitWorksheetLine5`, `/creditForChildAndDependentCareExpenses`, `/lifetimeLearningCredit`, `/retirementSavingsContributionsCredit`, `/tentativeAdoptionCreditAmount`, `/totalEdc` |
 | `/schedule3OtherPaymentsAndRefundableCreditsTotal` | schedule3 | constant | fine | pins below | 0.00 |
 | `/schedule8812CreditLimit` | ctcOdc | effective | fine | group 18 | varies |
 | `/scheduleDLine16` | income | effective | fine | group 1 | varies |
-| `/scheduleSELine10Self` | selfEmployment | gate | refused | group 28 | 0.00 |
-| `/scheduleSELine10Spouse` | selfEmployment | gate | refused | group 28 | 0.00 |
+| `/scheduleSELine10Self` | selfEmployment | gate | refused | group 29 | 0.00 |
+| `/scheduleSELine10Spouse` | selfEmployment | gate | refused | group 29 | 0.00 |
 | `/scheduleSELine11Self` | selfEmployment | constant | refused | pins below | `/selfEmploymentSources`, `/selfEmploymentSources/*/filerAssignment` |
 | `/scheduleSELine11Spouse` | selfEmployment | constant | refused | pins below | `/netSelfEmploymentIncomeSpouse` |
 | `/scheduleSELine12Self` | selfEmployment | constant | refused | pins below | `/selfEmploymentSources`, `/scheduleSELine10Self`, `/selfEmploymentSources/*/filerAssignment` |
@@ -1022,12 +1026,12 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/scheduleSELine2Spouse` | selfEmployment | constant | refused | pins below | `/netSelfEmploymentIncomeSpouse` |
 | `/scheduleSELine4aSelf` | selfEmployment | constant | refused | pins below | `/selfEmploymentSources`, `/selfEmploymentSources/*/filerAssignment` |
 | `/scheduleSELine4aSpouse` | selfEmployment | constant | refused | pins below | `/netSelfEmploymentIncomeSpouse` |
-| `/scheduleSELine4bSelf` | selfEmployment | constant | refused | group 29 | 0.00 |
-| `/scheduleSELine4bSpouse` | selfEmployment | constant | refused | group 29 | 0.00 |
+| `/scheduleSELine4bSelf` | selfEmployment | constant | refused | group 30 | 0.00 |
+| `/scheduleSELine4bSpouse` | selfEmployment | constant | refused | group 30 | 0.00 |
 | `/scheduleSELine4cSelf` | selfEmployment | constant | refused | pins below | `/selfEmploymentSources`, `/selfEmploymentSources/*/filerAssignment` |
 | `/scheduleSELine4cSpouse` | selfEmployment | constant | refused | pins below | `/netSelfEmploymentIncomeSpouse` |
-| `/scheduleSELine5aSelf` | selfEmployment | constant | refused | group 29 | 0.00 |
-| `/scheduleSELine5aSpouse` | selfEmployment | constant | refused | group 29 | 0.00 |
+| `/scheduleSELine5aSelf` | selfEmployment | constant | refused | group 30 | 0.00 |
+| `/scheduleSELine5aSpouse` | selfEmployment | constant | refused | group 30 | 0.00 |
 | `/scheduleSELine5bSelf` | selfEmployment | constant | fine | pins below | 0.00 |
 | `/scheduleSELine5bSpouse` | selfEmployment | constant | fine | pins below | 0.00 |
 | `/scheduleSELine6Self` | selfEmployment | constant | refused | pins below | `/selfEmploymentSources`, `/selfEmploymentSources/*/filerAssignment` |
@@ -1047,10 +1051,10 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/selfEmploymentHealthInsuranceDeduction` | selfEmployment | constant | refused | pins below | `/selfEmploymentHealthInsuranceContributions`, `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment`, `/spouseHasSelfEmploymentIncome` |
 | `/selfEmploymentHealthInsuranceDeductionForm7206Line1` | selfEmployment | constant | refused | pins below | `/selfEmploymentHealthInsuranceContributions` |
 | `/selfEmploymentHealthInsuranceDeductionForm7206Line10` | selfEmployment | constant | refused | pins below | `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment` |
-| `/selfEmploymentHealthInsuranceDeductionForm7206Line12` | selfEmployment | constant | refused | group 29 | 0.00 |
+| `/selfEmploymentHealthInsuranceDeductionForm7206Line12` | selfEmployment | constant | refused | group 30 | 0.00 |
 | `/selfEmploymentHealthInsuranceDeductionForm7206Line13` | selfEmployment | constant | refused | pins below | `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment` |
 | `/selfEmploymentHealthInsuranceDeductionForm7206Line14` | selfEmployment | constant | refused | pins below | `/selfEmploymentHealthInsuranceContributions`, `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment` |
-| `/selfEmploymentHealthInsuranceDeductionForm7206Line2` | selfEmployment | constant | refused | group 29 | 0.00 |
+| `/selfEmploymentHealthInsuranceDeductionForm7206Line2` | selfEmployment | constant | refused | group 30 | 0.00 |
 | `/selfEmploymentHealthInsuranceDeductionForm7206Line3` | selfEmployment | constant | refused | pins below | `/selfEmploymentHealthInsuranceContributions` |
 | `/selfEmploymentHealthInsuranceDeductionForm7206Line4` | selfEmployment | constant | refused | pins below | `/selfEmploymentSources`, `/netSelfEmploymentIncomeSpouse`, `/selfEmploymentSources/*/filerAssignment` |
 | `/selfEmploymentHealthInsuranceDeductionForm7206Line5` | selfEmployment | constant | refused | pins below | `/selfEmploymentSources`, `/netSelfEmploymentIncomeSpouse`, `/selfEmploymentSources/*/filerAssignment` |
@@ -1058,11 +1062,11 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/selfEmploymentHealthInsuranceDeductionForm7206Line7` | selfEmployment | constant | refused | pins below | `/selfEmploymentSources`, `/netSelfEmploymentIncomeSpouse`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment` |
 | `/selfEmploymentHealthInsuranceDeductionForm7206Line8` | selfEmployment | constant | refused | pins below | `/selfEmploymentSources`, `/netSelfEmploymentIncomeSpouse`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment` |
 | `/selfEmploymentHealthInsuranceDeductionForm7206Line9` | selfEmployment | constant | refused | pins below | `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment` |
-| `/selfEmploymentIncomeForm8959Line8` | additionalMedicareTax | gate | refused | group 28 | 0.00 |
+| `/selfEmploymentIncomeForm8959Line8` | additionalMedicareTax | gate | refused | group 29 | 0.00 |
 | `/selfEmploymentRetirementPlanContributions` | adjustments | constant | refused | plan | 0.00 |
 | `/selfEmploymentRetirementPlanDeduction` | selfEmployment | constant | refused | pins below | `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment` |
 | `/selfEmploymentSources` | selfEmployment | constant | refused | plan | Collection(Vector()) |
-| `/selfEmploymentSources/*/filerAssignment` | selfEmployment | gate | refused | group 28 | (no items) |
+| `/selfEmploymentSources/*/filerAssignment` | selfEmployment | gate | refused | group 29 | (no items) |
 | `/selfEmploymentSources/*/grossIncome` | selfEmployment | constant | refused | plan | (no items) |
 | `/selfEmploymentSources/*/netIncome` | selfEmployment | constant | fine | pins below | (no items) |
 | `/selfEmploymentSources/*/workRelatedExpenses` | selfEmployment | constant | refused | plan | (no items) |
@@ -1090,21 +1094,21 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/socialSecuritySources/*/totalIncome` | socialSecurity | constant | fine | pins below | (no items) |
 | `/socialSecuritySources/*/withheldRate` | socialSecurity | constant | refused | plan | (no items) |
 | `/socialSecuritySources/*/withheldRateAsRationale` | socialSecurity | constant | fine | pins below | (no items) |
-| `/socialSecurityTaxesWithheld` | taxCalculations | effective | refused | group 19 | varies |
+| `/socialSecurityTaxesWithheld` | taxCalculations | effective | needs patch | group 19 | varies |
 | `/socialSecurityWithheldTaxesOptions` | socialSecurity | constant | fine | pins below | List(zero, seven, ten, twelve, twentyTwo) |
-| `/spouseHasSelfEmploymentIncome` | selfEmployment | gate | refused | group 28 | false |
-| `/ssaBenefitsTaxableAmount` | socialSecurity | gate | refused | group 28 | 0.00 |
+| `/spouseHasSelfEmploymentIncome` | selfEmployment | gate | refused | group 29 | false |
+| `/ssaBenefitsTaxableAmount` | socialSecurity | gate | refused | group 29 | 0.00 |
 | `/standardDeduction` | standardDeduction | effective | fine | group 5 | varies |
-| `/standardDeductionWillBeUsed` | deductions | gate | handled by adapter | group 26 | true |
+| `/standardDeductionWillBeUsed` | deductions | gate | handled by adapter | group 27 | true |
 | `/standardOrItemizedDeduction` | deductions | effective | fine | group 7 | varies |
 | `/standardOrItemizedDeductionForQBIDeduction` | deductions | masked | refused | gates above | `/form8995aLine25`, `/form8995aLine26`, `/form8995aLine37` |
 | `/stateAndLocalTaxApplicableLimitationAmount` | stateAndLocalTaxDeduction | constant | refused | pins below | `/isFilingStatusMFS`, `/saltWorksheetLine6` |
 | `/stateAndLocalTaxDeduction` | stateAndLocalTaxDeduction | constant | refused | pins below | `/stateAndLocalTaxPayments`, `/isFilingStatusMFS`, `/saltWorksheetLine6` |
 | `/stateAndLocalTaxPayments` | itemizedDeduction | constant | handled by adapter | plan | 0.00 |
 | `/stateAndLocalTaxPaymentsDeductionLowerThreshold` | stateAndLocalTaxDeduction | constant | refused | pins below | `/isFilingStatusMFS` |
-| `/studentLoanAmountPhaseOutAmount` | studentLoanInterestDeduction | gate | handled by adapter | group 25 | 0.00 |
+| `/studentLoanAmountPhaseOutAmount` | studentLoanInterestDeduction | gate | handled by adapter | group 26 | 0.00 |
 | `/studentLoanInterestAmount` | studentLoanInterestDeduction | constant | handled by adapter | plan | 0.00 |
-| `/studentLoanInterestDeduction` | studentLoanInterestDeduction | gate | handled by adapter | group 25 | 0.00 |
+| `/studentLoanInterestDeduction` | studentLoanInterestDeduction | gate | handled by adapter | group 26 | 0.00 |
 | `/studentLoanPhaseOutRange` | studentLoanInterestDeduction | masked | handled by adapter | gates above | `/studentLoanAmountPhaseOutAmount` |
 | `/studentLoanPhaseOutStart` | studentLoanInterestDeduction | masked | handled by adapter | gates above | `/studentLoanAmountPhaseOutAmount` |
 | `/taxExemptInterestIncome` | income | masked | handled by adapter | plan | varies |
@@ -1113,7 +1117,7 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/taxableIncomeForQBIDeduction` | taxCalculations | masked | refused | gates above | `/form8995aLine25`, `/form8995aLine26`, `/form8995aLine37` |
 | `/taxableIncomeMinusQDAndNetGainsQDCGWorkSheetLine5` | taxCalculations | effective | fine | group 14 | varies |
 | `/taxableInterestIncome` | income | effective | handled by adapter | plan | varies |
-| `/tentativeAdoptionCreditAmount` | adoptionCredit | gate | refused | group 28 | 0.00 |
+| `/tentativeAdoptionCreditAmount` | adoptionCredit | gate | refused | group 29 | 0.00 |
 | `/tentativeLimitationOnLosses` | excessBusinessLossAdjustment | masked | refused | gates above | `/excessBusinessLossAdjustment` |
 | `/tentativeMaximumAdoptionCredit` | adoptionCredit | constant | refused | pins below | `/adoptionEligibleChildren`, `/estimatedTotalQualifiedAdoptionExpenses` |
 | `/tentativeMaximumAotcAmount` | educationCredits | constant | handled by adapter | pins below | `/aotcQualifiedEducationExpenses`, `/qualifyingStudents` |
@@ -1122,7 +1126,7 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/tentativeNonRefundableAdoptionCreditAmountWithoutCarryforward` | adoptionCredit | constant | refused | pins below | `/adoptionEligibleChildren`, `/estimatedTotalQualifiedAdoptionExpenses`, `/tentativeAdoptionCreditAmount` |
 | `/tentativeQualifiedBusinessIncomeComponent` | qualifiedBusinessIncomeDeduction | constant | refused | pins below | `/nonRentalRoyaltyScheduleEIncome`, `/rentalIncome`, `/royaltyIncome`, `/sCorpNonPassiveIncome`, `/selfEmploymentHealthInsuranceContributions`, `/selfEmploymentRetirementPlanContributions`, `/selfEmploymentSources`, `/netSelfEmploymentIncomeSpouse`, `/netSelfEmploymentIncomeTotal`, `/scheduleSELine10Self`, `/scheduleSELine10Spouse`, `/selfEmploymentSources/*/filerAssignment`, `/spouseHasSelfEmploymentIncome` |
 | `/tentativeQualifiedBusinessIncomeDeduction` | qualifiedBusinessIncomeDeduction | constant | refused | pins below | `/form8995aLine37` |
-| `/tentativeQualifiedPersonalVehicleLoanInterestDeduction` | qualifiedPersonalVehicleLoanInterestDeduction | gate | handled by adapter | group 25 | 0.00 |
+| `/tentativeQualifiedPersonalVehicleLoanInterestDeduction` | qualifiedPersonalVehicleLoanInterestDeduction | gate | handled by adapter | group 26 | 0.00 |
 | `/tentativeRefundableAdoptionCreditAmount` | adoptionCredit | constant | refused | pins below | `/adoptionEligibleChildren`, `/estimatedTotalQualifiedAdoptionExpenses`, `/tentativeAdoptionCreditAmount` |
 | `/tentativeSchedule3Line6g` | schedule3 | constant | refused | plan | 0.00 |
 | `/tentativeTaxFromTaxableIncome` | taxCalculations | effective | fine | group 14 | varies |
@@ -1130,43 +1134,43 @@ Status: effective (varies and reaches a total), gate (constant on a varying inpu
 | `/tentativeTaxFromTaxableIncomeWithNetCapitalGains` | taxCalculations | effective | fine | group 14 | varies |
 | `/tentativeTaxFromTaxableIncomeWithoutNetGains` | taxCalculations | effective | fine | group 14 | varies |
 | `/tentativeTaxNetNonRefundableCredits` | taxCalculations | effective | fine | group 14 | varies |
-| `/tentativelyEligibleForNonItemizerCharitableContributionDeduction` | nonItemizerCharitableDeduction | gate | handled by adapter | group 25 | true |
+| `/tentativelyEligibleForNonItemizerCharitableContributionDeduction` | nonItemizerCharitableDeduction | gate | handled by adapter | group 26 | true |
 | `/threeOrMoreCtcEligibleDependents` | ctcOdc | effective | fine | group 17 | varies |
 | `/today` | utils | constant | handled by adapter | pins below | `/overrideDate` |
 | `/topTaxRateBracketThresholdByFilingStatus` | taxCalculations | masked | fine | gates above | `/excessTaxableIncomeOverTopTaxBracket` |
-| `/totalAdditionalTaxesOwed` | taxCalculations | constant | refused | group 31 | 0.00 |
+| `/totalAdditionalTaxesOwed` | taxCalculations | constant | refused | group 32 | 0.00 |
 | `/totalCtcAndOdc` | ctcOdc | effective | fine | group 17 | varies |
 | `/totalDeductibleOvertimeCompensation` | overtimeCompensationDeduction | effective | fine | group 11 | varies |
 | `/totalDeductions` | deductions | effective | fine | group 7 | varies |
 | `/totalDeductionsForQBIDeduction` | deductions | masked | refused | gates above | `/form8995aLine25`, `/form8995aLine26`, `/form8995aLine37` |
-| `/totalEdc` | elderlyAndDisabled | gate | refused | group 28 | 0.00 |
+| `/totalEdc` | elderlyAndDisabled | gate | refused | group 29 | 0.00 |
 | `/totalEstimatedTaxesPaid` | taxCalculations | constant | handled by adapter | plan | 0.00 |
-| `/totalInvestmentIncomeForm8960Line8` | netInvestmentIncomeTax | effective | refused | group 22 | varies |
+| `/totalInvestmentIncomeForm8960Line8` | netInvestmentIncomeTax | effective | refused | group 23 | varies |
 | `/totalMaxAdoptionCredit` | adoptionCredit | constant | refused | pins below | `/adoptionEligibleChildren` |
-| `/totalMedicareWagesForm8959Line4` | additionalMedicareTax | effective | refused | group 21 | varies |
+| `/totalMedicareWagesForm8959Line4` | additionalMedicareTax | effective | refused | group 22 | varies |
 | `/totalNonRefundableCredits` | credits | effective | fine | group 17 | varies |
 | `/totalOtherTaxes` | taxCalculations | effective | fine | group 15 | varies |
-| `/totalOwed` | taxCalculations | effective | needs overlay | group 23 | varies |
-| `/totalPayments` | taxCalculations | effective | needs overlay | group 23 | varies |
+| `/totalOwed` | taxCalculations | effective | needs overlay | group 24 | varies |
+| `/totalPayments` | taxCalculations | effective | needs overlay | group 24 | varies |
 | `/totalPotentialActc` | ctcOdc | effective | fine | group 17 | varies |
 | `/totalPotentialCtc` | ctcOdc | effective | fine | group 17 | varies |
 | `/totalPotentialDependentCredits` | ctcOdc | effective | fine | group 17 | varies |
 | `/totalPotentialOdc` | ctcOdc | effective | fine | group 17 | varies |
-| `/totalRefund` | taxCalculations | effective | needs overlay | group 23 | varies |
-| `/totalRefundableCredits` | credits | effective | handled by adapter | group 20 | varies |
+| `/totalRefund` | taxCalculations | effective | needs overlay | group 24 | varies |
+| `/totalRefundableCredits` | credits | effective | handled by adapter | group 21 | varies |
 | `/totalTax` | taxCalculations | effective | fine | group 14 | varies |
 | `/totalTaxesPaidOnSocialSecurityIncome` | socialSecurity | constant | fine | pins below | 0.00 |
 | `/totalTentativeTax` | taxCalculations | effective | fine | group 14 | varies |
 | `/traditionalIRAContributionDeduction` | adjustments | constant | handled by adapter | pins below | `/deductionForTraditionalIRAContribution` |
 | `/treatFilersAsDependents` | filers | effective | fine | group 4 | varies |
 | `/twentyPercentTaxRate` | qualifiedDividendsCapitalGainsWorksheet | constant | fine | pins below | 20/100 |
-| `/uncollectedSSWagesForm8959Line3` | additionalMedicareTax | constant | refused | group 29 | 0.00 |
+| `/uncollectedSSWagesForm8959Line3` | additionalMedicareTax | constant | refused | group 30 | 0.00 |
 | `/unemploymentIncome` | income | constant | refused | plan | 0.00 |
-| `/unreportedTipsForm8959Line2` | additionalMedicareTax | constant | refused | group 29 | 0.00 |
+| `/unreportedTipsForm8959Line2` | additionalMedicareTax | constant | refused | group 30 | 0.00 |
 | `/wantsDerivedQBIDeduction` | qualifiedBusinessIncomeDeduction | constant | refused | plan | true |
 | `/wantsItemizedDeduction` | deductions | constant | handled by adapter | pins below | `/wantsStandardDeduction` |
 | `/wantsQBIDeductionOverride` | qualifiedBusinessIncomeDeduction | constant | refused | pins below | `/wantsDerivedQBIDeduction` |
 | `/wantsStandardDeduction` | deductions | constant | handled by adapter | plan | true |
-| `/withheldFICA` | taxCalculations | effective | refused | group 19 | varies |
+| `/withheldFICA` | taxCalculations | effective | needs patch | group 19 | varies |
 | `/yearEndDate` | constants | constant | fine | pins below | 2026-12-31 |
 | `/yearStartDate` | constants | constant | fine | pins below | 2026-01-01 |

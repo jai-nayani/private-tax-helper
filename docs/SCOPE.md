@@ -6,7 +6,7 @@
 > - Income ceiling: refuse on AGI above 200,000 (250,000 joint), on one person's box 5 total above 200,000, or on box 6 above 1.45% of box 5 beyond rounding, once the thresholds are cited (D-60).
 > - Earned income credit: class C with a prominent notice; the engine's own credit is switched off (D-46, D-53).
 > - Every class C row needs a cited argument that ignoring the item can only raise tax, and a class C result is worded as a bound (D-62).
-> - The refundable child credit with three or more children is under review (T-ENG-15).
+> - The refundable child credit with three or more children is computed from W-2 boxes 4 and 6 (Schedule 8812 Part II-B; T-ENG-15, D-116).
 
 Status: proposal. The owner agreed the headline scope in conversation (federal, tax year 2026, W-2, 1099-INT, 1099-DIV, standard deduction, dependents, tips and overtime). The detailed tables below were written afterwards and have **not** been reviewed by the owner or a tax professional.
 

@@ -106,6 +106,9 @@ const JOB_RULES: Record<string, (w2: W2, index: number) => FactValue> = {
   '/jobs/*/yearToDateIncome': (w2, index) => centsToDecimal(w2.box1Wages, `/w2s/${index}/box1Wages`),
   // Overlay input (T-ENG-06): W-2 box 2; the overlay adds and rounds line 25a.
   '/jobs/*/w2FederalIncomeTaxWithheld': (w2, index) => centsToDecimal(w2.box2FederalWithheld, `/w2s/${index}/box2FederalWithheld`),
+  // Overlay inputs (T-ENG-15): W-2 boxes 4 and 6; patch P-03 adds and rounds Schedule 8812 line 21.
+  '/jobs/*/w2SocialSecurityTaxWithheld': (w2, index) => centsToDecimal(w2.box4SsWithheld, `/w2s/${index}/box4SsWithheld`),
+  '/jobs/*/w2MedicareTaxWithheld': (w2, index) => centsToDecimal(w2.box6MedicareWithheld, `/w2s/${index}/box6MedicareWithheld`),
 };
 
 /** Paths of every input row the code has a rule for (tests compare this with the table). */

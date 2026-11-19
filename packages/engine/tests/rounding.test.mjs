@@ -59,8 +59,9 @@ describe(`${TEST_HOUSEHOLDS} seeded households with cents, against the verifier'
   it.each(seeds)('seed %i: every amount compared agrees', (seed) => {
     const r = result(seed);
     if (r.outside) return;
-    // In the two classes (Schedule 8812 line 20 with cents in the verifier's return; Part II-B,
-    // T-ENG-15) the four amounts the credit moves are left out, never given a tolerance.
+    // In the line 20 class (Schedule 8812 line 20 with cents in the verifier's return) the four
+    // amounts the credit moves are left out, never given a tolerance. Part II-B households are
+    // compared on all 24 since patch P-03 (T-ENG-15).
     expect(r.fields).toBe(r.cls === null ? 24 : 24 - CREDIT_FIELDS.length);
     expect(r.diffs).toEqual([]);
   });
@@ -69,7 +70,7 @@ describe(`${TEST_HOUSEHOLDS} seeded households with cents, against the verifier'
     expect(rows.length).toBeGreaterThan(TEST_HOUSEHOLDS * 0.9);
     expect(rows.filter((r) => r.cls === null).length).toBeGreaterThan(TEST_HOUSEHOLDS / 2);
     expect(rows.filter((r) => r.cls === 'line-20-cents').length).toBeGreaterThan(0);
-    expect(rows.filter((r) => r.cls === 'part-II-B').length).toBeGreaterThan(0);
+    expect(rows.filter((r) => r.partIIB && r.cls === null).length).toBeGreaterThan(0);
     for (const line of ['wages', 'interest', 'dividends']) expect(rows.filter((r) => r.cents[line]).length, line).toBeGreaterThan(TEST_HOUSEHOLDS / 2);
     expect(rows.filter((r) => Object.values(r.cents).filter(Boolean).length >= 2).length).toBeGreaterThan(TEST_HOUSEHOLDS / 2);
   });
@@ -78,7 +79,10 @@ describe(`${TEST_HOUSEHOLDS} seeded households with cents, against the verifier'
 describe('where cents can still reach an amount', () => {
   it('every such fact has a reviewed note, and every note names such a fact', () => {
     const { unrounded, sources } = staticInventory(readDictionary());
-    expect(sources).toEqual(['/jobs/*/yearToDateIncome', '/jobs/*/w2FederalIncomeTaxWithheld', '/interestFormsFederalIncomeTaxWithheld', '/dividendFormsFederalIncomeTaxWithheld']);
+    expect(sources).toEqual([
+      '/jobs/*/yearToDateIncome', '/jobs/*/w2FederalIncomeTaxWithheld', '/jobs/*/w2SocialSecurityTaxWithheld', '/jobs/*/w2MedicareTaxWithheld',
+      '/interestFormsFederalIncomeTaxWithheld', '/dividendFormsFederalIncomeTaxWithheld',
+    ]);
     expect(unrounded.map((u) => u.path).sort()).toEqual(CENTS_NOTES.flatMap((g) => g.facts).sort());
     // The only output amounts among them are lines 1a and 12e, which the output mapping rounds.
     expect(unrounded.filter((u) => u.amount).map((u) => u.path)).toEqual(['/jobsIncomeTotal', '/standardDeduction']);
