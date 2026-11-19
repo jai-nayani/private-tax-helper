@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { AMOUNT_FACTS } from '../../packages/engine/src/index.ts';
 import { prng } from '../../tools/audit/households.mjs';
 import { amountsOf, loadEngine, xml } from './engine.mjs';
-import { PROPERTY_TIMEOUT_MS, RUNS, v1Household } from './generate.mjs';
+import { breathe, PROPERTY_TIMEOUT_MS, RUNS, v1Household, YIELD_EVERY } from './generate.mjs';
 
 const PAYMENTS = ['withholdingW2', 'withholding1099', 'totalPayments', 'refund', 'amountOwed'];
 const BEFORE_PAYMENTS = Object.keys(AMOUNT_FACTS).filter((field) => !PAYMENTS.includes(field));
@@ -13,9 +13,10 @@ let engine;
 beforeAll(() => { engine = loadEngine(xml()); });
 
 describe('P1: more withholding', () => {
-  it(`never lowers the refund or raises the amount owed, and changes nothing before the payments (${RUNS} households)`, () => {
+  it(`never lowers the refund or raises the amount owed, and changes nothing before the payments (${RUNS} households)`, async () => {
     let runs = 0;
     for (let seed = 1; seed <= RUNS; seed += 1) {
+      if (seed % YIELD_EVERY === 0) await breathe();
       const base = v1Household(110_000 + seed);
       const more = structuredClone(base);
       const r = prng(120_000 + seed);

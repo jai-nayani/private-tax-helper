@@ -6,7 +6,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { guardAgiCents, scopeGuard } from '../../packages/engine/src/index.ts';
 import { amountsOf, loadEngine, xml } from './engine.mjs';
-import { PROPERTY_TIMEOUT_MS, RUNS, v1Household } from './generate.mjs';
+import { breathe, PROPERTY_TIMEOUT_MS, RUNS, v1Household, YIELD_EVERY } from './generate.mjs';
 
 // The refusal branch must be exercised: 7 of these 1,000 households are over the ceiling.
 const MIN_REFUSED = 5;
@@ -14,10 +14,11 @@ let engine;
 beforeAll(() => { engine = loadEngine(xml()); });
 
 describe('the guard\'s AGI (T-ENG-07)', () => {
-  it(`equals the engine's on ${RUNS} households, and the guard refuses them only for the income ceiling (at least ${MIN_REFUSED} times)`, () => {
+  it(`equals the engine's on ${RUNS} households, and the guard refuses them only for the income ceiling (at least ${MIN_REFUSED} times)`, async () => {
     let runs = 0;
     let refused = 0;
     for (let seed = 1; seed <= RUNS; seed += 1) {
+      if (seed % YIELD_EVERY === 0) await breathe();
       const input = v1Household(710_000 + seed);
       expect([seed, guardAgiCents(input)]).toEqual([seed, amountsOf(engine, input).agi]);
       const codes = scopeGuard(input).refusals.map((finding) => finding.code);
