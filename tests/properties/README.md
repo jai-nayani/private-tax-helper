@@ -18,6 +18,9 @@ How the households are made, in `generate.mjs`:
 - `anyTaxInput(seed)` makes anything the contract accepts, including what v1 refuses, for P5.
 - `refusingGuard(seed)` makes the refusing guards for P5.
 
+Each long property awaits `breathe()` every 25 households, so its worker can answer Vitest, and
+`pnpm test` runs this folder last, after every other file (T-SET-04, D-121).
+
 Every generated input is checked against the contract. A failure names its seed: rerun with that
 seed to get the same household.
 

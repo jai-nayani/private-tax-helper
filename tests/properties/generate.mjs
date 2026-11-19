@@ -8,10 +8,18 @@ import { prng } from '../../tools/audit/households.mjs';
 export const RUNS = 1000;
 /**
  * Time allowed for one property's 1,000 households: each is one or two full computes (about 12 ms
- * alone, 20 ms or more while the other test files run), so a property takes 20 to 45 s. Vitest's
+ * alone, 20 ms or more while other test files run), so a property takes 20 to 70 s. Vitest's
  * default of 5 s is for unit tests. This is a time budget, not a tolerance on any value.
  */
 export const PROPERTY_TIMEOUT_MS = 300_000;
+/**
+ * A property awaits breathe() every YIELD_EVERY households (T-SET-04). A worker that computes for
+ * a minute without yielding cannot answer Vitest's own messages, which then time out ("Timeout
+ * calling onTaskUpdate") although every assertion passed. Yielding changes no household, no
+ * assertion and no time budget.
+ */
+export const YIELD_EVERY = 25;
+export const breathe = () => new Promise((resolve) => { setImmediate(resolve); });
 export const passGuard = () => ({ refusals: [], notices: [] });
 const NO_BOX13 = Object.freeze({ statutoryEmployee: false, retirementPlan: false, thirdPartySickPay: false });
 

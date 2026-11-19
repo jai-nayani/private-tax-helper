@@ -30,8 +30,9 @@ Later    T-MOB-08 Android (D-117)
 | ID | Task | Role | Size | Status | Done when |
 |---|---|---|---|---|---|
 | T-SET-01 | Create the repository; move the handoff folder to `docs/`; copy `AGENTS.md` to the root | A | S | **done** 2026-11-16 | Spike passes from `docs/SPIKE`; 102 vendored files match their checksums. The pnpm workspace is created in T-ENG-01. No commit has been made yet. |
-| T-SET-02 | Continuous integration: lint, type-check, unit tests, checksum check of vendored files | I | S | todo | A deliberate one-byte change to a vendored file fails CI |
+| T-SET-02 | Continuous integration: lint, type-check, unit tests, checksum check of vendored files | I | S | todo; measure the vendor and Worker build tests on the runner and decide their time budget (D-121 c) | A deliberate one-byte change to a vendored file fails CI |
 | T-SET-03 | Architect review | A | M | **done** 2026-11-16 | `docs/ARCHITECT_REVIEW.md`; decisions D-40 to D-68, then the owner's round-2 answers D-70 to D-83 |
+| T-SET-04 | `pnpm test` steady on a busy machine: no Vitest message timeouts, no starved build test (D-121) | I | S | **done** 2026-11-19: the long property tests yield every 25 households; three groups in turn (vendor, unit, properties); the same 28 files and 1,699 tests; card `cards/T-SET-04.md` | `pnpm test` exits 0 while macOS works in the background |
 
 ## Engine
 

@@ -4,12 +4,26 @@
 // Node's own runner and Python; they run with `pnpm test:reference`, not under Vitest.
 import { configDefaults, defineConfig } from 'vitest/config';
 
+const EXCLUDE = [...configDefaults.exclude, '.claude/**', 'tests/reference/**'];
+const VENDOR = 'packages/engine/tests/vendor.test.mjs';
+const PROPERTIES = 'tests/properties/**/*.test.mjs';
+
 export default defineConfig({
   test: {
-    exclude: [...configDefaults.exclude, '.claude/**', 'tests/reference/**'],
+    exclude: EXCLUDE,
     // Half the cores: with one worker per core the files that build engine graphs for every
     // fixture starve the vendor test's two dictionary builds of CPU (T-ENG-06). No timeout is
     // changed; the whole run is also faster this way.
     maxWorkers: '50%',
+    // Three groups, run one after the other (T-SET-04). The vendor test's two dictionary builds
+    // take 2.7 s alone, but passed their 5 s limit when the engine-heavy files ran beside them on
+    // a busy machine, so the vendor test runs first, on its own. The property tests compute about
+    // 2,000 returns each for up to a minute, so they run last. Every file still runs, with the
+    // same tests and the same limits.
+    projects: [
+      { extends: true, test: { name: 'vendor', include: [VENDOR], sequence: { groupOrder: 0 } } },
+      { extends: true, test: { name: 'unit', exclude: [...EXCLUDE, VENDOR, 'tests/properties/**'], sequence: { groupOrder: 1 } } },
+      { extends: true, test: { name: 'properties', include: [PROPERTIES], sequence: { groupOrder: 2 } } },
+    ],
   },
 });
