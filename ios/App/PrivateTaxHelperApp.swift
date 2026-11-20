@@ -14,48 +14,35 @@ struct PrivateTaxHelperApp: App {
     }
 }
 
-struct RootView: View {
-    @State private var root = RootView.load()
+/// The app starting, running, or unable to start.
+enum AppState {
+    case starting
+    case ready(AppWebView)
+    case failed(String)
 
-    var body: some View {
-        switch root {
-        case .success(let root):
-            AppWebViewContainer(root: root)
-        case .failure(let error):
-            ContentUnavailableView("The app cannot start", systemImage: "exclamationmark.triangle", description: Text(error.description))
-        }
-    }
-
-    private static func load() -> Result<WebRoot, WebRootError> {
+    /// Makes the web view, sets up the network block, then opens the page. Run from the window's
+    /// task, so the web view is made once its window exists: one made when the app started crashed
+    /// on the first touch (T-MOB-02).
+    @MainActor
+    static func start() async -> AppState {
+        let root: WebRoot
         do {
-            return .success(try WebRoot.bundled())
+            root = try WebRoot.bundled()
         } catch {
-            return .failure(error)
+            return .failed(error.description)
         }
-    }
-}
-
-/// Places the app's web view in the window. The web view is made here, inside the window, and not
-/// when the app starts: a WKWebView made before its window exists crashed on the first touch
-/// (T-MOB-02).
-struct AppWebViewContainer: UIViewRepresentable {
-    let root: WebRoot
-
-    func makeCoordinator() -> AppWebView {
-        AppWebView(root: root)
-    }
-
-    func makeUIView(context: Context) -> WKWebView {
-        let app = context.coordinator
-        let page = AppWebViewContainer.page(root)
+        let app = AppWebView(root: root)
+        let page = page(root)
         #if DEBUG
         if page == root.manifest.benchmark { app.saveBenchmarkResults() }
         #endif
-        app.open(page)
-        return app.webView
+        do {
+            try await app.open(page)
+        } catch {
+            return .failed("The app could not set up its block on network addresses, so it loaded nothing (\(error.description)).")
+        }
+        return .ready(app)
     }
-
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
 
     /// The page to open: the app's entry page, or in a Debug build launched with -benchmark, the
     /// T-ENG-11 benchmark, whose results are saved in the app's Documents folder.
@@ -67,6 +54,33 @@ struct AppWebViewContainer: UIViewRepresentable {
         #endif
         return root.manifest.entry
     }
+}
+
+struct RootView: View {
+    @State private var state = AppState.starting
+
+    var body: some View {
+        Group {
+            switch state {
+            case .starting:
+                Color(uiColor: .systemBackground)
+            case .ready(let app):
+                WebViewContainer(app: app)
+            case .failed(let message):
+                ContentUnavailableView("The app cannot start", systemImage: "exclamationmark.triangle", description: Text(message))
+            }
+        }
+        .task {
+            if case .starting = state { state = await AppState.start() }
+        }
+    }
+}
+
+struct WebViewContainer: UIViewRepresentable {
+    let app: AppWebView
+
+    func makeUIView(context: Context) -> WKWebView { app.webView }
+    func updateUIView(_ uiView: WKWebView, context: Context) {}
 }
 
 #if DEBUG

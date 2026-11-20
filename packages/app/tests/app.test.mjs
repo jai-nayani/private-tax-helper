@@ -24,11 +24,13 @@ describe('the landing page', () => {
     expect(start.getAttribute('href')).toBe('#/documents');
   });
 
-  it("carries D-64's sentences, word for word, and never suggests IRS backing", async () => {
+  it("carries D-64's sentences, word for word, points to the App Privacy Report, and never suggests IRS backing", async () => {
     app = await mountApp();
     expect(app.text()).toContain('Built on public-domain code published by the IRS; not reviewed or endorsed by the IRS.');
     expect(app.text()).toContain('This app sends nothing.');
-    expect(app.text()).toMatch(/private window/);
+    // D-120 h (T-MOB-04): on the iPhone, iOS's App Privacy Report replaces the private-window advice.
+    expect(app.text()).toContain('App Privacy Report');
+    expect(app.text()).not.toMatch(/private window|browser tab/);
     // The footer repeats the limits on every screen.
     expect(app.container.querySelector('footer').textContent).toBe(copy.LIMITS.join(''));
     for (const sentence of copyText()) {

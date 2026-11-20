@@ -60,7 +60,7 @@ export function Documents() {
   return (
     <>
       <ScreenHeading>Add your documents</ScreenHeading>
-      <p>Add your 2026 Forms W-2, 1099-INT and 1099-DIV as PDF files. They stay in this browser tab.</p>
+      <p>Add your 2026 Forms W-2, 1099-INT and 1099-DIV as PDF files. They stay on this device.</p>
       <p>
         <label htmlFor="choose-files">Choose PDF files</label>
         <input id="choose-files" ref={input} type="file" multiple accept=".pdf,application/pdf" onChange={onChoose} />

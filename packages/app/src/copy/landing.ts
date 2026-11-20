@@ -1,7 +1,9 @@
 // T-APP-01: the landing page's words, in one place, so the scope checks (T-SCOPE-08) and the
 // plain-language review (T-APP-09) change them here. What v1 covers comes from SCOPE.md
 // section 2 and D-44, D-45 and D-46, at the headline level only: the detailed rows wait on
-// T-SCOPE-01. The IRS and privacy sentences are D-64's.
+// T-SCOPE-01. The IRS sentence and "This app sends nothing" are D-64's. T-MOB-04: on the
+// iPhone, iOS's App Privacy Report replaces D-64's private-window advice (D-120 h); the steps
+// to it are Apple's (support.apple.com/en-us/102188).
 
 export const PROMISE = 'Check your 2026 federal tax return, and see why each number is what it is.';
 
@@ -12,8 +14,8 @@ export const HOW = [
 
 export const PRIVACY_HEADING = 'Your information stays on this device';
 export const PRIVACY = [
-  'This app sends nothing. Your documents and answers stay in this browser tab, and they are gone when you close it. There is no account and no sign-in.',
-  'Browser extensions can read the pages you open, and the app cannot stop them. We recommend a private window, with no extensions running in it.',
+  'This app sends nothing. Your documents and answers stay on this device, and the app does not keep them: they are gone once the app is closed. There is no account and no sign-in.',
+  'You can check this yourself. On your iPhone, open Settings, tap Privacy & Security, then App Privacy Report, and turn it on. Use the app, then look under App Network Activity: it lists the internet domains each app has contacted in the past 7 days. It should list none for this app.',
 ] as const;
 
 export const COVERS_HEADING = 'What it covers';

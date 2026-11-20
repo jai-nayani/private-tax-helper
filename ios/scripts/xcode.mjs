@@ -1,10 +1,12 @@
 // T-MOB-02: build or test the iPhone app on a Simulator, with Xcode 27 or later.
 //   node ios/scripts/xcode.mjs build|test       (after `corepack pnpm ios:web`, or ios:web:benchmark for test)
 // Build output goes to ios/build (not committed). Nothing is downloaded: the project has no
-// package dependencies.
+// package dependencies. T-MOB-04: after either, the built app must pass check-binary.mjs (no
+// network code), or the command fails.
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DEFAULT_APP, report } from './check-binary.mjs';
 
 export const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 const PREFERRED = 'iPhone 17';
@@ -45,4 +47,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     '-project', 'ios/PrivateTaxHelper.xcodeproj', '-scheme', 'PrivateTaxHelper',
     '-destination', `platform=iOS Simulator,id=${simulator.udid}`, '-derivedDataPath', 'ios/build', action,
   ], { cwd: repoRoot, stdio: 'inherit' });
+  if (!report(resolve(repoRoot, DEFAULT_APP))) process.exit(1);
 }

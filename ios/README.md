@@ -1,4 +1,4 @@
-# ios (T-MOB-02)
+# ios (T-MOB-02, T-MOB-04)
 
 The iPhone app (D-117, D-120). A native shell around one web view, which runs the existing screens
 (`packages/app`) and the engine Worker (`packages/engine-worker`) unchanged. Everything runs on
@@ -8,8 +8,9 @@ endorsed by the IRS.
 ```bash
 corepack pnpm ios:web            # assemble the web files into ios/web (Release-safe)
 corepack pnpm ios:web:benchmark  # the same, plus the T-ENG-11 benchmark (Debug builds only)
-corepack pnpm ios:build          # ios:web, then build for a Simulator (ios/build)
-corepack pnpm ios:test           # ios:web:benchmark, then the Swift and UI tests on a Simulator
+corepack pnpm ios:build          # ios:web, then build for a Simulator (ios/build), then the binary check
+corepack pnpm ios:test           # ios:web:benchmark, then the Swift and UI tests on a Simulator, then the binary check
+node ios/scripts/check-binary.mjs path/to/PrivateTaxHelper.app   # the binary check on any built app
 ```
 
 These need Xcode 27 or later and an iPhone Simulator on iOS 26 or later. `ios/web` and
@@ -27,12 +28,22 @@ app, which saves its result in the app's Documents/benchmark folder.
   manifest lists, only to GET, each with the CSP, `Cache-Control: no-store` and
   `X-Content-Type-Options: nosniff`.
 - `App/AppWebView.swift`: the web view. Its data store is non-persistent, its only file source is
-  the scheme above, and it refuses to navigate to any other address.
+  the scheme above, and it refuses to navigate to any other address. It loads nothing until the
+  network block is in place.
+- `App/NetworkBlock.swift` (T-MOB-04): a WebKit content rule list that blocks every http, https,
+  ws and wss address, whatever the page's CSP says.
+- `App/PrivacyInfo.xcprivacy` (T-MOB-04): Apple's privacy manifest. No tracking, no tracking
+  domains, no data collected, no required-reason API.
 - `App/Bridge.swift`: `window.webkit.messageHandlers.native.postMessage({ type, ... })`, answered
   with a promise. Only the app's own page may send, every message is checked, and an unknown type
   is refused. Types: `hello`, and in Debug builds `benchmarkResult`.
-- `App/PrivateTaxHelperApp.swift`: the app. The web view is made inside the window (in
-  `makeCoordinator`): one made when the app started crashed on the first touch.
+- `App/PrivateTaxHelperApp.swift`: the app. The web view is made in the window's task, which then
+  sets up the network block and opens the page: a web view made when the app started crashed on
+  the first touch. If the block cannot be set up, the app shows that it cannot start.
+- `scripts/check-binary.mjs` (T-MOB-04): fails when the built app's executables link a networking
+  framework, import a networking call or URLSession, open URLs, hold a web address, or when its
+  Info.plist loosens or uses the network. It reads the executables at the top of the app and under
+  `Frameworks/`, not the test bundle in `PlugIns/`. Run it on the archive before any upload.
 - The build phase "Check the web files" stops the build when `ios/web` is missing, or when a
   Release build would ship the benchmark (D-108).
 
@@ -42,15 +53,33 @@ warnings as errors.
 
 ## Tests
 
-- In `pnpm test`: `tests/assemble-web.test.mjs` (the assembly) and `tests/xcode.test.mjs` (the
-  Simulator choice).
+- In `pnpm test`: `tests/assemble-web.test.mjs` (the assembly), `tests/xcode.test.mjs` (the
+  Simulator choice), `tests/check-binary.test.mjs` (the binary check on sample tool output, both
+  ways) and `tests/source.test.mjs` (no network code in the Swift of `App/`).
 - `corepack pnpm ios:test`, outside `pnpm test` because it needs Xcode:
   - `AppTests/` (Swift Testing): the manifest checks, the file server, the bridge, the web view's
     settings, the bundled files against their hashes, and the benchmark inside the app's web view.
     Every amount of the verifier's fixtures in scope must equal the verifier's value and Node's;
     the CSP must stop code from a string and a request to an http origin; a refused input gets no
     amounts; a changed dictionary is refused.
+    `NetworkBlockTests`: a page whose CSP allows everything tries an image as it loads, a fetch, an
+    image, a WebSocket and a fetch from a Worker, all to a listener on 127.0.0.1 in the test
+    bundle; with the block the listener hears nothing, and without it the same page is heard.
+    Rules that do not compile leave the web view empty. `PrivacyManifestTests`: the manifest as
+    bundled.
   - `AppUITests/`: the app launches, takes a tap and moves to the next screen.
+
+## "Sends nothing": the owner's check on an iPhone (T-MOB-04)
+
+The Simulator has no App Privacy Report, so this check needs a real iPhone with a build of the
+app on it (T-MOB-05 or T-MOB-07).
+
+1. On the iPhone, open Settings, tap Privacy & Security, then App Privacy Report, and turn it on.
+2. Use the app from start to finish with synthetic documents: every screen, a result, an
+   explanation once the model is in.
+3. Open App Privacy Report again. Under App Network Activity, the app should list no domain (it
+   may not appear at all). Record the date, the build and what the report showed in
+   `docs/reports/T-MOB-04/`.
 
 The bundle identifier `com.example.privatetaxhelper` and the display name are placeholders until the
 owner decides the name (D-78). Signing for a device needs the owner's Apple Developer membership

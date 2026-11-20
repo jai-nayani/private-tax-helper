@@ -1,6 +1,6 @@
 # app (T-APP-01)
 
-The web app: React, strict TypeScript and Vite, with no component, router or state library (D-54, D-110). Everything runs in the user's browser tab. It stores nothing and sends nothing; closing the tab erases it. Not reviewed or endorsed by the IRS.
+The web app: React, strict TypeScript and Vite, with no component, router or state library (D-54, D-110). Everything runs on the user's device: inside the iPhone app's web view (`ios/`, D-120), or in a browser tab while developing. It stores nothing and sends nothing; closing the app or the tab erases it (T-MOB-04). Not reviewed or endorsed by the IRS.
 
 ```bash
 corepack pnpm app:dev       # development server on 127.0.0.1:8413 (no CSP: Vite injects CSS as <style> there)

@@ -46,15 +46,15 @@ struct EngineInAppTests {
         window.addSubview(app.webView)
         defer { app.webView.removeFromSuperview() }
 
-        let json: Data = await withCheckedContinuation { continuation in
-            var resumed = false
-            app.bridge.onBenchmarkResult = { data in
-                guard !resumed else { return }
-                resumed = true
-                continuation.resume(returning: data)
-            }
-            app.open(page)
+        let (results, sink) = AsyncStream<Data>.makeStream()
+        app.bridge.onBenchmarkResult = { data in
+            sink.yield(data)
+            sink.finish()
         }
+        try await app.open(page)
+        #expect(app.networkBlock != nil, "the page was opened without the network block")
+        var received = results.makeAsyncIterator()
+        let json = try #require(await received.next(), "the benchmark sent no result")
         print("BENCHMARK_RESULT \(String(decoding: json, as: UTF8.self))")
         let result = try JSONDecoder().decode(BenchmarkResult.self, from: json)
 
