@@ -23,3 +23,7 @@ private/
 
 # Ready-to-paste prompts for agent sessions (regenerated from docs/; not the source of truth)
 paste/
+
+# iOS: assembled web files and Xcode build output (corepack pnpm ios:web, ios:test)
+ios/web/
+ios/build/

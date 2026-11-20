@@ -28,7 +28,11 @@
     "perf": "node packages/engine/scripts/build-dictionary.mjs && node tools/perf/build.mjs && node tools/perf/serve.mjs",
     "app:dev": "vite packages/app",
     "app:build": "vite build packages/app",
-    "app:preview": "vite build packages/app && vite preview packages/app"
+    "app:preview": "vite build packages/app && vite preview packages/app",
+    "ios:web": "node packages/engine/scripts/build-dictionary.mjs && vite build packages/app && node ios/scripts/assemble-web.mjs",
+    "ios:web:benchmark": "node packages/engine/scripts/build-dictionary.mjs && vite build packages/app && node ios/scripts/assemble-web.mjs --benchmark",
+    "ios:build": "pnpm run ios:web && node ios/scripts/xcode.mjs build",
+    "ios:test": "pnpm run ios:web:benchmark && node ios/scripts/xcode.mjs test"
   },
   "devDependencies": {
     "typescript": "5.9.3",

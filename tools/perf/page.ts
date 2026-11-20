@@ -129,8 +129,10 @@ async function probeCsp(): Promise<{ evalBlocked: boolean; otherOriginBlocked: b
   } catch (error: unknown) {
     evalThrew = error instanceof EvalError;
   }
-  const other = new URL(location.href);
-  other.port = String(Number(location.port) + 1);
+  // In the iPhone app (app://local, T-MOB-02) the origin to probe is an http one, the kind the app
+  // must never reach; port 9 on this device, so nothing could leave even if the policy failed.
+  const other = location.protocol === 'app:' ? new URL('http://127.0.0.1:9/') : new URL(location.href);
+  if (location.protocol !== 'app:') other.port = String(Number(location.port) + 1);
   let fetchFailed = false;
   try {
     await fetch(other, { mode: 'no-cors' });
@@ -158,8 +160,18 @@ async function main(): Promise<void> {
     result['outcome'] = `stopped: ${error instanceof WorkerError ? `${error.code} ${error.message}` : String(error)}`;
   }
   log(String(result['outcome']));
+  // Inside the iPhone app (T-MOB-02) there is no server: the results go to the app through its
+  // bridge, which accepts them in Debug builds only.
+  const native = (window as unknown as NativeWindow).webkit?.messageHandlers?.native;
+  if (native !== undefined) {
+    const reply = await native.postMessage({ type: 'benchmarkResult', result });
+    log(`results given to the app: ${String(reply)}`);
+    return;
+  }
   const posted = await fetch('/results', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(result) });
   log(`results ${posted.ok ? 'saved' : `not saved (HTTP ${posted.status})`}`);
 }
+
+interface NativeWindow { webkit?: { messageHandlers?: { native?: { postMessage(message: unknown): Promise<unknown> } } } }
 
 void main();
