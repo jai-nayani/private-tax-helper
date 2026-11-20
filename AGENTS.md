@@ -75,6 +75,9 @@ corepack pnpm perf            # T-ENG-11: benchmark page on 127.0.0.1:8411 with 
 corepack pnpm app:dev         # T-APP-01: development server on 127.0.0.1:8413 (no CSP)
 corepack pnpm app:build       # T-APP-01: the static app, in packages/app/dist
 corepack pnpm app:preview     # T-APP-01: build, then serve it on 127.0.0.1:8412 with the app's CSP
+corepack pnpm ios:web         # T-MOB-02: assemble the iPhone app's web files into ios/web (ios:web:benchmark adds the Debug-only benchmark)
+corepack pnpm ios:build       # T-MOB-02: ios:web, then build the iPhone app for a Simulator (Xcode 27)
+corepack pnpm ios:test        # T-MOB-02: the Swift and UI tests on a Simulator, the benchmark inside the app included (not in pnpm test)
 ```
 
 ## Known traps (each cost time to find)

@@ -1,0 +1,91 @@
+{
+ "compute": {
+  "amountsCompared": 4248,
+  "inWorkerMs": {
+   "first": 68,
+   "max": 268,
+   "median": 22,
+   "n": 177,
+   "p95": 69
+  },
+  "offNode": [],
+  "offVerifier": [],
+  "roundTripMs": {
+   "first": 73,
+   "max": 273,
+   "median": 22,
+   "n": 177,
+   "p95": 75
+  }
+ },
+ "cores": 8,
+ "csp": {
+  "evalBlocked": true,
+  "otherOriginBlocked": true,
+  "violations": [
+   "script-src eval",
+   "connect-src http://127.0.0.1:9/"
+  ]
+ },
+ "fixtures": 59,
+ "loads": [
+  {
+   "dictionaryMs": 2,
+   "engineMs": 532,
+   "importMs": 127,
+   "metaMs": 1,
+   "readyMs": 663
+  },
+  {
+   "dictionaryMs": 2,
+   "engineMs": 447,
+   "importMs": 115,
+   "metaMs": 1,
+   "readyMs": 566
+  },
+  {
+   "dictionaryMs": 1,
+   "engineMs": 409,
+   "importMs": 116,
+   "metaMs": 1,
+   "readyMs": 528
+  }
+ ],
+ "outcome": "done",
+ "rounds": 3,
+ "shipped": {
+  "engine": {
+   "appVersion": "0.0.0",
+   "patches": [
+    "P-01",
+    "P-02",
+    "P-03"
+   ],
+   "rulesSha256": "93a10ab35c6ed5c44df75dc483d4cfda13bee0f033426cf700813e9835b6a49d",
+   "upstreamCommit": "31e040b58d57c68d17309f8c1942969d2dae93b4",
+   "upstreamRulesSha256": "6a4114c0bc94b9d4888cadff3cc999e7cc56d16ad2c3018948a079c12ecf1ea0"
+  },
+  "incompleteNamesTheField": true,
+  "readyMs": 1224,
+  "refusesWithoutAmounts": true,
+  "timings": {
+   "dictionaryMs": 4,
+   "engineMs": 852,
+   "importMs": 357,
+   "metaMs": 3
+  }
+ },
+ "started": "2026-11-20T06:16:35.206Z",
+ "tamperedDictionary": "NO_DICTIONARY",
+ "trace": {
+  "inWorkerMs": {
+   "first": 52,
+   "max": 62,
+   "median": 15,
+   "n": 59,
+   "p95": 43
+  },
+  "ok": 59
+ },
+ "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"
+}

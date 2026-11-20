@@ -103,6 +103,27 @@ Raw result: `reports/T-ENG-11/ios-simulator-26.2-run-1.json`. Real iPhones are m
 app (T-MOB-02, T-MOB-05; D-120). The benchmark server answers its bare address (`/`) with an empty
 404 and no content type, which iOS Safari offers to download; only `/tools/perf/` is the page.
 
+## Inside the iPhone app: iPhone 17 Simulator, iOS 26.2 (T-MOB-02, 2026-11-20)
+
+The same benchmark, run inside the app (`ios/`): the app's own web view, its files served by the
+app at `app://local/`, results passed back through the app's bridge. **The Simulator runs on the
+Mac's processor, so these are not a phone's times.** Two runs: the Swift test (the benchmark beside
+the test runner and a second web view) and the app launched alone with `-benchmark`.
+
+| | Swift test | App launched alone |
+|---|---|---|
+| Shipped Worker, ready | 1,224 ms | 551 ms |
+| Benchmark Worker, ready (3 loads) | 528 to 663 ms | 445 to 482 ms |
+| … engine | 409 to 532 ms | 344 to 372 ms |
+| Compute, first / median / 95th percentile | 68 / 22 / 69 ms | 48 / 13 / 26 ms |
+| Trace, first / median / 95th percentile | 52 / 15 / 43 ms | 39 / 12 / 26 ms |
+| Amounts compared | 4,248; 0 differences from Node or the verifier | 4,248; 0 and 0 |
+| CSP (sent by the app's file server): code from a string, a request to `http://127.0.0.1:9/` | both stopped, each reported | both stopped |
+| Dictionary with one byte changed | refused (`NO_DICTIONARY`) | refused |
+
+Raw results: `reports/T-MOB-02/`. The app is 9.3 MB in a Release build for the Simulator (the
+benchmark is not in it). An iPhone needs the owner's device and signing (T-MOB-05).
+
 ## Not run yet
 
 Both need the owner.

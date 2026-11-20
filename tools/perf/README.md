@@ -23,6 +23,9 @@ The page checks that the CSP stops code from strings and requests to other origi
 4. It traces `/totalTax` for each fixture.
 5. It checks that a dictionary with one byte changed is refused.
 
+Inside the iPhone app (T-MOB-02) the same page runs from `app://local/`, probes an http origin for the CSP, and
+returns its results through the app's bridge instead of the server: `corepack pnpm ios:test`.
+
 Results and how to read them are in `docs/PERFORMANCE.md`. `serve.test.mjs` (in `pnpm test`)
 checks the server: the CSP on every response, file types, no path outside the build, and
 results saved only by POST.
