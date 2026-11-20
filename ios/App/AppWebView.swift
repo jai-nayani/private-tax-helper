@@ -1,7 +1,8 @@
 // T-MOB-02 (D-120 a, h): the web view that holds the app's screens and the engine Worker. It
 // loads only app://local/ (the app's own files), refuses to navigate anywhere else, and keeps no
-// data: its store is non-persistent, so nothing the user enters outlives the app. Not reviewed
-// or endorsed by the IRS.
+// data: its store is non-persistent, so nothing the user enters outlives the app. T-MOB-04: it
+// loads nothing until the content rules that block every network address are in place. Not
+// reviewed or endorsed by the IRS.
 import Foundation
 import WebKit
 
@@ -10,14 +11,20 @@ import WebKit
 final class AppWebView {
     let webView: WKWebView
     let bridge: NativeBridge
+    /// The network block (T-MOB-04), set before the first page is loaded.
+    private(set) var networkBlock: WKContentRuleList?
+    private let contentController: WKUserContentController
+    private let blockRules: String
     private let policy = LocalOnlyNavigation()
 
-    init(root: WebRoot) {
+    init(root: WebRoot, blockRules: String = NetworkBlock.rules) {
+        self.blockRules = blockRules
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
         configuration.setURLSchemeHandler(LocalSchemeHandler(root: root), forURLScheme: LocalAddress.scheme)
         bridge = NativeBridge()
-        configuration.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: NativeBridge.name)
+        contentController = configuration.userContentController
+        contentController.addScriptMessageHandler(bridge, contentWorld: .page, name: NativeBridge.name)
         webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = policy
         #if DEBUG
@@ -25,8 +32,14 @@ final class AppWebView {
         #endif
     }
 
-    /// Opens one of the app's pages, by its manifest path.
-    func open(_ path: String) {
+    /// Opens one of the app's pages, by its manifest path, once the network block is in place. If
+    /// the block cannot be set up, nothing is loaded.
+    func open(_ path: String) async throws(NetworkBlock.Failure) {
+        if networkBlock == nil {
+            let list = try await NetworkBlock.compile(blockRules)
+            contentController.add(list)
+            networkBlock = list
+        }
         webView.load(URLRequest(url: LocalAddress.url(for: path)))
     }
 }
