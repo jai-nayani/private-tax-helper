@@ -114,7 +114,7 @@ Later    T-MOB-08 Android (D-117)
 | T-INT-04 | Tier 1 parsers for 1099-INT and 1099-DIV; detection of consolidated statements | I | M | T-INT-07 | **on hold**, as T-INT-03 | Same |
 | T-INT-05 | Cross-checks (blueprint 8.3) | I | S | T-INT-01 | todo | One test per check |
 | T-INT-06 | Confirm screen with source crops | I | M | T-MOB-03 (was T-INT-03) | todo; the crops come from the text-recognition positions (D-120 b) | Every field traceable to a region or marked typed |
-| T-INT-07 | Synthetic document set for development: text-layer PDFs across several layouts, with ground-truth JSON; since D-120 also photos and scans of them (angles, blur, folds), and a holdout set kept apart for G3 | I | M | | todo | Checked in under `tests/documents/` |
+| T-INT-07 | Synthetic document set for development: text-layer PDFs across several layouts, with ground-truth JSON; since D-120 also photos and scans of them (angles, blur, folds), and a holdout set kept apart for G3 | I | M | | **done** 2026-12-03 for the development set (D-126): 24 PDFs, 22 images and the manifest in `tests/documents/dev/`, finished by the architect (D-126 e); the G3 holdout is still to be made by another seat | Checked in under `tests/documents/` |
 | T-INT-08 | Document type and year classifier, including "recognise only to refuse" types | I | M | T-INT-07 | todo | Each type in `SCOPE.md` section 7 has a test |
 | T-INT-09 | OCR or vision-model tiers | I | L | | **v1** through T-RT-02 since 2026-11-19 (D-117 c) | |
 

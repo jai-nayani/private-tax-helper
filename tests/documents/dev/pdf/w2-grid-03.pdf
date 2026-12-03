@@ -1,0 +1,133 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 5273 >>
+stream
+BT /F3 11.00 Tf 1 0 0 1 36.00 744.00 Tm (2026 Form W-2 Wage and Tax Statement) Tj ET
+BT /F2 7.00 Tf 1 0 0 1 36.00 732.00 Tm (Copy B - To Be Filed With Employee's FEDERAL Tax Return) Tj ET
+0.50 w 36.00 692.00 270.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 39.00 716.00 Tm (a Employee's social security number) Tj ET
+BT /F1 9.00 Tf 1 0 0 1 41.00 697.00 Tm (XXX-XX-3306) Tj ET
+0.50 w 36.00 660.00 270.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 39.00 684.00 Tm (b Employer identification number \(EIN\)) Tj ET
+BT /F1 9.00 Tf 1 0 0 1 41.00 665.00 Tm (00-0000053) Tj ET
+0.50 w 36.00 596.00 270.00 64.00 re S
+BT /F2 7.00 Tf 1 0 0 1 39.00 652.00 Tm (c Employer's name, address, and ZIP code) Tj ET
+BT /F1 9.00 Tf 1 0 0 1 41.00 628.00 Tm (SAMPLE ANVIL TRUST 57) Tj ET
+BT /F1 8.00 Tf 1 0 0 1 41.00 617.00 Tm (6190 TEST PARKWAY) Tj ET
+BT /F1 8.00 Tf 1 0 0 1 41.00 607.00 Tm (EXAMPLE FALLS ZZ 00000) Tj ET
+0.50 w 36.00 564.00 270.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 39.00 588.00 Tm (d Control number) Tj ET
+BT /F1 9.00 Tf 1 0 0 1 41.00 569.00 Tm (TEST-242836) Tj ET
+0.50 w 36.00 500.00 270.00 64.00 re S
+BT /F2 7.00 Tf 1 0 0 1 39.00 556.00 Tm (e Employee's first name and initial    Last name) Tj ET
+BT /F1 9.00 Tf 1 0 0 1 41.00 532.00 Tm (TEST EMPLOYEE 68) Tj ET
+0.50 w 36.00 436.00 270.00 64.00 re S
+BT /F2 7.00 Tf 1 0 0 1 39.00 492.00 Tm (f Employee's address and ZIP code) Tj ET
+BT /F1 8.00 Tf 1 0 0 1 41.00 468.00 Tm (3247 PLACEHOLDER LANE) Tj ET
+BT /F1 8.00 Tf 1 0 0 1 41.00 458.00 Tm (EXAMPLE CITY ZZ 00000) Tj ET
+0.50 w 306.00 692.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 309.00 716.00 Tm (1 Wages, tips, other compensation) Tj ET
+BT /F2 10.00 Tf 1 0 0 1 385.96 697.00 Tm ($47,326.71) Tj ET
+0.50 w 441.00 692.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 444.00 716.00 Tm (2 Federal income tax withheld) Tj ET
+BT /F2 10.00 Tf 1 0 0 1 526.52 697.00 Tm ($8,518.81) Tj ET
+0.50 w 306.00 660.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 309.00 684.00 Tm (3 Social security wages) Tj ET
+BT /F2 10.00 Tf 1 0 0 1 385.96 665.00 Tm ($47,326.71) Tj ET
+0.50 w 441.00 660.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 444.00 684.00 Tm (4 Social security tax withheld) Tj ET
+BT /F2 10.00 Tf 1 0 0 1 526.52 665.00 Tm ($2,934.26) Tj ET
+0.50 w 306.00 628.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 309.00 652.00 Tm (5 Medicare wages and tips) Tj ET
+BT /F2 10.00 Tf 1 0 0 1 385.96 633.00 Tm ($47,326.71) Tj ET
+0.50 w 441.00 628.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 444.00 652.00 Tm (6 Medicare tax withheld) Tj ET
+BT /F2 10.00 Tf 1 0 0 1 534.86 633.00 Tm ($686.24) Tj ET
+0.50 w 306.00 596.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 309.00 620.00 Tm (7 Social security tips) Tj ET
+0.50 w 441.00 596.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 444.00 620.00 Tm (8 Allocated tips) Tj ET
+0.9 g 306.00 564.00 135.00 32.00 re f 0 g
+0.50 w 306.00 564.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 309.00 588.00 Tm (9) Tj ET
+0.50 w 441.00 564.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 444.00 588.00 Tm (10 Dependent care benefits) Tj ET
+0.50 w 306.00 532.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 309.00 556.00 Tm (11 Nonqualified plans) Tj ET
+BT /F2 10.00 Tf 1 0 0 1 391.52 537.00 Tm ($3,911.54) Tj ET
+0.50 w 306.00 468.00 135.00 64.00 re S
+BT /F2 7.00 Tf 1 0 0 1 309.00 524.00 Tm (13) Tj ET
+0.50 w 322.00 510.00 7.00 7.00 re S
+BT /F1 7.00 Tf 1 0 0 1 333.00 511.00 Tm (Statutory employee) Tj ET
+0.50 w 322.00 498.00 7.00 7.00 re S
+BT /F1 7.00 Tf 1 0 0 1 333.00 499.00 Tm (Retirement plan) Tj ET
+0.50 w 322.00 486.00 7.00 7.00 re S
+BT /F1 7.00 Tf 1 0 0 1 333.00 487.00 Tm (Third-party sick pay) Tj ET
+0.50 w 306.00 436.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 309.00 460.00 Tm (14 Other) Tj ET
+0.50 w 441.00 532.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 444.00 556.00 Tm (12a) Tj ET
+0.50 w 441.00 500.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 444.00 524.00 Tm (12b) Tj ET
+0.50 w 441.00 468.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 444.00 492.00 Tm (12c) Tj ET
+0.50 w 441.00 436.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 444.00 460.00 Tm (12d) Tj ET
+0.50 w 36.00 404.00 60.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 39.00 428.00 Tm (15 State) Tj ET
+BT /F1 9.00 Tf 1 0 0 1 41.00 409.00 Tm (ZZ) Tj ET
+0.50 w 96.00 404.00 150.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 99.00 428.00 Tm (Employer's state ID number) Tj ET
+BT /F1 9.00 Tf 1 0 0 1 101.00 409.00 Tm (ZZ-344783) Tj ET
+0.50 w 246.00 404.00 165.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 249.00 428.00 Tm (16 State wages, tips, etc.) Tj ET
+BT /F2 10.00 Tf 1 0 0 1 355.96 409.00 Tm ($47,326.71) Tj ET
+0.50 w 411.00 404.00 165.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 414.00 428.00 Tm (17 State income tax) Tj ET
+BT /F2 10.00 Tf 1 0 0 1 526.52 409.00 Tm ($1,893.07) Tj ET
+0.50 w 36.00 372.00 180.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 39.00 396.00 Tm (18 Local wages, tips, etc.) Tj ET
+BT /F2 10.00 Tf 1 0 0 1 160.96 377.00 Tm ($47,326.71) Tj ET
+0.50 w 216.00 372.00 180.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 219.00 396.00 Tm (19 Local income tax) Tj ET
+BT /F2 10.00 Tf 1 0 0 1 354.86 377.00 Tm ($473.27) Tj ET
+0.50 w 396.00 372.00 180.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 399.00 396.00 Tm (20 Locality name) Tj ET
+BT /F1 9.00 Tf 1 0 0 1 401.00 377.00 Tm (SAMPLE CITY) Tj ET
+BT /F2 7.00 Tf 1 0 0 1 36.00 40.00 Tm (SYNTHETIC TEST DOCUMENT - NOT A REAL TAX FORM) Tj ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000216 00000 n 
+0000000313 00000 n 
+0000000415 00000 n 
+0000000561 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+5886
+%%EOF

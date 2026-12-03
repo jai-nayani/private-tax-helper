@@ -1,76 +1,73 @@
-// T-INT-07: a minimal PDF writer, and text widths. Letter pages, PDF 1.4, uncompressed content streams.
-// All text is printable ASCII only. Escapes \ ( ) in strings.
+// T-INT-07: a minimal PDF writer, and text widths. Letter pages, PDF 1.4, one uncompressed
+// content stream per page, the three standard fonts shared by every page. No dates, /ID or /Info,
+// so the same drawing gives the same bytes.
 
-/** Escape PDF string: backslash and parentheses. */
+const HEADER = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+
+/** The resource name of each font on every page. */
+export const FONT_RESOURCES = Object.freeze({ Courier: 'F1', Helvetica: 'F2', 'Helvetica-Bold': 'F3' });
+
+/** Helvetica widths (per 1000 em) for the characters of an amount; other characters throw. */
+const HELVETICA_AMOUNT_WIDTHS = Object.freeze({ $: 556, ',': 278, '.': 278, ' ': 278, '-': 333 });
+
+/** Escape a PDF literal string: backslash and both parentheses. */
 export function pdfEscape(s) {
   return s.replace(/[\\()]/g, (c) => `\\${c}`);
 }
 
-/** Text width in points.
+/** A number as PDF writes it: at most 2 decimals, never an exponent, never "-0.00". */
+export function pdfNumber(v) {
+  if (!Number.isFinite(v)) throw new Error(`not a finite number: ${v}`);
+  const rounded = Math.round(v * 100) / 100;
+  return (Object.is(rounded, -0) ? 0 : rounded).toFixed(2);
+}
+
+/**
+ * Text width in points.
  * Courier: 600/1000 em for every character.
- * Helvetica: only for amounts. Digits and "$" 556, "," "." and space 278, "-" 333. Throw for any other character.
+ * Helvetica and Helvetica-Bold: amounts only (digits and "$" 556, "," "." and space 278, "-" 333).
  */
 export function textWidth(text, font, size) {
-  const em = size / 1000;
-  if (font === 'Courier') {
-    return text.length * 600 * em;
-  }
+  if (font === 'Courier') return (text.length * 600 * size) / 1000;
   if (font === 'Helvetica' || font === 'Helvetica-Bold') {
-    let w = 0;
+    let units = 0;
     for (const ch of text) {
-      const code = ch.charCodeAt(0);
-      if (code >= 48 && code <= 57) { // 0-9
-        w += 556;
-      } else if (code === 36) { // $
-        w += 556;
-      } else if (code === 44 || code === 46 || code === 32) { // , . space
-        w += 278;
-      } else if (code === 45) { // -
-        w += 333;
-      } else {
-        throw new Error(`Helvetica width: character "${ch}" (U+${code.toString(16).padStart(4, '0')}) not in table`);
-      }
+      if (ch >= '0' && ch <= '9') units += 556;
+      else if (ch in HELVETICA_AMOUNT_WIDTHS) units += HELVETICA_AMOUNT_WIDTHS[ch];
+      else throw new Error(`no Helvetica width for "${ch}" in "${text}"`);
     }
-    return w * em;
+    return (units * size) / 1000;
   }
   throw new Error(`unknown font ${font}`);
 }
 
-/** A page's drawing commands as a string (uncompressed content stream). */
+/** One page's drawing commands. */
 export class Page {
   constructor() {
     this.ops = [];
   }
 
-  /** Draw text at (x, y) baseline. y is the baseline; text is drawn with Tj.
-   * font must be one of 'Courier', 'Helvetica', 'Helvetica-Bold'.
-   * The resource name (/F1, /F2, /F3) is emitted automatically. */
+  /** Text with its baseline starting at (x, y). Printable ASCII only. */
   text(x, y, text, font, size) {
-    const map = { Courier: '/F1', Helvetica: '/F2', 'Helvetica-Bold': '/F3' };
-    this.ops.push(`BT ${map[font]} ${size.toFixed(2)} Tf 1 0 0 1 ${x.toFixed(4)} ${y.toFixed(4)} Tm (${pdfEscape(text)}) Tj ET`);
+    const resource = FONT_RESOURCES[font];
+    if (!resource) throw new Error(`unknown font ${font}`);
+    if (!/^[\x20-\x7e]*$/.test(text)) throw new Error(`text is not printable ASCII: ${JSON.stringify(text)}`);
+    this.ops.push(`BT /${resource} ${pdfNumber(size)} Tf 1 0 0 1 ${pdfNumber(x)} ${pdfNumber(y)} Tm (${pdfEscape(text)}) Tj ET`);
   }
 
-  /** Draw a line from (x1, y1) to (x2, y2) with width w. */
+  /** A stroked line of width w. */
   line(x1, y1, x2, y2, w = 0.5) {
-    this.ops.push(`${w.toFixed(2)} w ${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S`);
+    this.ops.push(`${pdfNumber(w)} w ${pdfNumber(x1)} ${pdfNumber(y1)} m ${pdfNumber(x2)} ${pdfNumber(y2)} l S`);
   }
 
-  /** Draw a rectangle stroke at (x, y) with width w, height h. */
+  /** A stroked rectangle. */
   rect(x, y, w, h, lineWidth = 0.5) {
-    this.ops.push(`${lineWidth.toFixed(2)} w ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`);
+    this.ops.push(`${pdfNumber(lineWidth)} w ${pdfNumber(x)} ${pdfNumber(y)} ${pdfNumber(w)} ${pdfNumber(h)} re S`);
   }
 
-  /** Fill a rectangle with light gray (0.9), then restore to black. */
+  /** A light gray filled rectangle; the fill colour goes back to black after it. */
   fillRect(x, y, w, h) {
-    this.ops.push(`0.9 g ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f 0 g`);
-  }
-
-  /** Draw a checkbox "X" at (x, y) with size. */
-  checkbox(x, y, size, checked) {
-    if (checked) {
-      const pad = size * 0.15;
-      this.ops.push(`BT /F1 ${size.toFixed(2)} Tf 1 0 0 1 ${(x + pad).toFixed(4)} ${(y + pad * 0.5).toFixed(4)} Tm (X) Tj ET`);
-    }
+    this.ops.push(`0.9 g ${pdfNumber(x)} ${pdfNumber(y)} ${pdfNumber(w)} ${pdfNumber(h)} re f 0 g`);
   }
 
   toString() {
@@ -78,111 +75,58 @@ export class Page {
   }
 }
 
-/** PDF document builder. */
+/** A document of pages; toBytes() writes the file. */
 export class Pdf {
-  constructor() {
-    this.pages = [];
+  constructor(pages = []) {
+    this.pages = pages;
   }
 
-  /** Add a page and return it for drawing. */
   addPage() {
     const page = new Page();
     this.pages.push(page);
     return page;
   }
 
-  /** Build the PDF as a Uint8Array (latin1 bytes) including the header. */
+  /**
+   * The whole file as latin1 bytes. Objects: 1 catalog, 2 pages, 3 to 5 the fonts, then one page
+   * object per page, then the content streams in page order.
+   */
   toBytes() {
-    // Object numbering:
-    // 1: Catalog
-    // 2: Pages
-    // 3: Font Courier
-    // 4: Font Helvetica
-    // 5: Font Helvetica-Bold
-    // 6..: Page objects (one per page)
-    // 6+n..: Content stream objects (one per page)
-    // Last: xref, trailer
+    const n = this.pages.length;
+    if (n === 0) throw new Error('a PDF needs at least one page');
+    const firstPage = 6;
+    const firstContent = firstPage + n;
+    const fonts = Object.entries(FONT_RESOURCES).map(([name, resource], i) => ({ name, resource, obj: 3 + i }));
+    const fontDict = fonts.map((f) => `/${f.resource} ${f.obj} 0 R`).join(' ');
 
-    const pageCount = this.pages.length;
-    const pageObjStart = 6;
-    const contentObjStart = 6 + pageCount;
-
-    // Build content stream objects first (we need their byte lengths for xref)
-    const contentStreams = this.pages.map((page) => {
-      const str = page.toString();
-      // latin1 encoding
-      return Buffer.from(str, 'latin1');
-    });
-
-    // Build all objects as byte arrays
-    const objects = [];
-
-    // PDF header with the 4 mystery bytes
-    const PDF_HEADER = Buffer.from('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n', 'latin1');
-    objects.push(PDF_HEADER);
-
-    // 1: Catalog
-    objects.push(Buffer.from('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n', 'latin1'));
-
-    // 2: Pages
-    const pageRefs = [];
-    for (let i = 0; i < pageCount; i++) {
-      pageRefs.push(`${pageObjStart + i} 0 R`);
-    }
-    objects.push(Buffer.from(`2 0 obj\n<< /Type /Pages /Kids [${pageRefs.join(' ')}] /Count ${pageCount} >>\nendobj\n`, 'latin1'));
-
-    // 3: Font Courier
-    objects.push(Buffer.from('3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>\nendobj\n', 'latin1'));
-
-    // 4: Font Helvetica
-    objects.push(Buffer.from('4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n', 'latin1'));
-
-    // 5: Font Helvetica-Bold
-    objects.push(Buffer.from('5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n', 'latin1'));
-
-    // Page objects (6, 7, ...)
-    for (let i = 0; i < pageCount; i++) {
-      const contentObjNum = contentObjStart + i;
-      const pageObj = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ${contentObjNum} 0 R >>`;
-      objects.push(Buffer.from(`${pageObjStart + i} 0 obj\n${pageObj}\nendobj\n`, 'latin1'));
-    }
-
-    // Content stream objects
-    for (let i = 0; i < pageCount; i++) {
-      const stream = contentStreams[i];
-      const header = `${contentObjStart + i} 0 obj\n<< /Length ${stream.length} >>\nstream\n`;
-      const footer = '\nendstream\nendobj\n';
+    const bodies = [
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      `<< /Type /Pages /Kids [${this.pages.map((_, i) => `${firstPage + i} 0 R`).join(' ')}] /Count ${n} >>`,
+      ...fonts.map((f) => `<< /Type /Font /Subtype /Type1 /BaseFont /${f.name} /Encoding /WinAnsiEncoding >>`),
+      ...this.pages.map((_, i) =>
+        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << ${fontDict} >> >> /Contents ${firstContent + i} 0 R >>`),
+    ];
+    const objects = bodies.map((body, i) => Buffer.from(`${i + 1} 0 obj\n${body}\nendobj\n`, 'latin1'));
+    for (const [i, page] of this.pages.entries()) {
+      const stream = Buffer.from(page.toString(), 'latin1');
       objects.push(Buffer.concat([
-        Buffer.from(header, 'latin1'),
+        Buffer.from(`${firstContent + i} 0 obj\n<< /Length ${stream.length} >>\nstream\n`, 'latin1'),
         stream,
-        Buffer.from(footer, 'latin1'),
+        Buffer.from('\nendstream\nendobj\n', 'latin1'),
       ]));
     }
 
-    // Concatenate all objects and record offsets
-    let pdf = Buffer.alloc(0);
-    const offsets = [0]; // 0-based: offsets[objNum] = byte offset of that object (1-indexed)
-    for (const obj of objects) {
-      offsets.push(pdf.length);
-      pdf = Buffer.concat([pdf, obj]);
+    const parts = [Buffer.from(HEADER, 'latin1')];
+    let offset = parts[0].length;
+    const offsets = [];
+    for (const object of objects) {
+      offsets.push(offset);
+      parts.push(object);
+      offset += object.length;
     }
-
-    // xref
-    const xrefStart = pdf.length;
-    let xref = 'xref\n';
-    xref += `0 ${offsets.length}\n`;
-    // First entry is free object
-    xref += '0000000000 65535 f \n';
-    for (let i = 1; i < offsets.length; i++) {
-      const off = offsets[i].toString().padStart(10, '0');
-      xref += `${off} 00000 n \n`;
-    }
-    pdf = Buffer.concat([pdf, Buffer.from(xref, 'latin1')]);
-
-    // trailer
-    const trailer = `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
-    pdf = Buffer.concat([pdf, Buffer.from(trailer, 'latin1')]);
-
-    return pdf;
+    const size = objects.length + 1;
+    const xref = ['xref\n', `0 ${size}\n`, '0000000000 65535 f \n', ...offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`)].join('');
+    parts.push(Buffer.from(`${xref}trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${offset}\n%%EOF\n`, 'latin1'));
+    return Buffer.concat(parts);
   }
 }

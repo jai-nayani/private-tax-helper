@@ -1,390 +1,242 @@
-// T-INT-07: buildDocuments(seed), imageJobs(...), and the command line.
-// Exports buildDocuments(seed) for tests, and runs the generator when invoked as a script.
+// T-INT-07: builds the synthetic document set: the PDFs, the photo and scan jobs for
+// photograph.swift, and manifest.json with the ground truth.
+//   node tools/documents/generate.mjs [--seed N] [--out DIR] [--pdf-only]
 
-import { mkdirSync, rmSync, writeFileSync, readFileSync, statSync, mkdtempSync } from 'node:fs';
-import { join, resolve, relative } from 'node:path';
-import { tmpdir } from 'node:os';
-import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { buildDocuments } from './values.mjs';
-import { Pdf, finalizePdf } from './pdf.mjs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { isAbsolute, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { layoutDocument } from './layouts.mjs';
+import { Pdf } from './pdf.mjs';
+import { AMOUNT_FORMATS, DEFAULT_SEED, Rng, buildValues } from './values.mjs';
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
-const DEFAULT_OUT = join(repoRoot, 'tests/documents/dev');
+export const DOCUMENTS_ROOT = join(repoRoot, 'tests/documents');
+export const DEFAULT_OUT = join(DOCUMENTS_ROOT, 'dev');
+const PHOTOGRAPH = join(repoRoot, 'tools/documents/photograph.swift');
 
-/** Compute SHA-256 of file contents. */
-function sha256File(file) {
-  const data = readFileSync(file);
-  return createHash('sha256').update(data).digest('hex');
+/** One image per single-page source: 9 scans, 9 photos, 4 folded photos. */
+export const IMAGE_KINDS = Object.freeze([
+  ...Array(9).fill('scan'), ...Array(9).fill('photo'), ...Array(4).fill('folded-photo'),
+]);
+
+const DPI = 150;
+const PAGE_PX = [(612 * DPI) / 72, (792 * DPI) / 72];
+const round2 = (v) => Math.round(v * 100) / 100;
+
+/** Each document's own generator for its printed identifiers. */
+const documentRng = (seed, index) => new Rng((seed + Math.imul(index + 1, 0x9e3779b1)) >>> 0);
+
+/**
+ * The documents in memory: { id, layout, pages, forms: [{ form, values, regions }], others, pdf }.
+ * The same seed gives the same bytes.
+ */
+export function buildDocuments(seed = DEFAULT_SEED) {
+  return buildValues(seed).map((doc, index) => {
+    const drawn = layoutDocument(doc, { rng: documentRng(seed, index), format: AMOUNT_FORMATS[index % AMOUNT_FORMATS.length] });
+    return {
+      id: doc.id,
+      layout: doc.layout,
+      pages: drawn.pages.length,
+      forms: drawn.forms.map((f, i) => ({ form: f.form, values: doc.forms[i].values, regions: f.regions })),
+      others: drawn.others,
+      pdf: new Pdf(drawn.pages).toBytes(),
+    };
+  });
 }
 
-/** Build a single PDF for a document and write to file. Returns { pages, regions, others, layout }. */
-function writePdfToFile(doc, rng, outDir) {
-  const { pages, regions, others } = layoutDocument(doc, rng);
-  const pdf = new Pdf();
-  pdf.pages = pages;
-  const bytes = finalizePdf(pdf);
-  const file = join(outDir, 'pdf', `${doc.id}.pdf`);
-  mkdirSync(join(outDir, 'pdf'), { recursive: true });
-  writeFileSync(file, bytes);
-  return { pages: pages.length, regions, others, layout: doc.layout };
+/** The page's corners (top-left, top-right, bottom-right, bottom-left) rotated about (cx, cy). */
+function corners(cx, cy, halfW, halfH, degrees, scale = 1) {
+  const a = (degrees * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(a), Math.sin(a)];
+  return [[-halfW, -halfH], [halfW, -halfH], [halfW, halfH], [-halfW, halfH]]
+    .map(([dx, dy]) => [cx + scale * (dx * cos - dy * sin), cy + scale * (dx * sin + dy * cos)]);
 }
 
-/** Main generator function. */
-export function generate({ seed = 20261202, outDir = DEFAULT_OUT, pdfOnly = false } = {}) {
-  // outDir must be inside tests/documents/
-  const docsRoot = join(repoRoot, 'tests/documents');
-  const resolvedOut = resolve(outDir);
-  const resolvedDocs = resolve(docsRoot);
-  if (!resolvedOut.startsWith(resolvedDocs)) {
-    throw new Error(`--out must be inside tests/documents/, got ${outDir}`);
-  }
+/** A flatbed scan: the page on a light lid with a 4% margin, turned at most 1.5 degrees. */
+function scanJob(rng) {
+  const canvas = PAGE_PX.map((v) => Math.round(v * 1.08));
+  const lid = rng.int(222, 238);
+  const rotation = rng.int(-150, 150) / 100;
+  return {
+    canvas,
+    background: [lid, lid, lid],
+    corners: corners(canvas[0] / 2, canvas[1] / 2, PAGE_PX[0] / 2, PAGE_PX[1] / 2, rotation),
+    grayscale: true,
+    blur: rng.int(0, 60) / 100,
+    noise: rng.int(20, 50) / 1000,
+    brightness: 0,
+    contrast: 1,
+    fold: null,
+    extra: { rotation },
+  };
+}
 
-  // Remove and recreate only that folder
-  if (statSync(resolvedOut, { throwIfNoEntry: false })) {
-    rmSync(resolvedOut, { recursive: true, force: true });
+/**
+ * A photo: the page about 75 to 90% of the canvas height, tilted at most 8 degrees, each corner
+ * moved on its own by up to 4% of the canvas. The page's scale is lowered, never a corner moved,
+ * when a corner would leave the canvas.
+ */
+function photoJob(rng, folded) {
+  const canvas = [1600, 2100];
+  const margin = 8;
+  const wanted = rng.int(750, 900) / 1000;
+  const tilt = rng.int(-800, 800) / 100;
+  const moves = [0, 1, 2, 3].map(() => [rng.int(-64, 64), rng.int(-84, 84)]);
+  const unit = corners(0, 0, (canvas[1] * 612) / 792 / 2, canvas[1] / 2, tilt);
+  let scale = wanted;
+  unit.forEach(([ux, uy], i) => {
+    for (const [u, m, size] of [[ux, moves[i][0], canvas[0]], [uy, moves[i][1], canvas[1]]]) {
+      const centre = size / 2;
+      const limit = u > 0 ? (size - margin - centre - m) / u : (margin - centre - m) / u;
+      scale = Math.min(scale, limit);
+    }
+  });
+  const placed = unit.map(([ux, uy], i) => [canvas[0] / 2 + scale * ux + moves[i][0], canvas[1] / 2 + scale * uy + moves[i][1]]);
+  return {
+    canvas,
+    background: [rng.int(70, 190), rng.int(70, 190), rng.int(70, 190)],
+    corners: placed,
+    grayscale: false,
+    blur: rng.int(0, 150) / 100,
+    noise: 0,
+    brightness: rng.int(-80, 80) / 1000,
+    contrast: rng.int(900, 1150) / 1000,
+    fold: folded
+      ? { orientation: rng.pick(['vertical', 'horizontal']), position: rng.int(300, 700) / 1000, strength: rng.int(100, 300) / 1000 }
+      : null,
+    extra: { tilt, pageScale: round2(scale) },
+  };
+}
+
+/**
+ * One image job per single-page document, kinds shuffled by the seeded generator:
+ * [{ id, source, kind, file, job, render }].
+ */
+export function imageJobs(docs, seed, outDir) {
+  const rng = new Rng((seed ^ 0x5bd1e995) >>> 0);
+  const sources = docs.filter((d) => d.pages === 1);
+  if (sources.length !== IMAGE_KINDS.length) {
+    throw new Error(`${sources.length} single-page documents for ${IMAGE_KINDS.length} images`);
   }
-  mkdirSync(resolvedOut, { recursive: true });
+  const kinds = rng.shuffle(IMAGE_KINDS);
+  return sources.map((doc, i) => {
+    const kind = kinds[i];
+    const { extra, ...params } = kind === 'scan' ? scanJob(rng) : photoJob(rng, kind === 'folded-photo');
+    params.corners = params.corners.map((c) => c.map(round2));
+    for (const [x, y] of params.corners) {
+      if (!(x >= 0 && x <= params.canvas[0] && y >= 0 && y <= params.canvas[1])) {
+        throw new Error(`${doc.id}: corner ${x},${y} outside the ${params.canvas.join('x')} canvas`);
+      }
+    }
+    const id = `${doc.id}-${kind}`;
+    const file = `images/${id}.jpg`;
+    const job = { pdf: join(outDir, 'pdf', `${doc.id}.pdf`), page: 1, out: join(outDir, file), dpi: DPI, ...params, quality: 0.8 };
+    const { corners: placed, ...settings } = params;
+    return { id, source: doc.id, kind, file, job, corners: placed, render: { dpi: DPI, ...settings, quality: 0.8, ...extra } };
+  });
+}
+
+/** Width and height from a JPEG's start-of-frame marker. */
+export function jpegSize(bytes) {
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Error('not a JPEG');
+  let i = 2;
+  while (i + 9 < bytes.length) {
+    if (bytes[i] !== 0xff) throw new Error(`JPEG marker expected at byte ${i}`);
+    const marker = bytes[i + 1];
+    const length = bytes.readUInt16BE(i + 2);
+    const isFrame = marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker);
+    if (isFrame) return { width: bytes.readUInt16BE(i + 7), height: bytes.readUInt16BE(i + 5) };
+    i += 2 + length;
+  }
+  throw new Error('no start-of-frame marker');
+}
+
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+
+/** The output folder, which must be a folder inside tests/documents/. */
+export function outputFolder(outDir) {
+  const out = resolve(outDir);
+  const rel = relative(DOCUMENTS_ROOT, out);
+  if (rel === '' || rel.startsWith('..') || isAbsolute(rel)) {
+    throw new Error(`--out must be a folder inside tests/documents/, not ${outDir}`);
+  }
+  return out;
+}
+
+export function generate({ seed = DEFAULT_SEED, outDir = DEFAULT_OUT, pdfOnly = false } = {}) {
+  const out = outputFolder(outDir);
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(join(out, 'pdf'), { recursive: true });
 
   const docs = buildDocuments(seed);
+  for (const doc of docs) writeFileSync(join(out, 'pdf', `${doc.id}.pdf`), doc.pdf);
+
+  const images = pdfOnly ? [] : imageJobs(docs, seed, out);
+  if (images.length > 0) {
+    mkdirSync(join(out, 'images'));
+    const work = mkdtempSync(join(tmpdir(), 'docgen-'));
+    try {
+      const jobsFile = join(work, 'jobs.json');
+      writeFileSync(jobsFile, JSON.stringify({ jobs: images.map((image) => image.job) }, null, 2));
+      execFileSync('xcrun', ['swift', PHOTOGRAPH, jobsFile], { stdio: 'inherit' });
+    } finally {
+      rmSync(work, { recursive: true, force: true });
+    }
+  }
+
   const manifest = {
     schemaVersion: 1,
     seed,
     generator: 'tools/documents/generate.mjs',
-    documents: [],
+    documents: [
+      ...docs.map((doc) => ({
+        id: doc.id,
+        kind: 'pdf',
+        file: `pdf/${doc.id}.pdf`,
+        sha256: sha256(doc.pdf),
+        layout: doc.layout,
+        pages: doc.pages,
+        forms: doc.forms,
+        others: doc.others,
+      })),
+      ...images.map((image) => {
+        const bytes = readFileSync(join(out, image.file));
+        const { width, height } = jpegSize(bytes);
+        return {
+          id: image.id,
+          kind: image.kind,
+          file: image.file,
+          sha256: sha256(bytes),
+          source: image.source,
+          page: 1,
+          width,
+          height,
+          corners: image.corners,
+          render: image.render,
+        };
+      }),
+    ],
   };
-
-  // We need to assign image kinds (9 scan, 9 photo, 4 folded-photo) across
-  // all 22 single-page source PDFs (12 W-2 + 5 INT + 5 DIV = 22).
-  // The 2 consolidated are 2 pages each, so they don't get images.
-  // Total single-page sources: 22. Kinds: 9 scan, 9 photo, 4 folded-photo = 22.
-
-  const singlePageDocs = docs.filter((d) => d.type !== 'consolidated');
-  const consolidatedDocs = docs.filter((d) => d.type === 'consolidated');
-
-  // Shuffle the single-page docs to assign kinds randomly but deterministically
-  const { Rng } = require('./values.mjs');
-  const rng = new Rng(seed + 1);
-  const shuffled = rng.shuffle([...singlePageDocs]);
-  const kinds = [];
-  for (let i = 0; i < 9; i++) kinds.push('scan');
-  for (let i = 0; i < 9; i++) kinds.push('photo');
-  for (let i = 0; i < 4; i++) kinds.push('folded-photo');
-
-  // First pass: build all PDFs, collect layout results
-  const pdfResults = new Map();
-  for (const doc of docs) {
-    const docRng = new Rng(seed + doc.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0));
-    const result = writePdfToFile(doc, docRng, resolvedOut);
-    pdfResults.set(doc.id, result);
-  }
-
-  // Second pass: create image jobs for single-page sources
-  const jobs = [];
-  for (let i = 0; i < singlePageDocs.length; i++) {
-    const doc = singlePageDocs[i];
-    const kind = kinds[i];
-    const pdfFile = join(resolvedOut, 'pdf', `${doc.id}.pdf`);
-    const outFile = join(resolvedOut, 'images', `${doc.id}-${kind}.jpg`);
-    mkdirSync(join(resolvedOut, 'images'), { recursive: true });
-
-    // Build job parameters
-    const job = {
-      pdf: pdfFile,
-      page: 1,
-      out: outFile,
-      dpi: 150,
-      quality: 0.8,
-    };
-
-    if (kind === 'scan') {
-      // scan: canvas larger than page (4% margin on each side); rotation within 1.5 deg; grayscale; blur 0-0.6; noise 0.02-0.05
-      const pageW = 612 * 150 / 72; // 1275
-      const pageH = 792 * 150 / 72; // 1650
-      const margin = 0.04;
-      const canvasW = Math.round(pageW * (1 + 2 * margin));
-      const canvasH = Math.round(pageH * (1 + 2 * margin));
-      job.canvas = [canvasW, canvasH];
-      job.background = [200, 200, 200]; // scanner-lid light gray
-      // rotation within 1.5 degrees
-      const angle = (rng.int(-150, 150) / 100) * Math.PI / 180; // radians
-      // For small rotation, corners are slightly rotated around page center
-      const cx = canvasW / 2;
-      const cy = canvasH / 2;
-      const pageLeft = margin * canvasW;
-      const pageTop = margin * canvasH;
-      const pageRight = pageLeft + pageW;
-      const pageBottom = pageTop + pageH;
-      const corners = [
-        [pageLeft, pageTop],
-        [pageRight, pageTop],
-        [pageRight, pageBottom],
-        [pageLeft, pageBottom]
-      ].map(([x, y]) => {
-        const dx = x - cx;
-        const dy = y - cy;
-        const rx = dx * Math.cos(angle) - dy * Math.sin(angle) + cx;
-        const ry = dx * Math.sin(angle) + dy * Math.cos(angle) + cy;
-        return [Math.round(rx), Math.round(ry)];
-      });
-      job.corners = corners;
-      job.grayscale = true;
-      job.blur = rng.int(0, 60) / 100;
-      job.noise = 0.02 + rng.int(0, 30) / 1000;
-      job.brightness = 0;
-      job.contrast = 1;
-      job.fold = null;
-    } else if (kind === 'photo') {
-      // photo: canvas 1600x2100; perspective quad; page 75-90% of canvas; tilt up to 8 deg; corners moved independently up to 4% of canvas; non-white background; blur 0-1.5; brightness -0.08 to 0.08; contrast 0.9-1.15
-      job.canvas = [1600, 2100];
-      // background colour not white
-      job.background = [
-        rng.int(180, 240),
-        rng.int(180, 240),
-        rng.int(180, 240),
-      ];
-      // page about 75-90% of canvas
-      const scale = 0.75 + rng.int(0, 150) / 1000;
-      const pageW = 612 * 150 / 72;
-      const pageH = 792 * 150 / 72;
-      const targetW = pageW * scale;
-      const targetH = pageH * scale;
-      // Center on canvas
-      const cx = 800;
-      const cy = 1050;
-      // Base corners
-      const base = [
-        [cx - targetW / 2, cy - targetH / 2],
-        [cx + targetW / 2, cy - targetH / 2],
-        [cx + targetW / 2, cy + targetH / 2],
-        [cx - targetW / 2, cy + targetH / 2],
-      ];
-      // Tilt up to 8 degrees
-      const tilt = (rng.int(-800, 800) / 100) * Math.PI / 180;
-      const tilted = base.map(([x, y]) => {
-        const dx = x - cx;
-        const dy = y - cy;
-        const rx = dx * Math.cos(tilt) - dy * Math.sin(tilt) + cx;
-        const ry = dx * Math.sin(tilt) + dy * Math.cos(tilt) + cy;
-        return [rx, ry];
-      });
-      // Move corners independently up to 4% of canvas (64px)
-      const maxMove = 64;
-      const corners = tilted.map(([x, y]) => [
-        Math.round(x + rng.int(-maxMove, maxMove)),
-        Math.round(y + rng.int(-maxMove, maxMove)),
-      ]);
-      // Ensure all corners inside canvas (choose values that keep corners inside)
-      for (const c of corners) {
-        c[0] = Math.max(0, Math.min(1600, c[0]));
-        c[1] = Math.max(0, Math.min(2100, c[1]));
-      }
-      job.corners = corners;
-      job.grayscale = false;
-      job.blur = rng.int(0, 150) / 100;
-      job.noise = 0;
-      job.brightness = -0.08 + rng.int(0, 160) / 1000;
-      job.contrast = 0.9 + rng.int(0, 250) / 1000;
-      job.fold = null;
-    } else if (kind === 'folded-photo') {
-      // folded-photo: a photo with a fold
-      const pageW = 612 * 150 / 72;
-      const pageH = 792 * 150 / 72;
-      const scale = 0.75 + rng.int(0, 150) / 1000;
-      const targetW = pageW * scale;
-      const targetH = pageH * scale;
-      const cx = 800;
-      const cy = 1050;
-      const base = [
-        [cx - targetW / 2, cy - targetH / 2],
-        [cx + targetW / 2, cy - targetH / 2],
-        [cx + targetW / 2, cy + targetH / 2],
-        [cx - targetW / 2, cy + targetH / 2],
-      ];
-      const tilt = (rng.int(-800, 800) / 100) * Math.PI / 180;
-      const tilted = base.map(([x, y]) => {
-        const dx = x - cx;
-        const dy = y - cy;
-        const rx = dx * Math.cos(tilt) - dy * Math.sin(tilt) + cx;
-        const ry = dx * Math.sin(tilt) + dy * Math.cos(tilt) + cy;
-        return [rx, ry];
-      });
-      const maxMove = 64;
-      const corners = tilted.map(([x, y]) => [
-        Math.round(x + rng.int(-maxMove, maxMove)),
-        Math.round(y + rng.int(-maxMove, maxMove)),
-      ]);
-      for (const c of corners) {
-        c[0] = Math.max(0, Math.min(1600, c[0]));
-        c[1] = Math.max(0, Math.min(2100, c[1]));
-      }
-      job.canvas = [1600, 2100];
-      job.background = [
-        rng.int(180, 240),
-        rng.int(180, 240),
-        rng.int(180, 240),
-      ];
-      job.corners = corners;
-      job.grayscale = false;
-      job.blur = rng.int(0, 150) / 100;
-      job.noise = 0;
-      job.brightness = -0.08 + rng.int(0, 160) / 1000;
-      job.contrast = 0.9 + rng.int(0, 250) / 1000;
-      // fold: vertical or horizontal crease at 30-70%, strength 0.1-0.3
-      const orientation = rng.bool(1, 2) ? 'vertical' : 'horizontal';
-      const position = 0.3 + rng.int(0, 400) / 1000;
-      const strength = 0.1 + rng.int(0, 200) / 1000;
-      job.fold = { orientation, position, strength };
-    }
-
-    jobs.push(job);
-  }
-
-  // Write jobs JSON to temp file and run photograph.swift
-  if (!pdfOnly && jobs.length > 0) {
-    const tempDir = mkdtempSync(join(tmpdir(), 'docgen-'));
-    const jobsFile = join(tempDir, 'jobs.json');
-    writeFileSync(jobsFile, JSON.stringify({ jobs }, null, 2));
-
-    const swiftScript = join(repoRoot, 'tools/documents/photograph.swift');
-    execFileSync('xcrun', ['swift', swiftScript, jobsFile], { stdio: 'inherit' });
-
-    rmSync(tempDir, { recursive: true, force: true });
-  }
-
-  // Third pass: build manifest
-  for (const doc of docs) {
-    const result = pdfResults.get(doc.id);
-    const pdfFile = join(resolvedOut, 'pdf', `${doc.id}.pdf`);
-    const pdfSha = sha256File(pdfFile);
-
-    if (doc.type !== 'consolidated') {
-      manifest.documents.push({
-        id: doc.id,
-        kind: 'pdf',
-        file: `pdf/${doc.id}.pdf`,
-        sha256: pdfSha,
-        layout: result.layout,
-        pages: result.pages,
-        forms: [{
-          form: doc.type,
-          values: doc.values,
-          regions: result.regions,
-        }],
-        others: result.others,
-      });
-    } else {
-      // Consolidated: two forms
-      manifest.documents.push({
-        id: doc.id,
-        kind: 'pdf',
-        file: `pdf/${doc.id}.pdf`,
-        sha256: pdfSha,
-        layout: result.layout,
-        pages: result.pages,
-        forms: [
-          { form: '1099-INT', values: doc.values.int, regions: result.regions },
-          { form: '1099-DIV', values: doc.values.div, regions: result.regions },
-        ],
-        others: result.others,
-      });
-    }
-  }
-
-  // Add image entries to manifest
-  for (let i = 0; i < singlePageDocs.length; i++) {
-    const doc = singlePageDocs[i];
-    const kind = kinds[i];
-    const imageFile = join(resolvedOut, 'images', `${doc.id}-${kind}.jpg`);
-    const imageSha = sha256File(imageFile);
-    const stat = statSync(imageFile);
-
-    // Read JPEG dimensions from SOF marker
-    const buf = readFileSync(imageFile);
-    let width = 0, height = 0;
-    for (let j = 0; j < buf.length - 1; j++) {
-      if (buf[j] === 0xFF && buf[j + 1] === 0xC0) {
-        // SOF0 marker
-        height = buf.readUInt16BE(j + 3);
-        width = buf.readUInt16BE(j + 5);
-        break;
-      }
-    }
-
-    // Find the job for corners and render params
-    const job = jobs[i];
-
-    manifest.documents.push({
-      id: `${doc.id}-${kind}`,
-      kind,
-      file: `images/${doc.id}-${kind}.jpg`,
-      sha256: imageSha,
-      source: doc.id,
-      page: 1,
-      width,
-      height,
-      corners: job.corners,
-      render: {
-        dpi: job.dpi,
-        canvas: job.canvas,
-        background: job.background,
-        grayscale: job.grayscale,
-        blur: job.blur,
-        noise: job.noise,
-        brightness: job.brightness,
-        contrast: job.contrast,
-        fold: job.fold,
-        quality: job.quality,
-      },
-    });
-  }
-
-  // Write manifest
-  const manifestFile = join(resolvedOut, 'manifest.json');
-  writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
-
-  console.log(`Generated ${docs.length} PDFs and ${singlePageDocs.length} images in ${resolvedOut}`);
-  return { outDir: resolvedOut, manifest };
+  writeFileSync(join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  console.log(`${docs.length} PDFs and ${images.length} images in ${relative(repoRoot, out)}`);
+  return manifest;
 }
 
-/** buildDocuments(seed) for tests - returns documents in memory with PDF bytes. */
-export function buildDocumentsForTest(seed = 20261202) {
-  const { Rng } = require('./values.mjs');
-  const docs = buildDocuments(seed);
-  const results = [];
-  for (const doc of docs) {
-    const docRng = new Rng(seed + doc.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0));
-    const { pages, regions, others } = layoutDocument(doc, docRng);
-    const pdf = new Pdf();
-    pdf.pages = pages;
-    const bytes = finalizePdf(pdf);
-    results.push({
-      ...doc,
-      pdfBytes: bytes,
-      pages: pages.length,
-      regions,
-      others,
-    });
-  }
-  return results;
-}
-
-// Command line
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2);
-  let seed = 20261202;
-  let outDir = DEFAULT_OUT;
-  let pdfOnly = false;
+function parseArgs(args) {
+  const options = {};
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--seed' && i + 1 < args.length) {
-      seed = parseInt(args[++i], 10);
-    } else if (args[i] === '--out' && i + 1 < args.length) {
-      outDir = args[++i];
-    } else if (args[i] === '--pdf-only') {
-      pdfOnly = true;
-    }
+    const arg = args[i];
+    if (arg === '--pdf-only') options.pdfOnly = true;
+    else if (arg === '--seed' && /^\d+$/.test(args[i + 1] ?? '')) options.seed = Number(args[++i]);
+    else if (arg === '--out' && args[i + 1]) options.outDir = args[++i];
+    else throw new Error(`unknown or incomplete option: ${arg}\nusage: generate.mjs [--seed N] [--out DIR] [--pdf-only]`);
   }
-  generate({ seed, outDir, pdfOnly });
+  return options;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  generate(parseArgs(process.argv.slice(2)));
 }

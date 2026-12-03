@@ -1,23 +1,27 @@
-// T-INT-07: renders a PDF page as a photo or scan (a Swift script).
-// Uses Foundation, CoreGraphics, CoreImage (with CIFilterBuiltins), ImageIO, UniformTypeIdentifiers.
-// Top-level script code. Reads jobs JSON from first argument, processes each job.
-// On any failure, prints what failed to stderr and exits with code 1.
+// T-INT-07: renders a page of a synthetic PDF as a scan or a photo, once for each job in the JSON
+// file generate.mjs writes. Run: xcrun swift tools/documents/photograph.swift <jobs.json>
+// Any failure prints what failed and exits 1; no job is skipped.
 
-import Foundation
 import CoreGraphics
 import CoreImage
 import CoreImage.CIFilterBuiltins
+import Foundation
 import ImageIO
-import UniformTypeIdentifiers
 
-struct Job: Codable {
+struct Fold: Decodable {
+    let orientation: String  // "vertical" or "horizontal"
+    let position: Double     // from the page's left or top edge, as a fraction of the page
+    let strength: Double     // how much darker the crease line is
+}
+
+struct Job: Decodable {
     let pdf: String
     let page: Int
     let out: String
     let dpi: Double
     let canvas: [Int]
     let background: [Int]
-    let corners: [[Int]]
+    let corners: [[Double]]  // top-left, top-right, bottom-right, bottom-left; pixels, origin top left
     let grayscale: Bool
     let blur: Double
     let noise: Double
@@ -27,238 +31,139 @@ struct Job: Codable {
     let quality: Double
 }
 
-struct Fold: Codable {
-    let orientation: String // "vertical" or "horizontal"
-    let position: Double    // 0.3 to 0.7
-    let strength: Double    // 0.1 to 0.3
-}
-
-struct JobsFile: Codable {
+struct Jobs: Decodable {
     let jobs: [Job]
 }
 
-func fatalError(_ message: String) -> Never {
-    FileHandle.standardError.write("\(message)\n".data(using: .utf8)!)
+func fail(_ message: String) -> Never {
+    FileHandle.standardError.write(Data("photograph.swift: \(message)\n".utf8))
     exit(1)
 }
 
-guard CommandLine.arguments.count == 2 else {
-    fatalError("usage: photograph.swift <jobs.json>")
-}
+guard let sRGB = CGColorSpace(name: CGColorSpace.sRGB) else { fail("no sRGB colour space") }
 
-let jobsURL = URL(fileURLWithPath: CommandLine.arguments[1])
-let data: Data
-do {
-    data = try Data(contentsOf: jobsURL)
-} catch {
-    fatalError("failed to read jobs file: \(error)")
-}
-
-let jobsFile: JobsFile
-do {
-    jobsFile = try JSONDecoder().decode(JobsFile.self, from: data)
-} catch {
-    fatalError("failed to parse jobs JSON: \(error)")
-}
-
-let context = CIContext(options: [.useSoftwareRenderer: false])
-
-for job in jobsFile.jobs {
-    // Open the PDF
-    let pdfURL = URL(fileURLWithPath: job.pdf)
-    guard let pdfDoc = CGPDFDocument(pdfURL as CFURL) else {
-        fatalError("failed to open PDF: \(job.pdf)")
-    }
-    guard job.page > 0 && job.page <= pdfDoc.numberOfPages else {
-        fatalError("page \(job.page) out of range (1..\(pdfDoc.numberOfPages))")
-    }
-    guard let pdfPage = pdfDoc.page(at: job.page) else {
-        fatalError("failed to get page \(job.page)")
-    }
-
-    // Page rectangle in PDF points (72 dpi)
-    let pageRect = pdfPage.getBoxRect(.mediaBox)
-    let pageWidth = pageRect.width
-    let pageHeight = pageRect.height
-
-    // Scale from PDF points (72 dpi) to target dpi
-    let scale = job.dpi / 72.0
-    let renderWidth = Int(pageWidth * scale)
-    let renderHeight = Int(pageHeight * scale)
-
-    // Create a bitmap context to render the PDF page
-    let colorSpace = CGColorSpaceCreateDeviceRGB()
-    guard let bitmapContext = CGContext(
+/// The page drawn on white at the job's resolution, with the fold's crease multiplied in.
+func renderPage(_ job: Job) -> CGImage {
+    guard let document = CGPDFDocument(URL(fileURLWithPath: job.pdf) as CFURL) else { fail("cannot open \(job.pdf)") }
+    guard let page = document.page(at: job.page) else { fail("\(job.pdf) has no page \(job.page)") }
+    let box = page.getBoxRect(.mediaBox)
+    let scale = job.dpi / 72
+    guard let context = CGContext(
         data: nil,
-        width: renderWidth,
-        height: renderHeight,
+        width: Int((box.width * scale).rounded()),
+        height: Int((box.height * scale).rounded()),
         bitsPerComponent: 8,
-        bytesPerRow: renderWidth * 4,
-        space: colorSpace,
+        bytesPerRow: 0,
+        space: sRGB,
         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-    ) else {
-        fatalError("failed to create bitmap context")
-    }
+    ) else { fail("cannot make a bitmap for \(job.pdf)") }
+    context.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1))
+    context.fill(CGRect(x: 0, y: 0, width: context.width, height: context.height))
+    context.scaleBy(x: scale, y: scale)
+    context.translateBy(x: -box.minX, y: -box.minY)
+    context.drawPDFPage(page)
 
-    // Fill white
-    bitmapContext.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
-    bitmapContext.fill(CGRect(x: 0, y: 0, width: renderWidth, height: renderHeight))
-
-    // Flip coordinate system: PDF origin is bottom-left, CoreGraphics context origin is bottom-left
-    // But we want to render at the correct scale
-    bitmapContext.scaleBy(x: scale, y: scale)
-    bitmapContext.drawPDFPage(pdfPage)
-
-    guard let cgImage = bitmapContext.makeImage() else {
-        fatalError("failed to create CGImage from PDF page")
-    }
-
-    // Convert to CIImage
-    var image = CIImage(cgImage: cgImage)
-
-    // If there's a fold, multiply in a darker band
     if let fold = job.fold {
-        let bandWidth = min(pageWidth, pageHeight) * scale * 0.02 // 2% of page
-        let creasePosition = fold.orientation == "vertical"
-            ? pageWidth * scale * fold.position
-            : pageHeight * scale * fold.position
-
-        // Create a gradient mask for the fold
-        let filter = CIFilter.linearGradient()
-        filter.point0 = fold.orientation == "vertical"
-            ? CGPoint(x: creasePosition - bandWidth / 2, y: 0)
-            : CGPoint(x: 0, y: creasePosition - bandWidth / 2)
-        filter.point1 = fold.orientation == "vertical"
-            ? CGPoint(x: creasePosition + bandWidth / 2, y: 0)
-            : CGPoint(x: 0, y: creasePosition + bandWidth / 2)
-        filter.color0 = CIColor(red: 1, green: 1, blue: 1, alpha: 1)
-        filter.color1 = CIColor(red: 1 - CGFloat(fold.strength), green: 1 - CGFloat(fold.strength), blue: 1 - CGFloat(fold.strength), alpha: 1)
-
-        // Actually, we need a blend: multiply the image by a gradient that darkens at the crease
-        // Let's create a mask image and use CIFilter.blendWithMask
-        let gradientImage = filter.outputImage!.cropped(to: CGRect(x: 0, y: 0, width: renderWidth, height: renderHeight))
-
-        // Blend: original * gradient (darker at crease)
-        let blend = CIFilter.blendWithMask()
-        blend.inputImage = image
-        blend.backgroundImage = image.applyingFilter("CIColorControls", parameters: [
-            kCIInputBrightnessKey: -CGFloat(fold.strength),
-            kCIInputContrastKey: 1.0,
-            kCIInputSaturationKey: 1.0
-        ])
-        blend.maskImage = gradientImage
-        image = blend.outputImage!
+        // A band 2% of the page wide: white at its edges, darker by `strength` at the crease line.
+        let vertical = fold.orientation == "vertical"
+        let band = (vertical ? box.width : box.height) * 0.02
+        let crease = vertical ? box.minX + box.width * fold.position : box.maxY - box.height * fold.position
+        let dark = 1 - fold.strength
+        let colors = [
+            CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1),
+            CGColor(srgbRed: dark, green: dark, blue: dark, alpha: 1),
+            CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1),
+        ] as CFArray
+        guard let gradient = CGGradient(colorsSpace: sRGB, colors: colors, locations: [0, 0.5, 1]) else { fail("cannot make the fold gradient") }
+        let rect = vertical
+            ? CGRect(x: crease - band / 2, y: box.minY, width: band, height: box.height)
+            : CGRect(x: box.minX, y: crease - band / 2, width: box.width, height: band)
+        context.saveGState()
+        context.setBlendMode(.multiply)
+        context.clip(to: rect)
+        context.drawLinearGradient(
+            gradient,
+            start: vertical ? CGPoint(x: rect.minX, y: rect.midY) : CGPoint(x: rect.midX, y: rect.minY),
+            end: vertical ? CGPoint(x: rect.maxX, y: rect.midY) : CGPoint(x: rect.midX, y: rect.maxY),
+            options: []
+        )
+        context.restoreGState()
     }
+    guard let image = context.makeImage() else { fail("cannot render \(job.pdf)") }
+    return image
+}
 
-    // Create background color image
-    let bgColor = CIColor(
-        red: CGFloat(job.background[0]) / 255.0,
-        green: CGFloat(job.background[1]) / 255.0,
-        blue: CGFloat(job.background[2]) / 255.0,
-        alpha: 1
-    )
-    let bgImage = CIImage(color: bgColor).cropped(to: CGRect(x: 0, y: 0, width: job.canvas[0], height: job.canvas[1]))
-
-    // Perspective transform: map the page onto the corners
-    // Core Image origin is bottom-left, corners are given in top-left origin (y down)
-    // Convert corners: y = canvasHeight - y
-    let canvasH = CGFloat(job.canvas[1])
-    let transformedCorners = job.corners.map { corner -> CGPoint in
-        return CGPoint(x: CGFloat(corner[0]), y: canvasH - CGFloat(corner[1]))
+func photograph(_ job: Job) -> CIImage {
+    guard job.canvas.count == 2, job.background.count == 3, job.corners.count == 4, job.corners.allSatisfy({ $0.count == 2 }) else {
+        fail("malformed job for \(job.out)")
     }
-
+    let canvas = CGRect(x: 0, y: 0, width: job.canvas[0], height: job.canvas[1])
+    // Core Image's origin is the bottom left; the job's corners have theirs at the top left.
+    let point = { (i: Int) in CGPoint(x: job.corners[i][0], y: canvas.height - job.corners[i][1]) }
     let perspective = CIFilter.perspectiveTransform()
-    perspective.inputImage = image
-    perspective.topLeft = transformedCorners[0]
-    perspective.topRight = transformedCorners[1]
-    perspective.bottomRight = transformedCorners[2]
-    perspective.bottomLeft = transformedCorners[3]
+    perspective.inputImage = CIImage(cgImage: renderPage(job))
+    perspective.topLeft = point(0)
+    perspective.topRight = point(1)
+    perspective.bottomRight = point(2)
+    perspective.bottomLeft = point(3)
+    guard let placed = perspective.outputImage else { fail("perspective transform failed for \(job.out)") }
 
-    guard let perspectiveOutput = perspective.outputImage else {
-        fatalError("perspective transform failed")
-    }
+    let background = CIImage(color: CIColor(
+        red: CGFloat(job.background[0]) / 255,
+        green: CGFloat(job.background[1]) / 255,
+        blue: CGFloat(job.background[2]) / 255
+    )).cropped(to: canvas)
+    var image = placed.composited(over: background).cropped(to: canvas)
 
-    // Composite over background
-    let composite = CIFilter.sourceOverCompositing()
-    composite.inputImage = perspectiveOutput
-    composite.backgroundImage = bgImage
-    guard let compositeOutput = composite.outputImage else {
-        fatalError("source over compositing failed")
-    }
-    image = compositeOutput.cropped(to: CGRect(x: 0, y: 0, width: job.canvas[0], height: job.canvas[1]))
+    let controls = CIFilter.colorControls()
+    controls.inputImage = image
+    controls.saturation = job.grayscale ? 0 : 1
+    controls.brightness = Float(job.brightness)
+    controls.contrast = Float(job.contrast)
+    guard let adjusted = controls.outputImage else { fail("colour controls failed for \(job.out)") }
+    image = adjusted.cropped(to: canvas)
 
-    // Color controls
-    let colorControls = CIFilter.colorControls()
-    colorControls.inputImage = image
-    colorControls.saturation = job.grayscale ? 0 : 1
-    colorControls.brightness = Float(job.brightness)
-    colorControls.contrast = Float(job.contrast)
-    guard let colorOutput = colorControls.outputImage else {
-        fatalError("color controls failed")
-    }
-    image = colorOutput
-
-    // Gaussian blur
     if job.blur > 0 {
         let blur = CIFilter.gaussianBlur()
-        blur.inputImage = image
+        blur.inputImage = image.clampedToExtent()
         blur.radius = Float(job.blur)
-        // Clamp to extent to avoid edge artifacts
-        let clamp = CIFilter.affineClamp()
-        clamp.inputImage = image
-        let clamped = clamp.outputImage!
-        blur.inputImage = clamped
-        guard let blurOutput = blur.outputImage else {
-            fatalError("gaussian blur failed")
-        }
-        // Crop back to canvas
-        image = blurOutput.cropped(to: CGRect(x: 0, y: 0, width: job.canvas[0], height: job.canvas[1]))
+        guard let blurred = blur.outputImage else { fail("blur failed for \(job.out)") }
+        image = blurred.cropped(to: canvas)
     }
 
-    // Noise
     if job.noise > 0 {
-        let random = CIFilter.randomGenerator()
-        guard let noiseImage = random.outputImage else {
-            fatalError("random generator failed")
-        }
-        // Scale noise to canvas
-        let noiseScaled = noiseImage
-            .cropped(to: CGRect(x: 0, y: 0, width: job.canvas[0], height: job.canvas[1]))
-            .applyingFilter("CIColorControls", parameters: [
-                kCIInputBrightnessKey: 0,
-                kCIInputContrastKey: 1,
-                kCIInputSaturationKey: 0
-            ])
-
-        // Blend noise at opacity
-        let blend = CIFilter.sourceOverCompositing()
-        blend.inputImage = noiseScaled.applyingFilter("CIColorMatrix", parameters: [
-            "inputRVector": CIVector(x: 1, y: 0, z: 0, w: 0),
-            "inputGVector": CIVector(x: 0, y: 1, z: 0, w: 0),
-            "inputBVector": CIVector(x: 0, y: 0, z: 1, w: 0),
-            "inputAVector": CIVector(x: 0, y: 0, z: 0, w: Float(job.noise)),
-            "inputBiasVector": CIVector(x: 0, y: 0, z: 0, w: 0)
-        ])
-        blend.backgroundImage = image
-        guard let noiseOutput = blend.outputImage else {
-            fatalError("noise blend failed")
-        }
-        image = noiseOutput
+        guard let random = CIFilter.randomGenerator().outputImage else { fail("no noise image for \(job.out)") }
+        let gray = CIFilter.colorControls()
+        gray.inputImage = random.cropped(to: canvas)
+        gray.saturation = 0
+        let faded = CIFilter.colorMatrix()
+        faded.inputImage = gray.outputImage
+        faded.aVector = CIVector(x: 0, y: 0, z: 0, w: CGFloat(job.noise))
+        guard let noise = faded.outputImage else { fail("noise failed for \(job.out)") }
+        image = noise.composited(over: image).cropped(to: canvas)
     }
+    return image
+}
 
-    // Write JPEG
-    let outURL = URL(fileURLWithPath: job.out)
+let arguments = CommandLine.arguments
+guard arguments.count == 2 else { fail("usage: photograph.swift <jobs.json>") }
+let jobs: [Job]
+do {
+    jobs = try JSONDecoder().decode(Jobs.self, from: Data(contentsOf: URL(fileURLWithPath: arguments[1]))).jobs
+} catch {
+    fail("cannot read \(arguments[1]): \(error)")
+}
+
+let context = CIContext()
+let quality = CIImageRepresentationOption(rawValue: kCGImageDestinationLossyCompressionQuality as String)
+for job in jobs {
+    let image = photograph(job)
+    guard let jpeg = context.jpegRepresentation(of: image, colorSpace: sRGB, options: [quality: job.quality]) else {
+        fail("cannot encode \(job.out)")
+    }
     do {
-        let jpegData = context.jpegRepresentation(
-            of: image,
-            colorSpace: colorSpace,
-            options: [kCGImageDestinationLossyCompressionQuality as CIImageRepresentationOption: job.quality]
-        )
-        guard let jpegData = jpegData else {
-            fatalError("jpeg representation returned nil")
-        }
-        try jpegData.write(to: outURL, options: .atomic)
+        try jpeg.write(to: URL(fileURLWithPath: job.out), options: .atomic)
     } catch {
-        fatalError("failed to write JPEG: \(error)")
+        fail("cannot write \(job.out): \(error)")
     }
 }

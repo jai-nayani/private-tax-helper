@@ -1,113 +1,99 @@
-# Synthetic Document Set for Development (T-INT-07)
+# Synthetic documents for development (T-INT-07)
 
-This directory holds the committed output of the synthetic document generator:
-`tools/documents/generate.mjs`.
+`dev/` holds fake Forms W-2, 1099-INT and 1099-DIV, as text-layer PDFs and as photos and scans of
+them, each with its ground truth: the values printed and where each one is on the page. Text
+recognition with positions (T-MOB-03) and the reading model (T-MOB-05, T-MOB-06) are built and
+tested against it.
+
+**Everything here is synthetic and obviously fake.** Names contain SAMPLE or TEST, SSNs are masked
+(`XXX-XX-1234`), EINs start with `00-`, states are `ZZ`, and every page says
+"SYNTHETIC TEST DOCUMENT - NOT A REAL TAX FORM". **Real tax documents never go here** (AGENTS.md
+Never 11 and 13): only the owner runs those through the app, on the owner's own machine (D-80).
+
+The ground truth is what the generator printed. It is not a tax answer and never feeds the
+engine's expected values.
+
+The holdout set for gate G3 is not here. Another seat makes it separately, with its own layouts
+and values, so it stays unseen while reading is built.
 
 ## What the set is
 
-24 source PDFs and 22 images (derived from the single-page sources), all synthetic and
-obviously fake. They are test fixtures for text recognition with positions (T-MOB-03)
-and the reading model (T-MOB-05, T-MOB-06).
+24 PDFs, from `tools/documents/generate.mjs` with seed 20261202:
 
-- **12 W-2**: 4 each in layouts `w2-grid`, `w2-four-up`, `w2-list`
-- **5 1099-INT**: in layouts `int-grid` and `int-statement` (at least 2 each)
-- **5 1099-DIV**: in layouts `div-grid` and `div-statement` (at least 2 each)
-- **2 consolidated**: one PDF with 2 pages: page 1 a 1099-INT section, page 2 a 1099-DIV section
+| Layout | Documents | What it looks like |
+| --- | --- | --- |
+| `w2-grid` | 4 | the W-2 box grid, one copy |
+| `w2-four-up` | 4 | four copies of one W-2 in the page's quarters (Copy B, Copy C, Copy 2, Copy 2) |
+| `w2-list` | 4 | a payroll statement, one row per box |
+| `int-grid` | 2 | the 1099-INT box grid |
+| `int-statement` | 3 | a bank's year-end statement |
+| `div-grid` | 2 | the 1099-DIV box grid |
+| `div-statement` | 3 | a broker's year-end statement |
+| `consolidated` | 2 | one broker's two-page statement: a 1099-INT section on page 1, a 1099-DIV section on page 2 |
 
-Images: every single-page source gets exactly one image. Kinds assigned by seeded RNG:
-9 `scan`, 9 `photo`, 4 `folded-photo`.
+Each document prints its amounts in one of three styles: `52,340.17`, `52340.17` or `$52,340.17`.
+State and local boxes carry amounts too; they are listed as distractors (`others`), not kept boxes.
+
+22 images, one of each single-page PDF, kinds assigned by the seeded generator: 9 `scan`
+(grayscale, on a light lid, turned up to 1.5 degrees, a little blur and noise), 9 `photo` (on a
+coloured background, in perspective: tilted up to 8 degrees, each corner moved on its own) and
+4 `folded-photo` (a photo with a crease).
 
 ## How to regenerate
 
 ```bash
-# macOS with Xcode (for the Swift photograph.swift script)
 corepack pnpm documents:generate
-
-# Options:
-#   --seed N        seed for deterministic generation (default: 20261202)
-#   --out DIR       output directory (must be inside tests/documents/, default: tests/documents/dev)
-#   --pdf-only      skip image generation (no xcrun swift needed)
 ```
 
-The generator removes and recreates only the output folder. It writes:
-- `pdf/<id>.pdf`
-- `images/<id>-<kind>.jpg` (unless `--pdf-only`)
-- `manifest.json` with SHA-256 hashes and ground truth
+It needs macOS with Xcode: the images come from `tools/documents/photograph.swift`, run with
+`xcrun swift`. It removes and rewrites `dev/` only. The same seed gives the same bytes, images
+included, so a regenerated set shows no diff. Options:
 
-## Ground-truth format
+- `--seed N`: another seed.
+- `--out DIR`: another folder, which must be inside `tests/documents/`.
+- `--pdf-only`: the PDFs and the manifest, no images (no Xcode needed).
 
-`manifest.json` has this structure:
+`corepack pnpm test` checks the committed set: every file against `manifest.json`, every PDF
+byte for byte against the generator, every region against the text drawn in the PDF, and every
+image's size and corners.
 
-```json
+## The ground truth: `dev/manifest.json`
+
+```jsonc
 {
   "schemaVersion": 1,
   "seed": 20261202,
   "generator": "tools/documents/generate.mjs",
   "documents": [
     {
-      "id": "w2-grid-01",
-      "kind": "pdf",
-      "file": "pdf/w2-grid-01.pdf",
-      "sha256": "...",
-      "layout": "w2-grid",
-      "pages": 1,
+      "id": "w2-grid-01", "kind": "pdf", "file": "pdf/w2-grid-01.pdf", "sha256": "…",
+      "layout": "w2-grid", "pages": 1,
       "forms": [{
-        "form": "W-2",
-        "values": { ... },
+        "form": "W-2",                       // "W-2" | "1099-INT" | "1099-DIV"
+        "values": { "box1Wages": 8790829, … }, // the contract's fields in cents, without id, owner, provenance
         "regions": {
-          "box1Wages": [{ "page": 0, "bbox": [x, y, w, h], "text": "52,340.17" }],
-          ...
+          "box1Wages": [{ "page": 1, "bbox": [x, y, width, height], "text": "87908.29" }],
+          "box12.0.code": [ … ], "box12.0.amount": [ … ],
+          "box13.retirementPlan": [ … ]       // an "X" in the box; no region when unchecked
         }
       }],
-      "others": [{ "label": "W-2 box 15 state", "page": 0, "bbox": [...], "text": "123.45" }]
+      "others": [{ "label": "W-2 box 16", "page": 1, "bbox": [ … ], "text": "87908.29" }]
     },
     {
-      "id": "w2-grid-01-scan",
-      "kind": "scan",
-      "file": "images/w2-grid-01-scan.jpg",
-      "sha256": "...",
-      "source": "w2-grid-01",
-      "page": 1,
-      "width": 1275,
-      "height": 1650,
-      "corners": [[x,y], [x,y], [x,y], [x,y]],
-      "render": { ... }
+      "id": "w2-grid-01-scan", "kind": "scan", "file": "images/w2-grid-01-scan.jpg", "sha256": "…",
+      "source": "w2-grid-01", "page": 1, "width": 1377, "height": 1782,
+      "corners": [[x, y], [x, y], [x, y], [x, y]],
+      "render": { "dpi": 150, "canvas": [1377, 1782], … }
     }
   ]
 }
 ```
 
-- **values** use the contract field names exactly (W2, F1099Int, F1099Div from
-  `packages/contracts/src/types.ts`), without `id`, `owner`, `provenance`.
-- **regions**: for every ground-truth field, the list of places it is printed.
-  Keys are field paths (e.g. `box1Wages`, `box12.0.code`, `box13.retirementPlan`).
-  Each place has `{ page, bbox: [x, y, width, height], text }` in PDF points,
-  origin at bottom-left; `x` is where text starts, `y = baseline - 0.25 * size`.
-- **others**: distractor amounts printed on the page (e.g. state boxes 15–20)
-  that a reader must not take as kept boxes.
-- **images** take their forms from their `source` document.
-
-## Everything is synthetic
-
-- All names contain `SAMPLE` or `TEST` (e.g. `SAMPLE WIDGET CO TEST 03`).
-- SSNs are masked as `XXX-XX-` plus 4 digits.
-- EINs/payer TINs are `00-00000` plus 2 digits.
-- Account numbers are `TEST-` plus 6 digits.
-- Addresses are like `100 TEST STREET, SAMPLETOWN ZZ 00000`.
-- Every page carries the footer `SYNTHETIC TEST DOCUMENT - NOT A REAL TAX FORM` in Helvetica 7.
-- No IRS logo, seal, or agency name appears.
-- No real person, employer, bank, or broker names.
-- The ground truth is what the generator printed. It is **not** a tax answer and
-  never feeds the engine's expected values.
-
-## Real documents never go here
-
-Per `AGENTS.md` Never 13: never commit real tax documents or real personal data.
-Only the owner runs real W-2s/1099s through the app, on the owner's machine (D-80).
-Agents never see them.
-
-## Holdout set
-
-The holdout set for gate G3 is made by a different seat with its own layouts and
-values, so it stays unseen while reading is built (see `docs/ARCHITECT_REVIEW.md`,
-"Week 3"). It is **not** generated by this tool and is **not** committed here.
+- Field paths are the contract's names (`packages/contracts/src/types.ts`). A blank optional box
+  prints nothing and has no region. In `w2-four-up` every field has four places, one per copy.
+- `bbox` is in PDF points, origin at the bottom left of the page; `page` counts from 1; `x` is
+  where the text starts, `y` is the baseline less a quarter of the font size, `height` is the font
+  size. This is the contract's ProvenanceField `bbox`.
+- An image takes its forms from its `source`. `corners` are where the page's top-left, top-right,
+  bottom-right and bottom-left corners are in the image, in pixels, origin at the top left; with
+  them a region can be mapped from the PDF page onto the image.
