@@ -79,6 +79,7 @@ corepack pnpm ios:web         # T-MOB-02: assemble the iPhone app's web files in
 corepack pnpm ios:build       # T-MOB-02: ios:web, then build the iPhone app for a Simulator (Xcode 27), then the binary check
 corepack pnpm ios:test        # T-MOB-02: the Swift and UI tests on a Simulator, the benchmark inside the app included (not in pnpm test), then the binary check and, T-MOB-09, the app-switcher snapshot check
 node ios/scripts/check-binary.mjs [app]  # T-MOB-04: no network code in a built .app (default: the Simulator Debug build)
+corepack pnpm documents:generate  # T-INT-07: rewrite the synthetic documents in tests/documents/dev (macOS with Xcode for the images; --pdf-only without)
 ```
 
 ## Known traps (each cost time to find)

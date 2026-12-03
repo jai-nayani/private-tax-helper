@@ -1,0 +1,113 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 4332 >>
+stream
+BT /F3 11.00 Tf 1 0 0 1 36.00 744.00 Tm (2026 Form 1099-INT Interest Income) Tj ET
+BT /F2 7.00 Tf 1 0 0 1 36.00 732.00 Tm (Copy B - For Recipient) Tj ET
+0.50 w 36.00 644.00 270.00 80.00 re S
+BT /F2 7.00 Tf 1 0 0 1 39.00 716.00 Tm (PAYER'S name, street address, city or town, state or) Tj ET
+BT /F2 7.00 Tf 1 0 0 1 39.00 709.00 Tm (province, country, ZIP or foreign postal code) Tj ET
+BT /F1 9.00 Tf 1 0 0 1 41.00 682.00 Tm (SAMPLE MAPLE CORP 95) Tj ET
+BT /F1 8.00 Tf 1 0 0 1 41.00 671.00 Tm (442 SAMPLE PLAZA) Tj ET
+BT /F1 8.00 Tf 1 0 0 1 41.00 661.00 Tm (EXAMPLE FALLS ZZ 00000) Tj ET
+0.50 w 36.00 612.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 39.00 636.00 Tm (PAYER'S TIN) Tj ET
+BT /F1 9.00 Tf 1 0 0 1 41.00 617.00 Tm (00-0000057) Tj ET
+0.50 w 171.00 612.00 135.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 174.00 636.00 Tm (RECIPIENT'S TIN) Tj ET
+BT /F1 9.00 Tf 1 0 0 1 176.00 617.00 Tm (XXX-XX-0790) Tj ET
+0.50 w 36.00 580.00 270.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 39.00 604.00 Tm (RECIPIENT'S name) Tj ET
+BT /F1 9.00 Tf 1 0 0 1 41.00 585.00 Tm (TEST RECIPIENT 89) Tj ET
+0.50 w 36.00 548.00 270.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 39.00 572.00 Tm (Street address \(including apt. no.\)) Tj ET
+BT /F1 9.00 Tf 1 0 0 1 41.00 553.00 Tm (8463 PLACEHOLDER LANE) Tj ET
+0.50 w 36.00 516.00 270.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 39.00 540.00 Tm (City or town, state or province, country, and ZIP or) Tj ET
+BT /F2 7.00 Tf 1 0 0 1 39.00 533.00 Tm (foreign postal code) Tj ET
+BT /F1 9.00 Tf 1 0 0 1 41.00 521.00 Tm (TESTVILLE ZZ 00000) Tj ET
+0.50 w 36.00 484.00 270.00 32.00 re S
+BT /F2 7.00 Tf 1 0 0 1 39.00 508.00 Tm (Account number \(see instructions\)) Tj ET
+BT /F1 9.00 Tf 1 0 0 1 41.00 489.00 Tm (TEST-849476) Tj ET
+0.50 w 306.00 690.00 135.00 34.00 re S
+BT /F2 7.00 Tf 1 0 0 1 309.00 716.00 Tm (1 Interest income) Tj ET
+BT /F2 10.00 Tf 1 0 0 1 410.98 695.00 Tm (38.86) Tj ET
+0.50 w 441.00 690.00 135.00 34.00 re S
+BT /F2 7.00 Tf 1 0 0 1 444.00 716.00 Tm (2 Early withdrawal penalty) Tj ET
+0.50 w 306.00 656.00 270.00 34.00 re S
+BT /F2 7.00 Tf 1 0 0 1 309.00 682.00 Tm (3 Interest on U.S. Savings Bonds and) Tj ET
+BT /F2 7.00 Tf 1 0 0 1 309.00 675.00 Tm (Treasury obligations) Tj ET
+0.50 w 306.00 622.00 135.00 34.00 re S
+BT /F2 7.00 Tf 1 0 0 1 309.00 648.00 Tm (4 Federal income tax withheld) Tj ET
+BT /F2 10.00 Tf 1 0 0 1 410.98 627.00 Tm (13.10) Tj ET
+0.50 w 441.00 622.00 135.00 34.00 re S
+BT /F2 7.00 Tf 1 0 0 1 444.00 648.00 Tm (5 Investment expenses) Tj ET
+0.50 w 306.00 588.00 135.00 34.00 re S
+BT /F2 7.00 Tf 1 0 0 1 309.00 614.00 Tm (6 Foreign tax paid) Tj ET
+0.50 w 441.00 588.00 135.00 34.00 re S
+BT /F2 7.00 Tf 1 0 0 1 444.00 614.00 Tm (7 Foreign country or U.S.) Tj ET
+BT /F2 7.00 Tf 1 0 0 1 444.00 607.00 Tm (territory) Tj ET
+0.50 w 306.00 554.00 135.00 34.00 re S
+BT /F2 7.00 Tf 1 0 0 1 309.00 580.00 Tm (8 Tax-exempt interest) Tj ET
+0.50 w 441.00 554.00 135.00 34.00 re S
+BT /F2 7.00 Tf 1 0 0 1 444.00 580.00 Tm (9 Specified private activity) Tj ET
+BT /F2 7.00 Tf 1 0 0 1 444.00 573.00 Tm (bond interest) Tj ET
+0.50 w 306.00 520.00 135.00 34.00 re S
+BT /F2 7.00 Tf 1 0 0 1 309.00 546.00 Tm (10 Market discount) Tj ET
+0.50 w 441.00 520.00 135.00 34.00 re S
+BT /F2 7.00 Tf 1 0 0 1 444.00 546.00 Tm (11 Bond premium) Tj ET
+0.50 w 306.00 486.00 135.00 34.00 re S
+BT /F2 7.00 Tf 1 0 0 1 309.00 512.00 Tm (12 Bond premium on Treasury) Tj ET
+BT /F2 7.00 Tf 1 0 0 1 309.00 505.00 Tm (obligations) Tj ET
+0.50 w 441.00 486.00 135.00 34.00 re S
+BT /F2 7.00 Tf 1 0 0 1 444.00 512.00 Tm (13 Bond premium on tax-exempt) Tj ET
+BT /F2 7.00 Tf 1 0 0 1 444.00 505.00 Tm (bond) Tj ET
+0.50 w 306.00 452.00 270.00 34.00 re S
+BT /F2 7.00 Tf 1 0 0 1 309.00 478.00 Tm (14 Tax-exempt and tax credit bond CUSIP no.) Tj ET
+0.50 w 306.00 418.00 60.00 34.00 re S
+BT /F2 7.00 Tf 1 0 0 1 309.00 444.00 Tm (15 State) Tj ET
+BT /F1 9.00 Tf 1 0 0 1 311.00 423.00 Tm (ZZ) Tj ET
+0.50 w 366.00 418.00 105.00 34.00 re S
+BT /F2 7.00 Tf 1 0 0 1 369.00 444.00 Tm (16 State identification) Tj ET
+BT /F2 7.00 Tf 1 0 0 1 369.00 437.00 Tm (no.) Tj ET
+BT /F1 8.00 Tf 1 0 0 1 371.00 423.00 Tm (ZZ-142615) Tj ET
+0.50 w 471.00 418.00 105.00 34.00 re S
+BT /F2 7.00 Tf 1 0 0 1 474.00 444.00 Tm (17 State tax withheld) Tj ET
+BT /F2 10.00 Tf 1 0 0 1 551.54 423.00 Tm (1.17) Tj ET
+BT /F2 7.00 Tf 1 0 0 1 36.00 40.00 Tm (SYNTHETIC TEST DOCUMENT - NOT A REAL TAX FORM) Tj ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000216 00000 n 
+0000000313 00000 n 
+0000000415 00000 n 
+0000000561 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+4945
+%%EOF

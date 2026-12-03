@@ -1,0 +1,6244 @@
+{
+  "schemaVersion": 1,
+  "seed": 20261202,
+  "generator": "tools/documents/generate.mjs",
+  "documents": [
+    {
+      "id": "w2-grid-01",
+      "kind": "pdf",
+      "file": "pdf/w2-grid-01.pdf",
+      "sha256": "e38cf2d468cc8b052be2c29326314c8761ee6afa22d4d70490520eacb8fa7dfe",
+      "layout": "w2-grid",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "W-2",
+          "values": {
+            "employerName": "TEST LANTERN TRUST 53",
+            "box1Wages": 8296502,
+            "box2FederalWithheld": 912615,
+            "box3SsWages": 8296502,
+            "box4SsWithheld": 514383,
+            "box5MedicareWages": 8296502,
+            "box6MedicareWithheld": 120299,
+            "box12": [],
+            "box13": {
+              "statutoryEmployee": false,
+              "retirementPlan": false,
+              "thirdPartySickPay": false
+            }
+          },
+          "regions": {
+            "employerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  625.75,
+                  113.4,
+                  9
+                ],
+                "text": "TEST LANTERN TRUST 53"
+              }
+            ],
+            "box1Wages": [
+              {
+                "page": 1,
+                "bbox": [
+                  391.52,
+                  694.5,
+                  44.48,
+                  10
+                ],
+                "text": "82,965.02"
+              }
+            ],
+            "box2FederalWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.08,
+                  694.5,
+                  38.92,
+                  10
+                ],
+                "text": "9,126.15"
+              }
+            ],
+            "box3SsWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  391.52,
+                  662.5,
+                  44.48,
+                  10
+                ],
+                "text": "82,965.02"
+              }
+            ],
+            "box4SsWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.08,
+                  662.5,
+                  38.92,
+                  10
+                ],
+                "text": "5,143.83"
+              }
+            ],
+            "box5MedicareWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  391.52,
+                  630.5,
+                  44.48,
+                  10
+                ],
+                "text": "82,965.02"
+              }
+            ],
+            "box6MedicareWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.08,
+                  630.5,
+                  38.92,
+                  10
+                ],
+                "text": "1,202.99"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            361.52,
+            406.5,
+            44.48,
+            10
+          ],
+          "text": "82,965.02"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            532.08,
+            406.5,
+            38.92,
+            10
+          ],
+          "text": "3,318.60"
+        },
+        {
+          "label": "W-2 box 18",
+          "page": 1,
+          "bbox": [
+            166.52,
+            374.5,
+            44.48,
+            10
+          ],
+          "text": "82,965.02"
+        },
+        {
+          "label": "W-2 box 19",
+          "page": 1,
+          "bbox": [
+            360.42,
+            374.5,
+            30.58,
+            10
+          ],
+          "text": "829.65"
+        }
+      ]
+    },
+    {
+      "id": "w2-grid-02",
+      "kind": "pdf",
+      "file": "pdf/w2-grid-02.pdf",
+      "sha256": "c1840e45836983c000ecdac500032464d1d5e30c9401860378a4b188688d33ee",
+      "layout": "w2-grid",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "W-2",
+          "values": {
+            "employerName": "SAMPLE LANTERN BANK 25",
+            "box1Wages": 8790829,
+            "box2FederalWithheld": 1670258,
+            "box3SsWages": 9299659,
+            "box4SsWithheld": 576579,
+            "box5MedicareWages": 9299659,
+            "box6MedicareWithheld": 134845,
+            "box10DependentCare": 146046,
+            "box12": [
+              {
+                "code": "BB",
+                "amount": 799595
+              },
+              {
+                "code": "E",
+                "amount": 508830
+              }
+            ],
+            "box13": {
+              "statutoryEmployee": false,
+              "retirementPlan": true,
+              "thirdPartySickPay": false
+            }
+          },
+          "regions": {
+            "employerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  625.75,
+                  118.8,
+                  9
+                ],
+                "text": "SAMPLE LANTERN BANK 25"
+              }
+            ],
+            "box1Wages": [
+              {
+                "page": 1,
+                "bbox": [
+                  394.3,
+                  694.5,
+                  41.7,
+                  10
+                ],
+                "text": "87908.29"
+              }
+            ],
+            "box2FederalWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  529.3,
+                  694.5,
+                  41.7,
+                  10
+                ],
+                "text": "16702.58"
+              }
+            ],
+            "box3SsWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  394.3,
+                  662.5,
+                  41.7,
+                  10
+                ],
+                "text": "92996.59"
+              }
+            ],
+            "box4SsWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  534.86,
+                  662.5,
+                  36.14,
+                  10
+                ],
+                "text": "5765.79"
+              }
+            ],
+            "box5MedicareWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  394.3,
+                  630.5,
+                  41.7,
+                  10
+                ],
+                "text": "92996.59"
+              }
+            ],
+            "box6MedicareWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  534.86,
+                  630.5,
+                  36.14,
+                  10
+                ],
+                "text": "1348.45"
+              }
+            ],
+            "box10DependentCare": [
+              {
+                "page": 1,
+                "bbox": [
+                  534.86,
+                  566.5,
+                  36.14,
+                  10
+                ],
+                "text": "1460.46"
+              }
+            ],
+            "box13.retirementPlan": [
+              {
+                "page": 1,
+                "bbox": [
+                  323.4,
+                  497.45,
+                  4.2,
+                  7
+                ],
+                "text": "X"
+              }
+            ],
+            "box12.0.code": [
+              {
+                "page": 1,
+                "bbox": [
+                  446,
+                  534.75,
+                  10.8,
+                  9
+                ],
+                "text": "BB"
+              }
+            ],
+            "box12.0.amount": [
+              {
+                "page": 1,
+                "bbox": [
+                  534.86,
+                  534.5,
+                  36.14,
+                  10
+                ],
+                "text": "7995.95"
+              }
+            ],
+            "box12.1.code": [
+              {
+                "page": 1,
+                "bbox": [
+                  446,
+                  502.75,
+                  5.4,
+                  9
+                ],
+                "text": "E"
+              }
+            ],
+            "box12.1.amount": [
+              {
+                "page": 1,
+                "bbox": [
+                  534.86,
+                  502.5,
+                  36.14,
+                  10
+                ],
+                "text": "5088.30"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            364.3,
+            406.5,
+            41.7,
+            10
+          ],
+          "text": "87908.29"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            534.86,
+            406.5,
+            36.14,
+            10
+          ],
+          "text": "1758.17"
+        },
+        {
+          "label": "W-2 box 18",
+          "page": 1,
+          "bbox": [
+            169.3,
+            374.5,
+            41.7,
+            10
+          ],
+          "text": "87908.29"
+        },
+        {
+          "label": "W-2 box 19",
+          "page": 1,
+          "bbox": [
+            360.42,
+            374.5,
+            30.58,
+            10
+          ],
+          "text": "879.08"
+        }
+      ]
+    },
+    {
+      "id": "w2-grid-03",
+      "kind": "pdf",
+      "file": "pdf/w2-grid-03.pdf",
+      "sha256": "ff4a5a2a3d050f676b4f3627105c51ff20d49a25435922ef55eeb2ab4cc101ed",
+      "layout": "w2-grid",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "W-2",
+          "values": {
+            "employerName": "SAMPLE ANVIL TRUST 57",
+            "box1Wages": 4732671,
+            "box2FederalWithheld": 851881,
+            "box3SsWages": 4732671,
+            "box4SsWithheld": 293426,
+            "box5MedicareWages": 4732671,
+            "box6MedicareWithheld": 68624,
+            "box11Nonqualified": 391154,
+            "box12": [],
+            "box13": {
+              "statutoryEmployee": false,
+              "retirementPlan": false,
+              "thirdPartySickPay": false
+            }
+          },
+          "regions": {
+            "employerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  625.75,
+                  113.4,
+                  9
+                ],
+                "text": "SAMPLE ANVIL TRUST 57"
+              }
+            ],
+            "box1Wages": [
+              {
+                "page": 1,
+                "bbox": [
+                  385.96,
+                  694.5,
+                  50.04,
+                  10
+                ],
+                "text": "$47,326.71"
+              }
+            ],
+            "box2FederalWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  526.52,
+                  694.5,
+                  44.48,
+                  10
+                ],
+                "text": "$8,518.81"
+              }
+            ],
+            "box3SsWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  385.96,
+                  662.5,
+                  50.04,
+                  10
+                ],
+                "text": "$47,326.71"
+              }
+            ],
+            "box4SsWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  526.52,
+                  662.5,
+                  44.48,
+                  10
+                ],
+                "text": "$2,934.26"
+              }
+            ],
+            "box5MedicareWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  385.96,
+                  630.5,
+                  50.04,
+                  10
+                ],
+                "text": "$47,326.71"
+              }
+            ],
+            "box6MedicareWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  534.86,
+                  630.5,
+                  36.14,
+                  10
+                ],
+                "text": "$686.24"
+              }
+            ],
+            "box11Nonqualified": [
+              {
+                "page": 1,
+                "bbox": [
+                  391.52,
+                  534.5,
+                  44.48,
+                  10
+                ],
+                "text": "$3,911.54"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            355.96,
+            406.5,
+            50.04,
+            10
+          ],
+          "text": "$47,326.71"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            526.52,
+            406.5,
+            44.48,
+            10
+          ],
+          "text": "$1,893.07"
+        },
+        {
+          "label": "W-2 box 18",
+          "page": 1,
+          "bbox": [
+            160.96,
+            374.5,
+            50.04,
+            10
+          ],
+          "text": "$47,326.71"
+        },
+        {
+          "label": "W-2 box 19",
+          "page": 1,
+          "bbox": [
+            354.86,
+            374.5,
+            36.14,
+            10
+          ],
+          "text": "$473.27"
+        }
+      ]
+    },
+    {
+      "id": "w2-grid-04",
+      "kind": "pdf",
+      "file": "pdf/w2-grid-04.pdf",
+      "sha256": "a5ce187bc1f19c35a067c13ea6cd5a5d1c3881a2907640cb2ceeead00a17e252",
+      "layout": "w2-grid",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "W-2",
+          "values": {
+            "employerName": "SAMPLE COMET LLC 10",
+            "box1Wages": 10778017,
+            "box2FederalWithheld": 754461,
+            "box3SsWages": 10778017,
+            "box4SsWithheld": 668237,
+            "box5MedicareWages": 10778017,
+            "box6MedicareWithheld": 156281,
+            "box12": [
+              {
+                "code": "C",
+                "amount": 381059
+              }
+            ],
+            "box13": {
+              "statutoryEmployee": false,
+              "retirementPlan": false,
+              "thirdPartySickPay": false
+            }
+          },
+          "regions": {
+            "employerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  625.75,
+                  102.6,
+                  9
+                ],
+                "text": "SAMPLE COMET LLC 10"
+              }
+            ],
+            "box1Wages": [
+              {
+                "page": 1,
+                "bbox": [
+                  385.96,
+                  694.5,
+                  50.04,
+                  10
+                ],
+                "text": "107,780.17"
+              }
+            ],
+            "box2FederalWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.08,
+                  694.5,
+                  38.92,
+                  10
+                ],
+                "text": "7,544.61"
+              }
+            ],
+            "box3SsWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  385.96,
+                  662.5,
+                  50.04,
+                  10
+                ],
+                "text": "107,780.17"
+              }
+            ],
+            "box4SsWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.08,
+                  662.5,
+                  38.92,
+                  10
+                ],
+                "text": "6,682.37"
+              }
+            ],
+            "box5MedicareWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  385.96,
+                  630.5,
+                  50.04,
+                  10
+                ],
+                "text": "107,780.17"
+              }
+            ],
+            "box6MedicareWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.08,
+                  630.5,
+                  38.92,
+                  10
+                ],
+                "text": "1,562.81"
+              }
+            ],
+            "box12.0.code": [
+              {
+                "page": 1,
+                "bbox": [
+                  446,
+                  534.75,
+                  5.4,
+                  9
+                ],
+                "text": "C"
+              }
+            ],
+            "box12.0.amount": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.08,
+                  534.5,
+                  38.92,
+                  10
+                ],
+                "text": "3,810.59"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            355.96,
+            406.5,
+            50.04,
+            10
+          ],
+          "text": "107,780.17"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            532.08,
+            406.5,
+            38.92,
+            10
+          ],
+          "text": "2,155.60"
+        },
+        {
+          "label": "W-2 box 18",
+          "page": 1,
+          "bbox": [
+            160.96,
+            374.5,
+            50.04,
+            10
+          ],
+          "text": "107,780.17"
+        },
+        {
+          "label": "W-2 box 19",
+          "page": 1,
+          "bbox": [
+            352.08,
+            374.5,
+            38.92,
+            10
+          ],
+          "text": "1,077.80"
+        }
+      ]
+    },
+    {
+      "id": "w2-four-up-01",
+      "kind": "pdf",
+      "file": "pdf/w2-four-up-01.pdf",
+      "sha256": "22866c8fa1c11b63bfaa51bc95c716fcbd1433b1fd4a04ec7d311aa6a11d503c",
+      "layout": "w2-four-up",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "W-2",
+          "values": {
+            "employerName": "TEST FERN TRUST 60",
+            "box1Wages": 10964692,
+            "box2FederalWithheld": 1206116,
+            "box3SsWages": 11149830,
+            "box4SsWithheld": 691289,
+            "box5MedicareWages": 11149830,
+            "box6MedicareWithheld": 161673,
+            "box12": [
+              {
+                "code": "D",
+                "amount": 185138
+              },
+              {
+                "code": "AA",
+                "amount": 405692
+              }
+            ],
+            "box13": {
+              "statutoryEmployee": false,
+              "retirementPlan": true,
+              "thirdPartySickPay": false
+            }
+          },
+          "regions": {
+            "employerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  717,
+                  86.4,
+                  8
+                ],
+                "text": "TEST FERN TRUST 60"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  717,
+                  86.4,
+                  8
+                ],
+                "text": "TEST FERN TRUST 60"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  359,
+                  86.4,
+                  8
+                ],
+                "text": "TEST FERN TRUST 60"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  359,
+                  86.4,
+                  8
+                ],
+                "text": "TEST FERN TRUST 60"
+              }
+            ],
+            "box1Wages": [
+              {
+                "page": 1,
+                "bbox": [
+                  123.69,
+                  665,
+                  37.808,
+                  8
+                ],
+                "text": "109646.92"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  402.69,
+                  665,
+                  37.808,
+                  8
+                ],
+                "text": "109646.92"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  123.69,
+                  307,
+                  37.808,
+                  8
+                ],
+                "text": "109646.92"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  402.69,
+                  307,
+                  37.808,
+                  8
+                ],
+                "text": "109646.92"
+              }
+            ],
+            "box2FederalWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  258.64,
+                  665,
+                  33.36,
+                  8
+                ],
+                "text": "12061.16"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  537.64,
+                  665,
+                  33.36,
+                  8
+                ],
+                "text": "12061.16"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  258.64,
+                  307,
+                  33.36,
+                  8
+                ],
+                "text": "12061.16"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  537.64,
+                  307,
+                  33.36,
+                  8
+                ],
+                "text": "12061.16"
+              }
+            ],
+            "box3SsWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  123.69,
+                  639,
+                  37.808,
+                  8
+                ],
+                "text": "111498.30"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  402.69,
+                  639,
+                  37.808,
+                  8
+                ],
+                "text": "111498.30"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  123.69,
+                  281,
+                  37.808,
+                  8
+                ],
+                "text": "111498.30"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  402.69,
+                  281,
+                  37.808,
+                  8
+                ],
+                "text": "111498.30"
+              }
+            ],
+            "box4SsWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  263.09,
+                  639,
+                  28.912,
+                  8
+                ],
+                "text": "6912.89"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  542.09,
+                  639,
+                  28.912,
+                  8
+                ],
+                "text": "6912.89"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  263.09,
+                  281,
+                  28.912,
+                  8
+                ],
+                "text": "6912.89"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  542.09,
+                  281,
+                  28.912,
+                  8
+                ],
+                "text": "6912.89"
+              }
+            ],
+            "box5MedicareWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  123.69,
+                  613,
+                  37.808,
+                  8
+                ],
+                "text": "111498.30"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  402.69,
+                  613,
+                  37.808,
+                  8
+                ],
+                "text": "111498.30"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  123.69,
+                  255,
+                  37.808,
+                  8
+                ],
+                "text": "111498.30"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  402.69,
+                  255,
+                  37.808,
+                  8
+                ],
+                "text": "111498.30"
+              }
+            ],
+            "box6MedicareWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  263.09,
+                  613,
+                  28.912,
+                  8
+                ],
+                "text": "1616.73"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  542.09,
+                  613,
+                  28.912,
+                  8
+                ],
+                "text": "1616.73"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  263.09,
+                  255,
+                  28.912,
+                  8
+                ],
+                "text": "1616.73"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  542.09,
+                  255,
+                  28.912,
+                  8
+                ],
+                "text": "1616.73"
+              }
+            ],
+            "box12.0.code": [
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  561,
+                  4.8,
+                  8
+                ],
+                "text": "D"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  561,
+                  4.8,
+                  8
+                ],
+                "text": "D"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  203,
+                  4.8,
+                  8
+                ],
+                "text": "D"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  203,
+                  4.8,
+                  8
+                ],
+                "text": "D"
+              }
+            ],
+            "box12.0.amount": [
+              {
+                "page": 1,
+                "bbox": [
+                  132.59,
+                  561,
+                  28.912,
+                  8
+                ],
+                "text": "1851.38"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  411.59,
+                  561,
+                  28.912,
+                  8
+                ],
+                "text": "1851.38"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  132.59,
+                  203,
+                  28.912,
+                  8
+                ],
+                "text": "1851.38"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  411.59,
+                  203,
+                  28.912,
+                  8
+                ],
+                "text": "1851.38"
+              }
+            ],
+            "box12.1.code": [
+              {
+                "page": 1,
+                "bbox": [
+                  171.5,
+                  561,
+                  9.6,
+                  8
+                ],
+                "text": "AA"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  450.5,
+                  561,
+                  9.6,
+                  8
+                ],
+                "text": "AA"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  171.5,
+                  203,
+                  9.6,
+                  8
+                ],
+                "text": "AA"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  450.5,
+                  203,
+                  9.6,
+                  8
+                ],
+                "text": "AA"
+              }
+            ],
+            "box12.1.amount": [
+              {
+                "page": 1,
+                "bbox": [
+                  263.09,
+                  561,
+                  28.912,
+                  8
+                ],
+                "text": "4056.92"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  542.09,
+                  561,
+                  28.912,
+                  8
+                ],
+                "text": "4056.92"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  263.09,
+                  203,
+                  28.912,
+                  8
+                ],
+                "text": "4056.92"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  542.09,
+                  203,
+                  28.912,
+                  8
+                ],
+                "text": "4056.92"
+              }
+            ],
+            "box13.retirementPlan": [
+              {
+                "page": 1,
+                "bbox": [
+                  133.4,
+                  511.45,
+                  4.2,
+                  7
+                ],
+                "text": "X"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  412.4,
+                  511.45,
+                  4.2,
+                  7
+                ],
+                "text": "X"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  133.4,
+                  153.45,
+                  4.2,
+                  7
+                ],
+                "text": "X"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  412.4,
+                  153.45,
+                  4.2,
+                  7
+                ],
+                "text": "X"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            123.69,
+            457,
+            37.808,
+            8
+          ],
+          "text": "109646.92"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            263.09,
+            457,
+            28.912,
+            8
+          ],
+          "text": "3289.41"
+        },
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            402.69,
+            457,
+            37.808,
+            8
+          ],
+          "text": "109646.92"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            542.09,
+            457,
+            28.912,
+            8
+          ],
+          "text": "3289.41"
+        },
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            123.69,
+            99,
+            37.808,
+            8
+          ],
+          "text": "109646.92"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            263.09,
+            99,
+            28.912,
+            8
+          ],
+          "text": "3289.41"
+        },
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            402.69,
+            99,
+            37.808,
+            8
+          ],
+          "text": "109646.92"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            542.09,
+            99,
+            28.912,
+            8
+          ],
+          "text": "3289.41"
+        }
+      ]
+    },
+    {
+      "id": "w2-four-up-02",
+      "kind": "pdf",
+      "file": "pdf/w2-four-up-02.pdf",
+      "sha256": "db2b81d967c0215d1a7eb5f013171d02a93fdd869173820753b824f119023f60",
+      "layout": "w2-four-up",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "W-2",
+          "values": {
+            "employerName": "SAMPLE LANTERN GROUP 11",
+            "box1Wages": 3644484,
+            "box2FederalWithheld": 692452,
+            "box3SsWages": 4172331,
+            "box4SsWithheld": 258685,
+            "box5MedicareWages": 4172331,
+            "box6MedicareWithheld": 60499,
+            "box10DependentCare": 78240,
+            "box12": [
+              {
+                "code": "E",
+                "amount": 527847
+              }
+            ],
+            "box13": {
+              "statutoryEmployee": false,
+              "retirementPlan": true,
+              "thirdPartySickPay": false
+            }
+          },
+          "regions": {
+            "employerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  717,
+                  110.4,
+                  8
+                ],
+                "text": "SAMPLE LANTERN GROUP 11"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  717,
+                  110.4,
+                  8
+                ],
+                "text": "SAMPLE LANTERN GROUP 11"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  359,
+                  110.4,
+                  8
+                ],
+                "text": "SAMPLE LANTERN GROUP 11"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  359,
+                  110.4,
+                  8
+                ],
+                "text": "SAMPLE LANTERN GROUP 11"
+              }
+            ],
+            "box1Wages": [
+              {
+                "page": 1,
+                "bbox": [
+                  121.47,
+                  665,
+                  40.032,
+                  8
+                ],
+                "text": "$36,444.84"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  400.47,
+                  665,
+                  40.032,
+                  8
+                ],
+                "text": "$36,444.84"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  121.47,
+                  307,
+                  40.032,
+                  8
+                ],
+                "text": "$36,444.84"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  400.47,
+                  307,
+                  40.032,
+                  8
+                ],
+                "text": "$36,444.84"
+              }
+            ],
+            "box2FederalWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  256.42,
+                  665,
+                  35.584,
+                  8
+                ],
+                "text": "$6,924.52"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  535.42,
+                  665,
+                  35.584,
+                  8
+                ],
+                "text": "$6,924.52"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  256.42,
+                  307,
+                  35.584,
+                  8
+                ],
+                "text": "$6,924.52"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  535.42,
+                  307,
+                  35.584,
+                  8
+                ],
+                "text": "$6,924.52"
+              }
+            ],
+            "box3SsWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  121.47,
+                  639,
+                  40.032,
+                  8
+                ],
+                "text": "$41,723.31"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  400.47,
+                  639,
+                  40.032,
+                  8
+                ],
+                "text": "$41,723.31"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  121.47,
+                  281,
+                  40.032,
+                  8
+                ],
+                "text": "$41,723.31"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  400.47,
+                  281,
+                  40.032,
+                  8
+                ],
+                "text": "$41,723.31"
+              }
+            ],
+            "box4SsWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  256.42,
+                  639,
+                  35.584,
+                  8
+                ],
+                "text": "$2,586.85"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  535.42,
+                  639,
+                  35.584,
+                  8
+                ],
+                "text": "$2,586.85"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  256.42,
+                  281,
+                  35.584,
+                  8
+                ],
+                "text": "$2,586.85"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  535.42,
+                  281,
+                  35.584,
+                  8
+                ],
+                "text": "$2,586.85"
+              }
+            ],
+            "box5MedicareWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  121.47,
+                  613,
+                  40.032,
+                  8
+                ],
+                "text": "$41,723.31"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  400.47,
+                  613,
+                  40.032,
+                  8
+                ],
+                "text": "$41,723.31"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  121.47,
+                  255,
+                  40.032,
+                  8
+                ],
+                "text": "$41,723.31"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  400.47,
+                  255,
+                  40.032,
+                  8
+                ],
+                "text": "$41,723.31"
+              }
+            ],
+            "box6MedicareWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  263.09,
+                  613,
+                  28.912,
+                  8
+                ],
+                "text": "$604.99"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  542.09,
+                  613,
+                  28.912,
+                  8
+                ],
+                "text": "$604.99"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  263.09,
+                  255,
+                  28.912,
+                  8
+                ],
+                "text": "$604.99"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  542.09,
+                  255,
+                  28.912,
+                  8
+                ],
+                "text": "$604.99"
+              }
+            ],
+            "box10DependentCare": [
+              {
+                "page": 1,
+                "bbox": [
+                  132.59,
+                  587,
+                  28.912,
+                  8
+                ],
+                "text": "$782.40"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  411.59,
+                  587,
+                  28.912,
+                  8
+                ],
+                "text": "$782.40"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  132.59,
+                  229,
+                  28.912,
+                  8
+                ],
+                "text": "$782.40"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  411.59,
+                  229,
+                  28.912,
+                  8
+                ],
+                "text": "$782.40"
+              }
+            ],
+            "box12.0.code": [
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  561,
+                  4.8,
+                  8
+                ],
+                "text": "E"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  561,
+                  4.8,
+                  8
+                ],
+                "text": "E"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  203,
+                  4.8,
+                  8
+                ],
+                "text": "E"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  203,
+                  4.8,
+                  8
+                ],
+                "text": "E"
+              }
+            ],
+            "box12.0.amount": [
+              {
+                "page": 1,
+                "bbox": [
+                  125.92,
+                  561,
+                  35.584,
+                  8
+                ],
+                "text": "$5,278.47"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  404.92,
+                  561,
+                  35.584,
+                  8
+                ],
+                "text": "$5,278.47"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  125.92,
+                  203,
+                  35.584,
+                  8
+                ],
+                "text": "$5,278.47"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  404.92,
+                  203,
+                  35.584,
+                  8
+                ],
+                "text": "$5,278.47"
+              }
+            ],
+            "box13.retirementPlan": [
+              {
+                "page": 1,
+                "bbox": [
+                  133.4,
+                  511.45,
+                  4.2,
+                  7
+                ],
+                "text": "X"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  412.4,
+                  511.45,
+                  4.2,
+                  7
+                ],
+                "text": "X"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  133.4,
+                  153.45,
+                  4.2,
+                  7
+                ],
+                "text": "X"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  412.4,
+                  153.45,
+                  4.2,
+                  7
+                ],
+                "text": "X"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            121.47,
+            457,
+            40.032,
+            8
+          ],
+          "text": "$36,444.84"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            256.42,
+            457,
+            35.584,
+            8
+          ],
+          "text": "$1,093.35"
+        },
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            400.47,
+            457,
+            40.032,
+            8
+          ],
+          "text": "$36,444.84"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            535.42,
+            457,
+            35.584,
+            8
+          ],
+          "text": "$1,093.35"
+        },
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            121.47,
+            99,
+            40.032,
+            8
+          ],
+          "text": "$36,444.84"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            256.42,
+            99,
+            35.584,
+            8
+          ],
+          "text": "$1,093.35"
+        },
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            400.47,
+            99,
+            40.032,
+            8
+          ],
+          "text": "$36,444.84"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            535.42,
+            99,
+            35.584,
+            8
+          ],
+          "text": "$1,093.35"
+        }
+      ]
+    },
+    {
+      "id": "w2-four-up-03",
+      "kind": "pdf",
+      "file": "pdf/w2-four-up-03.pdf",
+      "sha256": "5110b337a3d5b7751eced0057ec5f5f85b02e42d0b799ae8a2dcf3b0b3137ffe",
+      "layout": "w2-four-up",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "W-2",
+          "values": {
+            "employerName": "SAMPLE COMET INC 69",
+            "box1Wages": 2371845,
+            "box2FederalWithheld": 450651,
+            "box3SsWages": 3177130,
+            "box4SsWithheld": 196982,
+            "box5MedicareWages": 3177130,
+            "box6MedicareWithheld": 46068,
+            "box11Nonqualified": 198901,
+            "box12": [
+              {
+                "code": "E",
+                "amount": 805285
+              },
+              {
+                "code": "DD",
+                "amount": 380111
+              },
+              {
+                "code": "C",
+                "amount": 287058
+              }
+            ],
+            "box13": {
+              "statutoryEmployee": false,
+              "retirementPlan": true,
+              "thirdPartySickPay": false
+            }
+          },
+          "regions": {
+            "employerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  717,
+                  91.2,
+                  8
+                ],
+                "text": "SAMPLE COMET INC 69"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  717,
+                  91.2,
+                  8
+                ],
+                "text": "SAMPLE COMET INC 69"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  359,
+                  91.2,
+                  8
+                ],
+                "text": "SAMPLE COMET INC 69"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  359,
+                  91.2,
+                  8
+                ],
+                "text": "SAMPLE COMET INC 69"
+              }
+            ],
+            "box1Wages": [
+              {
+                "page": 1,
+                "bbox": [
+                  125.92,
+                  665,
+                  35.584,
+                  8
+                ],
+                "text": "23,718.45"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  404.92,
+                  665,
+                  35.584,
+                  8
+                ],
+                "text": "23,718.45"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  125.92,
+                  307,
+                  35.584,
+                  8
+                ],
+                "text": "23,718.45"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  404.92,
+                  307,
+                  35.584,
+                  8
+                ],
+                "text": "23,718.45"
+              }
+            ],
+            "box2FederalWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  260.86,
+                  665,
+                  31.136,
+                  8
+                ],
+                "text": "4,506.51"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  539.86,
+                  665,
+                  31.136,
+                  8
+                ],
+                "text": "4,506.51"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  260.86,
+                  307,
+                  31.136,
+                  8
+                ],
+                "text": "4,506.51"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  539.86,
+                  307,
+                  31.136,
+                  8
+                ],
+                "text": "4,506.51"
+              }
+            ],
+            "box3SsWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  125.92,
+                  639,
+                  35.584,
+                  8
+                ],
+                "text": "31,771.30"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  404.92,
+                  639,
+                  35.584,
+                  8
+                ],
+                "text": "31,771.30"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  125.92,
+                  281,
+                  35.584,
+                  8
+                ],
+                "text": "31,771.30"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  404.92,
+                  281,
+                  35.584,
+                  8
+                ],
+                "text": "31,771.30"
+              }
+            ],
+            "box4SsWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  260.86,
+                  639,
+                  31.136,
+                  8
+                ],
+                "text": "1,969.82"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  539.86,
+                  639,
+                  31.136,
+                  8
+                ],
+                "text": "1,969.82"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  260.86,
+                  281,
+                  31.136,
+                  8
+                ],
+                "text": "1,969.82"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  539.86,
+                  281,
+                  31.136,
+                  8
+                ],
+                "text": "1,969.82"
+              }
+            ],
+            "box5MedicareWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  125.92,
+                  613,
+                  35.584,
+                  8
+                ],
+                "text": "31,771.30"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  404.92,
+                  613,
+                  35.584,
+                  8
+                ],
+                "text": "31,771.30"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  125.92,
+                  255,
+                  35.584,
+                  8
+                ],
+                "text": "31,771.30"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  404.92,
+                  255,
+                  35.584,
+                  8
+                ],
+                "text": "31,771.30"
+              }
+            ],
+            "box6MedicareWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  267.54,
+                  613,
+                  24.464,
+                  8
+                ],
+                "text": "460.68"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  546.54,
+                  613,
+                  24.464,
+                  8
+                ],
+                "text": "460.68"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  267.54,
+                  255,
+                  24.464,
+                  8
+                ],
+                "text": "460.68"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  546.54,
+                  255,
+                  24.464,
+                  8
+                ],
+                "text": "460.68"
+              }
+            ],
+            "box11Nonqualified": [
+              {
+                "page": 1,
+                "bbox": [
+                  260.86,
+                  587,
+                  31.136,
+                  8
+                ],
+                "text": "1,989.01"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  539.86,
+                  587,
+                  31.136,
+                  8
+                ],
+                "text": "1,989.01"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  260.86,
+                  229,
+                  31.136,
+                  8
+                ],
+                "text": "1,989.01"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  539.86,
+                  229,
+                  31.136,
+                  8
+                ],
+                "text": "1,989.01"
+              }
+            ],
+            "box12.0.code": [
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  561,
+                  4.8,
+                  8
+                ],
+                "text": "E"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  561,
+                  4.8,
+                  8
+                ],
+                "text": "E"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  203,
+                  4.8,
+                  8
+                ],
+                "text": "E"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  203,
+                  4.8,
+                  8
+                ],
+                "text": "E"
+              }
+            ],
+            "box12.0.amount": [
+              {
+                "page": 1,
+                "bbox": [
+                  130.36,
+                  561,
+                  31.136,
+                  8
+                ],
+                "text": "8,052.85"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  409.36,
+                  561,
+                  31.136,
+                  8
+                ],
+                "text": "8,052.85"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  130.36,
+                  203,
+                  31.136,
+                  8
+                ],
+                "text": "8,052.85"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  409.36,
+                  203,
+                  31.136,
+                  8
+                ],
+                "text": "8,052.85"
+              }
+            ],
+            "box12.1.code": [
+              {
+                "page": 1,
+                "bbox": [
+                  171.5,
+                  561,
+                  9.6,
+                  8
+                ],
+                "text": "DD"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  450.5,
+                  561,
+                  9.6,
+                  8
+                ],
+                "text": "DD"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  171.5,
+                  203,
+                  9.6,
+                  8
+                ],
+                "text": "DD"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  450.5,
+                  203,
+                  9.6,
+                  8
+                ],
+                "text": "DD"
+              }
+            ],
+            "box12.1.amount": [
+              {
+                "page": 1,
+                "bbox": [
+                  260.86,
+                  561,
+                  31.136,
+                  8
+                ],
+                "text": "3,801.11"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  539.86,
+                  561,
+                  31.136,
+                  8
+                ],
+                "text": "3,801.11"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  260.86,
+                  203,
+                  31.136,
+                  8
+                ],
+                "text": "3,801.11"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  539.86,
+                  203,
+                  31.136,
+                  8
+                ],
+                "text": "3,801.11"
+              }
+            ],
+            "box12.2.code": [
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  535,
+                  4.8,
+                  8
+                ],
+                "text": "C"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  535,
+                  4.8,
+                  8
+                ],
+                "text": "C"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  177,
+                  4.8,
+                  8
+                ],
+                "text": "C"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  177,
+                  4.8,
+                  8
+                ],
+                "text": "C"
+              }
+            ],
+            "box12.2.amount": [
+              {
+                "page": 1,
+                "bbox": [
+                  130.36,
+                  535,
+                  31.136,
+                  8
+                ],
+                "text": "2,870.58"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  409.36,
+                  535,
+                  31.136,
+                  8
+                ],
+                "text": "2,870.58"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  130.36,
+                  177,
+                  31.136,
+                  8
+                ],
+                "text": "2,870.58"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  409.36,
+                  177,
+                  31.136,
+                  8
+                ],
+                "text": "2,870.58"
+              }
+            ],
+            "box13.retirementPlan": [
+              {
+                "page": 1,
+                "bbox": [
+                  133.4,
+                  511.45,
+                  4.2,
+                  7
+                ],
+                "text": "X"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  412.4,
+                  511.45,
+                  4.2,
+                  7
+                ],
+                "text": "X"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  133.4,
+                  153.45,
+                  4.2,
+                  7
+                ],
+                "text": "X"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  412.4,
+                  153.45,
+                  4.2,
+                  7
+                ],
+                "text": "X"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            125.92,
+            457,
+            35.584,
+            8
+          ],
+          "text": "23,718.45"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            267.54,
+            457,
+            24.464,
+            8
+          ],
+          "text": "474.37"
+        },
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            404.92,
+            457,
+            35.584,
+            8
+          ],
+          "text": "23,718.45"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            546.54,
+            457,
+            24.464,
+            8
+          ],
+          "text": "474.37"
+        },
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            125.92,
+            99,
+            35.584,
+            8
+          ],
+          "text": "23,718.45"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            267.54,
+            99,
+            24.464,
+            8
+          ],
+          "text": "474.37"
+        },
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            404.92,
+            99,
+            35.584,
+            8
+          ],
+          "text": "23,718.45"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            546.54,
+            99,
+            24.464,
+            8
+          ],
+          "text": "474.37"
+        }
+      ]
+    },
+    {
+      "id": "w2-four-up-04",
+      "kind": "pdf",
+      "file": "pdf/w2-four-up-04.pdf",
+      "sha256": "36dd838b74085283520411afdb33ce81c4fa6aedd755ef2386f45a8dd81ab3b1",
+      "layout": "w2-four-up",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "W-2",
+          "values": {
+            "employerName": "TEST MAPLE CORP 22",
+            "box1Wages": 4982052,
+            "box2FederalWithheld": 647667,
+            "box3SsWages": 4982052,
+            "box4SsWithheld": 308887,
+            "box5MedicareWages": 4982052,
+            "box6MedicareWithheld": 72240,
+            "box12": [
+              {
+                "code": "J",
+                "amount": 686925
+              }
+            ],
+            "box13": {
+              "statutoryEmployee": false,
+              "retirementPlan": false,
+              "thirdPartySickPay": false
+            }
+          },
+          "regions": {
+            "employerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  717,
+                  86.4,
+                  8
+                ],
+                "text": "TEST MAPLE CORP 22"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  717,
+                  86.4,
+                  8
+                ],
+                "text": "TEST MAPLE CORP 22"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  359,
+                  86.4,
+                  8
+                ],
+                "text": "TEST MAPLE CORP 22"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  359,
+                  86.4,
+                  8
+                ],
+                "text": "TEST MAPLE CORP 22"
+              }
+            ],
+            "box1Wages": [
+              {
+                "page": 1,
+                "bbox": [
+                  128.14,
+                  665,
+                  33.36,
+                  8
+                ],
+                "text": "49820.52"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  407.14,
+                  665,
+                  33.36,
+                  8
+                ],
+                "text": "49820.52"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  128.14,
+                  307,
+                  33.36,
+                  8
+                ],
+                "text": "49820.52"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  407.14,
+                  307,
+                  33.36,
+                  8
+                ],
+                "text": "49820.52"
+              }
+            ],
+            "box2FederalWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  263.09,
+                  665,
+                  28.912,
+                  8
+                ],
+                "text": "6476.67"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  542.09,
+                  665,
+                  28.912,
+                  8
+                ],
+                "text": "6476.67"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  263.09,
+                  307,
+                  28.912,
+                  8
+                ],
+                "text": "6476.67"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  542.09,
+                  307,
+                  28.912,
+                  8
+                ],
+                "text": "6476.67"
+              }
+            ],
+            "box3SsWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  128.14,
+                  639,
+                  33.36,
+                  8
+                ],
+                "text": "49820.52"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  407.14,
+                  639,
+                  33.36,
+                  8
+                ],
+                "text": "49820.52"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  128.14,
+                  281,
+                  33.36,
+                  8
+                ],
+                "text": "49820.52"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  407.14,
+                  281,
+                  33.36,
+                  8
+                ],
+                "text": "49820.52"
+              }
+            ],
+            "box4SsWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  263.09,
+                  639,
+                  28.912,
+                  8
+                ],
+                "text": "3088.87"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  542.09,
+                  639,
+                  28.912,
+                  8
+                ],
+                "text": "3088.87"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  263.09,
+                  281,
+                  28.912,
+                  8
+                ],
+                "text": "3088.87"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  542.09,
+                  281,
+                  28.912,
+                  8
+                ],
+                "text": "3088.87"
+              }
+            ],
+            "box5MedicareWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  128.14,
+                  613,
+                  33.36,
+                  8
+                ],
+                "text": "49820.52"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  407.14,
+                  613,
+                  33.36,
+                  8
+                ],
+                "text": "49820.52"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  128.14,
+                  255,
+                  33.36,
+                  8
+                ],
+                "text": "49820.52"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  407.14,
+                  255,
+                  33.36,
+                  8
+                ],
+                "text": "49820.52"
+              }
+            ],
+            "box6MedicareWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  267.54,
+                  613,
+                  24.464,
+                  8
+                ],
+                "text": "722.40"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  546.54,
+                  613,
+                  24.464,
+                  8
+                ],
+                "text": "722.40"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  267.54,
+                  255,
+                  24.464,
+                  8
+                ],
+                "text": "722.40"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  546.54,
+                  255,
+                  24.464,
+                  8
+                ],
+                "text": "722.40"
+              }
+            ],
+            "box12.0.code": [
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  561,
+                  4.8,
+                  8
+                ],
+                "text": "J"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  561,
+                  4.8,
+                  8
+                ],
+                "text": "J"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  203,
+                  4.8,
+                  8
+                ],
+                "text": "J"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  320,
+                  203,
+                  4.8,
+                  8
+                ],
+                "text": "J"
+              }
+            ],
+            "box12.0.amount": [
+              {
+                "page": 1,
+                "bbox": [
+                  132.59,
+                  561,
+                  28.912,
+                  8
+                ],
+                "text": "6869.25"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  411.59,
+                  561,
+                  28.912,
+                  8
+                ],
+                "text": "6869.25"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  132.59,
+                  203,
+                  28.912,
+                  8
+                ],
+                "text": "6869.25"
+              },
+              {
+                "page": 1,
+                "bbox": [
+                  411.59,
+                  203,
+                  28.912,
+                  8
+                ],
+                "text": "6869.25"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            128.14,
+            457,
+            33.36,
+            8
+          ],
+          "text": "49820.52"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            263.09,
+            457,
+            28.912,
+            8
+          ],
+          "text": "1992.82"
+        },
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            407.14,
+            457,
+            33.36,
+            8
+          ],
+          "text": "49820.52"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            542.09,
+            457,
+            28.912,
+            8
+          ],
+          "text": "1992.82"
+        },
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            128.14,
+            99,
+            33.36,
+            8
+          ],
+          "text": "49820.52"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            263.09,
+            99,
+            28.912,
+            8
+          ],
+          "text": "1992.82"
+        },
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            407.14,
+            99,
+            33.36,
+            8
+          ],
+          "text": "49820.52"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            542.09,
+            99,
+            28.912,
+            8
+          ],
+          "text": "1992.82"
+        }
+      ]
+    },
+    {
+      "id": "w2-list-01",
+      "kind": "pdf",
+      "file": "pdf/w2-list-01.pdf",
+      "sha256": "b5418878d17e8576326152377877507a0f27d2f5f0e7603016c49fc8ef8303ab",
+      "layout": "w2-list",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "W-2",
+          "values": {
+            "employerName": "TEST FERN CO 20",
+            "box1Wages": 11053677,
+            "box2FederalWithheld": 1768588,
+            "box3SsWages": 11053677,
+            "box4SsWithheld": 685328,
+            "box5MedicareWages": 11053677,
+            "box6MedicareWithheld": 160278,
+            "box12": [],
+            "box13": {
+              "statutoryEmployee": false,
+              "retirementPlan": false,
+              "thirdPartySickPay": false
+            }
+          },
+          "regions": {
+            "employerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  36,
+                  737.25,
+                  99,
+                  11
+                ],
+                "text": "TEST FERN CO 20"
+              }
+            ],
+            "box1Wages": [
+              {
+                "page": 1,
+                "bbox": [
+                  516.6,
+                  655.75,
+                  59.4,
+                  9
+                ],
+                "text": "$110,536.77"
+              }
+            ],
+            "box2FederalWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  522,
+                  637.75,
+                  54,
+                  9
+                ],
+                "text": "$17,685.88"
+              }
+            ],
+            "box3SsWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  516.6,
+                  619.75,
+                  59.4,
+                  9
+                ],
+                "text": "$110,536.77"
+              }
+            ],
+            "box4SsWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  527.4,
+                  601.75,
+                  48.6,
+                  9
+                ],
+                "text": "$6,853.28"
+              }
+            ],
+            "box5MedicareWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  516.6,
+                  583.75,
+                  59.4,
+                  9
+                ],
+                "text": "$110,536.77"
+              }
+            ],
+            "box6MedicareWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  527.4,
+                  565.75,
+                  48.6,
+                  9
+                ],
+                "text": "$1,602.78"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            516.6,
+            447.75,
+            59.4,
+            9
+          ],
+          "text": "$110,536.77"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            527.4,
+            429.75,
+            48.6,
+            9
+          ],
+          "text": "$4,421.47"
+        },
+        {
+          "label": "W-2 box 18",
+          "page": 1,
+          "bbox": [
+            516.6,
+            411.75,
+            59.4,
+            9
+          ],
+          "text": "$110,536.77"
+        },
+        {
+          "label": "W-2 box 19",
+          "page": 1,
+          "bbox": [
+            527.4,
+            393.75,
+            48.6,
+            9
+          ],
+          "text": "$1,105.37"
+        }
+      ]
+    },
+    {
+      "id": "w2-list-02",
+      "kind": "pdf",
+      "file": "pdf/w2-list-02.pdf",
+      "sha256": "295ee81966760933c7c0f0e37e2863de8ea8b88aa213b08bb2285f0038e49bac",
+      "layout": "w2-list",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "W-2",
+          "values": {
+            "employerName": "TEST FERN BANK 69",
+            "box1Wages": 7636992,
+            "box2FederalWithheld": 840069,
+            "box3SsWages": 7636992,
+            "box4SsWithheld": 473494,
+            "box5MedicareWages": 7636992,
+            "box6MedicareWithheld": 110736,
+            "box10DependentCare": 303881,
+            "box12": [],
+            "box13": {
+              "statutoryEmployee": false,
+              "retirementPlan": false,
+              "thirdPartySickPay": false
+            }
+          },
+          "regions": {
+            "employerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  36,
+                  737.25,
+                  112.2,
+                  11
+                ],
+                "text": "TEST FERN BANK 69"
+              }
+            ],
+            "box1Wages": [
+              {
+                "page": 1,
+                "bbox": [
+                  527.4,
+                  655.75,
+                  48.6,
+                  9
+                ],
+                "text": "76,369.92"
+              }
+            ],
+            "box2FederalWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.8,
+                  637.75,
+                  43.2,
+                  9
+                ],
+                "text": "8,400.69"
+              }
+            ],
+            "box3SsWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  527.4,
+                  619.75,
+                  48.6,
+                  9
+                ],
+                "text": "76,369.92"
+              }
+            ],
+            "box4SsWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.8,
+                  601.75,
+                  43.2,
+                  9
+                ],
+                "text": "4,734.94"
+              }
+            ],
+            "box5MedicareWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  527.4,
+                  583.75,
+                  48.6,
+                  9
+                ],
+                "text": "76,369.92"
+              }
+            ],
+            "box6MedicareWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.8,
+                  565.75,
+                  43.2,
+                  9
+                ],
+                "text": "1,107.36"
+              }
+            ],
+            "box10DependentCare": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.8,
+                  547.75,
+                  43.2,
+                  9
+                ],
+                "text": "3,038.81"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            527.4,
+            429.75,
+            48.6,
+            9
+          ],
+          "text": "76,369.92"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            532.8,
+            411.75,
+            43.2,
+            9
+          ],
+          "text": "4,582.20"
+        },
+        {
+          "label": "W-2 box 18",
+          "page": 1,
+          "bbox": [
+            527.4,
+            393.75,
+            48.6,
+            9
+          ],
+          "text": "76,369.92"
+        },
+        {
+          "label": "W-2 box 19",
+          "page": 1,
+          "bbox": [
+            543.6,
+            375.75,
+            32.4,
+            9
+          ],
+          "text": "763.70"
+        }
+      ]
+    },
+    {
+      "id": "w2-list-03",
+      "kind": "pdf",
+      "file": "pdf/w2-list-03.pdf",
+      "sha256": "11af25252a20d2fdb06ac561d8f374635940f8f70fb7b9e08d931cb7f1c459f7",
+      "layout": "w2-list",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "W-2",
+          "values": {
+            "employerName": "TEST WIDGET LLC 68",
+            "box1Wages": 5597449,
+            "box2FederalWithheld": 391821,
+            "box3SsWages": 5597449,
+            "box4SsWithheld": 347042,
+            "box5MedicareWages": 5597449,
+            "box6MedicareWithheld": 81163,
+            "box11Nonqualified": 238327,
+            "box12": [],
+            "box13": {
+              "statutoryEmployee": false,
+              "retirementPlan": false,
+              "thirdPartySickPay": false
+            }
+          },
+          "regions": {
+            "employerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  36,
+                  737.25,
+                  118.8,
+                  11
+                ],
+                "text": "TEST WIDGET LLC 68"
+              }
+            ],
+            "box1Wages": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.8,
+                  655.75,
+                  43.2,
+                  9
+                ],
+                "text": "55974.49"
+              }
+            ],
+            "box2FederalWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  538.2,
+                  637.75,
+                  37.8,
+                  9
+                ],
+                "text": "3918.21"
+              }
+            ],
+            "box3SsWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.8,
+                  619.75,
+                  43.2,
+                  9
+                ],
+                "text": "55974.49"
+              }
+            ],
+            "box4SsWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  538.2,
+                  601.75,
+                  37.8,
+                  9
+                ],
+                "text": "3470.42"
+              }
+            ],
+            "box5MedicareWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.8,
+                  583.75,
+                  43.2,
+                  9
+                ],
+                "text": "55974.49"
+              }
+            ],
+            "box6MedicareWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  543.6,
+                  565.75,
+                  32.4,
+                  9
+                ],
+                "text": "811.63"
+              }
+            ],
+            "box11Nonqualified": [
+              {
+                "page": 1,
+                "bbox": [
+                  538.2,
+                  547.75,
+                  37.8,
+                  9
+                ],
+                "text": "2383.27"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            532.8,
+            429.75,
+            43.2,
+            9
+          ],
+          "text": "55974.49"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            538.2,
+            411.75,
+            37.8,
+            9
+          ],
+          "text": "3358.47"
+        },
+        {
+          "label": "W-2 box 18",
+          "page": 1,
+          "bbox": [
+            532.8,
+            393.75,
+            43.2,
+            9
+          ],
+          "text": "55974.49"
+        },
+        {
+          "label": "W-2 box 19",
+          "page": 1,
+          "bbox": [
+            543.6,
+            375.75,
+            32.4,
+            9
+          ],
+          "text": "559.74"
+        }
+      ]
+    },
+    {
+      "id": "w2-list-04",
+      "kind": "pdf",
+      "file": "pdf/w2-list-04.pdf",
+      "sha256": "61c4df61b3df69cbb0d74fc3221bef5b9156975281f4ed31a678caf59e37a5e7",
+      "layout": "w2-list",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "W-2",
+          "values": {
+            "employerName": "TEST FERN INC 09",
+            "box1Wages": 5232436,
+            "box2FederalWithheld": 1046487,
+            "box3SsWages": 5232436,
+            "box4SsWithheld": 324411,
+            "box5MedicareWages": 5232436,
+            "box6MedicareWithheld": 75870,
+            "box12": [
+              {
+                "code": "DD",
+                "amount": 953984
+              },
+              {
+                "code": "J",
+                "amount": 585647
+              },
+              {
+                "code": "BB",
+                "amount": 470307
+              }
+            ],
+            "box13": {
+              "statutoryEmployee": false,
+              "retirementPlan": true,
+              "thirdPartySickPay": false
+            }
+          },
+          "regions": {
+            "employerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  36,
+                  737.25,
+                  105.6,
+                  11
+                ],
+                "text": "TEST FERN INC 09"
+              }
+            ],
+            "box1Wages": [
+              {
+                "page": 1,
+                "bbox": [
+                  522,
+                  655.75,
+                  54,
+                  9
+                ],
+                "text": "$52,324.36"
+              }
+            ],
+            "box2FederalWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  522,
+                  637.75,
+                  54,
+                  9
+                ],
+                "text": "$10,464.87"
+              }
+            ],
+            "box3SsWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  522,
+                  619.75,
+                  54,
+                  9
+                ],
+                "text": "$52,324.36"
+              }
+            ],
+            "box4SsWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  527.4,
+                  601.75,
+                  48.6,
+                  9
+                ],
+                "text": "$3,244.11"
+              }
+            ],
+            "box5MedicareWages": [
+              {
+                "page": 1,
+                "bbox": [
+                  522,
+                  583.75,
+                  54,
+                  9
+                ],
+                "text": "$52,324.36"
+              }
+            ],
+            "box6MedicareWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  538.2,
+                  565.75,
+                  37.8,
+                  9
+                ],
+                "text": "$758.70"
+              }
+            ],
+            "box12.0.code": [
+              {
+                "page": 1,
+                "bbox": [
+                  106.2,
+                  547.75,
+                  10.8,
+                  9
+                ],
+                "text": "DD"
+              }
+            ],
+            "box12.0.amount": [
+              {
+                "page": 1,
+                "bbox": [
+                  527.4,
+                  547.75,
+                  48.6,
+                  9
+                ],
+                "text": "$9,539.84"
+              }
+            ],
+            "box12.1.code": [
+              {
+                "page": 1,
+                "bbox": [
+                  106.2,
+                  529.75,
+                  5.4,
+                  9
+                ],
+                "text": "J"
+              }
+            ],
+            "box12.1.amount": [
+              {
+                "page": 1,
+                "bbox": [
+                  527.4,
+                  529.75,
+                  48.6,
+                  9
+                ],
+                "text": "$5,856.47"
+              }
+            ],
+            "box12.2.code": [
+              {
+                "page": 1,
+                "bbox": [
+                  106.2,
+                  511.75,
+                  10.8,
+                  9
+                ],
+                "text": "BB"
+              }
+            ],
+            "box12.2.amount": [
+              {
+                "page": 1,
+                "bbox": [
+                  527.4,
+                  511.75,
+                  48.6,
+                  9
+                ],
+                "text": "$4,703.07"
+              }
+            ],
+            "box13.retirementPlan": [
+              {
+                "page": 1,
+                "bbox": [
+                  570.4,
+                  476.45,
+                  4.2,
+                  7
+                ],
+                "text": "X"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "W-2 box 16",
+          "page": 1,
+          "bbox": [
+            522,
+            393.75,
+            54,
+            9
+          ],
+          "text": "$52,324.36"
+        },
+        {
+          "label": "W-2 box 17",
+          "page": 1,
+          "bbox": [
+            527.4,
+            375.75,
+            48.6,
+            9
+          ],
+          "text": "$1,569.73"
+        },
+        {
+          "label": "W-2 box 18",
+          "page": 1,
+          "bbox": [
+            522,
+            357.75,
+            54,
+            9
+          ],
+          "text": "$52,324.36"
+        },
+        {
+          "label": "W-2 box 19",
+          "page": 1,
+          "bbox": [
+            538.2,
+            339.75,
+            37.8,
+            9
+          ],
+          "text": "$523.24"
+        }
+      ]
+    },
+    {
+      "id": "int-grid-01",
+      "kind": "pdf",
+      "file": "pdf/int-grid-01.pdf",
+      "sha256": "38492344a16e5852d5aabf2baeb45a5aba7df44e7b5842610ca262ac5ac3a352",
+      "layout": "int-grid",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "1099-INT",
+          "values": {
+            "payerName": "TEST ANVIL CO 50",
+            "box1Interest": 304883,
+            "box3TreasuryInterest": 106838,
+            "box8TaxExemptInterest": 154128
+          },
+          "regions": {
+            "payerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  679.75,
+                  86.4,
+                  9
+                ],
+                "text": "TEST ANVIL CO 50"
+              }
+            ],
+            "box1Interest": [
+              {
+                "page": 1,
+                "bbox": [
+                  397.08,
+                  692.5,
+                  38.92,
+                  10
+                ],
+                "text": "3,048.83"
+              }
+            ],
+            "box3TreasuryInterest": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.08,
+                  658.5,
+                  38.92,
+                  10
+                ],
+                "text": "1,068.38"
+              }
+            ],
+            "box8TaxExemptInterest": [
+              {
+                "page": 1,
+                "bbox": [
+                  397.08,
+                  556.5,
+                  38.92,
+                  10
+                ],
+                "text": "1,541.28"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "1099-INT box 17",
+          "page": 1,
+          "bbox": [
+            545.98,
+            420.5,
+            25.02,
+            10
+          ],
+          "text": "91.46"
+        }
+      ]
+    },
+    {
+      "id": "int-grid-02",
+      "kind": "pdf",
+      "file": "pdf/int-grid-02.pdf",
+      "sha256": "d8ccd60cb5aad1c34515b958095e06fbb68829fca484bbdabe62686cc657be06",
+      "layout": "int-grid",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "1099-INT",
+          "values": {
+            "payerName": "SAMPLE MAPLE CORP 95",
+            "box1Interest": 3886,
+            "box4FederalWithheld": 1310
+          },
+          "regions": {
+            "payerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  679.75,
+                  108,
+                  9
+                ],
+                "text": "SAMPLE MAPLE CORP 95"
+              }
+            ],
+            "box1Interest": [
+              {
+                "page": 1,
+                "bbox": [
+                  410.98,
+                  692.5,
+                  25.02,
+                  10
+                ],
+                "text": "38.86"
+              }
+            ],
+            "box4FederalWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  410.98,
+                  624.5,
+                  25.02,
+                  10
+                ],
+                "text": "13.10"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "1099-INT box 17",
+          "page": 1,
+          "bbox": [
+            551.54,
+            420.5,
+            19.46,
+            10
+          ],
+          "text": "1.17"
+        }
+      ]
+    },
+    {
+      "id": "int-statement-01",
+      "kind": "pdf",
+      "file": "pdf/int-statement-01.pdf",
+      "sha256": "23a54c105540845cd368d9d2d83d530c1d2b4b2277802445eda352ae607f5c80",
+      "layout": "int-statement",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "1099-INT",
+          "values": {
+            "payerName": "SAMPLE LANTERN INC 42",
+            "box1Interest": 100016,
+            "box8TaxExemptInterest": 51268
+          },
+          "regions": {
+            "payerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  36,
+                  737.25,
+                  138.6,
+                  11
+                ],
+                "text": "SAMPLE LANTERN INC 42"
+              }
+            ],
+            "box1Interest": [
+              {
+                "page": 1,
+                "bbox": [
+                  527.4,
+                  649.75,
+                  48.6,
+                  9
+                ],
+                "text": "$1,000.16"
+              }
+            ],
+            "box8TaxExemptInterest": [
+              {
+                "page": 1,
+                "bbox": [
+                  538.2,
+                  541.75,
+                  37.8,
+                  9
+                ],
+                "text": "$512.68"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "1099-INT box 17",
+          "page": 1,
+          "bbox": [
+            543.6,
+            433.75,
+            32.4,
+            9
+          ],
+          "text": "$30.00"
+        }
+      ]
+    },
+    {
+      "id": "int-statement-02",
+      "kind": "pdf",
+      "file": "pdf/int-statement-02.pdf",
+      "sha256": "130edd0cc7487ca59b1a322b97d2fcc528daeae8fe97efe23ebbd204d5ffc53f",
+      "layout": "int-statement",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "1099-INT",
+          "values": {
+            "payerName": "TEST PEBBLE FUNDS 36",
+            "box1Interest": 335378,
+            "box3TreasuryInterest": 186768
+          },
+          "regions": {
+            "payerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  36,
+                  737.25,
+                  132,
+                  11
+                ],
+                "text": "TEST PEBBLE FUNDS 36"
+              }
+            ],
+            "box1Interest": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.8,
+                  649.75,
+                  43.2,
+                  9
+                ],
+                "text": "3,353.78"
+              }
+            ],
+            "box3TreasuryInterest": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.8,
+                  613.75,
+                  43.2,
+                  9
+                ],
+                "text": "1,867.68"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "1099-INT box 17",
+          "page": 1,
+          "bbox": [
+            543.6,
+            433.75,
+            32.4,
+            9
+          ],
+          "text": "100.61"
+        }
+      ]
+    },
+    {
+      "id": "int-statement-03",
+      "kind": "pdf",
+      "file": "pdf/int-statement-03.pdf",
+      "sha256": "1286ada160fd1713f95ee82e26b29694398d0c0db8d2a358cee3035aeefa64eb",
+      "layout": "int-statement",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "1099-INT",
+          "values": {
+            "payerName": "TEST COMET BANK 53",
+            "box1Interest": 292063,
+            "box4FederalWithheld": 14815
+          },
+          "regions": {
+            "payerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  36,
+                  737.25,
+                  118.8,
+                  11
+                ],
+                "text": "TEST COMET BANK 53"
+              }
+            ],
+            "box1Interest": [
+              {
+                "page": 1,
+                "bbox": [
+                  538.2,
+                  649.75,
+                  37.8,
+                  9
+                ],
+                "text": "2920.63"
+              }
+            ],
+            "box4FederalWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  543.6,
+                  595.75,
+                  32.4,
+                  9
+                ],
+                "text": "148.15"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "1099-INT box 17",
+          "page": 1,
+          "bbox": [
+            549,
+            433.75,
+            27,
+            9
+          ],
+          "text": "87.62"
+        }
+      ]
+    },
+    {
+      "id": "div-grid-01",
+      "kind": "pdf",
+      "file": "pdf/div-grid-01.pdf",
+      "sha256": "396061f206d6b975961f46ef5328408fba80295a23e31c9e02c2815d211be937",
+      "layout": "div-grid",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "1099-DIV",
+          "values": {
+            "payerName": "TEST HARBOR INC 25",
+            "box1aOrdinary": 346879,
+            "box1bQualified": 35657,
+            "box2aCapGainDistributions": 80355,
+            "box5Section199A": 107750
+          },
+          "regions": {
+            "payerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  679.75,
+                  97.2,
+                  9
+                ],
+                "text": "TEST HARBOR INC 25"
+              }
+            ],
+            "box1aOrdinary": [
+              {
+                "page": 1,
+                "bbox": [
+                  391.52,
+                  692.5,
+                  44.48,
+                  10
+                ],
+                "text": "$3,468.79"
+              }
+            ],
+            "box1bQualified": [
+              {
+                "page": 1,
+                "bbox": [
+                  534.86,
+                  692.5,
+                  36.14,
+                  10
+                ],
+                "text": "$356.57"
+              }
+            ],
+            "box2aCapGainDistributions": [
+              {
+                "page": 1,
+                "bbox": [
+                  399.86,
+                  658.5,
+                  36.14,
+                  10
+                ],
+                "text": "$803.55"
+              }
+            ],
+            "box5Section199A": [
+              {
+                "page": 1,
+                "bbox": [
+                  391.52,
+                  522.5,
+                  44.48,
+                  10
+                ],
+                "text": "$1,077.50"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "1099-DIV box 16",
+          "page": 1,
+          "bbox": [
+            534.86,
+            352.5,
+            36.14,
+            10
+          ],
+          "text": "$104.06"
+        }
+      ]
+    },
+    {
+      "id": "div-grid-02",
+      "kind": "pdf",
+      "file": "pdf/div-grid-02.pdf",
+      "sha256": "283a20968c231780789c8ca183d358be57835770b8a85913acc412cb8117938d",
+      "layout": "div-grid",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "1099-DIV",
+          "values": {
+            "payerName": "TEST ANVIL CO 17",
+            "box1aOrdinary": 463101,
+            "box1bQualified": 16884,
+            "box4FederalWithheld": 11387,
+            "box7ForeignTax": 28530
+          },
+          "regions": {
+            "payerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  41,
+                  679.75,
+                  86.4,
+                  9
+                ],
+                "text": "TEST ANVIL CO 17"
+              }
+            ],
+            "box1aOrdinary": [
+              {
+                "page": 1,
+                "bbox": [
+                  397.08,
+                  692.5,
+                  38.92,
+                  10
+                ],
+                "text": "4,631.01"
+              }
+            ],
+            "box1bQualified": [
+              {
+                "page": 1,
+                "bbox": [
+                  540.42,
+                  692.5,
+                  30.58,
+                  10
+                ],
+                "text": "168.84"
+              }
+            ],
+            "box4FederalWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  540.42,
+                  556.5,
+                  30.58,
+                  10
+                ],
+                "text": "113.87"
+              }
+            ],
+            "box7ForeignTax": [
+              {
+                "page": 1,
+                "bbox": [
+                  405.42,
+                  488.5,
+                  30.58,
+                  10
+                ],
+                "text": "285.30"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "1099-DIV box 16",
+          "page": 1,
+          "bbox": [
+            540.42,
+            352.5,
+            30.58,
+            10
+          ],
+          "text": "138.93"
+        }
+      ]
+    },
+    {
+      "id": "div-statement-01",
+      "kind": "pdf",
+      "file": "pdf/div-statement-01.pdf",
+      "sha256": "036562d3aaa9d02d769b8c090d7f87045b4998c9d273f2dbd2e74f7cb43bad56",
+      "layout": "div-statement",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "1099-DIV",
+          "values": {
+            "payerName": "SAMPLE LANTERN BANK 95",
+            "box1aOrdinary": 533733,
+            "box1bQualified": 96108,
+            "box12ExemptInterestDividends": 37703
+          },
+          "regions": {
+            "payerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  36,
+                  737.25,
+                  145.2,
+                  11
+                ],
+                "text": "SAMPLE LANTERN BANK 95"
+              }
+            ],
+            "box1aOrdinary": [
+              {
+                "page": 1,
+                "bbox": [
+                  538.2,
+                  649.75,
+                  37.8,
+                  9
+                ],
+                "text": "5337.33"
+              }
+            ],
+            "box1bQualified": [
+              {
+                "page": 1,
+                "bbox": [
+                  543.6,
+                  631.75,
+                  32.4,
+                  9
+                ],
+                "text": "961.08"
+              }
+            ],
+            "box12ExemptInterestDividends": [
+              {
+                "page": 1,
+                "bbox": [
+                  543.6,
+                  379.75,
+                  32.4,
+                  9
+                ],
+                "text": "377.03"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "1099-DIV box 16",
+          "page": 1,
+          "bbox": [
+            543.6,
+            343.75,
+            32.4,
+            9
+          ],
+          "text": "160.12"
+        }
+      ]
+    },
+    {
+      "id": "div-statement-02",
+      "kind": "pdf",
+      "file": "pdf/div-statement-02.pdf",
+      "sha256": "b19634bfddd6fe3d8d4d7dc82041070704c29ed81053966053c7239b536cd0d6",
+      "layout": "div-statement",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "1099-DIV",
+          "values": {
+            "payerName": "SAMPLE MAPLE BANK 92",
+            "box1aOrdinary": 14605,
+            "box1bQualified": 12778,
+            "box2aCapGainDistributions": 33354,
+            "box7ForeignTax": 46840
+          },
+          "regions": {
+            "payerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  36,
+                  737.25,
+                  132,
+                  11
+                ],
+                "text": "SAMPLE MAPLE BANK 92"
+              }
+            ],
+            "box1aOrdinary": [
+              {
+                "page": 1,
+                "bbox": [
+                  538.2,
+                  649.75,
+                  37.8,
+                  9
+                ],
+                "text": "$146.05"
+              }
+            ],
+            "box1bQualified": [
+              {
+                "page": 1,
+                "bbox": [
+                  538.2,
+                  631.75,
+                  37.8,
+                  9
+                ],
+                "text": "$127.78"
+              }
+            ],
+            "box2aCapGainDistributions": [
+              {
+                "page": 1,
+                "bbox": [
+                  538.2,
+                  613.75,
+                  37.8,
+                  9
+                ],
+                "text": "$333.54"
+              }
+            ],
+            "box7ForeignTax": [
+              {
+                "page": 1,
+                "bbox": [
+                  538.2,
+                  433.75,
+                  37.8,
+                  9
+                ],
+                "text": "$468.40"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "1099-DIV box 16",
+          "page": 1,
+          "bbox": [
+            549,
+            343.75,
+            27,
+            9
+          ],
+          "text": "$4.38"
+        }
+      ]
+    },
+    {
+      "id": "div-statement-03",
+      "kind": "pdf",
+      "file": "pdf/div-statement-03.pdf",
+      "sha256": "78658d2385d0431706fc4ccd452d8f1b20610ff9d583f8986724d2f68ed1b7ec",
+      "layout": "div-statement",
+      "pages": 1,
+      "forms": [
+        {
+          "form": "1099-DIV",
+          "values": {
+            "payerName": "TEST WIDGET BANK 02",
+            "box1aOrdinary": 77624,
+            "box1bQualified": 21031,
+            "box4FederalWithheld": 20968,
+            "box5Section199A": 92274,
+            "box12ExemptInterestDividends": 186346
+          },
+          "regions": {
+            "payerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  36,
+                  737.25,
+                  125.4,
+                  11
+                ],
+                "text": "TEST WIDGET BANK 02"
+              }
+            ],
+            "box1aOrdinary": [
+              {
+                "page": 1,
+                "bbox": [
+                  543.6,
+                  649.75,
+                  32.4,
+                  9
+                ],
+                "text": "776.24"
+              }
+            ],
+            "box1bQualified": [
+              {
+                "page": 1,
+                "bbox": [
+                  543.6,
+                  631.75,
+                  32.4,
+                  9
+                ],
+                "text": "210.31"
+              }
+            ],
+            "box4FederalWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  543.6,
+                  487.75,
+                  32.4,
+                  9
+                ],
+                "text": "209.68"
+              }
+            ],
+            "box5Section199A": [
+              {
+                "page": 1,
+                "bbox": [
+                  543.6,
+                  469.75,
+                  32.4,
+                  9
+                ],
+                "text": "922.74"
+              }
+            ],
+            "box12ExemptInterestDividends": [
+              {
+                "page": 1,
+                "bbox": [
+                  532.8,
+                  379.75,
+                  43.2,
+                  9
+                ],
+                "text": "1,863.46"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "1099-DIV box 16",
+          "page": 1,
+          "bbox": [
+            549,
+            343.75,
+            27,
+            9
+          ],
+          "text": "23.29"
+        }
+      ]
+    },
+    {
+      "id": "consolidated-01",
+      "kind": "pdf",
+      "file": "pdf/consolidated-01.pdf",
+      "sha256": "f461f6fe4f18864cec04ba67ffdc2bed772d7de57a6e06403975611d03b94ae5",
+      "layout": "consolidated",
+      "pages": 2,
+      "forms": [
+        {
+          "form": "1099-INT",
+          "values": {
+            "payerName": "SAMPLE MAPLE TRUST 95",
+            "box1Interest": 374835,
+            "box4FederalWithheld": 1318
+          },
+          "regions": {
+            "payerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  36,
+                  737.25,
+                  138.6,
+                  11
+                ],
+                "text": "SAMPLE MAPLE TRUST 95"
+              }
+            ],
+            "box1Interest": [
+              {
+                "page": 1,
+                "bbox": [
+                  538.2,
+                  649.75,
+                  37.8,
+                  9
+                ],
+                "text": "3748.35"
+              }
+            ],
+            "box4FederalWithheld": [
+              {
+                "page": 1,
+                "bbox": [
+                  549,
+                  595.75,
+                  27,
+                  9
+                ],
+                "text": "13.18"
+              }
+            ]
+          }
+        },
+        {
+          "form": "1099-DIV",
+          "values": {
+            "payerName": "SAMPLE MAPLE TRUST 95",
+            "box1aOrdinary": 328168,
+            "box1bQualified": 4988,
+            "box2aCapGainDistributions": 51498,
+            "box5Section199A": 101606
+          },
+          "regions": {
+            "payerName": [
+              {
+                "page": 2,
+                "bbox": [
+                  36,
+                  737.25,
+                  138.6,
+                  11
+                ],
+                "text": "SAMPLE MAPLE TRUST 95"
+              }
+            ],
+            "box1aOrdinary": [
+              {
+                "page": 2,
+                "bbox": [
+                  538.2,
+                  649.75,
+                  37.8,
+                  9
+                ],
+                "text": "3281.68"
+              }
+            ],
+            "box1bQualified": [
+              {
+                "page": 2,
+                "bbox": [
+                  549,
+                  631.75,
+                  27,
+                  9
+                ],
+                "text": "49.88"
+              }
+            ],
+            "box2aCapGainDistributions": [
+              {
+                "page": 2,
+                "bbox": [
+                  543.6,
+                  613.75,
+                  32.4,
+                  9
+                ],
+                "text": "514.98"
+              }
+            ],
+            "box5Section199A": [
+              {
+                "page": 2,
+                "bbox": [
+                  538.2,
+                  469.75,
+                  37.8,
+                  9
+                ],
+                "text": "1016.06"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "1099-INT box 17",
+          "page": 1,
+          "bbox": [
+            543.6,
+            433.75,
+            32.4,
+            9
+          ],
+          "text": "112.45"
+        },
+        {
+          "label": "1099-DIV box 16",
+          "page": 2,
+          "bbox": [
+            549,
+            343.75,
+            27,
+            9
+          ],
+          "text": "98.45"
+        }
+      ]
+    },
+    {
+      "id": "consolidated-02",
+      "kind": "pdf",
+      "file": "pdf/consolidated-02.pdf",
+      "sha256": "dd159d06211cc4e8b8d18b906cc36c3724c82931a111d855d5f4b76d0b7c855d",
+      "layout": "consolidated",
+      "pages": 2,
+      "forms": [
+        {
+          "form": "1099-INT",
+          "values": {
+            "payerName": "SAMPLE FERN TRUST 37",
+            "box1Interest": 190487,
+            "box8TaxExemptInterest": 152194
+          },
+          "regions": {
+            "payerName": [
+              {
+                "page": 1,
+                "bbox": [
+                  36,
+                  737.25,
+                  132,
+                  11
+                ],
+                "text": "SAMPLE FERN TRUST 37"
+              }
+            ],
+            "box1Interest": [
+              {
+                "page": 1,
+                "bbox": [
+                  527.4,
+                  649.75,
+                  48.6,
+                  9
+                ],
+                "text": "$1,904.87"
+              }
+            ],
+            "box8TaxExemptInterest": [
+              {
+                "page": 1,
+                "bbox": [
+                  527.4,
+                  541.75,
+                  48.6,
+                  9
+                ],
+                "text": "$1,521.94"
+              }
+            ]
+          }
+        },
+        {
+          "form": "1099-DIV",
+          "values": {
+            "payerName": "SAMPLE FERN TRUST 37",
+            "box1aOrdinary": 122051,
+            "box1bQualified": 55459,
+            "box4FederalWithheld": 39490,
+            "box7ForeignTax": 18811
+          },
+          "regions": {
+            "payerName": [
+              {
+                "page": 2,
+                "bbox": [
+                  36,
+                  737.25,
+                  132,
+                  11
+                ],
+                "text": "SAMPLE FERN TRUST 37"
+              }
+            ],
+            "box1aOrdinary": [
+              {
+                "page": 2,
+                "bbox": [
+                  527.4,
+                  649.75,
+                  48.6,
+                  9
+                ],
+                "text": "$1,220.51"
+              }
+            ],
+            "box1bQualified": [
+              {
+                "page": 2,
+                "bbox": [
+                  538.2,
+                  631.75,
+                  37.8,
+                  9
+                ],
+                "text": "$554.59"
+              }
+            ],
+            "box4FederalWithheld": [
+              {
+                "page": 2,
+                "bbox": [
+                  538.2,
+                  487.75,
+                  37.8,
+                  9
+                ],
+                "text": "$394.90"
+              }
+            ],
+            "box7ForeignTax": [
+              {
+                "page": 2,
+                "bbox": [
+                  538.2,
+                  433.75,
+                  37.8,
+                  9
+                ],
+                "text": "$188.11"
+              }
+            ]
+          }
+        }
+      ],
+      "others": [
+        {
+          "label": "1099-INT box 17",
+          "page": 1,
+          "bbox": [
+            543.6,
+            433.75,
+            32.4,
+            9
+          ],
+          "text": "$57.15"
+        },
+        {
+          "label": "1099-DIV box 16",
+          "page": 2,
+          "bbox": [
+            543.6,
+            343.75,
+            32.4,
+            9
+          ],
+          "text": "$36.62"
+        }
+      ]
+    },
+    {
+      "id": "w2-grid-01-folded-photo",
+      "kind": "folded-photo",
+      "file": "images/w2-grid-01-folded-photo.jpg",
+      "sha256": "e1ce9fc6d702099c08dd151363bcc6c39e52328baa8209a4cf9e698b11966e35",
+      "source": "w2-grid-01",
+      "page": 1,
+      "width": 1600,
+      "height": 2100,
+      "corners": [
+        [
+          66.2,
+          274.83
+        ],
+        [
+          1378.39,
+          218.69
+        ],
+        [
+          1508.8,
+          1802.17
+        ],
+        [
+          196.61,
+          1863.31
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1600,
+          2100
+        ],
+        "background": [
+          83,
+          179,
+          136
+        ],
+        "grayscale": false,
+        "blur": 1.39,
+        "noise": 0,
+        "brightness": -0.056,
+        "contrast": 1.045,
+        "fold": {
+          "orientation": "horizontal",
+          "position": 0.379,
+          "strength": 0.125
+        },
+        "quality": 0.8,
+        "tilt": -2.73,
+        "pageScale": 0.8
+      }
+    },
+    {
+      "id": "w2-grid-02-photo",
+      "kind": "photo",
+      "file": "images/w2-grid-02-photo.jpg",
+      "sha256": "f9ff2346d848149be7cc656a383ed86bffa02555cd27e0e5f0af172325134944",
+      "source": "w2-grid-02",
+      "page": 1,
+      "width": 1600,
+      "height": 2100,
+      "corners": [
+        [
+          128.58,
+          320.11
+        ],
+        [
+          1364.72,
+          149.94
+        ],
+        [
+          1506.42,
+          1901.89
+        ],
+        [
+          194.28,
+          1965.06
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1600,
+          2100
+        ],
+        "background": [
+          171,
+          186,
+          190
+        ],
+        "grayscale": false,
+        "blur": 0.15,
+        "noise": 0,
+        "brightness": 0.01,
+        "contrast": 1.138,
+        "fold": null,
+        "quality": 0.8,
+        "tilt": -4.08,
+        "pageScale": 0.78
+      }
+    },
+    {
+      "id": "w2-grid-03-photo",
+      "kind": "photo",
+      "file": "images/w2-grid-03-photo.jpg",
+      "sha256": "e2498a480fdd8190e3610efffabd3a92dfa29ccc1b2999dd35a85de651330079",
+      "source": "w2-grid-03",
+      "page": 1,
+      "width": 1600,
+      "height": 2100,
+      "corners": [
+        [
+          110.2,
+          110.3
+        ],
+        [
+          1456.84,
+          219.51
+        ],
+        [
+          1478.8,
+          1965.7
+        ],
+        [
+          184.16,
+          1870.49
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1600,
+          2100
+        ],
+        "background": [
+          182,
+          142,
+          137
+        ],
+        "grayscale": false,
+        "blur": 1.1,
+        "noise": 0,
+        "brightness": -0.035,
+        "contrast": 1.002,
+        "fold": null,
+        "quality": 0.8,
+        "tilt": 0.27,
+        "pageScale": 0.81
+      }
+    },
+    {
+      "id": "w2-grid-04-scan",
+      "kind": "scan",
+      "file": "images/w2-grid-04-scan.jpg",
+      "sha256": "1cd8e917f51027905e63926a033ac1839b4596db0f41cb6ae81de7785fee79f4",
+      "source": "w2-grid-04",
+      "page": 1,
+      "width": 1377,
+      "height": 1782,
+      "corners": [
+        [
+          67.1,
+          53.81
+        ],
+        [
+          1341.86,
+          78.5
+        ],
+        [
+          1309.9,
+          1728.19
+        ],
+        [
+          35.14,
+          1703.5
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1377,
+          1782
+        ],
+        "background": [
+          229,
+          229,
+          229
+        ],
+        "grayscale": true,
+        "blur": 0.09,
+        "noise": 0.042,
+        "brightness": 0,
+        "contrast": 1,
+        "fold": null,
+        "quality": 0.8,
+        "rotation": 1.11
+      }
+    },
+    {
+      "id": "w2-four-up-01-scan",
+      "kind": "scan",
+      "file": "images/w2-four-up-01-scan.jpg",
+      "sha256": "e6e763e76f5815447cf52be0e00b2871fbb1d7701960d40d8ada2d05533e2fef",
+      "source": "w2-four-up-01",
+      "page": 1,
+      "width": 1377,
+      "height": 1782,
+      "corners": [
+        [
+          45.54,
+          70.25
+        ],
+        [
+          1320.51,
+          61.79
+        ],
+        [
+          1331.46,
+          1711.75
+        ],
+        [
+          56.49,
+          1720.21
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1377,
+          1782
+        ],
+        "background": [
+          233,
+          233,
+          233
+        ],
+        "grayscale": true,
+        "blur": 0.37,
+        "noise": 0.03,
+        "brightness": 0,
+        "contrast": 1,
+        "fold": null,
+        "quality": 0.8,
+        "rotation": -0.38
+      }
+    },
+    {
+      "id": "w2-four-up-02-scan",
+      "kind": "scan",
+      "file": "images/w2-four-up-02-scan.jpg",
+      "sha256": "41c778f7e70244fd9ec2df7bf2a269de278f9389fef3b2353f910cbca4a6a212",
+      "source": "w2-four-up-02",
+      "page": 1,
+      "width": 1377,
+      "height": 1782,
+      "corners": [
+        [
+          58.51,
+          60.25
+        ],
+        [
+          1333.46,
+          71.82
+        ],
+        [
+          1318.49,
+          1721.75
+        ],
+        [
+          43.54,
+          1710.18
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1377,
+          1782
+        ],
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "grayscale": true,
+        "blur": 0.41,
+        "noise": 0.032,
+        "brightness": 0,
+        "contrast": 1,
+        "fold": null,
+        "quality": 0.8,
+        "rotation": 0.52
+      }
+    },
+    {
+      "id": "w2-four-up-03-photo",
+      "kind": "photo",
+      "file": "images/w2-four-up-03-photo.jpg",
+      "sha256": "724572eed13801e9a244e4cdc412037705d6b817c982d817778947bdbebf7b4c",
+      "source": "w2-four-up-03",
+      "page": 1,
+      "width": 1600,
+      "height": 2100,
+      "corners": [
+        [
+          218.58,
+          212.09
+        ],
+        [
+          1461.2,
+          183.46
+        ],
+        [
+          1382.42,
+          1849.91
+        ],
+        [
+          142.8,
+          1915.54
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1600,
+          2100
+        ],
+        "background": [
+          161,
+          124,
+          179
+        ],
+        "grayscale": false,
+        "blur": 0.34,
+        "noise": 0,
+        "brightness": -0.018,
+        "contrast": 1.075,
+        "fold": null,
+        "quality": 0.8,
+        "tilt": 1.62,
+        "pageScale": 0.77
+      }
+    },
+    {
+      "id": "w2-four-up-04-photo",
+      "kind": "photo",
+      "file": "images/w2-four-up-04-photo.jpg",
+      "sha256": "00812f488bb77e7e0792f91ed8f39c7e3d4e7f706dfa6557e8ea01bcfd7baf5e",
+      "source": "w2-four-up-04",
+      "page": 1,
+      "width": 1600,
+      "height": 2100,
+      "corners": [
+        [
+          271.64,
+          146.27
+        ],
+        [
+          1494.44,
+          360.92
+        ],
+        [
+          1300.36,
+          2005.73
+        ],
+        [
+          124.56,
+          1825.08
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1600,
+          2100
+        ],
+        "background": [
+          131,
+          121,
+          144
+        ],
+        "grayscale": false,
+        "blur": 0.59,
+        "noise": 0,
+        "brightness": -0.067,
+        "contrast": 1.15,
+        "fold": null,
+        "quality": 0.8,
+        "tilt": 5.82,
+        "pageScale": 0.79
+      }
+    },
+    {
+      "id": "w2-list-01-scan",
+      "kind": "scan",
+      "file": "images/w2-list-01-scan.jpg",
+      "sha256": "107141cbecaa5a40702daeb0f091dd9e27f115316c0cc50f0a28d700de29053e",
+      "source": "w2-list-01",
+      "page": 1,
+      "width": 1377,
+      "height": 1782,
+      "corners": [
+        [
+          72.37,
+          49.92
+        ],
+        [
+          1346.95,
+          82.63
+        ],
+        [
+          1304.63,
+          1732.08
+        ],
+        [
+          30.05,
+          1699.37
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1377,
+          1782
+        ],
+        "background": [
+          229,
+          229,
+          229
+        ],
+        "grayscale": true,
+        "blur": 0.51,
+        "noise": 0.021,
+        "brightness": 0,
+        "contrast": 1,
+        "fold": null,
+        "quality": 0.8,
+        "rotation": 1.47
+      }
+    },
+    {
+      "id": "w2-list-02-photo",
+      "kind": "photo",
+      "file": "images/w2-list-02-photo.jpg",
+      "sha256": "9ad71ba5a148c3d8fdab4ab469cc435f2ad445f2f52ad931c87171acf4efc2dd",
+      "source": "w2-list-02",
+      "page": 1,
+      "width": 1600,
+      "height": 2100,
+      "corners": [
+        [
+          49.46,
+          185.24
+        ],
+        [
+          1445.13,
+          11.24
+        ],
+        [
+          1557.54,
+          1943.76
+        ],
+        [
+          143.87,
+          1950.76
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1600,
+          2100
+        ],
+        "background": [
+          92,
+          137,
+          84
+        ],
+        "grayscale": false,
+        "blur": 1.05,
+        "noise": 0,
+        "brightness": 0.075,
+        "contrast": 0.986,
+        "fold": null,
+        "quality": 0.8,
+        "tilt": -6.14,
+        "pageScale": 0.87
+      }
+    },
+    {
+      "id": "w2-list-03-scan",
+      "kind": "scan",
+      "file": "images/w2-list-03-scan.jpg",
+      "sha256": "121acb0a33aad7bdd82fad2695786bbb38b3ffdb0b39567f59ecbdd508ebe4a3",
+      "source": "w2-list-03",
+      "page": 1,
+      "width": 1377,
+      "height": 1782,
+      "corners": [
+        [
+          34.71,
+          78.85
+        ],
+        [
+          1309.46,
+          53.48
+        ],
+        [
+          1342.29,
+          1703.15
+        ],
+        [
+          67.54,
+          1728.52
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1377,
+          1782
+        ],
+        "background": [
+          235,
+          235,
+          235
+        ],
+        "grayscale": true,
+        "blur": 0.05,
+        "noise": 0.04,
+        "brightness": 0,
+        "contrast": 1,
+        "fold": null,
+        "quality": 0.8,
+        "rotation": -1.14
+      }
+    },
+    {
+      "id": "w2-list-04-folded-photo",
+      "kind": "folded-photo",
+      "file": "images/w2-list-04-folded-photo.jpg",
+      "sha256": "2cc8ba142bded77b282708a7a5637a9ed022fe4712c1b84e578b1c0be6967e9a",
+      "source": "w2-list-04",
+      "page": 1,
+      "width": 1600,
+      "height": 2100,
+      "corners": [
+        [
+          72.91,
+          198.14
+        ],
+        [
+          1559.82,
+          123.16
+        ],
+        [
+          1521.09,
+          2010.86
+        ],
+        [
+          73.18,
+          1971.84
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1600,
+          2100
+        ],
+        "background": [
+          103,
+          179,
+          86
+        ],
+        "grayscale": false,
+        "blur": 1.1,
+        "noise": 0,
+        "brightness": -0.001,
+        "contrast": 1.116,
+        "fold": {
+          "orientation": "horizontal",
+          "position": 0.341,
+          "strength": 0.282
+        },
+        "quality": 0.8,
+        "tilt": -0.04,
+        "pageScale": 0.87
+      }
+    },
+    {
+      "id": "int-grid-01-photo",
+      "kind": "photo",
+      "file": "images/int-grid-01-photo.jpg",
+      "sha256": "0bd1f50b506d6271f7207e2b301c90244856350903887d9583083b183deea1ac",
+      "source": "int-grid-01",
+      "page": 1,
+      "width": 1600,
+      "height": 2100,
+      "corners": [
+        [
+          265.26,
+          293.48
+        ],
+        [
+          1469.3,
+          235.28
+        ],
+        [
+          1439.74,
+          1932.52
+        ],
+        [
+          125.7,
+          1851.72
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1600,
+          2100
+        ],
+        "background": [
+          114,
+          101,
+          186
+        ],
+        "grayscale": false,
+        "blur": 0.62,
+        "noise": 0,
+        "brightness": -0.058,
+        "contrast": 1.145,
+        "fold": null,
+        "quality": 0.8,
+        "tilt": 1.39,
+        "pageScale": 0.76
+      }
+    },
+    {
+      "id": "int-grid-02-scan",
+      "kind": "scan",
+      "file": "images/int-grid-02-scan.jpg",
+      "sha256": "e9e4f9ac541255927fabf12cabfad0a6239392f9bee69aa1050b5b371c86a359",
+      "source": "int-grid-02",
+      "page": 1,
+      "width": 1377,
+      "height": 1782,
+      "corners": [
+        [
+          72.52,
+          49.81
+        ],
+        [
+          1347.1,
+          82.74
+        ],
+        [
+          1304.48,
+          1732.19
+        ],
+        [
+          29.9,
+          1699.26
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1377,
+          1782
+        ],
+        "background": [
+          224,
+          224,
+          224
+        ],
+        "grayscale": true,
+        "blur": 0.31,
+        "noise": 0.039,
+        "brightness": 0,
+        "contrast": 1,
+        "fold": null,
+        "quality": 0.8,
+        "rotation": 1.48
+      }
+    },
+    {
+      "id": "int-statement-01-photo",
+      "kind": "photo",
+      "file": "images/int-statement-01-photo.jpg",
+      "sha256": "d24adc241a03cbd9a86c9fe4600ddc3cc2497f34115ec7636d1b1e7ab0f8e6ff",
+      "source": "int-statement-01",
+      "page": 1,
+      "width": 1600,
+      "height": 2100,
+      "corners": [
+        [
+          47.12,
+          253.24
+        ],
+        [
+          1399.32,
+          171.44
+        ],
+        [
+          1529.88,
+          1835.76
+        ],
+        [
+          265.68,
+          1850.56
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1600,
+          2100
+        ],
+        "background": [
+          117,
+          164,
+          130
+        ],
+        "grayscale": false,
+        "blur": 1.21,
+        "noise": 0,
+        "brightness": 0.039,
+        "contrast": 1.048,
+        "fold": null,
+        "quality": 0.8,
+        "tilt": -4.42,
+        "pageScale": 0.78
+      }
+    },
+    {
+      "id": "int-statement-02-scan",
+      "kind": "scan",
+      "file": "images/int-statement-02-scan.jpg",
+      "sha256": "573bab2e5122747ea7d0f2c937a81083dbffcf801e2206e97c0cb6b03aab4d29",
+      "source": "int-statement-02",
+      "page": 1,
+      "width": 1377,
+      "height": 1782,
+      "corners": [
+        [
+          33.3,
+          79.99
+        ],
+        [
+          1308,
+          52.4
+        ],
+        [
+          1343.7,
+          1702.01
+        ],
+        [
+          69,
+          1729.6
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1377,
+          1782
+        ],
+        "background": [
+          234,
+          234,
+          234
+        ],
+        "grayscale": true,
+        "blur": 0.37,
+        "noise": 0.029,
+        "brightness": 0,
+        "contrast": 1,
+        "fold": null,
+        "quality": 0.8,
+        "rotation": -1.24
+      }
+    },
+    {
+      "id": "int-statement-03-photo",
+      "kind": "photo",
+      "file": "images/int-statement-03-photo.jpg",
+      "sha256": "f853df568e681dc798c57077feeabb1b24bcd532e12fc1e7b94b3c5973d6bbe8",
+      "source": "int-statement-03",
+      "page": 1,
+      "width": 1600,
+      "height": 2100,
+      "corners": [
+        [
+          287.17,
+          191.65
+        ],
+        [
+          1517.87,
+          329.68
+        ],
+        [
+          1344.83,
+          1923.35
+        ],
+        [
+          46.13,
+          1720.32
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1600,
+          2100
+        ],
+        "background": [
+          112,
+          107,
+          86
+        ],
+        "grayscale": false,
+        "blur": 0.22,
+        "noise": 0,
+        "brightness": -0.018,
+        "contrast": 0.955,
+        "fold": null,
+        "quality": 0.8,
+        "tilt": 7.76,
+        "pageScale": 0.78
+      }
+    },
+    {
+      "id": "div-grid-01-folded-photo",
+      "kind": "folded-photo",
+      "file": "images/div-grid-01-folded-photo.jpg",
+      "sha256": "8aeda5a5502ebe81109b1c432587321ae37f496014ceb31d4225f87dc5c9347c",
+      "source": "div-grid-01",
+      "page": 1,
+      "width": 1600,
+      "height": 2100,
+      "corners": [
+        [
+          52.27,
+          356.6
+        ],
+        [
+          1390.4,
+          246.53
+        ],
+        [
+          1516.73,
+          1699.4
+        ],
+        [
+          322.6,
+          1846.47
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1600,
+          2100
+        ],
+        "background": [
+          170,
+          113,
+          96
+        ],
+        "grayscale": false,
+        "blur": 1.2,
+        "noise": 0,
+        "brightness": 0.079,
+        "contrast": 1.063,
+        "fold": {
+          "orientation": "vertical",
+          "position": 0.541,
+          "strength": 0.285
+        },
+        "quality": 0.8,
+        "tilt": -6.07,
+        "pageScale": 0.76
+      }
+    },
+    {
+      "id": "div-grid-02-photo",
+      "kind": "photo",
+      "file": "images/div-grid-02-photo.jpg",
+      "sha256": "8eaf5b2b56683996668310127b2d7b66814be0848822e9e81ed2fa28d5af2de9",
+      "source": "div-grid-02",
+      "page": 1,
+      "width": 1600,
+      "height": 2100,
+      "corners": [
+        [
+          110.76,
+          209.96
+        ],
+        [
+          1455.08,
+          159.39
+        ],
+        [
+          1488.24,
+          1797.04
+        ],
+        [
+          181.92,
+          1956.61
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1600,
+          2100
+        ],
+        "background": [
+          136,
+          87,
+          123
+        ],
+        "grayscale": false,
+        "blur": 1.02,
+        "noise": 0,
+        "brightness": 0.071,
+        "contrast": 1.089,
+        "fold": null,
+        "quality": 0.8,
+        "tilt": -1.49,
+        "pageScale": 0.77
+      }
+    },
+    {
+      "id": "div-statement-01-scan",
+      "kind": "scan",
+      "file": "images/div-statement-01-scan.jpg",
+      "sha256": "9e6e322e85bf739172b26f066980022637d3ccbbd76915616e163aa0a182178b",
+      "source": "div-statement-01",
+      "page": 1,
+      "width": 1377,
+      "height": 1782,
+      "corners": [
+        [
+          60.84,
+          58.49
+        ],
+        [
+          1335.75,
+          73.62
+        ],
+        [
+          1316.16,
+          1723.51
+        ],
+        [
+          41.25,
+          1708.38
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1377,
+          1782
+        ],
+        "background": [
+          229,
+          229,
+          229
+        ],
+        "grayscale": true,
+        "blur": 0.27,
+        "noise": 0.029,
+        "brightness": 0,
+        "contrast": 1,
+        "fold": null,
+        "quality": 0.8,
+        "rotation": 0.68
+      }
+    },
+    {
+      "id": "div-statement-02-scan",
+      "kind": "scan",
+      "file": "images/div-statement-02-scan.jpg",
+      "sha256": "75496ce4fcd9c5b533dd6988c28c3e6b0780cc5362fb4b1d575b529187914768",
+      "source": "div-statement-02",
+      "page": 1,
+      "width": 1377,
+      "height": 1782,
+      "corners": [
+        [
+          48.84,
+          67.67
+        ],
+        [
+          1323.84,
+          64.33
+        ],
+        [
+          1328.16,
+          1714.33
+        ],
+        [
+          53.16,
+          1717.67
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1377,
+          1782
+        ],
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "grayscale": true,
+        "blur": 0.03,
+        "noise": 0.048,
+        "brightness": 0,
+        "contrast": 1,
+        "fold": null,
+        "quality": 0.8,
+        "rotation": -0.15
+      }
+    },
+    {
+      "id": "div-statement-03-folded-photo",
+      "kind": "folded-photo",
+      "file": "images/div-statement-03-folded-photo.jpg",
+      "sha256": "e1c92a0cb5139abc278ef3b68094f7b35266bc67671dc7f6e92a68d4d6681be2",
+      "source": "div-statement-03",
+      "page": 1,
+      "width": 1600,
+      "height": 2100,
+      "corners": [
+        [
+          247.6,
+          134.56
+        ],
+        [
+          1549.62,
+          186.95
+        ],
+        [
+          1324.4,
+          1983.44
+        ],
+        [
+          8.38,
+          1854.05
+        ]
+      ],
+      "render": {
+        "dpi": 150,
+        "canvas": [
+          1600,
+          2100
+        ],
+        "background": [
+          139,
+          133,
+          115
+        ],
+        "grayscale": false,
+        "blur": 0.51,
+        "noise": 0,
+        "brightness": 0.054,
+        "contrast": 1.07,
+        "fold": {
+          "orientation": "horizontal",
+          "position": 0.652,
+          "strength": 0.18
+        },
+        "quality": 0.8,
+        "tilt": 6.45,
+        "pageScale": 0.84
+      }
+    }
+  ]
+}
