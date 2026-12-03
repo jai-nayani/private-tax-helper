@@ -25,8 +25,10 @@ export const TOLERANCE = 2;
  * a multiple of 4 bytes, and each pixel is stored blue, green, red.
  */
 export function readBmp(buffer) {
-  if (buffer.length < 26) throw new Error('not a BMP: shorter than its header');
+  if (buffer.length < 34) throw new Error('not a BMP: shorter than its header');
   if (buffer.readUInt16LE(0) !== 0x4d42) throw new Error('not a BMP: the magic is not BM');
+  // Bits per pixel (bytes 28-29) and compression (bytes 30-33): any other layout would be misread.
+  if (buffer.readUInt16LE(28) !== 24 || buffer.readUInt32LE(30) !== 0) throw new Error('not an uncompressed 24-bit BMP');
   const offset = buffer.readUInt32LE(10);
   const width = buffer.readUInt32LE(18);
   const signedHeight = buffer.readInt32LE(22);

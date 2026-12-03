@@ -1,8 +1,8 @@
 // T-MOB-09 (D-123 g): when the app leaves the foreground, the screen it shows is a plain cover,
 // so the picture iOS saves for the app switcher holds nothing the user entered. When the app
-// comes back, the user is on the same screen, with what they entered. The web view is never
-// removed or reloaded, so this only covers and uncovers; the picture itself is checked by
-// ios/scripts/check-snapshot.mjs after the tests.
+// comes back, the user is on the same screen, and the cover is gone: a tap reaches the page. The
+// web view is never removed or reloaded, so this only covers and uncovers; the picture itself is
+// checked by ios/scripts/check-snapshot.mjs after the tests.
 import Foundation
 import XCTest
 
@@ -17,13 +17,21 @@ final class SnapshotTests: XCTestCase {
         let heading = app.webViews.staticTexts["Add your documents"].firstMatch
         XCTAssertTrue(heading.waitForExistence(timeout: 15), "the documents screen did not appear")
 
+        // Home takes the app to the background; iOS takes its picture of the screen on the way.
         XCUIDevice.shared.press(.home)
-        XCTAssertTrue(app.waitUntil { $0.state == .runningBackground || $0.state == .runningBackgroundSuspended },
-                      timeout: 15, "the app did not leave the foreground")
+        let background = [XCUIApplication.State.runningBackground, .runningBackgroundSuspended].map(\.rawValue)
+        let left = XCTNSPredicateExpectation(predicate: NSPredicate(format: "state IN %@", background), object: app)
+        XCTAssertEqual(XCTWaiter.wait(for: [left], timeout: 15), .completed, "the app did not leave the foreground")
+
         app.activate()
-        XCTAssertTrue(app.waitUntil { $0.state == .runningForeground },
-                      timeout: 15, "the app did not come back to the foreground")
-        XCTAssertTrue(heading.exists, "the documents screen was not shown again after the cover")
-        XCTAssertEqual(app.state, .runningForeground)
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "the app did not come back to the foreground")
+        XCTAssertTrue(heading.waitForExistence(timeout: 15), "the documents screen was not shown again")
+
+        // The cover is gone: a tap on the page reaches it and moves to the next screen.
+        let typeW2 = app.webViews.links["Form W-2"]
+        XCTAssertTrue(typeW2.waitForExistence(timeout: 15), "the documents screen has no Form W-2 link")
+        typeW2.tap()
+        XCTAssertTrue(app.webViews.staticTexts["Type in a Form W-2"].firstMatch.waitForExistence(timeout: 15),
+                      "a tap after the app came back did not reach the page")
     }
 }

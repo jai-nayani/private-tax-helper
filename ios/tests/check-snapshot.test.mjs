@@ -43,15 +43,30 @@ describe('readBmp', () => {
     expect(image.height).toBe(3);
     expect(image.pixels.every((pixel) => pixel.join(',') === '120,130,140')).toBe(true);
   });
+  // Three pixels a row, each different: 9 bytes of pixels, padded to 12.
+  const DISTINCT = [
+    [[10, 20, 30], [40, 50, 60], [70, 80, 90]],
+    [[11, 21, 31], [41, 51, 61], [71, 81, 91]],
+  ];
   it('reads a width whose rows need padding', () => {
-    const image = readBmp(bmp([[10, 20, 30], [40, 50, 60]]));
+    const bytes = bmp(DISTINCT);
+    expect(bytes.length).toBe(54 + 2 * 12);
+    const image = readBmp(bytes);
     expect(image.width).toBe(3);
     expect(image.height).toBe(2);
-    expect(image.pixels).toEqual([[10, 20, 30], [40, 50, 60]]);
+    expect(image.pixels).toEqual(DISTINCT.flat());
   });
   it('reads a bottom-up image (positive height) in the right row order', () => {
-    const image = readBmp(bmp([[1, 2, 3], [4, 5, 6]], { bottomUp: true }));
-    expect(image.pixels).toEqual([[1, 2, 3], [4, 5, 6]]);
+    const image = readBmp(bmp(DISTINCT, { bottomUp: true }));
+    expect(image.pixels).toEqual(DISTINCT.flat());
+  });
+  it('refuses a BMP that is not uncompressed 24-bit', () => {
+    const thirtyTwo = bmp(DISTINCT);
+    thirtyTwo.writeUInt16LE(32, 28);
+    expect(() => readBmp(thirtyTwo)).toThrow(/24-bit/);
+    const compressed = bmp(DISTINCT);
+    compressed.writeUInt32LE(3, 30);
+    expect(() => readBmp(compressed)).toThrow(/24-bit/);
   });
 });
 

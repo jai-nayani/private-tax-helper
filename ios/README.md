@@ -9,7 +9,7 @@ endorsed by the IRS.
 corepack pnpm ios:web            # assemble the web files into ios/web (Release-safe)
 corepack pnpm ios:web:benchmark  # the same, plus the T-ENG-11 benchmark (Debug builds only)
 corepack pnpm ios:build          # ios:web, then build for a Simulator (ios/build), then the binary check
-corepack pnpm ios:test           # ios:web:benchmark, then the Swift and UI tests on a Simulator, then the binary check and the snapshot check
+corepack pnpm ios:test           # ios:web:benchmark, then the Swift and UI tests on a Simulator (the snapshot test alone, last), then the binary check and the snapshot check
 node ios/scripts/check-binary.mjs path/to/PrivateTaxHelper.app   # the binary check on any built app
 ```
 
@@ -53,7 +53,9 @@ app, which saves its result in the app's Documents/benchmark folder.
   under `Library/SplashBoard/Snapshots/sceneID:*/` (and `downscaled/`) of the app's data
   container written after the run, decodes each with `sips` into a temporary folder, and fails
   unless each image is one solid colour within a tolerance of 2. It fails, rather than passes,
-  when it finds no snapshot, so it cannot go green on having looked at nothing. It runs with
+  when it finds no snapshot, so it cannot go green on having looked at nothing. iOS deletes a
+  scene's snapshot when the app is launched again, so `xcode.mjs` runs the snapshot UI test on its
+  own, after every other test, and the check looks only at what that run left. It runs with
   `ios:test` only; `ios:build` does not run it, because it takes no snapshots.
 - The build phase "Check the web files" stops the build when `ios/web` is missing, or when a
   Release build would ship the benchmark (D-108).
@@ -81,8 +83,8 @@ warnings as errors.
     bundled.
   - `AppUITests/`: the app launches, takes a tap and moves to the next screen.
     `SnapshotTests`: it moves to the documents screen, the Home button takes it to the
-    background behind the cover, and `activate` brings the same screen back in the foreground
-    (T-MOB-09). The picture the Simulator wrote of the screen is what `check-snapshot.mjs` then
+    background behind the cover, `activate` brings the same screen back in the foreground, and a
+    tap there reaches the page, so the cover is gone (T-MOB-09). The picture the Simulator wrote of the screen is what `check-snapshot.mjs` then
     checks, after these tests.
 
 ## "Sends nothing": the owner's check on an iPhone (T-MOB-04)

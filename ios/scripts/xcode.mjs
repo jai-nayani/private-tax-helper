@@ -3,6 +3,8 @@
 // Build output goes to ios/build (not committed). Nothing is downloaded: the project has no
 // package dependencies. T-MOB-04: after either, the built app must pass check-binary.mjs (no
 // network code), or the command fails.
+// T-MOB-09: after the test action, every app-switcher snapshot the tests left must be one solid
+// colour (check-snapshot.mjs), or the command fails.
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,6 +38,26 @@ export function pickSimulator(list) {
   return chosen;
 }
 
+/** The UI test that takes the app to the background, so iOS takes its app-switcher snapshot. */
+export const SNAPSHOT_TEST = 'PrivateTaxHelperUITests/SnapshotTests';
+
+/**
+ * The xcodebuild runs for an action. T-MOB-09: iOS deletes a scene's snapshot when the app is
+ * launched again, so the snapshot test runs on its own, after every other test, and nothing
+ * launches the app between it and the snapshot check.
+ */
+export function xcodebuildRuns(action, udid) {
+  const common = [
+    '-project', 'ios/PrivateTaxHelper.xcodeproj', '-scheme', 'PrivateTaxHelper',
+    '-destination', `platform=iOS Simulator,id=${udid}`, '-derivedDataPath', 'ios/build',
+  ];
+  if (action === 'build') return [[...common, 'build']];
+  return [
+    [...common, `-skip-testing:${SNAPSHOT_TEST}`, 'test'],
+    [...common, `-only-testing:${SNAPSHOT_TEST}`, 'test-without-building'],
+  ];
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const action = process.argv[2];
   if (action !== 'build' && action !== 'test') {
@@ -44,13 +66,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   }
   const simulator = pickSimulator(JSON.parse(execFileSync('xcrun', ['simctl', 'list', 'devices', 'available', '-j'], { encoding: 'utf8' })));
   process.stdout.write(`Simulator: ${simulator.name} (${simulator.udid})\n`);
-  // T-MOB-09 (D-123 g): for the test run, the snapshots the tests take are what the check looks
-  // at, so the time is recorded just before xcodebuild starts. The build action takes none.
-  const since = action === 'test' ? Date.now() : null;
-  execFileSync('xcodebuild', [
-    '-project', 'ios/PrivateTaxHelper.xcodeproj', '-scheme', 'PrivateTaxHelper',
-    '-destination', `platform=iOS Simulator,id=${simulator.udid}`, '-derivedDataPath', 'ios/build', action,
-  ], { cwd: repoRoot, stdio: 'inherit' });
+  // T-MOB-09 (D-123 g): the snapshot check looks only at what the last run (the snapshot test)
+  // left, so the time is taken just before that run. The build action takes no snapshots.
+  let since = null;
+  for (const run of xcodebuildRuns(action, simulator.udid)) {
+    if (run.includes(`-only-testing:${SNAPSHOT_TEST}`)) since = Date.now();
+    execFileSync('xcodebuild', run, { cwd: repoRoot, stdio: 'inherit' });
+  }
   if (!report(resolve(repoRoot, DEFAULT_APP))) process.exit(1);
   if (since !== null && !reportSnapshot(checkSnapshots({ udid: simulator.udid, since }))) process.exit(1);
 }

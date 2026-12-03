@@ -77,7 +77,7 @@ corepack pnpm app:build       # T-APP-01: the static app, in packages/app/dist
 corepack pnpm app:preview     # T-APP-01: build, then serve it on 127.0.0.1:8412 with the app's CSP
 corepack pnpm ios:web         # T-MOB-02: assemble the iPhone app's web files into ios/web (ios:web:benchmark adds the Debug-only benchmark)
 corepack pnpm ios:build       # T-MOB-02: ios:web, then build the iPhone app for a Simulator (Xcode 27), then the binary check
-corepack pnpm ios:test        # T-MOB-02: the Swift and UI tests on a Simulator, the benchmark inside the app included (not in pnpm test), then the binary check
+corepack pnpm ios:test        # T-MOB-02: the Swift and UI tests on a Simulator, the benchmark inside the app included (not in pnpm test), then the binary check and, T-MOB-09, the app-switcher snapshot check
 node ios/scripts/check-binary.mjs [app]  # T-MOB-04: no network code in a built .app (default: the Simulator Debug build)
 ```
 
