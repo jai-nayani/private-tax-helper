@@ -3,10 +3,10 @@
 
 import { describe, expect, it } from 'vitest';
 import { readFileSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Rng, buildDocuments, formatCents, formatCentsComma, formatCentsDollarComma, pct6_2, pct1_45, wholePct } from './values.mjs';
-import { Pdf, Page, finalizePdf, textWidth, pdfEscape, PDF_HEADER } from './pdf.mjs';
+import { Pdf, Page, textWidth, pdfEscape } from './pdf.mjs';
 import { layoutDocument, formatAmount } from './layouts.mjs';
 import { buildDocumentsForTest, generate } from './generate.mjs';
 import { validateTaxInput, withNoScreening, NO_SCREENING } from '../../packages/contracts/src/index.ts';
@@ -51,21 +51,15 @@ describe('Rng', () => {
 });
 
 describe('money arithmetic', () => {
-  it('pct6_2 matches 6.2% rounded half up', () => {
-    // 10000 cents = 100.00; 6.2% = 6.20; (10000*62+500)/1000 = 6250/1000 = 6 (floor) -> wait
-    // (10000 * 62 + 500) / 1000 = 620500 / 1000 = 620 (floor) = 6.20
+  it('pct6_2 matches 6.2% rounded half up using BigInt', () => {
     expect(pct6_2(10000)).toBe(620);
-    // 18450000 cents = 184500.00; 6.2% = 11439.00
     expect(pct6_2(18450000)).toBe(1143900);
   });
-  it('pct1_45 matches 1.45% rounded half up', () => {
-    // 20000000 cents = 200000.00; 1.45% = 2900.00
+  it('pct1_45 matches 1.45% rounded half up using BigInt', () => {
     expect(pct1_45(20000000)).toBe(290000);
   });
-  it('wholePct matches whole percent rounded half up', () => {
-    // 50000 cents = 500.00; 10% = 50.00
+  it('wholePct matches whole percent rounded half up using BigInt', () => {
     expect(wholePct(50000, 10)).toBe(5000);
-    // 12345 cents = 123.45; 7% = 8.6415 -> 8.64 (round half up)
     expect(wholePct(12345, 7)).toBe(864);
   });
   it('formatCents produces two decimals', () => {
@@ -90,31 +84,28 @@ describe('pdf.mjs', () => {
     expect(pdfEscape('a\\b')).toBe('a\\\\b');
   });
   it('textWidth Courier is 600/1000 em per char', () => {
-    expect(textWidth('A', 'Courier', 10)).toBe(6); // 600 * 10/1000 = 6
+    expect(textWidth('A', 'Courier', 10)).toBe(6);
     expect(textWidth('ABC', 'Courier', 10)).toBe(18);
   });
   it('textWidth Helvetica for amounts', () => {
-    // digits and $: 556 * size/1000
     expect(textWidth('0', 'Helvetica', 10)).toBeCloseTo(5.56);
     expect(textWidth('$', 'Helvetica', 10)).toBeCloseTo(5.56);
-    // , . space: 278
     expect(textWidth(',', 'Helvetica', 10)).toBeCloseTo(2.78);
     expect(textWidth('.', 'Helvetica', 10)).toBeCloseTo(2.78);
     expect(textWidth(' ', 'Helvetica', 10)).toBeCloseTo(2.78);
-    // -: 333
     expect(textWidth('-', 'Helvetica', 10)).toBeCloseTo(3.33);
   });
   it('textWidth Helvetica throws for non-amount chars', () => {
     expect(() => textWidth('A', 'Helvetica', 10)).toThrow(/not in table/);
     expect(() => textWidth('a', 'Helvetica', 10)).toThrow(/not in table/);
   });
-  it('one-page PDF: xref offsets point at "<n> 0 obj"', () => {
+  it('one-page PDF: xref offsets point at "<n> 0 obj" and startxref points at "xref"', () => {
     const pdf = new Pdf();
     const page = pdf.addPage();
     page.text(100, 700, 'Hello', 'Courier', 12);
-    const bytes = finalizePdf(pdf);
+    const bytes = pdf.toBytes();
     // Check header
-    expect(bytes.subarray(0, PDF_HEADER.length).toString('latin1')).toBe(PDF_HEADER.toString('latin1'));
+    expect(bytes.subarray(0, 15).toString('latin1')).toBe('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
     // Check xref exists
     const str = bytes.toString('latin1');
     expect(str).toContain('xref');
@@ -124,21 +115,32 @@ describe('pdf.mjs', () => {
     // First xref entry is free object
     const xrefStart = str.indexOf('xref\n');
     const xrefLines = str.slice(xrefStart).split('\n');
-    expect(xrefLines[1].trim()).toBe('0 7'); // 6 objects + 1 = 7 (catalog, pages, 3 fonts, page, content)
+    expect(xrefLines[1].trim()).toBe('0 7');
     expect(xrefLines[2].trim()).toBe('0000000000 65535 f');
-    // Each subsequent entry should be 20 bytes: "0000000123 00000 n \n"
+    // Each subsequent entry should be 19 chars: "0000000123 00000 n \n" (10 + 1 + 5 + 1 + 2 = 19)
     for (let i = 3; i < xrefLines.length - 3; i++) {
-      expect(xrefLines[i].length).toBe(20);
+      expect(xrefLines[i].length).toBe(19);
       expect(xrefLines[i]).toMatch(/^\d{10} 00000 n $/);
+    }
+    // startxref points at the "xref" line
+    const startxrefMatch = str.match(/startxref\n(\d+)\n%%EOF/);
+    expect(startxrefMatch).not.toBeNull();
+    const startxrefOffset = parseInt(startxrefMatch[1], 10);
+    expect(str[startxrefOffset]).toBe('x');
+    // xref entries' offsets point at "<n> 0 obj"
+    const xrefSection = str.slice(xrefStart);
+    for (let i = 3; i < xrefLines.length - 3; i++) {
+      const offset = parseInt(xrefLines[i].slice(0, 10), 10);
+      const objNum = i - 2;
+      expect(str.slice(offset, offset + 10)).toBe(`${objNum} 0 obj\n`);
     }
   });
   it('PDF strings escape \\ ( )', () => {
     const pdf = new Pdf();
     const page = pdf.addPage();
     page.text(100, 700, 'a(b)c\\d', 'Courier', 12);
-    const bytes = finalizePdf(pdf);
+    const bytes = pdf.toBytes();
     const str = bytes.toString('latin1');
-    // The text should appear escaped in the content stream
     expect(str).toContain('a\\(b\\)c\\\\d');
   });
 });
@@ -352,7 +354,7 @@ describe('layoutDocument returns pages, regions, others', () => {
       }
     }
   });
-  it('regions has entries for ground-truth fields', () => {
+  it('regions has entries for ground-truth fields with plain keys', () => {
     for (const doc of docs) {
       const { regions } = layoutDocument(doc, rng);
       if (doc.type === 'W-2') {
@@ -375,12 +377,13 @@ describe('layoutDocument returns pages, regions, others', () => {
       }
     }
   });
-  it('each region has page, bbox, text', () => {
+  it('each region has page (1-based), bbox, text', () => {
     for (const doc of docs) {
       const { regions } = layoutDocument(doc, rng);
       for (const [key, places] of Object.entries(regions)) {
         for (const place of places) {
           expect(typeof place.page).toBe('number');
+          expect(place.page).toBeGreaterThanOrEqual(1);
           expect(Array.isArray(place.bbox)).toBe(true);
           expect(place.bbox.length).toBe(4);
           expect(typeof place.text).toBe('string');
@@ -388,13 +391,14 @@ describe('layoutDocument returns pages, regions, others', () => {
       }
     }
   });
-  it('w2-four-up has 4 regions per field (one per copy)', () => {
+  it('w2-four-up has 4 regions per field (one per copy) under same key', () => {
     const doc = docs.find((d) => d.id === 'w2-four-up-01');
     const { regions } = layoutDocument(doc, rng);
-    expect(regions['box1Wages.copy0']).toBeDefined();
-    expect(regions['box1Wages.copy1']).toBeDefined();
-    expect(regions['box1Wages.copy2']).toBeDefined();
-    expect(regions['box1Wages.copy3']).toBeDefined();
+    // Same key, 4 places
+    expect(regions.box1Wages).toBeDefined();
+    expect(regions.box1Wages.length).toBe(4);
+    expect(regions.employerName.length).toBe(4);
+    expect(regions['box12.0.amount'].length).toBe(4);
   });
   it('formatAmount varies between three formats', () => {
     const r = new Rng(1);
@@ -402,7 +406,6 @@ describe('layoutDocument returns pages, regions, others', () => {
     for (let i = 0; i < 100; i++) {
       formats.add(formatAmount(r, 1234567));
     }
-    // Should have at least 2 different formats (ideally all 3)
     expect(formats.size).toBeGreaterThanOrEqual(2);
   });
 });
@@ -489,7 +492,6 @@ describe('committed set (tests/documents/dev/)', () => {
     });
 
     it('values pass validateTaxInput when wrapped into TaxInput', () => {
-      // Build a TaxInput from all forms in the manifest
       const w2s = [];
       const ints = [];
       const divs = [];
@@ -525,28 +527,23 @@ describe('committed set (tests/documents/dev/)', () => {
     });
 
     it('PDF content streams: each region text drawn at its bbox', () => {
-      // Parse each PDF's content streams with a simple regex over Tm/Tj
-      // This is a basic check - we verify that for each region, the text appears
-      // at the expected position in the content stream
       for (const doc of manifest.documents) {
         if (doc.kind !== 'pdf') continue;
         const file = join(DEV_DIR, doc.file);
         const bytes = readFileSync(file);
         const str = bytes.toString('latin1');
 
-        // Find all content streams (between "stream\n" and "\nendstream")
+        // Find all content streams
         const streamMatches = str.match(/stream\n([\s\S]*?)\nendstream/g) || [];
         let foundTexts = new Set();
 
         for (const stream of streamMatches) {
-          // Look for Tm and Tj operators
-          // Pattern: numbers Tm (text) Tj
           const tjRegex = /([\d.-]+)\s+([\d.-]+)\s+Tm\s*\(([^)]*)\)\s*Tj/g;
           let match;
           while ((match = tjRegex.exec(stream)) !== null) {
             const x = parseFloat(match[1]);
             const y = parseFloat(match[2]);
-            const text = match[3].replace(/\\([\\()])/g, '$1'); // unescape
+            const text = match[3].replace(/\\([\\()])/g, '$1');
             foundTexts.add(`${x.toFixed(2)},${y.toFixed(2)}:${text}`);
           }
         }
@@ -556,7 +553,7 @@ describe('committed set (tests/documents/dev/)', () => {
           for (const [key, places] of Object.entries(form.regions)) {
             for (const place of places) {
               const x = place.bbox[0];
-              const y = place.bbox[1] + 0.25 * place.bbox[3]; // baseline = y + 0.25*height
+              const y = place.bbox[1] + 0.25 * place.bbox[3];
               const found = [...foundTexts].some((ft) => {
                 const [coord, text] = ft.split(':');
                 const [fx, fy] = coord.split(',').map(parseFloat);
@@ -575,10 +572,8 @@ describe('committed set (tests/documents/dev/)', () => {
         for (const form of doc.forms) {
           for (const [key, places] of Object.entries(form.regions)) {
             for (const place of places) {
-              // Parse cents from text (remove $, commas)
               const centsText = place.text.replace(/[$,]/g, '');
               const cents = Math.round(parseFloat(centsText) * 100);
-              // Find the corresponding value in form.values
               const value = getNestedValue(form.values, key);
               if (typeof value === 'number') {
                 expect(cents).toBe(value);
@@ -605,7 +600,6 @@ describe('committed set (tests/documents/dev/)', () => {
           while ((match = tjRegex.exec(stream)) !== null) {
             const text = match[3].replace(/\\([\\()])/g, '$1');
             if (amountRegex.test(text)) {
-              // Check if it's a region or other
               let found = false;
               for (const form of doc.forms) {
                 for (const places of Object.values(form.regions)) {
@@ -643,7 +637,6 @@ describe('committed set (tests/documents/dev/)', () => {
         const file = join(DEV_DIR, doc.file);
         const bytes = readFileSync(file);
         const str = bytes.toString('latin1');
-        // Check for \d{3}-\d{2}-\d{4} pattern (unmasked SSN)
         expect(str).not.toMatch(/\b\d{3}-\d{2}-\d{4}\b/);
       }
     });
@@ -654,7 +647,6 @@ describe('committed set (tests/documents/dev/)', () => {
         const file = join(DEV_DIR, doc.file);
         const bytes = readFileSync(file);
         const str = bytes.toString('latin1');
-        // Look for patterns like NN-NNNNNNN
         const matches = str.match(/\b\d{2}-\d{7}\b/g) || [];
         for (const m of matches) {
           expect(m.startsWith('00-')).toBe(true);
@@ -714,12 +706,10 @@ describe('committed set (tests/documents/dev/)', () => {
         expect(stat.size).toBeLessThanOrEqual(600 * 1024);
 
         const buf = readFileSync(file);
-        // JPEG magic FF D8 FF
         expect(buf[0]).toBe(0xFF);
         expect(buf[1]).toBe(0xD8);
         expect(buf[2]).toBe(0xFF);
 
-        // Dimensions from SOF marker
         let width = 0, height = 0;
         for (let j = 0; j < buf.length - 1; j++) {
           if (buf[j] === 0xFF && buf[j + 1] === 0xC0) {
@@ -731,7 +721,6 @@ describe('committed set (tests/documents/dev/)', () => {
         expect(width).toBe(doc.width);
         expect(height).toBe(doc.height);
 
-        // Corners inside image
         for (const corner of doc.corners) {
           expect(corner[0]).toBeGreaterThanOrEqual(0);
           expect(corner[0]).toBeLessThanOrEqual(width);
@@ -741,9 +730,8 @@ describe('committed set (tests/documents/dev/)', () => {
       }
     });
   } else {
-    it('skipped: tests/documents/dev/ not yet generated', () => {
-      // This test will pass once the architect runs the generator
-      expect(true).toBe(true);
+    it('fails: tests/documents/dev/ not generated — run `corepack pnpm documents:generate`', () => {
+      throw new Error('The synthetic document set is not generated. Run `corepack pnpm documents:generate` on macOS with Xcode to create it.');
     });
   }
 });

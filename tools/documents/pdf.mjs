@@ -42,15 +42,12 @@ export class Page {
     this.ops = [];
   }
 
-  /** Set font and size. */
-  setFont(name, size) {
-    const map = { Courier: '/F1', 'Helvetica': '/F2', 'Helvetica-Bold': '/F3' };
-    this.ops.push(`${map[name]} ${size} Tf`);
-  }
-
-  /** Draw text at (x, y) baseline. y is the baseline; text is drawn with Tj. */
+  /** Draw text at (x, y) baseline. y is the baseline; text is drawn with Tj.
+   * font must be one of 'Courier', 'Helvetica', 'Helvetica-Bold'.
+   * The resource name (/F1, /F2, /F3) is emitted automatically. */
   text(x, y, text, font, size) {
-    this.ops.push(`BT ${font} ${size} Tf 1 0 0 1 ${x.toFixed(4)} ${y.toFixed(4)} Tm (${pdfEscape(text)}) Tj ET`);
+    const map = { Courier: '/F1', Helvetica: '/F2', 'Helvetica-Bold': '/F3' };
+    this.ops.push(`BT ${map[font]} ${size.toFixed(2)} Tf 1 0 0 1 ${x.toFixed(4)} ${y.toFixed(4)} Tm (${pdfEscape(text)}) Tj ET`);
   }
 
   /** Draw a line from (x1, y1) to (x2, y2) with width w. */
@@ -71,9 +68,8 @@ export class Page {
   /** Draw a checkbox "X" at (x, y) with size. */
   checkbox(x, y, size, checked) {
     if (checked) {
-      // Draw an X inside the box
       const pad = size * 0.15;
-      this.ops.push(`BT /F1 ${size} Tf 1 0 0 1 ${(x + pad).toFixed(4)} ${(y + pad * 0.5).toFixed(4)} Tm (X) Tj ET`);
+      this.ops.push(`BT /F1 ${size.toFixed(2)} Tf 1 0 0 1 ${(x + pad).toFixed(4)} ${(y + pad * 0.5).toFixed(4)} Tm (X) Tj ET`);
     }
   }
 
@@ -86,8 +82,6 @@ export class Page {
 export class Pdf {
   constructor() {
     this.pages = [];
-    this.offsets = []; // byte offsets of each object
-    this.objCount = 0;
   }
 
   /** Add a page and return it for drawing. */
@@ -97,7 +91,7 @@ export class Pdf {
     return page;
   }
 
-  /** Build the PDF as a Uint8Array (latin1 bytes). */
+  /** Build the PDF as a Uint8Array (latin1 bytes) including the header. */
   toBytes() {
     // Object numbering:
     // 1: Catalog
@@ -122,6 +116,10 @@ export class Pdf {
 
     // Build all objects as byte arrays
     const objects = [];
+
+    // PDF header with the 4 mystery bytes
+    const PDF_HEADER = Buffer.from('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n', 'latin1');
+    objects.push(PDF_HEADER);
 
     // 1: Catalog
     objects.push(Buffer.from('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n', 'latin1'));
@@ -163,53 +161,28 @@ export class Pdf {
 
     // Concatenate all objects and record offsets
     let pdf = Buffer.alloc(0);
-    this.offsets = [0]; // 0-based: offsets[objNum] = byte offset of that object (1-indexed)
+    const offsets = [0]; // 0-based: offsets[objNum] = byte offset of that object (1-indexed)
     for (const obj of objects) {
-      this.offsets.push(pdf.length);
+      offsets.push(pdf.length);
       pdf = Buffer.concat([pdf, obj]);
     }
 
     // xref
     const xrefStart = pdf.length;
     let xref = 'xref\n';
-    xref += `0 ${this.offsets.length}\n`;
+    xref += `0 ${offsets.length}\n`;
     // First entry is free object
     xref += '0000000000 65535 f \n';
-    for (let i = 1; i < this.offsets.length; i++) {
-      const off = this.offsets[i].toString().padStart(10, '0');
+    for (let i = 1; i < offsets.length; i++) {
+      const off = offsets[i].toString().padStart(10, '0');
       xref += `${off} 00000 n \n`;
     }
     pdf = Buffer.concat([pdf, Buffer.from(xref, 'latin1')]);
 
     // trailer
-    const trailer = `trailer\n<< /Size ${this.offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
+    const trailer = `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
     pdf = Buffer.concat([pdf, Buffer.from(trailer, 'latin1')]);
 
     return pdf;
   }
-}
-
-/** PDF header with the 4 mystery bytes. */
-export const PDF_HEADER = Buffer.from('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n', 'latin1');
-
-/** Write a complete PDF file to a Uint8Array. */
-export function makePdf(pages) {
-  const pdf = new Pdf();
-  for (const page of pages) {
-    pdf.addPage();
-    // Copy the drawn ops from the provided page
-    // Actually we need to accept the Page objects directly
-  }
-  // Better: let the caller add pages to a Pdf instance
-  const doc = new Pdf();
-  for (const page of pages) {
-    // Can't easily copy Page; instead we make Pdf the main API
-  }
-  // We'll just export Pdf and Page classes
-}
-
-/** Create a complete PDF file bytes from a Pdf instance. */
-export function finalizePdf(pdf) {
-  const body = pdf.toBytes();
-  return Buffer.concat([PDF_HEADER, body]);
 }

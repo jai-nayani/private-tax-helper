@@ -1,26 +1,18 @@
 // T-INT-07: buildDocuments(seed), imageJobs(...), and the command line.
 // Exports buildDocuments(seed) for tests, and runs the generator when invoked as a script.
 
-import { mkdirSync, rmSync, writeFileSync, readFileSync, statSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync, readFileSync, statSync, mkdtempSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { buildDocuments } from './values.mjs';
-import { Pdf, Page, finalizePdf, textWidth } from './pdf.mjs';
+import { Pdf, finalizePdf } from './pdf.mjs';
 import { layoutDocument } from './layouts.mjs';
-import { formatCents, formatCentsComma, formatCentsDollarComma } from './values.mjs';
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 const DEFAULT_OUT = join(repoRoot, 'tests/documents/dev');
-
-/** Convert a Pdf instance to bytes and write to file. */
-function writePdf(pdf, file) {
-  const bytes = finalizePdf(pdf);
-  writeFileSync(file, bytes);
-  return bytes;
-}
 
 /** Compute SHA-256 of file contents. */
 function sha256File(file) {
@@ -28,33 +20,7 @@ function sha256File(file) {
   return createHash('sha256').update(data).digest('hex');
 }
 
-/** Build a single PDF for a document. Returns { bytes, pages, regions, others, layout }. */
-function buildPdf(doc, rng) {
-  const { pages, regions, others } = layoutDocument(doc, rng);
-  const pdf = new Pdf();
-  for (const page of pages) {
-    pdf.addPage();
-    // We need to copy the page's ops. Since Page is just a container of ops,
-    // we can create a new Page and copy ops, but the pdf.mjs Page class doesn't
-    // expose a way to do that easily. Let's modify the approach: layouts return
-    // Page objects that we can add to the Pdf. But Pdf.addPage() creates its own Page.
-    // Instead, let's make the layout functions accept a Pdf instance and draw directly.
-  }
-  // Actually, let's change the approach: the layout functions will draw onto
-  // Page objects we provide. But the current implementation creates new Page instances.
-  // Simplest: have layout functions return a Pdf that already has the pages added.
-  // But we need the Pdf class to accept pre-made pages. Let's just use a different approach:
-  // We'll create a Pdf, then manually set its pages array.
-
-  const pdfDoc = new Pdf();
-  // Override the internal pages array
-  pdfDoc.pages = pages;
-  const bytes = writePdf(pdfDoc, null); // We'll write to file separately
-
-  return { bytes, pages: pages.length, regions, others, layout: doc.layout };
-}
-
-/** Actually write the PDF to a file and return bytes. */
+/** Build a single PDF for a document and write to file. Returns { pages, regions, others, layout }. */
 function writePdfToFile(doc, rng, outDir) {
   const { pages, regions, others } = layoutDocument(doc, rng);
   const pdf = new Pdf();
@@ -63,14 +29,7 @@ function writePdfToFile(doc, rng, outDir) {
   const file = join(outDir, 'pdf', `${doc.id}.pdf`);
   mkdirSync(join(outDir, 'pdf'), { recursive: true });
   writeFileSync(file, bytes);
-  return { bytes, pages: pages.length, regions, others, layout: doc.layout };
-}
-
-/** Generate image job parameters for a single-page source PDF. */
-function imageJobsForSource(doc, layoutResult, rng) {
-  // 9 scan, 9 photo, 4 folded-photo across all single-page sources
-  // We'll assign kinds in generate.mjs based on a global counter
-  return null; // filled in by generate.mjs
+  return { pages: pages.length, regions, others, layout: doc.layout };
 }
 
 /** Main generator function. */
@@ -106,18 +65,19 @@ export function generate({ seed = 20261202, outDir = DEFAULT_OUT, pdfOnly = fals
   const consolidatedDocs = docs.filter((d) => d.type === 'consolidated');
 
   // Shuffle the single-page docs to assign kinds randomly but deterministically
-  const rng = new (require('./values.mjs').Rng)(seed + 1);
+  const { Rng } = require('./values.mjs');
+  const rng = new Rng(seed + 1);
   const shuffled = rng.shuffle([...singlePageDocs]);
   const kinds = [];
   for (let i = 0; i < 9; i++) kinds.push('scan');
   for (let i = 0; i < 9; i++) kinds.push('photo');
   for (let i = 0; i < 4; i++) kinds.push('folded-photo');
-  // kinds is already in order; we'll use the shuffled order
 
   // First pass: build all PDFs, collect layout results
   const pdfResults = new Map();
   for (const doc of docs) {
-    const result = writePdfToFile(doc, new (require('./values.mjs').Rng)(seed + doc.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0)), resolvedOut);
+    const docRng = new Rng(seed + doc.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0));
+    const result = writePdfToFile(doc, docRng, resolvedOut);
     pdfResults.set(doc.id, result);
   }
 
@@ -136,23 +96,32 @@ export function generate({ seed = 20261202, outDir = DEFAULT_OUT, pdfOnly = fals
       page: 1,
       out: outFile,
       dpi: 150,
-      // canvas, background, corners, etc. will be filled below
       quality: 0.8,
     };
 
     if (kind === 'scan') {
-      // scan: canvas = page at 150 dpi; rotation within 1.5 deg; grayscale; blur 0-0.6; noise 0.02-0.05
+      // scan: canvas larger than page (4% margin on each side); rotation within 1.5 deg; grayscale; blur 0-0.6; noise 0.02-0.05
       const pageW = 612 * 150 / 72; // 1275
       const pageH = 792 * 150 / 72; // 1650
-      job.canvas = [Math.round(pageW), Math.round(pageH)];
-      job.background = [255, 255, 255];
+      const margin = 0.04;
+      const canvasW = Math.round(pageW * (1 + 2 * margin));
+      const canvasH = Math.round(pageH * (1 + 2 * margin));
+      job.canvas = [canvasW, canvasH];
+      job.background = [200, 200, 200]; // scanner-lid light gray
       // rotation within 1.5 degrees
       const angle = (rng.int(-150, 150) / 100) * Math.PI / 180; // radians
-      // For small rotation, corners are slightly rotated
-      const cx = pageW / 2;
-      const cy = pageH / 2;
+      // For small rotation, corners are slightly rotated around page center
+      const cx = canvasW / 2;
+      const cy = canvasH / 2;
+      const pageLeft = margin * canvasW;
+      const pageTop = margin * canvasH;
+      const pageRight = pageLeft + pageW;
+      const pageBottom = pageTop + pageH;
       const corners = [
-        [0, 0], [pageW, 0], [pageW, pageH], [0, pageH]
+        [pageLeft, pageTop],
+        [pageRight, pageTop],
+        [pageRight, pageBottom],
+        [pageLeft, pageBottom]
       ].map(([x, y]) => {
         const dx = x - cx;
         const dy = y - cy;
@@ -204,10 +173,10 @@ export function generate({ seed = 20261202, outDir = DEFAULT_OUT, pdfOnly = fals
       // Move corners independently up to 4% of canvas (64px)
       const maxMove = 64;
       const corners = tilted.map(([x, y]) => [
-        Math.round(x + (rng.int(-maxMove, maxMove))),
-        Math.round(y + (rng.int(-maxMove, maxMove))),
+        Math.round(x + rng.int(-maxMove, maxMove)),
+        Math.round(y + rng.int(-maxMove, maxMove)),
       ]);
-      // Ensure all corners inside canvas
+      // Ensure all corners inside canvas (choose values that keep corners inside)
       for (const c of corners) {
         c[0] = Math.max(0, Math.min(1600, c[0]));
         c[1] = Math.max(0, Math.min(2100, c[1]));
@@ -244,8 +213,8 @@ export function generate({ seed = 20261202, outDir = DEFAULT_OUT, pdfOnly = fals
       });
       const maxMove = 64;
       const corners = tilted.map(([x, y]) => [
-        Math.round(x + (rng.int(-maxMove, maxMove))),
-        Math.round(y + (rng.int(-maxMove, maxMove))),
+        Math.round(x + rng.int(-maxMove, maxMove)),
+        Math.round(y + rng.int(-maxMove, maxMove)),
       ]);
       for (const c of corners) {
         c[0] = Math.max(0, Math.min(1600, c[0]));
@@ -275,7 +244,7 @@ export function generate({ seed = 20261202, outDir = DEFAULT_OUT, pdfOnly = fals
 
   // Write jobs JSON to temp file and run photograph.swift
   if (!pdfOnly && jobs.length > 0) {
-    const tempDir = mkdirSync(join(tmpdir(), `docgen-${Date.now()}`), { recursive: true });
+    const tempDir = mkdtempSync(join(tmpdir(), 'docgen-'));
     const jobsFile = join(tempDir, 'jobs.json');
     writeFileSync(jobsFile, JSON.stringify({ jobs }, null, 2));
 
@@ -306,10 +275,6 @@ export function generate({ seed = 20261202, outDir = DEFAULT_OUT, pdfOnly = fals
         }],
         others: result.others,
       });
-
-      // Find the image for this source
-      const imageDoc = manifest.documents.find((d) => d.id.startsWith(doc.id + '-'));
-      // Actually images are added separately below
     } else {
       // Consolidated: two forms
       manifest.documents.push({
@@ -386,10 +351,11 @@ export function generate({ seed = 20261202, outDir = DEFAULT_OUT, pdfOnly = fals
 
 /** buildDocuments(seed) for tests - returns documents in memory with PDF bytes. */
 export function buildDocumentsForTest(seed = 20261202) {
+  const { Rng } = require('./values.mjs');
   const docs = buildDocuments(seed);
   const results = [];
   for (const doc of docs) {
-    const docRng = new (require('./values.mjs').Rng)(seed + doc.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0));
+    const docRng = new Rng(seed + doc.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0));
     const { pages, regions, others } = layoutDocument(doc, docRng);
     const pdf = new Pdf();
     pdf.pages = pages;

@@ -132,7 +132,7 @@ for job in jobsFile.jobs {
             ? CGPoint(x: creasePosition + bandWidth / 2, y: 0)
             : CGPoint(x: 0, y: creasePosition + bandWidth / 2)
         filter.color0 = CIColor(red: 1, green: 1, blue: 1, alpha: 1)
-        filter.color1 = CIColor(red: 1 - fold.strength, green: 1 - fold.strength, blue: 1 - fold.strength, alpha: 1)
+        filter.color1 = CIColor(red: 1 - CGFloat(fold.strength), green: 1 - CGFloat(fold.strength), blue: 1 - CGFloat(fold.strength), alpha: 1)
 
         // Actually, we need a blend: multiply the image by a gradient that darkens at the crease
         // Let's create a mask image and use CIFilter.blendWithMask
@@ -142,7 +142,7 @@ for job in jobsFile.jobs {
         let blend = CIFilter.blendWithMask()
         blend.inputImage = image
         blend.backgroundImage = image.applyingFilter("CIColorControls", parameters: [
-            kCIInputBrightnessKey: -fold.strength,
+            kCIInputBrightnessKey: -CGFloat(fold.strength),
             kCIInputContrastKey: 1.0,
             kCIInputSaturationKey: 1.0
         ])

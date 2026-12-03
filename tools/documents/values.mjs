@@ -44,29 +44,22 @@ export class Rng {
   }
 }
 
-/** Round half up to the nearest cent. Input and output are integer cents. */
-export function roundHalfUp(cents) {
-  return cents;
-}
-
-/** 6.2% of an integer-cents amount, rounded half up. */
+/** 6.2% of an integer-cents amount, rounded half up using BigInt. */
 export function pct6_2(cents) {
-  // 6.2% = 62/1000. Multiply by 62, divide by 1000, round half up.
-  // (cents * 62 + 500) / 1000
-  return Math.floor((cents * 62 + 500) / 1000);
+  // 6.2% = 62/1000. (cents * 62 + 500) / 1000
+  return Number((BigInt(cents) * 62n + 500n) / 1000n);
 }
 
-/** 1.45% of an integer-cents amount, rounded half up. */
+/** 1.45% of an integer-cents amount, rounded half up using BigInt. */
 export function pct1_45(cents) {
-  // 1.45% = 145/10000. Multiply by 145, divide by 10000, round half up.
-  // (cents * 145 + 5000) / 10000
-  return Math.floor((cents * 145 + 5000) / 10000);
+  // 1.45% = 145/10000. (cents * 145 + 5000) / 10000
+  return Number((BigInt(cents) * 145n + 5000n) / 10000n);
 }
 
-/** Whole percent of an integer-cents amount, rounded half up. pct is 5..20. */
+/** Whole percent of an integer-cents amount, rounded half up using BigInt. pct is 5..20. */
 export function wholePct(cents, pct) {
   // pct% = pct/100. (cents * pct + 50) / 100
-  return Math.floor((cents * pct + 50) / 100);
+  return Number((BigInt(cents) * BigInt(pct) + 50n) / 100n);
 }
 
 /** Format cents as dollars with two decimals, no grouping. */
@@ -178,7 +171,6 @@ export function buildW2(rng, index) {
   };
 
   // Optional boxes: box10 on at least 2 docs, box11 on at least 1
-  // We'll use index to ensure coverage: first two get box10, first gets box11
   const box10 = (index < 2) ? rng.int(10000, 500000) : undefined; // 100.00 to 5,000.00
   const box11 = (index === 0) ? rng.int(10000, 500000) : undefined;
 
@@ -212,7 +204,6 @@ export function build1099Int(rng, index) {
   const box1 = rng.int(100, 400000);
 
   // box3TreasuryInterest, box4FederalWithheld, box8TaxExemptInterest each on at least one
-  // Use index to ensure coverage: first gets box3, second gets box4, third gets box8
   const box3 = (index === 0) ? rng.int(100, 200000) : undefined;
   const box4 = (index === 1) ? rng.int(100, 50000) : undefined;
   const box8 = (index === 2) ? rng.int(100, 200000) : undefined;
