@@ -57,6 +57,9 @@ enum AppState {
 }
 
 struct RootView: View {
+    /// T-MOB-09 (D-123 g): the scene phase, so the cover shows while the app is not in the
+    /// foreground.
+    @Environment(\.scenePhase) private var scenePhase
     @State private var state = AppState.starting
 
     var body: some View {
@@ -72,6 +75,17 @@ struct RootView: View {
         }
         .task {
             if case .starting = state { state = await AppState.start() }
+        }
+        // T-MOB-09 (D-123 g): iOS saves a picture of the screen for the app switcher when the
+        // app leaves the foreground, and keeps it in the app's own folder after the app closes.
+        // While the app is not active, an opaque cover of the system background, and nothing
+        // else, is over every state of the app. The web view stays in the hierarchy the whole
+        // time, so the user comes back to the same screen with what they had entered.
+        .overlay {
+            if scenePhase != .active {
+                Color(uiColor: .systemBackground)
+                    .accessibilityHidden(true)
+            }
         }
     }
 }

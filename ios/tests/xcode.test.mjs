@@ -1,6 +1,6 @@
 // T-MOB-02: the Simulator that `corepack pnpm ios:test` uses (ios/scripts/xcode.mjs).
 import { describe, expect, it } from 'vitest';
-import { iosVersion, pickSimulator } from '../scripts/xcode.mjs';
+import { iosVersion, pickSimulator, SNAPSHOT_TEST, xcodebuildRuns } from '../scripts/xcode.mjs';
 
 const runtime = (major, minor) => `com.apple.CoreSimulator.SimRuntime.iOS-${major}-${minor}`;
 const device = (name, udid, isAvailable = true) => ({ name, udid, isAvailable });
@@ -26,5 +26,25 @@ describe('pickSimulator', () => {
   });
   it('stops when there is none', () => {
     expect(() => pickSimulator({ devices: { [runtime(18, 7)]: [device('iPhone 15', 'x')] } })).toThrow('NO_SIMULATOR');
+  });
+});
+
+// T-MOB-09: iOS deletes a scene's app-switcher snapshot when the app is launched again, so the
+// snapshot test must run alone and last, or the snapshot check finds nothing to look at.
+describe('xcodebuildRuns', () => {
+  it('builds once', () => {
+    const runs = xcodebuildRuns('build', 'u');
+    expect(runs).toHaveLength(1);
+    expect(runs[0].at(-1)).toBe('build');
+  });
+  it('runs every other test first, then the snapshot test alone, last', () => {
+    const [first, last, ...rest] = xcodebuildRuns('test', 'u');
+    expect(rest).toEqual([]);
+    expect(first).toContain(`-skip-testing:${SNAPSHOT_TEST}`);
+    expect(first.at(-1)).toBe('test');
+    expect(last).toContain(`-only-testing:${SNAPSHOT_TEST}`);
+    expect(last.at(-1)).toBe('test-without-building');
+    expect(first).toContain('platform=iOS Simulator,id=u');
+    expect(last).toContain('platform=iOS Simulator,id=u');
   });
 });

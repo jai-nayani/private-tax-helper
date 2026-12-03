@@ -1,4 +1,4 @@
-# ios (T-MOB-02, T-MOB-04)
+# ios (T-MOB-02, T-MOB-04, T-MOB-09)
 
 The iPhone app (D-117, D-120). A native shell around one web view, which runs the existing screens
 (`packages/app`) and the engine Worker (`packages/engine-worker`) unchanged. Everything runs on
@@ -9,7 +9,7 @@ endorsed by the IRS.
 corepack pnpm ios:web            # assemble the web files into ios/web (Release-safe)
 corepack pnpm ios:web:benchmark  # the same, plus the T-ENG-11 benchmark (Debug builds only)
 corepack pnpm ios:build          # ios:web, then build for a Simulator (ios/build), then the binary check
-corepack pnpm ios:test           # ios:web:benchmark, then the Swift and UI tests on a Simulator, then the binary check
+corepack pnpm ios:test           # ios:web:benchmark, then the Swift and UI tests on a Simulator (the snapshot test alone, last), then the binary check and the snapshot check
 node ios/scripts/check-binary.mjs path/to/PrivateTaxHelper.app   # the binary check on any built app
 ```
 
@@ -40,10 +40,23 @@ app, which saves its result in the app's Documents/benchmark folder.
 - `App/PrivateTaxHelperApp.swift`: the app. The web view is made in the window's task, which then
   sets up the network block and opens the page: a web view made when the app started crashed on
   the first touch. If the block cannot be set up, the app shows that it cannot start.
+  T-MOB-09: while the app is not in the foreground, an opaque cover of the system background,
+  and nothing else, is over every state of the app, so the picture iOS saves of the screen for
+  the app switcher shows nothing the user entered. The web view is never removed, reloaded or
+  recreated, so the user comes back to the same screen with what they had entered.
 - `scripts/check-binary.mjs` (T-MOB-04): fails when the built app's executables link a networking
   framework, import a networking call or URLSession, open URLs, hold a web address, or when its
   Info.plist loosens or uses the network. It reads the executables at the top of the app and under
   `Frameworks/`, not the test bundle in `PlugIns/`. Run it on the archive before any upload.
+- `scripts/check-snapshot.mjs` (T-MOB-09): after a test run, iOS has written the picture it took
+  of the app's screen for the app switcher into the app's own folder. This lists the `.ktx`
+  under `Library/SplashBoard/Snapshots/sceneID:*/` (and `downscaled/`) of the app's data
+  container written after the run, decodes each with `sips` into a temporary folder, and fails
+  unless each image is one solid colour within a tolerance of 2. It fails, rather than passes,
+  when it finds no snapshot, so it cannot go green on having looked at nothing. iOS deletes a
+  scene's snapshot when the app is launched again, so `xcode.mjs` runs the snapshot UI test on its
+  own, after every other test, and the check looks only at what that run left. It runs with
+  `ios:test` only; `ios:build` does not run it, because it takes no snapshots.
 - The build phase "Check the web files" stops the build when `ios/web` is missing, or when a
   Release build would ship the benchmark (D-108).
 
@@ -55,7 +68,8 @@ warnings as errors.
 
 - In `pnpm test`: `tests/assemble-web.test.mjs` (the assembly), `tests/xcode.test.mjs` (the
   Simulator choice), `tests/check-binary.test.mjs` (the binary check on sample tool output, both
-  ways) and `tests/source.test.mjs` (no network code in the Swift of `App/`).
+  ways), `tests/check-snapshot.test.mjs` (the snapshot check's reading and selection, on BMP
+  images built in the test) and `tests/source.test.mjs` (no network code in the Swift of `App/`).
 - `corepack pnpm ios:test`, outside `pnpm test` because it needs Xcode:
   - `AppTests/` (Swift Testing): the manifest checks, the file server, the bridge, the web view's
     settings, the bundled files against their hashes, and the benchmark inside the app's web view.
@@ -68,6 +82,10 @@ warnings as errors.
     Rules that do not compile leave the web view empty. `PrivacyManifestTests`: the manifest as
     bundled.
   - `AppUITests/`: the app launches, takes a tap and moves to the next screen.
+    `SnapshotTests`: it moves to the documents screen, the Home button takes it to the
+    background behind the cover, `activate` brings the same screen back in the foreground, and a
+    tap there reaches the page, so the cover is gone (T-MOB-09). The picture the Simulator wrote of the screen is what `check-snapshot.mjs` then
+    checks, after these tests.
 
 ## "Sends nothing": the owner's check on an iPhone (T-MOB-04)
 
