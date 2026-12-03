@@ -19,6 +19,7 @@
     "test:audit": "node packages/engine/scripts/build-dictionary.mjs && vitest run --config vitest.audit.config.mjs",
     "test:reference": "node --test tests/reference/tax2026/*.test.mjs && python3 -m unittest discover tests/reference/tax2026 && node tests/reference/tax2026/crosscheck.mjs",
     "test:hand": "node tests/fixtures/hand/check.mjs",
+    "documents:generate": "node tools/documents/generate.mjs",
     "report:irs": "node packages/engine/scripts/build-dictionary.mjs && node tools/uat/report.mjs",
     "audit:closure": "node packages/engine/scripts/build-dictionary.mjs && node tools/audit/run-audit.mjs",
     "audit:rounding": "node packages/engine/scripts/build-dictionary.mjs && node tools/audit/rounding.mjs",
