@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_APP, report } from './check-binary.mjs';
+import { checkSnapshots, report as reportSnapshot } from './check-snapshot.mjs';
 
 export const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 const PREFERRED = 'iPhone 17';
@@ -43,9 +44,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   }
   const simulator = pickSimulator(JSON.parse(execFileSync('xcrun', ['simctl', 'list', 'devices', 'available', '-j'], { encoding: 'utf8' })));
   process.stdout.write(`Simulator: ${simulator.name} (${simulator.udid})\n`);
+  // T-MOB-09 (D-123 g): for the test run, the snapshots the tests take are what the check looks
+  // at, so the time is recorded just before xcodebuild starts. The build action takes none.
+  const since = action === 'test' ? Date.now() : null;
   execFileSync('xcodebuild', [
     '-project', 'ios/PrivateTaxHelper.xcodeproj', '-scheme', 'PrivateTaxHelper',
     '-destination', `platform=iOS Simulator,id=${simulator.udid}`, '-derivedDataPath', 'ios/build', action,
   ], { cwd: repoRoot, stdio: 'inherit' });
   if (!report(resolve(repoRoot, DEFAULT_APP))) process.exit(1);
+  if (since !== null && !reportSnapshot(checkSnapshots({ udid: simulator.udid, since }))) process.exit(1);
 }
