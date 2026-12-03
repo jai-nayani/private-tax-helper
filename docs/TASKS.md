@@ -1,8 +1,8 @@
 # Task list
 
-Updated 2026-11-16 by the architect after the review and the owner's answers. `DECISIONS.md` wins over this file where they differ. Task cards are files in `docs/cards/`.
+Updated 2026-11-16 by the architect after the review and the owner's answers. `DECISIONS.md` wins over this file where they differ. Task cards are files in `docs/cards/`, except the implementer's cards since D-124, which come in its prompt.
 
-Roles: **A** architect, **I** implementer (the owner's coding model, qwen3.8-27b, since 2026-12-02, D-124; Claude in the architect's session from 2026-11-17, D-91; Codex before that), **V** verifier (Sonnet 5.5 in a separate session; must follow D-66), **AU** auditor (a separate session that may read the IRS rules, and is never the session that writes fixtures), **S** small-task model, **O** owner. Size: S under two hours of agent work, M half a day, L a day or more. Status: **done**, **card** (card written, not yet delivered), **todo**, **deferred** (not in v1).
+Roles: **A** architect, **I** implementer (the owner's coding model, qwen3.8-27b, since 2026-12-02: it writes code only, its cards come in its prompt, and the architect runs the tests, D-124; Claude in the architect's session from 2026-11-17, D-91; Codex before that), **V** verifier (Sonnet 5.5 in a separate session; must follow D-66), **AU** auditor (a separate session that may read the IRS rules, and is never the session that writes fixtures), **S** small-task model, **O** owner. Size: S under two hours of agent work, M half a day, L a day or more. Status: **done**, **card** (card written, not yet delivered), **todo**, **deferred** (not in v1).
 
 ## Order of attack
 
@@ -94,7 +94,7 @@ Later    T-MOB-08 Android (D-117)
 | T-MOB-05 **Gate G-RT** | llama.cpp in the app; the candidates of `IPHONE_PLAN.md` section 4; the measurements of section 9 on real iPhones. Replaces T-RT-01 | I, measured on the owner's iPhones | M | T-MOB-02, T-INT-07, the developer membership (the owner) | todo | All five criteria recorded for each candidate tried; the model chosen by D-86's rule |
 | T-MOB-06 | Reading: the model's box proposals, the reading guard (D-120 e), the crops for the confirm screen. Replaces T-RT-02 | I | M | T-MOB-03, T-MOB-05 | todo | A planted invented value, a value from the wrong place and a wrongly formatted value are each dropped; G3's holdout result recorded |
 | T-MOB-07 | TestFlight: the app record, the privacy label, the privacy-policy page, the first internal build, then the external Beta App Review | I with O | S | T-MOB-04, the developer membership, the product name (D-78) | todo | A build installs from TestFlight on the owner's iPhone |
-| T-MOB-09 | Hide the screen from the app-switcher snapshot: a plain cover while the app is not active, a UI test, and a check that decodes every snapshot iOS saved during `ios:test` and fails unless it is one solid colour (D-123 g) | I | S | T-MOB-04 | **card** 2026-12-02 (`cards/T-MOB-09.md`), the new implementer's first (D-124) | The check passes, and fails with the cover removed or half transparent |
+| T-MOB-09 | Hide the screen from the app-switcher snapshot: a plain cover while the app is not active, a UI test, and a check that decodes every snapshot iOS saved during `ios:test` and fails unless it is one solid colour (D-123 g) | I | S | T-MOB-04 | **card** 2026-12-02, in the implementer's prompt (D-124 h); its first card | The check passes, and fails with the cover removed or half transparent |
 
 ## Runtime
 
