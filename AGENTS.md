@@ -35,7 +35,7 @@ An iPhone app that helps a US taxpayer understand and check their federal return
 8. Cite the primary source in the description of every rule you add.
 9. Report in the fixed format below. Say plainly what you did not verify.
 10. Take form line ids only from `docs/RESEARCH/FORM_1040_2026_LINES.md` once verified, never from IRS rule descriptions (they cite older numbering) and never from memory.
-11. `docs/DECISIONS.md` wins over every other document. Task cards are in `docs/cards/`. If a card contradicts `docs/DECISIONS.md` or this file, stop and ask.
+11. `docs/DECISIONS.md` wins over every other document. Task cards are in `docs/cards/`, or, since D-124, in the implementer's prompt. If a card contradicts `docs/DECISIONS.md` or this file, stop and ask.
 12. Compare money as integer cents or as exact decimal strings, in tests too. Never `parseFloat` a money value.
 
 ## Report format (end of every task)
