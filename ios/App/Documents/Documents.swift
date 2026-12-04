@@ -12,7 +12,8 @@ final class Documents {
     let reader = DocumentReader()
     private var busy = false
 
-    /// Scans a document with the camera and adds it. The scanner is not available on a Simulator.
+    /// Scans a document with the camera and adds it. Where Apple says the scanner is not supported,
+    /// nothing is shown and the answer is `scanUnavailable`.
     func scan(from webView: WKWebView?) async -> Result<[String: Any], DocumentError> {
         guard !busy else { return .failure(.busy) }
         busy = true

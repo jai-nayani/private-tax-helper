@@ -1,6 +1,7 @@
 // T-MOB-03: the documents the user has added are kept in memory with ids that are never reused,
 // and a page's text is given only for a document that was read and a page that exists.
 import CoreGraphics
+import Foundation
 import Testing
 @testable import PrivateTaxHelper
 

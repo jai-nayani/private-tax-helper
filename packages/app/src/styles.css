@@ -133,6 +133,13 @@ input[type="file"]::file-selector-button {
   margin-right: 0.75rem;
 }
 
+/* T-MOB-03: the scan and Files buttons keep a gap when they wrap onto two lines. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 .documents {
   list-style: none;
   padding: 0;

@@ -1,8 +1,12 @@
 // @vitest-environment happy-dom
 // T-APP-01: the add-documents screen and the in-memory state behind it. The files are synthetic.
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { act } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { APP_INTRO, BUSY, FAILED, NO_TEXT, NOTHING_ADDED, READING, REFUSAL, SCAN_UNAVAILABLE, TEXT_FOUND, pagesText, textFoundOn } from '../src/copy/documents.ts';
+import { parseSummary } from '../src/native.ts';
 import { NOT_READ, noticeFor, sizeText, statusOf, UNSUPPORTED } from '../src/screens/Documents.tsx';
 import { INITIAL_STATE, kindOf, reducer } from '../src/state.tsx';
 import { choose, click, mountApp, settle } from './dom.mjs';
@@ -218,6 +222,19 @@ describe('the add-documents screen in the iPhone app', () => {
     expect(rowsOf(app.container).map((row) => row.status)).toEqual(Object.values(REFUSAL));
     expect(rowsOf(app.container).every((row) => row.className === 'document unsupported')).toBe(true);
     expect(new Set(Object.values(REFUSAL)).size).toBe(6);
+  });
+
+  it('has a sentence for every reason the iPhone app gives for refusing a file, and for no other', () => {
+    // The reasons are the raw values of `enum Refusal` in the app's Swift.
+    const swift = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../../ios/App/Documents/DocumentModel.swift'), 'utf8');
+    const body = swift.match(/^enum Refusal\b[^{]*\{([^}]*)\}/m);
+    expect(body, 'enum Refusal not found in DocumentModel.swift').not.toBeNull();
+    const codes = [...body[1].matchAll(/^\s*case \w+ = "([A-Z_]+)"$/gm)].map((match) => match[1]);
+    expect(codes.length).toBe(body[1].split('\n').filter((line) => line.trim().startsWith('case ')).length);
+    expect(Object.keys(REFUSAL).sort()).toEqual([...codes].sort());
+    for (const code of codes) {
+      expect(parseSummary(summaryOf('d1', 'x.pdf', [], { refused: { code } })).refused).toEqual({ code });
+    }
   });
 
   it('says so when the user chooses nothing', async () => {
