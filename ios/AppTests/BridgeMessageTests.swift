@@ -35,4 +35,51 @@ struct BridgeMessageTests {
         #expect(BridgeError.unknownType("x").description == "BRIDGE_UNKNOWN_TYPE: x")
         #expect(BridgeError.notTheAppPage.description.hasPrefix("BRIDGE_NOT_THE_APP_PAGE"))
     }
+
+    // MARK: T-MOB-03: the document messages (bridge version 2)
+
+    @Test @MainActor func isVersionTwo() {
+        #expect(NativeBridge.version == 2)
+    }
+
+    @Test func acceptsEachDocumentMessageWithExactlyItsFields() {
+        #expect(BridgeMessage.parse(["type": "scanDocument"]) == .success(.scanDocument))
+        #expect(BridgeMessage.parse(["type": "pickDocuments"]) == .success(.pickDocuments))
+        #expect(BridgeMessage.parse(["type": "documentText", "id": "d1", "page": 1]) == .success(.documentText(id: "d1", page: 1)))
+        #expect(BridgeMessage.parse(["type": "documentText", "id": "d27", "page": 10000]) == .success(.documentText(id: "d27", page: 10000)))
+        #expect(BridgeMessage.parse(["type": "documentText", "id": "d3", "page": 2.0]) == .success(.documentText(id: "d3", page: 2)))
+        #expect(BridgeMessage.parse(["type": "removeDocument", "id": "d12"]) == .success(.removeDocument(id: "d12")))
+    }
+
+    private func isBadField(_ result: Result<BridgeMessage, BridgeError>) -> Bool {
+        if case .failure(.badField) = result { return true }
+        return false
+    }
+
+    @Test func refusesAnyOtherShapeOfADocumentMessage() {
+        // Extra or missing fields.
+        #expect(isBadField(BridgeMessage.parse(["type": "scanDocument", "x": 1])))
+        #expect(isBadField(BridgeMessage.parse(["type": "pickDocuments", "x": 1])))
+        #expect(isBadField(BridgeMessage.parse(["type": "documentText", "id": "d1"])))
+        #expect(isBadField(BridgeMessage.parse(["type": "documentText", "page": 1])))
+        #expect(isBadField(BridgeMessage.parse(["type": "documentText", "id": "d1", "page": 1, "x": 1])))
+        #expect(isBadField(BridgeMessage.parse(["type": "removeDocument"])))
+        #expect(isBadField(BridgeMessage.parse(["type": "removeDocument", "id": "d1", "x": 1])))
+    }
+
+    @Test func refusesADocumentIdThatTheStoreCouldNotHaveMade() {
+        for id in ["", "x", "d", "d0", "d01", "D1", "d1x", "d-1", "d1 ", " d1", "d1\n", "1", "d١"] {
+            #expect(isBadField(BridgeMessage.parse(["type": "removeDocument", "id": id])), "id \(id.debugDescription)")
+            #expect(isBadField(BridgeMessage.parse(["type": "documentText", "id": id, "page": 1])), "id \(id.debugDescription)")
+        }
+        #expect(isBadField(BridgeMessage.parse(["type": "removeDocument", "id": 1])))
+        #expect(isBadField(BridgeMessage.parse(["type": "removeDocument", "id": NSNull()])))
+    }
+
+    @Test func refusesAPageThatIsNotAWholeNumberFromOneToTenThousand() {
+        let pages: [Any] = [0, -1, 1.5, 0.99, 10001, 1e9, true, false, "1", "", NSNull(), [1], Double.nan, Double.infinity]
+        for page in pages {
+            #expect(isBadField(BridgeMessage.parse(["type": "documentText", "id": "d1", "page": page])), "page \(page)")
+        }
+    }
 }

@@ -178,6 +178,11 @@ input[type="file"]::file-selector-button {
   align-self: center;
 }
 
+.notice {
+  color: var(--warning);
+  font-weight: 600;
+}
+
 .choices {
   padding-left: 1.25rem;
 }

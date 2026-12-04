@@ -1,10 +1,13 @@
 // T-MOB-02: build or test the iPhone app on a Simulator, with Xcode 27 or later.
-//   node ios/scripts/xcode.mjs build|test       (after `corepack pnpm ios:web`, or ios:web:benchmark for test)
+//   node ios/scripts/xcode.mjs build|test|text-report   (after `corepack pnpm ios:web`, or ios:web:benchmark for test)
 // Build output goes to ios/build (not committed). Nothing is downloaded: the project has no
 // package dependencies. T-MOB-04: after either, the built app must pass check-binary.mjs (no
 // network code), or the command fails.
 // T-MOB-09: after the test action, every app-switcher snapshot the tests left must be one solid
 // colour (check-snapshot.mjs), or the command fails.
+// T-MOB-03: text-report runs only the document-set test, with WRITE_TEXT_REPORT=1 in the test
+// process, so that it writes docs/reports/T-MOB-03-text.md; the binary check follows, the
+// snapshot check does not (that test takes no snapshot).
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,6 +44,9 @@ export function pickSimulator(list) {
 /** The UI test that takes the app to the background, so iOS takes its app-switcher snapshot. */
 export const SNAPSHOT_TEST = 'PrivateTaxHelperUITests/SnapshotTests';
 
+/** The test that reads the synthetic document set and, with WRITE_TEXT_REPORT=1, writes its report. */
+export const TEXT_REPORT_TEST = 'PrivateTaxHelperTests/DocumentSetTests';
+
 /**
  * The xcodebuild runs for an action. T-MOB-09: iOS deletes a scene's snapshot when the app is
  * launched again, so the snapshot test runs on its own, after every other test, and nothing
@@ -52,16 +58,25 @@ export function xcodebuildRuns(action, udid) {
     '-destination', `platform=iOS Simulator,id=${udid}`, '-derivedDataPath', 'ios/build',
   ];
   if (action === 'build') return [[...common, 'build']];
+  if (action === 'text-report') return [[...common, `-only-testing:${TEXT_REPORT_TEST}`, 'test']];
   return [
     [...common, `-skip-testing:${SNAPSHOT_TEST}`, 'test'],
     [...common, `-only-testing:${SNAPSHOT_TEST}`, 'test-without-building'],
   ];
 }
 
+/**
+ * The environment xcodebuild runs in. xcodebuild passes TEST_RUNNER_* variables to the test
+ * process without the prefix, so text-report's test sees WRITE_TEXT_REPORT=1.
+ */
+export function xcodebuildEnv(action, env) {
+  return action === 'text-report' ? { ...env, TEST_RUNNER_WRITE_TEXT_REPORT: '1' } : env;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const action = process.argv[2];
-  if (action !== 'build' && action !== 'test') {
-    process.stderr.write('usage: node ios/scripts/xcode.mjs build|test\n');
+  if (action !== 'build' && action !== 'test' && action !== 'text-report') {
+    process.stderr.write('usage: node ios/scripts/xcode.mjs build|test|text-report\n');
     process.exit(2);
   }
   const simulator = pickSimulator(JSON.parse(execFileSync('xcrun', ['simctl', 'list', 'devices', 'available', '-j'], { encoding: 'utf8' })));
@@ -71,7 +86,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   let since = null;
   for (const run of xcodebuildRuns(action, simulator.udid)) {
     if (run.includes(`-only-testing:${SNAPSHOT_TEST}`)) since = Date.now();
-    execFileSync('xcodebuild', run, { cwd: repoRoot, stdio: 'inherit' });
+    execFileSync('xcodebuild', run, { cwd: repoRoot, stdio: 'inherit', env: xcodebuildEnv(action, process.env) });
   }
   if (!report(resolve(repoRoot, DEFAULT_APP))) process.exit(1);
   if (since !== null && !reportSnapshot(checkSnapshots({ udid: simulator.udid, since }))) process.exit(1);

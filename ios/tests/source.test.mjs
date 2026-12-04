@@ -16,15 +16,35 @@ const RULES = [
   [/\b(https?|wss?):\/\/[A-Za-z0-9]/, 'holds a web address'],
 ];
 
+// T-MOB-03: a document the user adds is held in memory and nowhere else, and nothing about it is
+// logged (the landing page promises it is gone once the app is closed). These rules apply only to
+// the code that handles documents, ios/App/Documents/. The Files picker opens a file where it is
+// (asCopy: false); a copy would be written by iOS into the app's folder.
+const DOCUMENT_RULES = [
+  [/\b(print|debugPrint|dump)\(|NSLog|os_log|Logger\(/, 'logs'],
+  [/FileManager|\.write\(to:|createFile|temporaryDirectory|NSTemporaryDirectory|UserDefaults/, 'writes to disk or keeps a setting'],
+  [/asCopy:\s*true/, 'has the picker make a copy of a file'],
+  [/^\s*import\s+(PhotosUI|Photos)\b|PHPhotoLibrary|UIImageWriteToSavedPhotosAlbum/, 'uses the Photos library'],
+];
+
 /** The lines of a Swift file that are not whole-line comments, with their line numbers. */
 export function codeLines(text) {
   return text.split('\n').map((line, index) => ({ line, number: index + 1 })).filter(({ line }) => !/^\s*\/\//.test(line));
 }
 
+function scanWith(rules, name, text) {
+  return codeLines(text).flatMap(({ line, number }) =>
+    rules.filter(([pattern]) => pattern.test(line)).map(([, what]) => `${name}:${number} ${what}: ${line.trim()}`));
+}
+
 /** What is wrong with one Swift file. */
 export function scan(name, text) {
-  return codeLines(text).flatMap(({ line, number }) =>
-    RULES.filter(([pattern]) => pattern.test(line)).map(([, what]) => `${name}:${number} ${what}: ${line.trim()}`));
+  return scanWith(RULES, name, text);
+}
+
+/** What is wrong with one Swift file in ios/App/Documents/, beyond what `scan` finds. */
+export function scanDocumentCode(name, text) {
+  return scanWith(DOCUMENT_RULES, name, text);
 }
 
 const swiftFiles = (dir) => readdirSync(dir).flatMap((name) => {
@@ -49,5 +69,52 @@ describe('the app has no network code in its Swift', () => {
     expect(scan('A.swift', 'let rules = #"{"url-filter": "^https?://"}"#  // no address\n')).toEqual([]);
     expect(scan('A.swift', '// The app never uses URLSession.\n    /// nor openURL\n')).toEqual([]);
     expect(scan('A.swift', 'let x = 1 // URLSession\n')).toHaveLength(1);
+  });
+});
+
+describe('the code that handles documents keeps them in memory and logs nothing', () => {
+  const DOCUMENTS = join(APP, 'Documents');
+
+  it('scans every Swift file in ios/App/Documents, with the network rules too, and finds nothing', () => {
+    const files = swiftFiles(DOCUMENTS);
+    expect(files.length).toBeGreaterThanOrEqual(10);
+    const found = files.flatMap((path) => {
+      const name = relative(APP, path);
+      const text = readFileSync(path, 'utf8');
+      return [...scan(name, text), ...scanDocumentCode(name, text)];
+    });
+    expect(found).toEqual([]);
+  });
+
+  it('catches each way a document could be logged, written down or sent to Photos', () => {
+    const lines = [
+      'print(words)',
+      'debugPrint(page)',
+      'dump(document)',
+      'NSLog("%@", name)',
+      'os_log("read %d", count)',
+      'let log = Logger(subsystem: "x", category: "y")',
+      'try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)',
+      'try jpeg.write(to: url)',
+      'FileManager.default.createFile(atPath: path, contents: data)',
+      'let folder = FileManager.default.temporaryDirectory',
+      'let folder = NSTemporaryDirectory()',
+      'UserDefaults.standard.set(name, forKey: "last")',
+      'UIDocumentPickerViewController(forOpeningContentTypes: [.pdf], asCopy: true)',
+      'import PhotosUI',
+      'import Photos',
+      'UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)',
+      'PHPhotoLibrary.shared().performChanges({}, completionHandler: nil)',
+    ];
+    for (const line of lines) {
+      expect(scanDocumentCode('A.swift', `${line}\n`), line).toHaveLength(1);
+    }
+  });
+
+  it('allows what the documents code does do, and skips whole-line comments', () => {
+    expect(scanDocumentCode('A.swift', 'UIDocumentPickerViewController(forOpeningContentTypes: [.pdf], asCopy: false)\n')).toEqual([]);
+    expect(scanDocumentCode('A.swift', 'let data = try Data(contentsOf: readURL)\n')).toEqual([]);
+    expect(scanDocumentCode('A.swift', '// Nothing is written: no FileManager, no print(, no asCopy: true.\n')).toEqual([]);
+    expect(scanDocumentCode('A.swift', 'let x = 1 // print(x)\n')).toHaveLength(1);
   });
 });
