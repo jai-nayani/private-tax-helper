@@ -133,7 +133,8 @@ warnings as errors.
     gated; no word may be a whole SSN. With `corepack pnpm ios:text-report` it writes
     `docs/reports/T-MOB-03-text.md`.
   - `AppUITests/`: the app launches, takes a tap and moves to the next screen. `CaptureTests`:
-    "Scan with the camera" says the scanner is not available (a Simulator has no camera), and
+    "Scan with the camera" opens Apple's scanner (the Xcode 27 Simulator supports it but gives it
+    no picture), and the test answers the camera question, closes it and finds nothing added;
     "Choose from Files" opens Apple's picker, which closes without adding anything.
     `SnapshotTests`: it moves to the documents screen, opens the Files picker, the Home button
     takes the app to the background behind the cover, `activate` brings the same screen back in
