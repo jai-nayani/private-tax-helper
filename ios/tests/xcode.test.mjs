@@ -1,6 +1,6 @@
 // T-MOB-02: the Simulator that `corepack pnpm ios:test` uses (ios/scripts/xcode.mjs).
 import { describe, expect, it } from 'vitest';
-import { iosVersion, pickSimulator, SNAPSHOT_TEST, xcodebuildRuns } from '../scripts/xcode.mjs';
+import { iosVersion, pickSimulator, SNAPSHOT_TEST, TEXT_REPORT_TEST, xcodebuildEnv, xcodebuildRuns } from '../scripts/xcode.mjs';
 
 const runtime = (major, minor) => `com.apple.CoreSimulator.SimRuntime.iOS-${major}-${minor}`;
 const device = (name, udid, isAvailable = true) => ({ name, udid, isAvailable });
@@ -46,5 +46,33 @@ describe('xcodebuildRuns', () => {
     expect(last.at(-1)).toBe('test-without-building');
     expect(first).toContain('platform=iOS Simulator,id=u');
     expect(last).toContain('platform=iOS Simulator,id=u');
+  });
+});
+
+// T-MOB-03: `corepack pnpm ios:text-report` runs the document-set test alone, and that test writes
+// its report only when the test process has WRITE_TEXT_REPORT=1. xcodebuild passes the variables
+// that start with TEST_RUNNER_ to the test process, without that prefix.
+describe('the text report', () => {
+  it('runs the document-set test alone, in one run', () => {
+    expect(TEXT_REPORT_TEST).toBe('PrivateTaxHelperTests/DocumentSetTests');
+    const runs = xcodebuildRuns('text-report', 'u');
+    expect(runs).toHaveLength(1);
+    const [run] = runs;
+    expect(run).toContain(`-only-testing:${TEXT_REPORT_TEST}`);
+    expect(run.at(-1)).toBe('test');
+    expect(run).toContain('platform=iOS Simulator,id=u');
+    expect(run.some((argument) => argument.startsWith('-skip-testing'))).toBe(false);
+    expect(run.some((argument) => argument.includes(SNAPSHOT_TEST))).toBe(false);
+  });
+  it('asks the test process to write the report for text-report only, and keeps the other variables', () => {
+    const env = { PATH: '/usr/bin', HOME: '/h' };
+    expect(xcodebuildEnv('text-report', env)).toEqual({ PATH: '/usr/bin', HOME: '/h', TEST_RUNNER_WRITE_TEXT_REPORT: '1' });
+    expect(xcodebuildEnv('test', env)).toEqual(env);
+    expect(xcodebuildEnv('build', env)).toEqual(env);
+    expect(env).toEqual({ PATH: '/usr/bin', HOME: '/h' });
+  });
+  it('leaves the build and test runs as they were', () => {
+    expect(xcodebuildRuns('build', 'u')).toHaveLength(1);
+    expect(xcodebuildRuns('test', 'u')).toHaveLength(2);
   });
 });

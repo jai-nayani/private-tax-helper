@@ -5,8 +5,8 @@ import { App } from '../src/App.tsx';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-/** Waits for the hashchange event, which browsers fire after the hash is set. */
-async function settle() {
+/** Waits for the hashchange event, which browsers fire after the hash is set, and for promises that have already resolved. */
+export async function settle() {
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
   });

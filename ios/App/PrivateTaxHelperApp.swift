@@ -61,6 +61,8 @@ struct RootView: View {
     /// foreground.
     @Environment(\.scenePhase) private var scenePhase
     @State private var state = AppState.starting
+    /// T-MOB-03: the same cover as a window above every modal (the camera, the Files picker).
+    @State private var cover = PrivacyCover()
 
     var body: some View {
         Group {
@@ -86,6 +88,12 @@ struct RootView: View {
                 Color(uiColor: .systemBackground)
                     .accessibilityHidden(true)
             }
+        }
+        // T-MOB-03: the overlay above covers only this view, not a modal shown over it, so the
+        // camera or the Files picker would be in the picture. A window above them covers those
+        // too.
+        .onChange(of: scenePhase) { _, phase in
+            cover.update(active: phase == .active)
         }
     }
 }
