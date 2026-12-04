@@ -64,7 +64,8 @@ function NativeRow({ document, onRemove }: { readonly document: DocumentSummary;
   return (
     <li className={unread ? 'document unsupported' : 'document'}>
       <span className="document-name">{document.name}</span>
-      <span className="document-size">{pagesText(document.pages.length)}</span>
+      {/* A refused file was not read, so it has no page count to give, only its reason. */}
+      {document.refused === null ? <span className="document-size">{pagesText(document.pages.length)}</span> : null}
       <span className="document-status">{statusOf(document)}</span>
       <button type="button" className="secondary" aria-label={`Remove ${document.name}`} onClick={() => onRemove(document)}>
         Remove

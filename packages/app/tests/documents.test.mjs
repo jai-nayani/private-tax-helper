@@ -152,7 +152,7 @@ const announcement = (container) => container.querySelector('[role="status"]').t
 const noticeText = (container) => container.querySelector('.notice')?.textContent ?? null;
 const rowsOf = (container) => [...container.querySelectorAll('.documents li')].map((row) => ({
   name: row.querySelector('.document-name').textContent,
-  pages: row.querySelector('.document-size').textContent,
+  pages: row.querySelector('.document-size')?.textContent ?? null,
   status: row.querySelector('.document-status').textContent,
   className: row.className,
 }));
@@ -221,6 +221,8 @@ describe('the add-documents screen in the iPhone app', () => {
     await settle();
     expect(rowsOf(app.container).map((row) => row.status)).toEqual(Object.values(REFUSAL));
     expect(rowsOf(app.container).every((row) => row.className === 'document unsupported')).toBe(true);
+    // A refused file was not read: no page count beside its reason.
+    expect(rowsOf(app.container).every((row) => row.pages === null)).toBe(true);
     expect(new Set(Object.values(REFUSAL)).size).toBe(6);
   });
 
