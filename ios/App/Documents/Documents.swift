@@ -33,8 +33,9 @@ final class Documents {
         }
     }
 
-    /// Lets the user choose files and adds each one, in the order chosen. A file that cannot be
-    /// read is added too, with the reason it was refused. Nothing chosen gives an empty list.
+    /// Lets the user choose files and adds each one, in the order the picker gives them (iOS
+    /// decides it, not the order of the taps). A file that cannot be read is added too, with the
+    /// reason it was refused. Nothing chosen gives an empty list.
     func pick(from webView: WKWebView?) async -> Result<[[String: Any]], DocumentError> {
         guard !busy else { return .failure(.busy) }
         busy = true
