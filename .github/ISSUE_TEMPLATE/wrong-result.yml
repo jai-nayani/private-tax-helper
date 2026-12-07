@@ -1,0 +1,40 @@
+name: Wrong result
+description: A tax amount, a refusal or a notice that looks wrong.
+labels: ["wrong result"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Use made-up numbers only.** Never attach a real tax document, a screenshot of one, or any real personal data, not even your own. See CONTRIBUTING.md.
+  - type: checkboxes
+    id: no-real-data
+    attributes:
+      label: Privacy
+      options:
+        - label: This report contains no real tax document and no real personal data. Every number in it is made up.
+          required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: The input
+      description: The situation, with made-up numbers. A TaxInput JSON is best, for example from the engine CLI.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What the app shows
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and the source
+      description: The 2026 IRS form line, its instructions, or Rev. Proc. 2025-32, with the page. A result without a source cannot be checked.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else

@@ -1,0 +1,49 @@
+name: Bug
+description: Something in the app, the engine or the tools does not work.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never attach a real tax document or real personal data**, not even your own. For a security or privacy problem, do not open an issue: use the private route in SECURITY.md.
+  - type: checkboxes
+    id: no-real-data
+    attributes:
+      label: Privacy
+      options:
+        - label: This report contains no real tax document and no real personal data.
+          required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - iPhone app on a device
+        - iPhone app on a Simulator
+        - The screens in a desktop browser
+        - The engine or its command line
+        - Tests or tools
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: With synthetic data only.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: input
+    id: version
+    attributes:
+      label: Commit or version
+      description: For example, the output of git rev-parse --short HEAD.
