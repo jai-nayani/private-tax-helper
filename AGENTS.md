@@ -81,6 +81,7 @@ corepack pnpm ios:test        # T-MOB-02: the Swift and UI tests on a Simulator,
 corepack pnpm ios:text-report  # T-MOB-03: the document-set test alone on a Simulator; writes docs/reports/T-MOB-03-text.md, then the binary check
 node ios/scripts/check-binary.mjs [app]  # T-MOB-04: no network code in a built .app (default: the Simulator Debug build)
 corepack pnpm documents:generate  # T-INT-07: rewrite the synthetic documents in tests/documents/dev (macOS with Xcode for the images; --pdf-only without)
+corepack pnpm notices            # rewrite THIRD_PARTY_NOTICES.md from the licence files of everything the app ships (a test fails when it is out of date)
 ```
 
 ## Known traps (each cost time to find)
