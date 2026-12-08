@@ -43,6 +43,26 @@ export const TEXT_RULES = [
   { pattern: /\b(https?|wss?):\/\/[A-Za-z0-9][^\0\s"'<>]{0,60}/, what: 'a web address' },
 ];
 
+/**
+ * D-128 (f): the links inside llama.cpp's log messages. They are text, never opened, and are
+ * allowed only in llama's own library, only these exact strings (two are cut at 60 characters by
+ * the pattern of TEXT_RULES, and the last ends with a parenthesis). The same strings in any other
+ * file, and any other web address in this one, still fail.
+ */
+export const ALLOWED_TEXT = new Map([
+  ['Frameworks/llama.framework/llama', new Set([
+    'https://github.com/ggml-org/llama.cpp/discussions/13759',
+    'https://github.com/ggml-org/llama.cpp/issues/16842',
+    'https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343',
+    'https://github.com/ggml-org/llama.cpp/pull/13282',
+    'https://github.com/ggml-org/llama.cpp/pull/13676',
+    'https://github.com/ggml-org/llama.cpp/pull/14849',
+    'https://github.com/ggml-org/llama.cpp/pull/16837#issuecomment-3461676',
+    'https://github.com/ggml-org/llama.cpp/pull/17869',
+    'https://github.com/ggml-org/llama.cpp/pull/24769)',
+  ])],
+]);
+
 /** The document type every property list names; it is text, never fetched. */
 const PLIST_DOCTYPE = 'http://www.apple.com/DTDs/PropertyList-1.0.dtd';
 
@@ -71,9 +91,13 @@ export function findings(file, { libraries, symbols, text }) {
     for (const rule of SYMBOL_RULES) if (rule.test(symbol)) found.push(`${file} imports ${rule.what}: ${symbol}`);
   }
   const plain = text.split(PLIST_DOCTYPE).join('');
+  const allowed = ALLOWED_TEXT.get(file);
   for (const rule of TEXT_RULES) {
     const match = new RegExp(rule.pattern.source, 'g');
-    for (const hit of new Set(plain.match(match) ?? [])) found.push(`${file} contains ${rule.what}: ${hit}`);
+    for (const hit of new Set(plain.match(match) ?? [])) {
+      if (allowed?.has(hit)) continue;
+      found.push(`${file} contains ${rule.what}: ${hit}`);
+    }
   }
   return found;
 }

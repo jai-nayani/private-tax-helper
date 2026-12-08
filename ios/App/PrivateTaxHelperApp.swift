@@ -35,6 +35,8 @@ enum AppState {
         let page = page(root)
         #if DEBUG
         if page == root.manifest.benchmark { app.saveBenchmarkResults() }
+        // T-MOB-05a (D-128): the model smoke run on the owner's iPhone; the screens load as usual.
+        if ProcessInfo.processInfo.arguments.contains("-model-smoke") { ModelSmoke.runAndSave() }
         #endif
         do {
             try await app.open(page)
