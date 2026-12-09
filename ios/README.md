@@ -1,4 +1,4 @@
-# ios (T-MOB-02, T-MOB-03, T-MOB-04, T-MOB-09)
+# ios (T-MOB-02, T-MOB-03, T-MOB-04, T-MOB-05a, T-MOB-09)
 
 The iPhone app (D-117, D-120). A native shell around one web view, which runs the existing screens
 (`packages/app`) and the engine Worker (`packages/engine-worker`) unchanged. Everything runs on
@@ -6,17 +6,21 @@ the device, and the app has no network code. iOS 26 or later, iPhone only. Not r
 endorsed by the IRS.
 
 ```bash
+corepack pnpm ios:llama          # T-MOB-05a: build llama.cpp from the committed source into ios/Frameworks (a second run does nothing)
 corepack pnpm ios:web            # assemble the web files into ios/web (Release-safe)
 corepack pnpm ios:web:benchmark  # the same, plus the T-ENG-11 benchmark (Debug builds only)
-corepack pnpm ios:build          # ios:web, then build for a Simulator (ios/build), then the binary check
-corepack pnpm ios:test           # ios:web:benchmark, then the Swift and UI tests on a Simulator (the snapshot test alone, last), then the binary check and the snapshot check
-corepack pnpm ios:text-report    # T-MOB-03: ios:web, then only the document-set test, which writes docs/reports/T-MOB-03-text.md; then the binary check
+corepack pnpm ios:build          # ios:llama, ios:web, then build for a Simulator (ios/build), then the binary check
+corepack pnpm ios:test           # ios:llama, ios:web:benchmark, then the Swift and UI tests on a Simulator (the snapshot test alone, last; not the two model suites), then the binary check and the snapshot check
+corepack pnpm ios:text-report    # T-MOB-03: ios:llama, ios:web, then only the document-set test, which writes docs/reports/T-MOB-03-text.md; then the binary check
+corepack pnpm ios:model-test     # T-MOB-05a: ios:llama, ios:web, then only the two model suites (they need the model files in ios/models); then the binary check
+node ios/scripts/fetch-models.mjs qwen3.5-0.8b   # T-MOB-05a: fetch the model files, by hand only (skips a file that is already there and correct)
 node ios/scripts/check-binary.mjs path/to/PrivateTaxHelper.app   # the binary check on any built app
 ```
 
-These need Xcode 27 or later and an iPhone Simulator on iOS 26 or later. `ios/web` and
-`ios/build` are generated and not committed. Open `ios/PrivateTaxHelper.xcodeproj` in Xcode to
-run the app; launch a Debug build with the argument `-benchmark` to run the benchmark inside the
+These need Xcode 27 or later and an iPhone Simulator on iOS 26 or later. `ios/web`, `ios/build` and
+`ios/Frameworks` are generated, and the `.gguf` files in `ios/models` are fetched; none of them is
+committed. Open `ios/PrivateTaxHelper.xcodeproj` in Xcode to run the app (after `ios:llama` and
+`ios:web`); launch a Debug build with the argument `-benchmark` to run the benchmark inside the
 app, which saves its result in the app's Documents/benchmark folder.
 
 ## How it fits together
@@ -83,10 +87,58 @@ app, which saves its result in the app's Documents/benchmark folder.
   and nothing else, is over every state of the app, so the picture iOS saves of the screen for
   the app switcher shows nothing the user entered. The web view is never removed, reloaded or
   recreated, so the user comes back to the same screen with what they had entered.
+- `scripts/build-llama.mjs` (T-MOB-05a, D-128): builds llama.cpp, the model runtime, from the source
+  archive committed in `vendor/llama.cpp/` (v1.1.1, never edited). It checks the archive's SHA-256
+  against `SHA256SUMS`, unpacks it under `ios/build/`, runs the archive's own
+  `build-xcframework.sh ios-sim ios-device` with `GGML_METAL_EMBED_LIBRARY=OFF`, and puts the result
+  in `ios/Frameworks/llama.xcframework` with a stamp file, so a second run does nothing. The build
+  needs no network (about 2½ minutes). `OFF` gives a precompiled GPU library (`default.metallib`)
+  inside the framework, which loads in milliseconds; without it ggml compiles its GPU code when a
+  model first loads (about 3 minutes on the Simulator). Precompiling needs Apple's Metal Toolchain;
+  if it is missing the script stops with `LLAMA_NO_METAL_TOOLCHAIN` and the command that installs it
+  (`xcodebuild -downloadComponent MetalToolchain`, a download from Apple that the owner must
+  approve). The framework links only Foundation, Metal, Accelerate, the C++ runtime and system
+  libraries, and is embedded in the app.
+- `models/models.json` (T-MOB-05a, D-128 h): the models the app may bundle, each file pinned by
+  address at a fixed commit, size and SHA-256. The `.gguf` files are not committed. The project
+  bundles the folder `ios/models` into the app as `models`, with whatever files are there.
+  `scripts/fetch-models.mjs <id>...` fetches them, by hand only: it takes only
+  `huggingface.co/<org>/<repo>/resolve/<40-character commit>/<file>` addresses, checks the size and
+  SHA-256, and writes through a `.part` file. No test, build or other script calls it, and the app
+  has no network code.
+- `App/Model/` (T-MOB-05a, D-128): the on-device model. Nothing in it logs, prints or writes to disk
+  (`tests/source.test.mjs` fails on it), and a request is in memory for the length of the call.
+  - `ModelRuntime.swift`: an actor on its own serial queue (llama.cpp blocks for seconds, and a
+    context is not thread-safe) and the only file that imports llama. `load` takes an installed
+    model, checks the memory the files and a margin need against what iOS says the app may still
+    use, and loads the model, its context and, if it has one, its image encoder. `generate` answers
+    one request: every request starts from an empty context, the model's own chat template is
+    applied to the system and user messages (a picture's place marked as mtmd asks), then the
+    model's `assistantPrefix` is added (Qwen3.5's empty thinking block), and the answer is decoded
+    greedily, so the same request gives the same text. The text is streamed in whole characters
+    (`Utf8Pieces`); cancelling the calling task stops the answer after the token being made. The
+    reports give times in milliseconds and the app's memory footprint. It uses only the new
+    `llama_batch_ext_*` and `llama_process` calls: `llama_decode` and the `llama_batch_*` calls are
+    deprecated in v1.1.1, and a deprecation warning stops the build. llama.cpp's own logs, and ggml's
+    and mtmd's, are switched off. **On the Simulator the model runs on the CPU only**, because the
+    Simulator's Metal driver crashes ggml; on an iPhone it runs on the GPU. Only an iPhone measures
+    the GPU.
+  - `ModelCatalog.swift` (models.json, and which models have every file at its exact size),
+    `MemoryBudget.swift` (the first memory rule, calibrated by T-MOB-05b from the smoke run's
+    footprints), `ModelImage.swift` (a page picture as RGB bytes), `ModelReports.swift`,
+    `ModelError.swift` (`MODEL_...` codes), `Utf8Pieces.swift`.
+- `App/ModelSmoke.swift` (T-MOB-05a, Debug builds only): a build launched with `-model-smoke` loads
+  the first bundled model, has it explain a fixed synthetic 7-fact trace and, if it has an image
+  encoder, read a fixed synthetic page, and saves the times, the memory figures and both answers in
+  Documents/model-smoke. Nothing else in the app uses the model yet. A Release build holds none of
+  it.
 - `scripts/check-binary.mjs` (T-MOB-04): fails when the built app's executables link a networking
   framework, import a networking call or URLSession, open URLs, hold a web address, or when its
   Info.plist loosens or uses the network. It reads the executables at the top of the app and under
   `Frameworks/`, not the test bundle in `PlugIns/`. Run it on the archive before any upload.
+  T-MOB-05a (D-128 f): llama.cpp's log messages hold nine GitHub links, text that is never opened.
+  `ALLOWED_TEXT` lists those nine exact strings, allowed in `Frameworks/llama.framework/llama` only.
+  Any other web address, in that library or any other file, still fails.
 - `scripts/check-snapshot.mjs` (T-MOB-09): after a test run, iOS has written the picture it took
   of the app's screen for the app switcher into the app's own folder. This lists the `.ktx`
   under `Library/SplashBoard/Snapshots/sceneID:*/` (and `downscaled/`) of the app's data
@@ -109,7 +161,15 @@ warnings as errors.
   Simulator choice), `tests/check-binary.test.mjs` (the binary check on sample tool output, both
   ways), `tests/check-snapshot.test.mjs` (the snapshot check's reading and selection, on BMP
   images built in the test) and `tests/source.test.mjs` (no network code in the Swift of `App/`;
-  T-MOB-03: and no log call, file write, `asCopy: true` or Photos library in `App/Documents/`).
+  T-MOB-03: and no log call, file write, `asCopy: true` or Photos library in `App/Documents/`;
+  T-MOB-05a: the same for `App/Model/`, no call to a function llama.cpp v1.1.1 deprecates anywhere
+  in `App/`, and every file that starts the backend switches all three loggers off).
+  T-MOB-05a: `tests/build-llama.test.mjs` (the checksum file, the stamp, the Metal Toolchain check,
+  the build's environment, and the committed archive against its SHA-256),
+  `tests/models.test.mjs` (`models.json` and the fetch script's choices, never a download, and
+  `.gitignore`), and, in `tests/check-binary.test.mjs`, the nine links allowed in llama's library
+  only; `tests/xcode.test.mjs` also checks that `ios:test` skips the model suites and
+  `ios:model-test` runs only them.
 - `corepack pnpm ios:test`, outside `pnpm test` because it needs Xcode:
   - `AppTests/` (Swift Testing): the manifest checks, the file server, the bridge, the web view's
     settings, the bundled files against their hashes, and the benchmark inside the app's web view.
@@ -141,6 +201,74 @@ warnings as errors.
     the foreground with the picker still open, and closing it and a tap on the page reach the
     page, so the cover is gone (T-MOB-09, T-MOB-03). The picture the Simulator wrote of the screen
     is what `check-snapshot.mjs` then checks, after these tests.
+  - T-MOB-05a, in `ios:test` (no model file needed): `ModelCatalogTests`, `MemoryBudgetTests`,
+    `Utf8PiecesTests` (a token that ends inside a character), `ModelImageTests` (pixel and row
+    order) and `ModelRuntimeErrorTests` (asking before loading, a missing file, and a PDF given as
+    a model, which llama.cpp must refuse without crashing).
+- `corepack pnpm ios:model-test`: T-MOB-05a, the two suites that run Qwen3.5-0.8B from `ios/models`
+  on the Simulator's CPU. A missing model file is a failure, not a skip.
+  - `ModelRuntimeTests`: the installed files against the SHA-256 in `models.json`; load without the
+    image encoder (CPU on the Simulator, the sizes reported); an explanation of the synthetic trace
+    that is not empty, has no `<think>`, stays within its token limit, and whose streamed pieces
+    joined equal the text; the same request twice gives the same text; cancelling the task stops
+    the answer; a picture without the image encoder is refused, and with it the synthetic page
+    takes more positions than the same request without it; after unloading nothing can be asked.
+  - `ModelSmokeTests`: the smoke run finishes with no error, both answers present, and its result
+    encodes as JSON.
+  Both suites hold one lock between them, so only one model is loaded at a time.
+
+## Model smoke run on an iPhone (T-MOB-05a)
+
+The Simulator measures nothing about the GPU or the memory an iPhone gives the app, so this run is
+on the owner's iPhone. It takes the synthetic trace and the synthetic page of `ModelSmoke.swift`, no
+document of yours. These steps are for the owner:
+
+1. `corepack pnpm ios:llama`
+2. `node ios/scripts/fetch-models.mjs qwen3.5-0.8b` (skips files already there)
+3. `corepack pnpm ios:web`
+4. Open `ios/PrivateTaxHelper.xcodeproj` in Xcode. Target PrivateTaxHelper, Signing & Capabilities:
+   choose your team. If Xcode says the bundle identifier is taken, give it one of your own here. Do
+   not commit either change.
+5. Product > Scheme > Edit Scheme > Run > Arguments: add `-model-smoke`. Choose your iPhone and run
+   (Debug).
+6. Wait for "model smoke saved" in Xcode's console (the first load takes longest).
+7. Pull the result off the iPhone, then remove `-model-smoke` from the scheme:
+
+   ```bash
+   xcrun devicectl device copy from --device "<iPhone name>" --domain-type appDataContainer --domain-identifier com.example.privatetaxhelper --source Documents/model-smoke --destination docs/reports/T-MOB-05a/
+   ```
+
+   Use the bundle identifier you gave it in step 4, if you changed it.
+
+The result is a JSON file: the device and iOS version, the model, how long loading took and the
+memory before and after, and for each answer the prompt and answer times, the tokens and the peak
+memory footprint. T-MOB-05b uses these to calibrate `MemoryBudget` and to measure G-RT. The first
+run, on 2026-12-09, is in `docs/reports/T-MOB-05a/` (D-128 l).
+
+Before the first run the iPhone needs **Developer Mode** (Settings, Privacy & Security; the switch
+shows once Xcode has seen the phone), and Xcode needs the owner's Apple ID (Settings, Accounts). A
+free Personal Team can sign this run: its profile lasts 7 days, `com.example.privatetaxhelper` is
+not available to it, and the phone must trust the developer once (Settings, General, VPN & Device
+Management). TestFlight needs the paid team.
+
+Instead of steps 4 to 6, the same run from the command line, which leaves the project file as it
+is (a bundle identifier of your own, your team id, the iPhone's UDID from
+`xcrun devicectl list devices`, and a build folder outside the repository):
+
+```bash
+xcodebuild -project ios/PrivateTaxHelper.xcodeproj -scheme PrivateTaxHelper -configuration Debug -destination 'id=<UDID>' -derivedDataPath <build folder> -allowProvisioningUpdates DEVELOPMENT_TEAM=<team id> PRODUCT_BUNDLE_IDENTIFIER=<bundle id> build
+```
+
+```bash
+xcrun devicectl device install app --device <UDID> <build folder>/Build/Products/Debug-iphoneos/PrivateTaxHelper.app
+```
+
+```bash
+xcrun devicectl device process launch --device <UDID> --terminate-existing <bundle id> -- -model-smoke
+```
+
+The `--` matters: without it devicectl reads `-model-smoke` as its own options. Then step 7, with
+that bundle identifier.
 
 ## "Sends nothing": the owner's check on an iPhone (T-MOB-04)
 

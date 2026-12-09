@@ -1,6 +1,6 @@
 // T-MOB-02: the Simulator that `corepack pnpm ios:test` uses (ios/scripts/xcode.mjs).
 import { describe, expect, it } from 'vitest';
-import { iosVersion, pickSimulator, SNAPSHOT_TEST, TEXT_REPORT_TEST, xcodebuildEnv, xcodebuildRuns } from '../scripts/xcode.mjs';
+import { iosVersion, MODEL_TESTS, pickSimulator, SNAPSHOT_TEST, TEXT_REPORT_TEST, xcodebuildEnv, xcodebuildRuns } from '../scripts/xcode.mjs';
 
 const runtime = (major, minor) => `com.apple.CoreSimulator.SimRuntime.iOS-${major}-${minor}`;
 const device = (name, udid, isAvailable = true) => ({ name, udid, isAvailable });
@@ -74,5 +74,43 @@ describe('the text report', () => {
   it('leaves the build and test runs as they were', () => {
     expect(xcodebuildRuns('build', 'u')).toHaveLength(1);
     expect(xcodebuildRuns('test', 'u')).toHaveLength(2);
+  });
+});
+
+// T-MOB-05a (D-128): the two suites that run the model need the model files in ios/models, which a
+// clean clone does not have. `corepack pnpm ios:test` skips them and `corepack pnpm ios:model-test`
+// runs only them, so a failure to find a model file is never hidden by a skip.
+describe('the model tests', () => {
+  it('are the runtime suite and the smoke suite', () => {
+    expect(MODEL_TESTS).toEqual(['PrivateTaxHelperTests/ModelRuntimeTests', 'PrivateTaxHelperTests/ModelSmokeTests']);
+  });
+  it('are skipped by the first run of test, together with the snapshot test as before', () => {
+    const [first, last] = xcodebuildRuns('test', 'u');
+    expect(first).toContain(`-skip-testing:${SNAPSHOT_TEST}`);
+    for (const suite of MODEL_TESTS) expect(first).toContain(`-skip-testing:${suite}`);
+    expect(first.at(-1)).toBe('test');
+    expect(last).toContain(`-only-testing:${SNAPSHOT_TEST}`);
+    expect(last.some((argument) => argument.includes('Model'))).toBe(false);
+  });
+  it('are the only tests of model-test, in one run', () => {
+    const runs = xcodebuildRuns('model-test', 'u');
+    expect(runs).toHaveLength(1);
+    const [run] = runs;
+    for (const suite of MODEL_TESTS) expect(run).toContain(`-only-testing:${suite}`);
+    expect(run.filter((argument) => argument.startsWith('-only-testing:'))).toHaveLength(MODEL_TESTS.length);
+    expect(run.at(-1)).toBe('test');
+    expect(run).toContain('platform=iOS Simulator,id=u');
+    expect(run.some((argument) => argument.startsWith('-skip-testing'))).toBe(false);
+    expect(run.some((argument) => argument.includes(SNAPSHOT_TEST))).toBe(false);
+  });
+  it('leave the environment of model-test as it is', () => {
+    const env = { PATH: '/usr/bin', HOME: '/h' };
+    expect(xcodebuildEnv('model-test', env)).toEqual(env);
+    expect(xcodebuildEnv('text-report', env)).toEqual({ ...env, TEST_RUNNER_WRITE_TEXT_REPORT: '1' });
+  });
+  it('leave the other actions with the runs they had', () => {
+    expect(xcodebuildRuns('build', 'u')).toHaveLength(1);
+    expect(xcodebuildRuns('test', 'u')).toHaveLength(2);
+    expect(xcodebuildRuns('text-report', 'u')).toHaveLength(1);
   });
 });

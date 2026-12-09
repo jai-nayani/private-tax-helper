@@ -1,0 +1,34 @@
+{
+  "device" : "iPhone17,2",
+  "explain" : {
+    "firstTokenMs" : 3161.348959,
+    "footprintPeak" : 324897352,
+    "generateMs" : 1559.980209,
+    "generatedTokens" : 46,
+    "promptMs" : 3129.081,
+    "promptTokens" : 175,
+    "stopReason" : "end-of-text",
+    "text" : "Total tax is calculated by applying the standard deduction of 16100.00 to the taxable income of 36210.00. The result is 4105.00."
+  },
+  "iOS" : "27.2.1",
+  "load" : {
+    "availableAfter" : 3179541944,
+    "availableBefore" : 3527604504,
+    "fileBytes" : 678959680,
+    "footprintAfter" : 360450632,
+    "gpu" : true,
+    "loadMs" : 2954.730666,
+    "modelID" : "qwen3.5-0.8b"
+  },
+  "modelID" : "qwen3.5-0.8b",
+  "read" : {
+    "firstTokenMs" : 5135.037084,
+    "footprintPeak" : 378981032,
+    "generateMs" : 627.807625,
+    "generatedTokens" : 28,
+    "promptMs" : 5050.3765,
+    "promptTokens" : 126,
+    "stopReason" : "end-of-text",
+    "text" : "{\"box1\": \"87908.29\", \"box2\": \"16702.58\"}"
+  }
+}
