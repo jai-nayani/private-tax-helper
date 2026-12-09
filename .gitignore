@@ -31,3 +31,7 @@ ios/build/
 # T-MOB-05a (D-128): the llama.cpp build and the model files are made or fetched, never committed
 ios/Frameworks/
 ios/models/*.gguf
+
+# Xcode's own per-user state, written when the project is opened in Xcode
+ios/PrivateTaxHelper.xcodeproj/project.xcworkspace/
+ios/PrivateTaxHelper.xcodeproj/xcuserdata/

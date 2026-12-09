@@ -79,6 +79,9 @@ corepack pnpm ios:web         # T-MOB-02: assemble the iPhone app's web files in
 corepack pnpm ios:build       # T-MOB-02: ios:web, then build the iPhone app for a Simulator (Xcode 27), then the binary check
 corepack pnpm ios:test        # T-MOB-02: the Swift and UI tests on a Simulator, the benchmark inside the app included (not in pnpm test), then the binary check and, T-MOB-09, the app-switcher snapshot check
 corepack pnpm ios:text-report  # T-MOB-03: the document-set test alone on a Simulator; writes docs/reports/T-MOB-03-text.md, then the binary check
+corepack pnpm ios:llama        # T-MOB-05a: build llama.cpp v1.1.1 from ios/vendor/llama.cpp into ios/Frameworks (needs Apple's Metal Toolchain; a second run does nothing); ios:build, ios:test and ios:text-report run it first
+corepack pnpm ios:model-test   # T-MOB-05a: the two model suites alone on a Simulator (Qwen3.5-0.8B on the CPU; needs the model files in ios/models), then the binary check
+node ios/scripts/fetch-models.mjs <model id>  # T-MOB-05a: fetch the model files pinned in ios/models/models.json, by hand only (a download; never from a test or a build)
 node ios/scripts/check-binary.mjs [app]  # T-MOB-04: no network code in a built .app (default: the Simulator Debug build)
 corepack pnpm documents:generate  # T-INT-07: rewrite the synthetic documents in tests/documents/dev (macOS with Xcode for the images; --pdf-only without)
 corepack pnpm notices            # rewrite THIRD_PARTY_NOTICES.md from the licence files of everything the app ships (a test fails when it is out of date)
@@ -96,3 +99,6 @@ corepack pnpm notices            # rewrite THIRD_PARTY_NOTICES.md from the licen
 - PolicyEngine does not apply the Tax Table, so it differs by a few dollars under $100,000 of taxable income.
 - The engine bundle is an ES module; Node needs `.mjs` or `"type": "module"`.
 - `TaxInput.screening` is required (D-112) and the hand fixtures have none: send a fixture as `withNoScreening(fixture.input)` (`tests/support/screening.mjs`), never by editing the fixture.
+- llama.cpp v1.1.1 deprecates `llama_decode` and the `llama_batch_*` calls; with Swift warnings as errors, use `llama_batch_ext_*` and `llama_process` (D-128 c).
+- The Simulator's Metal driver crashes llama.cpp: on the Simulator the model runs on the CPU only, and only an iPhone measures the GPU (D-128 e).
+- `xcrun devicectl device process launch` reads an app argument such as `-model-smoke` as its own options unless it comes after `--`.

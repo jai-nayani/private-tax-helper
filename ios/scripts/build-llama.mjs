@@ -91,6 +91,9 @@ function main() {
   rmSync(output, { recursive: true, force: true });
   cpSync(join(work, 'llama.cpp-1.1.1/build-apple/llama.xcframework'), output, { recursive: true });
   writeFileSync(stampFile, stampText(sha256));
+  // The unpacked source and its build take about 2 GB and are not needed once the framework is
+  // copied; a failed build leaves them in place to be looked at.
+  rmSync(work, { recursive: true, force: true });
   process.stdout.write(`built ${OUTPUT}\n`);
 }
 

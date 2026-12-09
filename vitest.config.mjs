@@ -2,9 +2,11 @@
 // under .claude/worktrees/; their copies of the tests are not part of this checkout's run.
 // tests/reference/ is the verifier's independent tax function (T-VER-02). Its tests use
 // Node's own runner and Python; they run with `pnpm test:reference`, not under Vitest.
+// ios/build/ is generated: Xcode's build output, and llama.cpp's source while `ios:llama` builds it
+// (T-MOB-05a), whose own test files are not ours.
 import { configDefaults, defineConfig } from 'vitest/config';
 
-const EXCLUDE = [...configDefaults.exclude, '.claude/**', 'tests/reference/**'];
+const EXCLUDE = [...configDefaults.exclude, '.claude/**', 'tests/reference/**', 'ios/build/**'];
 const VENDOR = 'packages/engine/tests/vendor.test.mjs';
 const PROPERTIES = 'tests/properties/**/*.test.mjs';
 

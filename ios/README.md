@@ -242,7 +242,33 @@ document of yours. These steps are for the owner:
 
 The result is a JSON file: the device and iOS version, the model, how long loading took and the
 memory before and after, and for each answer the prompt and answer times, the tokens and the peak
-memory footprint. T-MOB-05b uses these to calibrate `MemoryBudget` and to measure G-RT.
+memory footprint. T-MOB-05b uses these to calibrate `MemoryBudget` and to measure G-RT. The first
+run, on 2026-12-09, is in `docs/reports/T-MOB-05a/` (D-128 l).
+
+Before the first run the iPhone needs **Developer Mode** (Settings, Privacy & Security; the switch
+shows once Xcode has seen the phone), and Xcode needs the owner's Apple ID (Settings, Accounts). A
+free Personal Team can sign this run: its profile lasts 7 days, `com.example.privatetaxhelper` is
+not available to it, and the phone must trust the developer once (Settings, General, VPN & Device
+Management). TestFlight needs the paid team.
+
+Instead of steps 4 to 6, the same run from the command line, which leaves the project file as it
+is (a bundle identifier of your own, your team id, the iPhone's UDID from
+`xcrun devicectl list devices`, and a build folder outside the repository):
+
+```bash
+xcodebuild -project ios/PrivateTaxHelper.xcodeproj -scheme PrivateTaxHelper -configuration Debug -destination 'id=<UDID>' -derivedDataPath <build folder> -allowProvisioningUpdates DEVELOPMENT_TEAM=<team id> PRODUCT_BUNDLE_IDENTIFIER=<bundle id> build
+```
+
+```bash
+xcrun devicectl device install app --device <UDID> <build folder>/Build/Products/Debug-iphoneos/PrivateTaxHelper.app
+```
+
+```bash
+xcrun devicectl device process launch --device <UDID> --terminate-existing <bundle id> -- -model-smoke
+```
+
+The `--` matters: without it devicectl reads `-model-smoke` as its own options. Then step 7, with
+that bundle identifier.
 
 ## "Sends nothing": the owner's check on an iPhone (T-MOB-04)
 

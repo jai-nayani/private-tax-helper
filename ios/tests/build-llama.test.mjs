@@ -77,6 +77,14 @@ describe('the environment of the build', () => {
   });
 });
 
+describe('pnpm test', () => {
+  it('does not run the test files of llama.cpp\'s source, which the build unpacks under ios/build', async () => {
+    const { default: config } = await import('../../vitest.config.mjs');
+    expect(WORK.startsWith('ios/build/')).toBe(true);
+    expect(config.test.exclude).toContain('ios/build/**');
+  });
+});
+
 describe('the committed source archive', () => {
   it('has the SHA-256 its checksum file lists, so one changed byte fails here', () => {
     const actual = createHash('sha256').update(readFileSync(resolve(repoRoot, ARCHIVE))).digest('hex');
