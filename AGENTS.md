@@ -76,6 +76,8 @@ corepack pnpm app:dev         # T-APP-01: development server on 127.0.0.1:8413 (
 corepack pnpm app:build       # T-APP-01: the static app, in packages/app/dist
 corepack pnpm app:preview     # T-APP-01: build, then serve it on 127.0.0.1:8412 with the app's CSP
 corepack pnpm ios:web         # T-MOB-02: assemble the iPhone app's web files into ios/web (ios:web:benchmark adds the Debug-only benchmark)
+corepack pnpm ios:web:g-rt    # T-MOB-05b: ios:web with the G-RT measurement set added (Debug builds only; run ios:web again before a Release build)
+corepack pnpm g-rt:score      # T-MOB-05b: judge saved G-RT results (node tools/g-rt/score.mjs <result.json>...) against the five criteria; writes docs/reports/T-MOB-05b/
 corepack pnpm ios:build       # T-MOB-02: ios:web, then build the iPhone app for a Simulator (Xcode 27), then the binary check
 corepack pnpm ios:test        # T-MOB-02: the Swift and UI tests on a Simulator, the benchmark inside the app included (not in pnpm test), then the binary check and, T-MOB-09, the app-switcher snapshot check
 corepack pnpm ios:text-report  # T-MOB-03: the document-set test alone on a Simulator; writes docs/reports/T-MOB-03-text.md, then the binary check

@@ -1,0 +1,117 @@
+// T-MOB-05b: the explanation sheets (tools/g-rt/explain-sheet.mjs). Each sentence's arithmetic is
+// checked here again, on the cents, without the module's own checks. Offline. Synthetic data only.
+import { describe, expect, it } from 'vitest';
+import { loadTraceDictionary, traceReturn } from '../../../packages/engine/src/index.ts';
+import { explainHouseholds } from '../households.mjs';
+import { explainSheet, LABELS, renderSheet, wholeDollars } from '../explain-sheet.mjs';
+import { shippedEngine } from '../engine.mjs';
+
+const households = explainHouseholds();
+const sheets = households.map(({ id, input, amounts }) => explainSheet(id, input, amounts));
+/** The facts of a sheet as cents, with a fact left out counting as zero. */
+const factCents = (sheet) => Object.fromEntries(sheet.facts.filter((fact) => fact.kind === 'amount').map((fact) => [fact.key, BigInt(fact.value) * 100n]));
+const cents = (facts, key) => facts[key] ?? 0n;
+
+describe('the connections', () => {
+  it('hold on the cents for all thirty households, checked again here', () => {
+    households.forEach(({ id, amounts }, index) => {
+      const facts = factCents(sheets[index]);
+      const agi = cents(facts, 'agi');
+      const deductions = cents(facts, 'totalDeductions');
+      expect(id).toBe(sheets[index].id);
+      expect(cents(facts, 'wages') + cents(facts, 'taxableInterest') + cents(facts, 'ordinaryDividends')).toBe(cents(facts, 'totalIncome'));
+      expect(agi).toBe(cents(facts, 'totalIncome'));
+      expect(cents(facts, 'standardDeduction') + cents(facts, 'seniorDeduction')).toBe(deductions);
+      expect(cents(facts, 'taxableIncome')).toBe(agi >= deductions ? agi - deductions : 0n);
+      expect(cents(facts, 'totalTax')).toBe(cents(facts, 'taxBeforeCredits') - cents(facts, 'nonrefundableChildAndDependentCredits'));
+      expect(cents(facts, 'totalPayments')).toBe(cents(facts, 'withholdingW2') + cents(facts, 'additionalChildTaxCredit'));
+      if (cents(facts, 'refund') > 0n) expect(cents(facts, 'refund')).toBe(cents(facts, 'totalPayments') - cents(facts, 'totalTax'));
+      else expect(cents(facts, 'amountOwed')).toBe(cents(facts, 'totalTax') - cents(facts, 'totalPayments'));
+      expect(BigInt(amounts.totalIncome)).toBe(cents(facts, 'totalIncome'));
+    });
+  });
+
+  it('name qualified dividends only where the household has some', () => {
+    households.forEach((household, index) => {
+      const sheet = sheets[index];
+      const qualified = cents(factCents(sheet), 'qualifiedDividends') > 0n;
+      const taxSentence = sheet.connections.find((sentence) => sentence.startsWith('Tax on taxable income is worked out from'));
+      expect(sheet.connections.includes('Qualified dividends are part of Ordinary dividends.')).toBe(qualified);
+      expect(taxSentence.includes('and Qualified dividends')).toBe(qualified);
+    });
+  });
+
+  it('name the qualified dividends under tax on taxable income in the engine trace where there are some', () => {
+    const { engine, xml } = shippedEngine();
+    const dictionary = loadTraceDictionary(xml);
+    const below = (node, found = new Set(), root = true) => {
+      if (!root && node.amount !== undefined) found.add(node.amount.field);
+      for (const child of node.children ?? []) below(child, found, false);
+      return found;
+    };
+    households.forEach(({ input }, index) => {
+      const trace = traceReturn(engine, dictionary, input, 'taxBeforeCredits', { depth: 12 });
+      expect(trace.status).toBe('ok');
+      const fields = below(trace.trace);
+      expect(fields.has('taxableIncome')).toBe(true);
+      if (cents(factCents(sheets[index]), 'qualifiedDividends') > 0n) expect(fields.has('qualifiedDividends')).toBe(true);
+    });
+  });
+
+  it('say the zero-taxable case, and the refund, for a planted household', () => {
+    const { input, amounts } = households[0];
+    const planted = {
+      ...amounts,
+      wages: 100_000,
+      taxableInterest: 0,
+      ordinaryDividends: 0,
+      qualifiedDividends: 0,
+      totalIncome: 100_000,
+      agi: 100_000,
+      standardDeduction: 200_000,
+      seniorDeduction: 0,
+      totalDeductions: 200_000,
+      taxableIncome: 0,
+      taxBeforeCredits: 0,
+      nonrefundableChildAndDependentCredits: 0,
+      totalTax: 0,
+      withholdingW2: 5_000,
+      additionalChildTaxCredit: 0,
+      totalPayments: 5_000,
+      refund: 5_000,
+      amountOwed: 0,
+    };
+    const sheet = explainSheet('planted', input, planted);
+    expect(sheet.connections).toContain('Taxable income is zero because Total deductions are larger than Adjusted gross income.');
+    expect(sheet.connections).toContain('Total tax is the same as Tax on taxable income.');
+    expect(sheet.connections).toContain('Refund is Total payments minus Total tax.');
+    expect(sheet.facts.map((fact) => fact.key)).toContain('refund');
+    expect(sheet.facts.map((fact) => fact.key)).not.toContain('amountOwed');
+  });
+
+  it('refuse an amount that is not in whole dollars, and a check that fails, naming the household', () => {
+    const { id, input, amounts } = households[1];
+    expect(() => explainSheet(id, input, { ...amounts, wages: amounts.wages + 1 })).toThrow('NOT_WHOLE_DOLLARS');
+    expect(() => explainSheet(id, input, { ...amounts, totalIncome: amounts.totalIncome + 100 })).toThrow(`CONNECTION_FAILED: ${id}`);
+  });
+});
+
+describe('the rendering', () => {
+  it('gives every fact with its label, amounts in dollars with commas, then the connections', () => {
+    const text = renderSheet(sheets[0]);
+    expect(text.startsWith('Facts:\n- Tax year: 2026\n')).toBe(true);
+    for (const fact of sheets[0].facts) {
+      const shown = fact.kind === 'amount' ? `$${fact.value.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}` : fact.value;
+      expect(text).toContain(`- ${fact.label}: ${shown}\n`);
+    }
+    expect(text).toContain('\n\nConnections:\n- Total income is ');
+  });
+
+  it('turns cents into whole dollars as digits, and refuses anything else', () => {
+    expect(wholeDollars(5_231_000, 'x')).toBe('52310');
+    expect(wholeDollars(0, 'x')).toBe('0');
+    expect(wholeDollars(100, 'x')).toBe('1');
+    expect(() => wholeDollars(150, 'x')).toThrow('NOT_WHOLE_DOLLARS');
+    expect(LABELS.refund).toBe('Refund');
+  });
+});

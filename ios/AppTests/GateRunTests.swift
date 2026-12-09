@@ -1,0 +1,92 @@
+// T-MOB-05b (D-120 i): the G-RT run's own parts, without a model: the launch options, the page text
+// the model is given, the picture scaling, the set bundled into the app, and the saved result's
+// format. Runs in `corepack pnpm ios:test`. Synthetic data only. Debug builds only. Not reviewed or
+// endorsed by the IRS.
+#if DEBUG
+import CoreGraphics
+import CryptoKit
+import Foundation
+import Testing
+@testable import PrivateTaxHelper
+
+struct GateRunTests {
+    private static func word(_ text: String, x: CGFloat, y: CGFloat = 0, width: CGFloat = 40, height: CGFloat = 10) -> Word {
+        Word(text: text, box: CGRect(x: x, y: y, width: width, height: height), confidence: 1)
+    }
+
+    private static func picture(_ width: Int, _ height: Int) throws -> CGImage {
+        let context = try #require(CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.setFillColor(CGColor(red: 1, green: 0, blue: 0, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        return try #require(context.makeImage())
+    }
+
+    @Test func theOptionsTakeTheLimitAndTheModelAndRefuseBadValues() {
+        #expect(GateRun.parse(["-g-rt"]) == GateRun.Options(limit: nil, modelID: nil))
+        #expect(GateRun.parse(["-g-rt", "-g-rt-limit", "2", "-g-rt-model", "qwen3.5-0.8b"]) == GateRun.Options(limit: 2, modelID: "qwen3.5-0.8b"))
+        #expect(GateRun.parse(["-g-rt-limit"]) == nil)
+        #expect(GateRun.parse(["-g-rt-limit", "0"]) == nil)
+        #expect(GateRun.parse(["-g-rt-limit", "two"]) == nil)
+        #expect(GateRun.parse(["-g-rt-model"]) == nil)
+    }
+
+    @Test func thePageTextWritesLinesAndMarksWideGapsOnlyInLinesGaps() {
+        let words = [
+            Self.word("Box", x: 0), Self.word("1", x: 45), Self.word("87908.29", x: 0, y: -20),
+            Self.word("A", x: 0, y: -40), Self.word("B", x: 100, y: -40),
+        ]
+        #expect(GateRun.pageText(words, layout: "lines") == "Box 1\n87908.29\nA B")
+        #expect(GateRun.pageText(words, layout: "lines-gaps") == "Box 1\n87908.29\nA | B")
+        #expect(GateRun.pageText(words, layout: "columns") == nil)
+    }
+
+    @Test func aPictureIsScaledToItsLongestSideAndNeverEnlarged() throws {
+        let tall = try Self.picture(1600, 2100)
+        let small = try #require(GateRun.downscaled(tall, maxSide: 1024))
+        #expect(small.height == 1024)
+        // 1600 * 1024 / 2100 is 780.2; the width is kept to within a pixel.
+        #expect(abs(small.width - 780) <= 1)
+        let same = try Self.picture(500, 400)
+        let unchanged = try #require(GateRun.downscaled(same, maxSide: 1024))
+        #expect(unchanged.width == 500)
+        #expect(unchanged.height == 400)
+    }
+
+    @Test func theBundledSetDecodesAndItsDocumentsAreTheOnesItNames() throws {
+        let folder = try #require(Bundle.main.resourceURL?.appending(path: "web/tools/g-rt", directoryHint: .isDirectory))
+        let set = try JSONDecoder().decode(GateRun.GateSet.self, from: Data(contentsOf: folder.appending(path: "set.json")))
+        #expect(set.promptVersion == "v1")
+        #expect(set.explain.items.count == 30)
+        #expect(set.read.documents.count == 46)
+        for document in set.read.documents {
+            let bytes = try Data(contentsOf: folder.appending(path: document.file))
+            let digest = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+            #expect(digest == document.sha256, "\(document.id)")
+            for page in document.pages {
+                #expect(["W-2", "1099-INT", "1099-DIV"].contains(page.form), "\(document.id)")
+            }
+        }
+    }
+
+    @Test func aSavedResultEncodesAndDecodesUnchanged() throws {
+        let load = LoadReport(modelID: "qwen3.5-0.8b", gpu: true, loadMs: 1.5, fileBytes: 10, availableBefore: 5, availableAfter: 4, footprintAfter: 3)
+        let report = GenerateReport(text: "Plain words.", promptTokens: 1, promptMs: 2, firstTokenMs: 3, generatedTokens: 4, generateMs: 5, stopReason: .endOfText, footprintPeak: 6)
+        let result = GateRun.Result(
+            device: "iPhone17,2", iOS: "27.2", modelID: "qwen3.5-0.8b", promptVersion: "v1", setSha256: "ab",
+            started: "2026-12-09T00:00:00Z", finished: true, limit: nil, load: load, error: nil,
+            explain: [GateRun.ExplainRecord(id: "e01", afterLoad: true, availableBefore: 1, thermal: "nominal", report: report, error: nil)],
+            read: [GateRun.ReadRecord(
+                option: "A", document: "w2-grid-01", kind: "pdf", page: 1, form: "W-2", textMs: 2.5,
+                pageSize: [612, 792], unit: "pt", source: "pdf-text",
+                words: [GateRun.WordRecord(text: "82,965.02", box: [1, 2, 3, 4], confidence: 1)],
+                imagePixels: nil, afterLoad: false, availableBefore: 1, thermal: "fair", report: report, error: nil
+            )]
+        )
+        let decoded = try JSONDecoder().decode(GateRun.Result.self, from: JSONEncoder().encode(result))
+        #expect(decoded == result)
+    }
+}
+#endif

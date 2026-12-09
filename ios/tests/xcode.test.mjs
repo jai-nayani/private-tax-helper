@@ -82,7 +82,8 @@ describe('the text report', () => {
 // runs only them, so a failure to find a model file is never hidden by a skip.
 describe('the model tests', () => {
   it('are the runtime suite and the smoke suite', () => {
-    expect(MODEL_TESTS).toEqual(['PrivateTaxHelperTests/ModelRuntimeTests', 'PrivateTaxHelperTests/ModelSmokeTests']);
+    // T-MOB-05b: the gate run's model suite joins the list (a deliberate change of the list).
+    expect(MODEL_TESTS).toEqual(['PrivateTaxHelperTests/ModelRuntimeTests', 'PrivateTaxHelperTests/ModelSmokeTests', 'PrivateTaxHelperTests/GateRunModelTests']);
   });
   it('are skipped by the first run of test, together with the snapshot test as before', () => {
     const [first, last] = xcodebuildRuns('test', 'u');

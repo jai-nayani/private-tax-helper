@@ -37,6 +37,8 @@ enum AppState {
         if page == root.manifest.benchmark { app.saveBenchmarkResults() }
         // T-MOB-05a (D-128): the model smoke run on the owner's iPhone; the screens load as usual.
         if ProcessInfo.processInfo.arguments.contains("-model-smoke") { ModelSmoke.runAndSave() }
+        // T-MOB-05b (D-120 i): the G-RT measurement on the owner's iPhone; the screens load as usual.
+        if ProcessInfo.processInfo.arguments.contains("-g-rt") { GateRun.runAndSave() }
         #endif
         do {
             try await app.open(page)

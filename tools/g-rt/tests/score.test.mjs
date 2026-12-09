@@ -1,0 +1,103 @@
+// T-MOB-05b: the scorer (tools/g-rt/score.mjs) on a result made here from the synthetic documents.
+// A single-page W-2 is read with one box wrong, one left out and one filled though not printed; the
+// counts must say so. Offline. Synthetic data only.
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { centsToString } from '../../audit/households.mjs';
+import { loadManifest, setJson } from '../build.mjs';
+import { READ_BOXES } from '../boxes.mjs';
+import { cleanAmount, toCents } from '../read-guard.mjs';
+import { judgeRecord, renderReport, score, tally } from '../score.mjs';
+
+const text = setJson();
+const set = JSON.parse(text);
+const setSha256 = createHash('sha256').update(text).digest('hex');
+const manifest = loadManifest();
+const catalog = JSON.parse(readFileSync(new URL('../../../ios/models/models.json', import.meta.url), 'utf8'));
+const printedOn = (form, field) => Array.isArray(form.regions[field]) && form.regions[field].length > 0;
+
+/** A single-page W-2 with at least three printed amount boxes and one that is not printed. */
+function pickW2() {
+  for (const doc of manifest.documents) {
+    if (doc.kind !== 'pdf' || doc.pages !== 1 || doc.forms.length !== 1 || doc.forms[0].form !== 'W-2') continue;
+    const form = doc.forms[0];
+    const boxes = READ_BOXES['W-2'].filter((box) => box.pairs !== true);
+    const printedKeys = boxes.filter((box) => printedOn(form, box.field)).map((box) => box.key);
+    const unprinted = boxes.filter((box) => !printedOn(form, box.field)).map((box) => box.key);
+    if (printedKeys.length >= 3 && unprinted.length >= 1) return { doc, form, printedKeys, unprinted };
+  }
+  throw new Error('no single-page W-2 with an unprinted box in the set');
+}
+
+describe('scoring one read', () => {
+  const { doc, form, printedKeys, unprinted } = pickW2();
+  const field = (key) => READ_BOXES['W-2'].find((box) => box.key === key).field;
+  const words = Object.values(form.regions).flat().filter((place) => place.page === 1)
+    .map((place) => ({ text: place.text, box: place.bbox }));
+  const amountWords = words.map((entry) => cleanAmount(entry.text)).filter((value) => /^\d{1,10}(\.\d{1,2})?$/.test(value));
+  const truthOf = (key) => BigInt(form.values[field(key)]);
+  const wrongKey = printedKeys[0];
+  const emptyKey = printedKeys[1];
+  const extraKey = unprinted[0];
+  const wrongValue = amountWords.find((value) => toCents(value) !== truthOf(wrongKey));
+  const answer = {};
+  for (const key of printedKeys) answer[key] = centsToString(form.values[field(key)]);
+  answer[wrongKey] = wrongValue;
+  answer[emptyKey] = null;
+  answer[extraKey] = amountWords[0];
+  const pairsPrinted = (Array.isArray(form.values.box12) ? form.values.box12 : [])
+    .filter((_, index) => printedOn(form, `box12.${index}.code`) && printedOn(form, `box12.${index}.amount`)).length;
+  const record = {
+    option: 'A',
+    document: doc.id,
+    kind: doc.kind,
+    page: 1,
+    form: 'W-2',
+    textMs: 1,
+    pageSize: [612, 792],
+    unit: 'pt',
+    source: 'pdf-text',
+    words: words.map((entry) => ({ text: entry.text, box: entry.box, confidence: 1 })),
+    imagePixels: null,
+    afterLoad: true,
+    availableBefore: 1,
+    thermal: 'nominal',
+    report: { text: JSON.stringify(answer), promptTokens: 1, promptMs: 1, firstTokenMs: 1, generatedTokens: 1, generateMs: 1, stopReason: 'end-of-text', footprintPeak: 1 },
+    error: null,
+  };
+
+  it('counts the printed boxes, one wrong, one empty, and one filled that is not printed', () => {
+    const { after, before } = judgeRecord(record, manifest);
+    const printedBoxes = printedKeys.length + pairsPrinted;
+    const expected = { printed: printedBoxes, correct: printedKeys.length - 2, wrong: 1, empty: 1 + pairsPrinted, extra: 1 };
+    expect(tally(after)).toEqual(expected);
+    expect(tally(before)).toEqual(expected);
+  });
+
+  it('names the wrong box and the extra box in the rows', () => {
+    const { after } = judgeRecord(record, manifest);
+    expect(after.find((row) => row.box === wrongKey).outcome).toBe('wrong');
+    expect(after.find((row) => row.box === emptyKey).outcome).toBe('empty');
+    expect(after.find((row) => row.box === extraKey).outcome).toBe('extra');
+  });
+
+  it('judges a whole result, and rejects a result made with another set', () => {
+    const result = {
+      device: 'test', iOS: 'test', modelID: 'test-model', promptVersion: 'v1', setSha256, started: '2026-12-09T00:00:00Z',
+      finished: true, limit: null, load: null, error: null, explain: [], read: [record],
+    };
+    const report = score({ result, set, setSha256, manifest, catalog });
+    expect(report.options.A.criteria.map((row) => row.id)).toEqual(['1 Size', '2 Survives', '3 Reads', '4 Speed', '5 Explains']);
+    expect(report.options.A.criteria[1].met).toBe('not met');
+    expect(report.options.A.criteria[4].met).toBe('not met');
+    expect(renderReport(report)).toContain('# T-MOB-05b: G-RT measurement, test-model');
+    expect(() => score({ result: { ...result, setSha256: 'other' }, set, setSha256, manifest, catalog })).toThrow('SET_CHANGED');
+  });
+
+  it('does not meet the survival criterion when the run did not finish', () => {
+    const result = { device: 'test', iOS: 'test', modelID: 'test-model', setSha256, finished: false, explain: [], read: [record] };
+    const report = score({ result, set, setSha256, manifest, catalog });
+    expect(report.options.A.criteria[1].met).toBe('not met');
+  });
+});

@@ -270,6 +270,45 @@ xcrun devicectl device process launch --device <UDID> --terminate-existing <bund
 The `--` matters: without it devicectl reads `-model-smoke` as its own options. Then step 7, with
 that bundle identifier.
 
+## G-RT run on an iPhone (T-MOB-05b)
+
+This is gate G-RT (IPHONE_PLAN section 9), measured on the owner's iPhone with the model the app
+ships, on synthetic data only. The run gives the model 30 explanations (each built from the
+engine's own numbers) and reads the 46 synthetic documents of `tests/documents/dev` as text. A model
+that reads images also reads each page that has a picture again, with the picture. It saves every
+answer and every time, and nothing leaves the phone. `corepack pnpm g-rt:score` applies the guards
+and writes the report. These steps are for the owner:
+
+1. `corepack pnpm ios:llama`
+2. `node ios/scripts/fetch-models.mjs qwen3.5-0.8b` (skips files already there)
+3. `corepack pnpm ios:web:g-rt`
+4. Build and install the Debug app on the iPhone with the command-line route of the section
+   above, so the project file is not changed.
+5. Launch it with the run's argument after `--`:
+
+   ```bash
+   xcrun devicectl device process launch --device <UDID> --terminate-existing <bundle id> -- -g-rt
+   ```
+
+   Optional: `-g-rt-limit 2` runs the first two items of each pass (a check, not a gate result),
+   and `-g-rt-model <id>` runs one model. The `--` matters, as for `-model-smoke`.
+6. Keep the iPhone unlocked, the app in front and the phone on power. The screen stays on while the
+   run goes. Wait for "g-rt finished" in the device log.
+7. Copy the results off the phone:
+
+   ```bash
+   xcrun devicectl device copy from --device <UDID> --domain-type appDataContainer --domain-identifier <bundle id> --source Documents/g-rt --destination <folder>
+   ```
+
+8. Score them. One report per result file is written to `docs/reports/T-MOB-05b/`:
+
+   ```bash
+   corepack pnpm g-rt:score <folder>/<model id>-<unix seconds>.json
+   ```
+
+The measurement set is for Debug builds only. Run `corepack pnpm ios:web` again before any Release
+build, so that a Release build's web folder does not hold it.
+
 ## "Sends nothing": the owner's check on an iPhone (T-MOB-04)
 
 The Simulator has no App Privacy Report, so this check needs a real iPhone with a build of the
