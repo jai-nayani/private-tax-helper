@@ -124,6 +124,30 @@ the test runner and a second web view) and the app launched alone with `-benchma
 Raw results: `reports/T-MOB-02/`. The app is 9.3 MB in a Release build for the Simulator (the
 benchmark is not in it). An iPhone needs the owner's device and signing (T-MOB-05).
 
+## Inside the iPhone app: iPhone 16 Pro Max, iOS 27.2.1 (T-MOB-02, 2026-12-09)
+
+The owner's iPhone (iPhone17,2, 8 GB), connected by cable, running a Debug build of the app
+launched alone with `-benchmark`. It was signed with the owner's Personal Team under a temporary
+bundle identifier, as in `ios/README.md`. Same benchmark, same 59 fixtures and 3 rounds as the
+Simulator run above, whose figures are repeated for comparison. The web view reports 4 cores and
+an iOS 18.7 user agent: WebKit gives fixed values there, not the phone's own.
+
+| | iPhone 16 Pro Max | Simulator, app launched alone |
+|---|---|---|
+| Shipped Worker, ready | **382 ms** | 551 ms |
+| … engine | 299 ms | 409 ms |
+| Benchmark Worker, ready (3 loads) | 360 to 381 ms | 445 to 482 ms |
+| … engine | 295 to 317 ms | 344 to 372 ms |
+| Compute, first / median / 95th percentile | **52 / 11 / 21 ms** | 48 / 13 / 26 ms |
+| Trace, first / median / 95th percentile | 30 / 9 / 24 ms | 39 / 12 / 26 ms |
+| Amounts compared | **4,248; 0 differences from Node or the verifier** | 4,248; 0 and 0 |
+| CSP: code from a string, a request to `http://127.0.0.1:9/` | both stopped, each reported | both stopped |
+| Dictionary with one byte changed | refused (`NO_DICTIONARY`) | refused |
+| A refused input | no amounts | no amounts |
+
+Raw result: `reports/T-MOB-02/app-launch-iphone-16-pro-max-ios-27.2.1.json`. The owner has one
+iPhone and no 6 GB phone (D-128 a), so this is the only phone measured.
+
 ## Not run yet
 
 Both need the owner.
