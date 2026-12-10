@@ -51,7 +51,7 @@ export const SNAPSHOT_TEST = 'PrivateTaxHelperUITests/SnapshotTests';
 export const TEXT_REPORT_TEST = 'PrivateTaxHelperTests/DocumentSetTests';
 
 /** The suites that run the model on the files in ios/models: ios:model-test runs them, ios:test skips them. */
-export const MODEL_TESTS = ['PrivateTaxHelperTests/ModelRuntimeTests', 'PrivateTaxHelperTests/ModelSmokeTests'];
+export const MODEL_TESTS = ['PrivateTaxHelperTests/ModelRuntimeTests', 'PrivateTaxHelperTests/ModelSmokeTests', 'PrivateTaxHelperTests/GateRunModelTests'];
 
 /**
  * The xcodebuild runs for an action. T-MOB-09: iOS deletes a scene's snapshot when the app is

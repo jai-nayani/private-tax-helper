@@ -58,4 +58,15 @@ describe('assemble', () => {
       .toThrow('BENCHMARK_FILES: tools/perf/index.html without --benchmark');
     expect(() => assemble({ outDir: out(), benchmark: true, sources: [{ name: 'app', dir: app() }] })).toThrow('NO_BENCHMARK');
   });
+  it('holds the G-RT set exactly when asked for, and nothing else under tools/', () => {
+    const gRtSet = () => tree({ 'tools/g-rt/set.json': '{}', 'tools/g-rt/documents/pdf/a.pdf': 'pdf' });
+    const manifest = assemble({ outDir: out(), benchmark: false, gRt: true, sources: [{ name: 'app', dir: app() }, { name: 'g-rt', dir: gRtSet() }] });
+    expect(Object.keys(manifest.files)).toContain('tools/g-rt/set.json');
+    expect(() => assemble({ outDir: out(), benchmark: false, sources: [{ name: 'app', dir: app() }, { name: 'g-rt', dir: gRtSet() }] }))
+      .toThrow('G_RT_FILES: tools/g-rt/documents/pdf/a.pdf without --g-rt');
+    expect(() => assemble({ outDir: out(), benchmark: false, gRt: true, sources: [{ name: 'app', dir: app() }, { name: 'other', dir: tree({ 'tools/g-rt/documents/x': 'x' }) }] }))
+      .toThrow('NO_G_RT_SET');
+    expect(() => assemble({ outDir: out(), benchmark: false, sources: [{ name: 'app', dir: app() }, { name: 'x', dir: tree({ 'tools/x.js': '' }) }] }))
+      .toThrow('TOOLS_FILES: tools/x.js');
+  });
 });
