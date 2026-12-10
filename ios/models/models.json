@@ -1,5 +1,5 @@
 {
-  "note": "T-MOB-05a (D-128): the model files the app may bundle, each pinned by address, size and SHA-256. The files are not committed; ios/scripts/fetch-models.mjs fetches them, only when run by hand. Values read from the Hugging Face file listings on 2026-12-04.",
+  "note": "T-MOB-05a (D-128): the model files the app may bundle, each pinned by address, size and SHA-256. The files are not committed; ios/scripts/fetch-models.mjs fetches them, only when run by hand. Values read from the Hugging Face file listings on 2026-12-04. Qwen3.5-2B added on 2026-12-10 (T-MOB-05b, D-129 k): ggml-org publishes no GGUF of it, so it comes from unsloth's conversion, as plan section 4 named for Qwen3.5, at a fixed commit; its image encoder's file name (mmproj-F16.gguf) does not name the model.",
   "models": [
     {
       "id": "qwen3.5-0.8b",
@@ -60,6 +60,29 @@
           "bytes": 583109888,
           "sha256": "2ce89e610c56f3198ece2b86cf61743a08b9307279c89125eb2412ebb908689d",
           "url": "https://huggingface.co/LiquidAI/LFM2.5-VL-1.6B-GGUF/resolve/36fc16bc95133424921bcc3da009e83b2f23ffb5/mmproj-LFM2.5-VL-1.6b-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "id": "qwen3.5-2b",
+      "name": "Qwen3.5-2B",
+      "licence": "Apache-2.0",
+      "readsImages": true,
+      "assistantPrefix": "<think>\n\n</think>\n\n",
+      "files": [
+        {
+          "role": "model",
+          "file": "Qwen3.5-2B-Q4_0.gguf",
+          "bytes": 1214873856,
+          "sha256": "cd70221bebaee0503e0f6717e174250cd7825aa88438b3aabec9ad55731d9bb1",
+          "url": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_0.gguf"
+        },
+        {
+          "role": "mmproj",
+          "file": "mmproj-F16.gguf",
+          "bytes": 668227264,
+          "sha256": "7035e9cb8d7c6a9681d07eef9a364783e86ea4cd73faab2eabb4f43a101830c7",
+          "url": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/mmproj-F16.gguf"
         }
       ]
     }
