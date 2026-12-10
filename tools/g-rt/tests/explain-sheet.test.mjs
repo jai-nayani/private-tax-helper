@@ -35,9 +35,9 @@ describe('the connections', () => {
     households.forEach((household, index) => {
       const sheet = sheets[index];
       const qualified = cents(factCents(sheet), 'qualifiedDividends') > 0n;
-      const taxSentence = sheet.connections.find((sentence) => sentence.startsWith('Tax on taxable income is worked out from'));
-      expect(sheet.connections.includes('Qualified dividends are part of Ordinary dividends.')).toBe(qualified);
-      expect(taxSentence.includes('and Qualified dividends')).toBe(qualified);
+      const taxStep = sheet.steps.find((step) => step.startsWith('Tax on taxable income is '));
+      expect(sheet.steps.some((step) => step.endsWith(' of the ordinary dividends are qualified dividends.'))).toBe(qualified);
+      expect(taxStep.includes('worked out from taxable income and qualified dividends')).toBe(qualified);
     });
   });
 
@@ -82,22 +82,35 @@ describe('the connections', () => {
       amountOwed: 0,
     };
     const sheet = explainSheet('planted', input, planted);
-    expect(sheet.connections).toContain('Taxable income is zero because Total deductions are larger than Adjusted gross income.');
-    expect(sheet.connections).toContain('Total tax is the same as Tax on taxable income.');
-    expect(sheet.connections).toContain('Refund is Total payments minus Total tax.');
-    // A sum of one amount is said as "the same as", not as a sum.
-    expect(sheet.connections).toContain('Total income is the same as Wages from W-2 forms.');
-    expect(sheet.connections).toContain('Total deductions are the same as Standard deduction.');
-    expect(sheet.connections).toContain('Total payments are the same as Federal income tax withheld.');
+    expect(sheet.steps).toEqual([
+      // A sum of one amount says which amount it is, not a sum.
+      'Total income is $1,000, which is wages from W-2 forms.',
+      'Adjusted gross income is $1,000, the same as total income.',
+      'Total deductions are $2,000, which is the standard deduction.',
+      'Taxable income is $0, because total deductions are larger than adjusted gross income.',
+      'Tax on taxable income is $0, worked out from taxable income by the 2026 tax rules.',
+      'Total tax is $0, the same as tax on taxable income.',
+      'Total payments are $50, which is federal income tax withheld.',
+      'The refund is $50: total payments minus total tax.',
+    ]);
     expect(sheet.facts.map((fact) => fact.key)).toContain('refund');
     expect(sheet.facts.map((fact) => fact.key)).not.toContain('amountOwed');
   });
 
-  it('join two or more amounts of a sum with plus', () => {
+  it('join two or more amounts of a sum with plus, each with its amount', () => {
     const senior = sheets.find((sheet) => sheet.facts.some((fact) => fact.key === 'seniorDeduction'));
-    expect(senior.connections).toContain('Total deductions are Standard deduction plus Senior deduction.');
+    expect(senior.steps.find((step) => step.startsWith('Total deductions'))).toMatch(/^Total deductions are \$[\d,]+: the standard deduction of \$[\d,]+ plus the senior deduction of \$6,000\.$/);
     const refundable = sheets.find((sheet) => sheet.facts.some((fact) => fact.key === 'additionalChildTaxCredit'));
-    expect(refundable.connections).toContain('Total payments are Federal income tax withheld plus Refundable child tax credit.');
+    expect(refundable.steps.find((step) => step.startsWith('Total payments'))).toMatch(/^Total payments are \$[\d,]+: federal income tax withheld of \$[\d,]+ plus the refundable child tax credit of \$[\d,]+\.$/);
+  });
+
+  it('put every amount the explanation may use into a step, in dollars with commas', () => {
+    for (const sheet of sheets) {
+      const text = sheet.steps.join(' ');
+      for (const fact of sheet.facts.filter((entry) => entry.kind === 'amount')) {
+        expect(text, `${sheet.id} ${fact.key}`).toContain(`$${fact.value.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`);
+      }
+    }
   });
 
   it('refuse an amount that is not in whole dollars, and a check that fails, naming the household', () => {
@@ -108,14 +121,10 @@ describe('the connections', () => {
 });
 
 describe('the rendering', () => {
-  it('gives every fact with its label, amounts in dollars with commas, then the connections', () => {
+  it('gives the facts that are not amounts, then every step', () => {
     const text = renderSheet(sheets[0]);
-    expect(text.startsWith('Facts:\n- Tax year: 2026\n')).toBe(true);
-    for (const fact of sheets[0].facts) {
-      const shown = fact.kind === 'amount' ? `$${fact.value.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}` : fact.value;
-      expect(text).toContain(`- ${fact.label}: ${shown}\n`);
-    }
-    expect(text).toContain('\n\nConnections:\n- Total income is ');
+    expect(text.startsWith('Tax year: 2026\nFiling status: Single\n\nSteps:\n- Total income is ')).toBe(true);
+    for (const step of sheets[0].steps) expect(text).toContain(`\n- ${step}`);
   });
 
   it('turns cents into whole dollars as digits, and refuses anything else', () => {

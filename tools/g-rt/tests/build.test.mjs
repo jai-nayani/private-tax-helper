@@ -26,9 +26,9 @@ describe('the measurement set', () => {
   it('has thirty explanation items, each with its user message and its sheet', () => {
     expect(set.explain.items.map((item) => item.id)).toEqual(Array.from({ length: 30 }, (_, index) => `e${String(index + 1).padStart(2, '0')}`));
     for (const item of set.explain.items) {
-      expect(item.user.startsWith('Facts:\n')).toBe(true);
-      expect(item.user).toContain('\n\nConnections:\n');
-      expect(item.sheet.connections.length).toBeGreaterThan(0);
+      expect(item.user.startsWith('Tax year: 2026\n')).toBe(true);
+      expect(item.user).toContain('\n\nSteps:\n- Total income is ');
+      expect(item.sheet.steps.length).toBeGreaterThan(0);
     }
   });
 
@@ -51,11 +51,11 @@ describe('the measurement set', () => {
   });
 
   it('carries the prompts of this version and the read templates of each form', () => {
-    expect(set.promptVersion).toBe('v1');
+    expect(set.promptVersion).toBe('v2');
     expect(set.read.forms['W-2'].userTemplate).toBe(readUserTemplate('W-2'));
     expect(set.read.forms['W-2'].userTemplate).toContain('- box1: 1 Wages, tips, other compensation');
     expect(set.read.forms['W-2'].userTemplate).toContain('{{TEXT}}');
-    expect(set.read.textLayout).toBe('lines');
+    expect(set.read.textLayout).toBe('lines-gaps-level');
     expect(set.read.imageMaxSide).toBe(1024);
   });
 

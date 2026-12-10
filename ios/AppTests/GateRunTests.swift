@@ -41,6 +41,38 @@ struct GateRunTests {
         #expect(GateRun.pageText(words, layout: "lines") == "Box 1\n87908.29\nA B")
         #expect(GateRun.pageText(words, layout: "lines-gaps") == "Box 1\n87908.29\nA | B")
         #expect(GateRun.pageText(words, layout: "columns") == nil)
+        // Too few neighbours to measure a tilt: the words stay as they are.
+        #expect(GateRun.levelled(words) == words)
+        #expect(GateRun.pageText(words, layout: "lines-gaps-level") == "Box 1\n87908.29\nA | B")
+    }
+
+    /// A word 100 wide and 10 high whose left end is at `along` on a line at `line`, the page then
+    /// turned by `degrees` about its origin, as Vision boxes it: the upright box around the tilted word.
+    private static func tiltedWord(_ text: String, along: Double, line: Double, degrees: Double) -> Word {
+        let (width, height) = (100.0, 10.0)
+        let angle = degrees * Double.pi / 180
+        let (x, y) = (along + width / 2, line + height / 2)
+        let centre = (x: x * cos(angle) - y * sin(angle), y: x * sin(angle) + y * cos(angle))
+        let boxWidth = width * cos(angle) + height * abs(sin(angle))
+        let boxHeight = width * abs(sin(angle)) + height * cos(angle)
+        return Word(text: text, box: CGRect(x: centre.x - boxWidth / 2, y: centre.y - boxHeight / 2, width: boxWidth, height: boxHeight), confidence: 1)
+    }
+
+    @Test func theLevelLayoutKeepsALineThatIsTiltedInAPhotoAsOneLine() {
+        // Two lines of five words, 40 apart, on a page turned by 6 degrees (the photos of
+        // tests/documents/dev are turned by 2 to 6.5): from one word to the next the line rises by
+        // more than half a box's height, so reading order alone breaks the lines apart.
+        let tilted = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"].enumerated().map { index, text in
+            Self.tiltedWord(text, along: Double(110 * (index % 5)), line: index < 5 ? 200 : 160, degrees: 6)
+        }
+        #expect(GateRun.pageText(ReadingOrder.sorted(tilted), layout: "lines-gaps") != "a b c d e\nf g h i j")
+        #expect(GateRun.pageText(tilted, layout: "lines-gaps-level") == "a b c d e\nf g h i j")
+        #expect(GateRun.pageText(tilted.reversed(), layout: "lines-gaps-level") == "a b c d e\nf g h i j")
+        // Turned the other way, too.
+        let other = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"].enumerated().map { index, text in
+            Self.tiltedWord(text, along: Double(110 * (index % 5)), line: index < 5 ? 200 : 160, degrees: -6)
+        }
+        #expect(GateRun.pageText(other, layout: "lines-gaps-level") == "a b c d e\nf g h i j")
     }
 
     @Test func aPictureIsScaledToItsLongestSideAndNeverEnlarged() throws {
@@ -58,7 +90,7 @@ struct GateRunTests {
     @Test func theBundledSetDecodesAndItsDocumentsAreTheOnesItNames() throws {
         let folder = try #require(Bundle.main.resourceURL?.appending(path: "web/tools/g-rt", directoryHint: .isDirectory))
         let set = try JSONDecoder().decode(GateRun.GateSet.self, from: Data(contentsOf: folder.appending(path: "set.json")))
-        #expect(set.promptVersion == "v1")
+        #expect(set.promptVersion == "v2")
         #expect(set.explain.items.count == 30)
         #expect(set.read.documents.count == 46)
         for document in set.read.documents {
