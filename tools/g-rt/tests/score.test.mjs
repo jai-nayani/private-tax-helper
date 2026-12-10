@@ -95,6 +95,20 @@ describe('scoring one read', () => {
     expect(() => score({ result: { ...result, setSha256: 'other' }, set, setSha256, manifest, catalog })).toThrow('SET_CHANGED');
   });
 
+  it('counts an explanation with no first word as waiting for the whole answer, and marks one cut off', () => {
+    const report0 = { text: '', promptTokens: 1, promptMs: 4_000, firstTokenMs: null, generatedTokens: 0, generateMs: 2_000, stopReason: 'end-of-text', footprintPeak: 1 };
+    const report1 = { ...report0, text: 'Plain words', firstTokenMs: 1_000, stopReason: 'max-tokens' };
+    const explain = [
+      { id: 'e01', afterLoad: true, availableBefore: 1, thermal: 'nominal', report: report0, error: null },
+      { id: 'e02', afterLoad: false, availableBefore: 1, thermal: 'nominal', report: report1, error: null },
+    ];
+    const result = { device: 'test', iOS: 'test', modelID: 'test-model', setSha256, finished: true, explain, read: [record] };
+    const report = score({ result, set, setSha256, manifest, catalog });
+    expect(report.explanationTimes.firstWord.max).toBe(6_000);
+    expect(report.explanations[0].guard).toEqual({ ok: false, reason: 'EMPTY' });
+    expect(renderReport(report)).toContain('Model text (cut off at the token limit): Plain words');
+  });
+
   it('does not meet the survival criterion when the run did not finish', () => {
     const result = { device: 'test', iOS: 'test', modelID: 'test-model', setSha256, finished: false, explain: [], read: [record] };
     const report = score({ result, set, setSha256, manifest, catalog });

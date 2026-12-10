@@ -417,9 +417,10 @@ enum GateRun {
     // MARK: Entry point
 
     /// Runs the measurement from the set in the app's web folder and saves the results in Documents/g-rt,
-    /// off the main thread, with the screen kept on while it runs.
+    /// off the main thread, with the screen kept on while it runs. User-initiated, as a reader's own
+    /// request to read or explain would be, so that the times are the ones a reader would wait.
     static func runAndSave() {
-        Task.detached(priority: .utility) {
+        Task.detached(priority: .userInitiated) {
             await MainActor.run { UIApplication.shared.isIdleTimerDisabled = true }
             await execute()
             await MainActor.run { UIApplication.shared.isIdleTimerDisabled = false }

@@ -52,8 +52,10 @@ export function parseReading(text) {
   let value;
   try {
     value = JSON.parse(text.slice(start, end + 1), (_key, parsed, context) => (typeof parsed === 'number' ? context.source : parsed));
-  } catch {
-    return null;
+  } catch (error) {
+    // Text that is not JSON is an answer the scorer counts as NOT_JSON; any other error is a fault here.
+    if (error instanceof SyntaxError) return null;
+    throw error;
   }
   return typeof value === 'object' && value !== null && !Array.isArray(value) ? value : null;
 }

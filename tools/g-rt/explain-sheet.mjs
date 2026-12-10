@@ -67,10 +67,11 @@ export function explainSheet(id, input, amounts) {
   }
 
   const sum = (keys) => keys.reduce((total, key) => total + value(key), 0);
+  // The terms of a sum that are not zero: "the same as X" for one term, "X plus Y" for more.
   const listed = (keys) => {
     const names = keys.filter((key) => value(key) > 0).map((key) => LABELS[key]);
     if (names.length === 0) throw new Error(`NO_TERMS: ${id} ${keys.join(', ')}`);
-    return names.join(' plus ');
+    return names.length === 1 ? `the same as ${names[0]}` : names.join(' plus ');
   };
   const check = (ok, what) => {
     if (!ok) throw new Error(`CONNECTION_FAILED: ${id} ${what}`);

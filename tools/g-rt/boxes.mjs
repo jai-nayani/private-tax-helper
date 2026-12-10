@@ -15,8 +15,8 @@ export const READ_BOXES = Object.freeze({
     { key: 'box4', field: 'box4SsWithheld', caption: '4 Social security tax withheld' },
     { key: 'box5', field: 'box5MedicareWages', caption: '5 Medicare wages and tips' },
     { key: 'box6', field: 'box6MedicareWithheld', caption: '6 Medicare tax withheld' },
-    { key: 'box10', field: 'box10DependentCare', caption: 'Box 10 Dependent care benefits' },
-    { key: 'box11', field: 'box11Nonqualified', caption: 'Box 11 Nonqualified plans' },
+    { key: 'box10', field: 'box10DependentCare', caption: '10 Dependent care benefits' },
+    { key: 'box11', field: 'box11Nonqualified', caption: '11 Nonqualified plans' },
     { key: 'box12', field: 'box12', caption: 'Box 12 Code', pairs: true },
   ]),
   '1099-INT': Object.freeze([

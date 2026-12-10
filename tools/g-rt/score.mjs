@@ -263,7 +263,8 @@ function judgeExplanation(item, records) {
   const record = records.find((entry) => entry.id === item.id);
   const text = isPresent(record) && isPresent(record.report) ? record.report.text : null;
   const guard = text === null ? { ok: false, reason: 'NO_ANSWER' } : explainGuard(text, item.sheet);
-  return { id: item.id, user: item.user, text, guard };
+  const stop = isPresent(record) && isPresent(record.report) ? record.report.stopReason : null;
+  return { id: item.id, user: item.user, text, stop, guard };
 }
 
 function criterion(id, measured, target, met, note = null) {
@@ -285,7 +286,8 @@ export function score({ result, set, setSha256, manifest, catalog }) {
   const explained = explanations.filter((row) => row.guard.ok).length;
   const answered = set.explain.items.filter((item) => explainRecords.some((record) => record.id === item.id && isPresent(record.report) && !isPresent(record.error))).length;
   const explanationTimes = {
-    firstWord: stats(explainRecords.filter((record) => isPresent(record.report)).map((record) => record.report.firstTokenMs ?? 0)),
+    // An answer with no first word (its first token ended it) counts as waiting for the whole answer.
+    firstWord: stats(explainRecords.filter((record) => isPresent(record.report)).map((record) => record.report.firstTokenMs ?? record.report.promptMs + record.report.generateMs)),
     whole: stats(explainRecords.filter((record) => isPresent(record.report)).map((record) => record.report.promptMs + record.report.generateMs)),
   };
   const loadOk = isPresent(result.load) && !isPresent(result.error);
@@ -390,7 +392,8 @@ export function renderReport(report) {
   for (const explanation of report.explanations) {
     const verdict = explanation.guard.ok ? 'passes the guard' : `rejected: ${explanation.guard.reason}`;
     lines.push(`### ${explanation.id}: ${verdict}`, '', '````text', explanation.user, '````', '');
-    lines.push(`Model text: ${explanation.text === null ? '(no answer)' : explanation.text}`, '');
+    const cut = explanation.stop === 'max-tokens' ? ' (cut off at the token limit)' : '';
+    lines.push(`Model text${cut}: ${explanation.text === null ? '(no answer)' : explanation.text}`, '');
   }
   for (const [option, part] of Object.entries(report.options)) {
     lines.push(`## Boxes not correct after the guard, option ${option}`, '');

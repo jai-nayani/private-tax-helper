@@ -85,8 +85,19 @@ describe('the connections', () => {
     expect(sheet.connections).toContain('Taxable income is zero because Total deductions are larger than Adjusted gross income.');
     expect(sheet.connections).toContain('Total tax is the same as Tax on taxable income.');
     expect(sheet.connections).toContain('Refund is Total payments minus Total tax.');
+    // A sum of one amount is said as "the same as", not as a sum.
+    expect(sheet.connections).toContain('Total income is the same as Wages from W-2 forms.');
+    expect(sheet.connections).toContain('Total deductions are the same as Standard deduction.');
+    expect(sheet.connections).toContain('Total payments are the same as Federal income tax withheld.');
     expect(sheet.facts.map((fact) => fact.key)).toContain('refund');
     expect(sheet.facts.map((fact) => fact.key)).not.toContain('amountOwed');
+  });
+
+  it('join two or more amounts of a sum with plus', () => {
+    const senior = sheets.find((sheet) => sheet.facts.some((fact) => fact.key === 'seniorDeduction'));
+    expect(senior.connections).toContain('Total deductions are Standard deduction plus Senior deduction.');
+    const refundable = sheets.find((sheet) => sheet.facts.some((fact) => fact.key === 'additionalChildTaxCredit'));
+    expect(refundable.connections).toContain('Total payments are Federal income tax withheld plus Refundable child tax credit.');
   });
 
   it('refuse an amount that is not in whole dollars, and a check that fails, naming the household', () => {
