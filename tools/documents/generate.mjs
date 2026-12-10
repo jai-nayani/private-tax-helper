@@ -1,20 +1,22 @@
 // T-INT-07: builds the synthetic document set: the PDFs, the photo and scan jobs for
 // photograph.swift, and manifest.json with the ground truth.
 //   node tools/documents/generate.mjs [--seed N] [--out DIR] [--pdf-only]
+//   node tools/documents/generate.mjs --train --split train|validation --seed N --count K --out tests/documents/train/NAME
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { isAbsolute, join, relative, resolve } from 'node:path';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { layoutDocument } from './layouts.mjs';
 import { Pdf } from './pdf.mjs';
-import { AMOUNT_FORMATS, DEFAULT_SEED, Rng, buildValues } from './values.mjs';
+import { AMOUNT_FORMATS, DEFAULT_SEED, Rng, buildTrainingValues, buildValues, layoutsForSplit } from './values.mjs';
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 export const DOCUMENTS_ROOT = join(repoRoot, 'tests/documents');
 export const DEFAULT_OUT = join(DOCUMENTS_ROOT, 'dev');
+const TRAIN_ROOT = join(DOCUMENTS_ROOT, 'train');
 const PHOTOGRAPH = join(repoRoot, 'tools/documents/photograph.swift');
 
 /** One image per single-page source: 9 scans, 9 photos, 4 folded photos. */
@@ -34,7 +36,11 @@ const documentRng = (seed, index) => new Rng((seed + Math.imul(index + 1, 0x9e37
  * The same seed gives the same bytes.
  */
 export function buildDocuments(seed = DEFAULT_SEED) {
-  return buildValues(seed).map((doc, index) => {
+  return drawDocuments(buildValues(seed), seed);
+}
+
+function drawDocuments(docs, seed) {
+  return docs.map((doc, index) => {
     const drawn = layoutDocument(doc, { rng: documentRng(seed, index), format: AMOUNT_FORMATS[index % AMOUNT_FORMATS.length] });
     return {
       id: doc.id,
@@ -122,21 +128,22 @@ export function imageJobs(docs, seed, outDir) {
     throw new Error(`${sources.length} single-page documents for ${IMAGE_KINDS.length} images`);
   }
   const kinds = rng.shuffle(IMAGE_KINDS);
-  return sources.map((doc, i) => {
-    const kind = kinds[i];
-    const { extra, ...params } = kind === 'scan' ? scanJob(rng) : photoJob(rng, kind === 'folded-photo');
-    params.corners = params.corners.map((c) => c.map(round2));
-    for (const [x, y] of params.corners) {
-      if (!(x >= 0 && x <= params.canvas[0] && y >= 0 && y <= params.canvas[1])) {
-        throw new Error(`${doc.id}: corner ${x},${y} outside the ${params.canvas.join('x')} canvas`);
-      }
+  return sources.map((doc, i) => imageJob(doc, kinds[i], rng, outDir));
+}
+
+function imageJob(doc, kind, rng, outDir) {
+  const { extra, ...params } = kind === 'scan' ? scanJob(rng) : photoJob(rng, kind === 'folded-photo');
+  params.corners = params.corners.map((c) => c.map(round2));
+  for (const [x, y] of params.corners) {
+    if (!(x >= 0 && x <= params.canvas[0] && y >= 0 && y <= params.canvas[1])) {
+      throw new Error(`${doc.id}: corner ${x},${y} outside the ${params.canvas.join('x')} canvas`);
     }
-    const id = `${doc.id}-${kind}`;
-    const file = `images/${id}.jpg`;
-    const job = { pdf: join(outDir, 'pdf', `${doc.id}.pdf`), page: 1, out: join(outDir, file), dpi: DPI, ...params, quality: 0.8 };
-    const { corners: placed, ...settings } = params;
-    return { id, source: doc.id, kind, file, job, corners: placed, render: { dpi: DPI, ...settings, quality: 0.8, ...extra } };
-  });
+  }
+  const id = `${doc.id}-${kind}`;
+  const file = `images/${id}.jpg`;
+  const job = { pdf: join(outDir, 'pdf', `${doc.id}.pdf`), page: 1, out: join(outDir, file), dpi: DPI, ...params, quality: 0.8 };
+  const { corners: placed, ...settings } = params;
+  return { id, source: doc.id, kind, file, job, corners: placed, render: { dpi: DPI, ...settings, quality: 0.8, ...extra } };
 }
 
 /** Width and height from a JPEG's start-of-frame marker. */
@@ -175,49 +182,15 @@ export function generate({ seed = DEFAULT_SEED, outDir = DEFAULT_OUT, pdfOnly = 
   for (const doc of docs) writeFileSync(join(out, 'pdf', `${doc.id}.pdf`), doc.pdf);
 
   const images = pdfOnly ? [] : imageJobs(docs, seed, out);
-  if (images.length > 0) {
-    mkdirSync(join(out, 'images'));
-    const work = mkdtempSync(join(tmpdir(), 'docgen-'));
-    try {
-      const jobsFile = join(work, 'jobs.json');
-      writeFileSync(jobsFile, JSON.stringify({ jobs: images.map((image) => image.job) }, null, 2));
-      execFileSync('xcrun', ['swift', PHOTOGRAPH, jobsFile], { stdio: 'inherit' });
-    } finally {
-      rmSync(work, { recursive: true, force: true });
-    }
-  }
+  renderImages(images, out);
 
   const manifest = {
     schemaVersion: 1,
     seed,
     generator: 'tools/documents/generate.mjs',
     documents: [
-      ...docs.map((doc) => ({
-        id: doc.id,
-        kind: 'pdf',
-        file: `pdf/${doc.id}.pdf`,
-        sha256: sha256(doc.pdf),
-        layout: doc.layout,
-        pages: doc.pages,
-        forms: doc.forms,
-        others: doc.others,
-      })),
-      ...images.map((image) => {
-        const bytes = readFileSync(join(out, image.file));
-        const { width, height } = jpegSize(bytes);
-        return {
-          id: image.id,
-          kind: image.kind,
-          file: image.file,
-          sha256: sha256(bytes),
-          source: image.source,
-          page: 1,
-          width,
-          height,
-          corners: image.corners,
-          render: image.render,
-        };
-      }),
+      ...docs.map(pdfEntry),
+      ...images.map((image) => imageEntry(image, out)),
     ],
   };
   writeFileSync(join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
@@ -225,18 +198,113 @@ export function generate({ seed = DEFAULT_SEED, outDir = DEFAULT_OUT, pdfOnly = 
   return manifest;
 }
 
-function parseArgs(args) {
+function renderImages(images, out) {
+  if (images.length === 0) return;
+  mkdirSync(join(out, 'images'));
+  const work = mkdtempSync(join(tmpdir(), 'docgen-'));
+  try {
+    const jobsFile = join(work, 'jobs.json');
+    writeFileSync(jobsFile, JSON.stringify({ jobs: images.map((image) => image.job) }, null, 2));
+    execFileSync('xcrun', ['swift', PHOTOGRAPH, jobsFile], { stdio: 'inherit' });
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+}
+
+function pdfEntry(doc) {
+  return {
+    id: doc.id, kind: 'pdf', file: `pdf/${doc.id}.pdf`, sha256: sha256(doc.pdf),
+    layout: doc.layout, pages: doc.pages, forms: doc.forms, others: doc.others,
+  };
+}
+
+function imageEntry(image, out) {
+  const bytes = readFileSync(join(out, image.file));
+  const { width, height } = jpegSize(bytes);
+  return {
+    id: image.id, kind: image.kind, file: image.file, sha256: sha256(bytes), source: image.source,
+    page: 1, width, height, corners: image.corners, render: image.render,
+  };
+}
+
+export function trainingOutputFolder(outDir) {
+  const out = typeof outDir === 'string' ? resolve(outDir) : '';
+  if (!out.startsWith(`${TRAIN_ROOT}${sep}`)) throw new Error('TRAIN_OUT: --out must be inside tests/documents/train/');
+  let current = DOCUMENTS_ROOT;
+  for (const part of relative(DOCUMENTS_ROOT, out).split(sep)) {
+    current = join(current, part);
+    if (lstatSync(current, { throwIfNoEntry: false })?.isSymbolicLink()) {
+      throw new Error(`TRAIN_OUT: symbolic link at ${current}`);
+    }
+  }
+  return out;
+}
+
+/** Plan the PDFs and image jobs without starting the renderer. */
+export function planTraining({ split, seed, count, outDir }) {
+  const out = trainingOutputFolder(outDir);
+  const docs = drawDocuments(buildTrainingValues({ split, seed, count }), seed);
+  const rng = new Rng((seed ^ 0x5bd1e995) >>> 0);
+  const primary = docs.map((doc) => {
+    if (doc.pages > 1) return { doc, image: null };
+    const roll = rng.int(1, 10);
+    const kind = roll <= 5 ? 'pdf' : roll <= 7 ? 'scan' : roll <= 9 ? 'photo' : 'folded-photo';
+    if (kind === 'pdf') return { doc, image: null };
+    const image = imageJob(doc, kind, rng, out);
+    if (kind === 'scan') {
+      const noiseSeed = rng.next();
+      image.job.noiseSeed = noiseSeed;
+      image.render.noiseSeed = noiseSeed;
+    }
+    return { doc, image };
+  });
+  return { out, primary };
+}
+
+export function generateTraining({ split, seed, count, outDir }) {
+  const { out, primary } = planTraining({ split, seed, count, outDir });
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(join(out, 'pdf'), { recursive: true });
+  for (const { doc } of primary) writeFileSync(join(out, 'pdf', `${doc.id}.pdf`), doc.pdf);
+  renderImages(primary.flatMap(({ image }) => image === null ? [] : [image]), out);
+  const manifest = {
+    schemaVersion: 1, seed, generator: 'tools/documents/generate.mjs', split, count,
+    layouts: layoutsForSplit(split),
+    documents: primary.map(({ doc, image }) => image === null ? pdfEntry(doc) : imageEntry(image, out)),
+    // Backing PDF entries supply photo truth using the dev manifest's source reference.
+    // The reader visits only documents, so each form is measured in its sampled kind once.
+    sources: primary.filter(({ image }) => image !== null).map(({ doc }) => pdfEntry(doc)),
+  };
+  writeFileSync(join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  console.log(`${count} ${split} documents in ${relative(repoRoot, out)}`);
+  return manifest;
+}
+
+export function parseArgs(args) {
   const options = {};
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === '--pdf-only') options.pdfOnly = true;
+    else if (arg === '--train') options.train = true;
+    else if (arg === '--split' && args[i + 1]) options.split = args[++i];
+    else if (arg === '--count' && /^\d+$/.test(args[i + 1] ?? '')) options.count = Number(args[++i]);
     else if (arg === '--seed' && /^\d+$/.test(args[i + 1] ?? '')) options.seed = Number(args[++i]);
     else if (arg === '--out' && args[i + 1]) options.outDir = args[++i];
-    else throw new Error(`unknown or incomplete option: ${arg}\nusage: generate.mjs [--seed N] [--out DIR] [--pdf-only]`);
+    else throw new Error(`unknown or incomplete option: ${arg}\nusage: generate.mjs [--seed N] [--out DIR] [--pdf-only], or --train --split train|validation --seed N --count K --out DIR`);
+  }
+  if (options.train) {
+    if (options.split === undefined || options.seed === undefined || options.count === undefined) {
+      throw new Error('TRAIN_ARGUMENTS: --train requires --split, --seed and --count');
+    }
+    if (options.pdfOnly) throw new Error('TRAIN_ARGUMENTS: --pdf-only does not apply to --train');
+  } else if (options.split !== undefined || options.count !== undefined) {
+    throw new Error('TRAIN_ARGUMENTS: --split and --count require --train');
   }
   return options;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  generate(parseArgs(process.argv.slice(2)));
+  const options = parseArgs(process.argv.slice(2));
+  if (options.train) generateTraining(options);
+  else generate(options);
 }

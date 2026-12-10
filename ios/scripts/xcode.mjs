@@ -1,5 +1,6 @@
 // T-MOB-02: build or test the iPhone app on a Simulator, with Xcode 27 or later.
 //   node ios/scripts/xcode.mjs build|test|text-report|model-test   (after `corepack pnpm ios:web`, or ios:web:benchmark for test)
+//   node ios/scripts/xcode.mjs train-text <folder>   (only the synthetic training text export)
 // Build output goes to ios/build (not committed). Nothing is downloaded: the project has no
 // package dependencies. T-MOB-04: after either, the built app must pass check-binary.mjs (no
 // network code), or the command fails.
@@ -49,6 +50,7 @@ export const SNAPSHOT_TEST = 'PrivateTaxHelperUITests/SnapshotTests';
 
 /** The test that reads the synthetic document set and, with WRITE_TEXT_REPORT=1, writes its report. */
 export const TEXT_REPORT_TEST = 'PrivateTaxHelperTests/DocumentSetTests';
+export const TRAIN_TEXT_TEST = 'PrivateTaxHelperTests/TrainingTextTests';
 
 /** The suites that run the model on the files in ios/models: ios:model-test runs them, ios:test skips them. */
 export const MODEL_TESTS = ['PrivateTaxHelperTests/ModelRuntimeTests', 'PrivateTaxHelperTests/ModelSmokeTests', 'PrivateTaxHelperTests/GateRunModelTests'];
@@ -65,9 +67,10 @@ export function xcodebuildRuns(action, udid) {
   ];
   if (action === 'build') return [[...common, 'build']];
   if (action === 'text-report') return [[...common, `-only-testing:${TEXT_REPORT_TEST}`, 'test']];
+  if (action === 'train-text') return [[...common, `-only-testing:${TRAIN_TEXT_TEST}`, 'test']];
   if (action === 'model-test') return [[...common, ...MODEL_TESTS.map((suite) => `-only-testing:${suite}`), 'test']];
   return [
-    [...common, `-skip-testing:${SNAPSHOT_TEST}`, ...MODEL_TESTS.map((suite) => `-skip-testing:${suite}`), 'test'],
+    [...common, ...[SNAPSHOT_TEST, TRAIN_TEXT_TEST, ...MODEL_TESTS].map((suite) => `-skip-testing:${suite}`), 'test'],
     [...common, `-only-testing:${SNAPSHOT_TEST}`, 'test-without-building'],
   ];
 }
@@ -76,16 +79,21 @@ export function xcodebuildRuns(action, udid) {
  * The environment xcodebuild runs in. xcodebuild passes TEST_RUNNER_* variables to the test
  * process without the prefix, so text-report's test sees WRITE_TEXT_REPORT=1.
  */
-export function xcodebuildEnv(action, env) {
+export function xcodebuildEnv(action, env, folder) {
+  if (action === 'train-text') {
+    if (!folder) throw new Error('TRAINING_TEXT_DIR: train-text requires a generated folder');
+    return { ...env, TEST_RUNNER_TRAINING_TEXT_DIR: resolve(folder) };
+  }
   return action === 'text-report' ? { ...env, TEST_RUNNER_WRITE_TEXT_REPORT: '1' } : env;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const action = process.argv[2];
-  if (action !== 'build' && action !== 'test' && action !== 'text-report' && action !== 'model-test') {
-    process.stderr.write('usage: node ios/scripts/xcode.mjs build|test|text-report|model-test\n');
+  if (!['build', 'test', 'text-report', 'model-test', 'train-text'].includes(action)) {
+    process.stderr.write('usage: node ios/scripts/xcode.mjs build|test|text-report|model-test, or train-text <folder>\n');
     process.exit(2);
   }
+  const env = xcodebuildEnv(action, process.env, process.argv[3]);
   const simulator = pickSimulator(JSON.parse(execFileSync('xcrun', ['simctl', 'list', 'devices', 'available', '-j'], { encoding: 'utf8' })));
   process.stdout.write(`Simulator: ${simulator.name} (${simulator.udid})\n`);
   // T-MOB-09 (D-123 g): the snapshot check looks only at what the last run (the snapshot test)
@@ -93,7 +101,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   let since = null;
   for (const run of xcodebuildRuns(action, simulator.udid)) {
     if (run.includes(`-only-testing:${SNAPSHOT_TEST}`)) since = Date.now();
-    execFileSync('xcodebuild', run, { cwd: repoRoot, stdio: 'inherit', env: xcodebuildEnv(action, process.env) });
+    execFileSync('xcodebuild', run, { cwd: repoRoot, stdio: 'inherit', env });
   }
   if (!report(resolve(repoRoot, DEFAULT_APP))) process.exit(1);
   if (since !== null && !reportSnapshot(checkSnapshots({ udid: simulator.udid, since }))) process.exit(1);
