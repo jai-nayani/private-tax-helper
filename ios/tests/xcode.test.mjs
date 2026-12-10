@@ -1,6 +1,7 @@
 // T-MOB-02: the Simulator that `corepack pnpm ios:test` uses (ios/scripts/xcode.mjs).
 import { describe, expect, it } from 'vitest';
-import { iosVersion, MODEL_TESTS, pickSimulator, SNAPSHOT_TEST, TEXT_REPORT_TEST, xcodebuildEnv, xcodebuildRuns } from '../scripts/xcode.mjs';
+import { resolve } from 'node:path';
+import { iosVersion, MODEL_TESTS, pickSimulator, SNAPSHOT_TEST, TEXT_REPORT_TEST, TRAIN_TEXT_TEST, xcodebuildEnv, xcodebuildRuns } from '../scripts/xcode.mjs';
 
 const runtime = (major, minor) => `com.apple.CoreSimulator.SimRuntime.iOS-${major}-${minor}`;
 const device = (name, udid, isAvailable = true) => ({ name, udid, isAvailable });
@@ -113,5 +114,26 @@ describe('the model tests', () => {
     expect(xcodebuildRuns('build', 'u')).toHaveLength(1);
     expect(xcodebuildRuns('test', 'u')).toHaveLength(2);
     expect(xcodebuildRuns('text-report', 'u')).toHaveLength(1);
+  });
+});
+
+describe('training text export', () => {
+  it('uses only its own suite and skips it in the ordinary test action', () => {
+    expect(TRAIN_TEXT_TEST).toBe('PrivateTaxHelperTests/TrainingTextTests');
+    const [run, ...rest] = xcodebuildRuns('train-text', 'u');
+    expect(rest).toEqual([]);
+    expect(run.filter((arg) => arg.startsWith('-only-testing:'))).toEqual([`-only-testing:${TRAIN_TEXT_TEST}`]);
+    expect(run.at(-1)).toBe('test');
+    expect(xcodebuildRuns('test', 'u')[0]).toContain(`-skip-testing:${TRAIN_TEXT_TEST}`);
+  });
+
+  it('passes an absolute training folder to the runner and requires the argument', () => {
+    const env = { PATH: '/usr/bin' };
+    const folder = 'tests/documents/train/synthetic';
+    expect(xcodebuildEnv('train-text', env, folder)).toEqual({
+      ...env, TEST_RUNNER_TRAINING_TEXT_DIR: resolve(folder),
+    });
+    expect(() => xcodebuildEnv('train-text', env)).toThrow('TRAINING_TEXT_DIR');
+    expect(xcodebuildEnv('test', env, folder)).toEqual(env);
   });
 });

@@ -1,6 +1,7 @@
 // T-INT-07: seeded random numbers and the documents' values. Every amount is integer cents;
 // every percentage of an amount is computed with BigInt. The values are synthetic conventions,
 // except where a row of docs/RESEARCH/SCOPE_2026_CHECKED.md is cited.
+import { HELD_OUT_LAYOUTS, TRAIN_LAYOUTS } from './split.mjs';
 
 export const DEFAULT_SEED = 20261202;
 
@@ -189,5 +190,44 @@ export function buildValues(seed = DEFAULT_SEED) {
     const div = { ...divValues(rng, new Set(divBoxes)), payerName: int.payerName };
     docs.push({ layout: 'consolidated', forms: [{ form: '1099-INT', values: int }, { form: '1099-DIV', values: div }] });
   }
+  return withIds(docs);
+}
+
+export function layoutsForSplit(split) {
+  if (split === 'train') return TRAIN_LAYOUTS;
+  if (split === 'validation') return [...TRAIN_LAYOUTS, ...HELD_OUT_LAYOUTS];
+  throw new Error('TRAIN_SPLIT: --split must be train or validation');
+}
+
+export function checkTrainingSize(seed, count) {
+  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff || seed === DEFAULT_SEED) {
+    throw new Error('TRAIN_SEED: --seed must be an unsigned 32-bit integer different from the gate seed');
+  }
+  if (!Number.isInteger(count) || count < 1 || count > 5000) {
+    throw new Error('TRAIN_COUNT: --count must be an integer from 1 to 5000');
+  }
+}
+
+/** One independently drawn choice for each optional box; Box 12 keeps its existing generator. */
+export function buildTrainingValues({ seed, count, split }) {
+  checkTrainingSize(seed, count);
+  const layouts = layoutsForSplit(split);
+  const rng = new Rng(seed);
+  const selected = (boxes) => new Set(boxes.filter(() => rng.int(1, 100) <= 35));
+  const int = () => intValues(rng, selected(['box3', 'box4', 'box8']));
+  const div = () => divValues(rng, selected(['box2a', 'box4', 'box5', 'box7', 'box12']));
+  const docs = Array.from({ length: count }, () => {
+    const layout = rng.pick(layouts);
+    if (layout.startsWith('w2-')) {
+      const boxes = selected(['box10', 'box11']);
+      const values = w2Values(rng, { box10: boxes.has('box10'), box11: boxes.has('box11') });
+      return { layout, forms: [{ form: 'W-2', values }] };
+    }
+    if (layout.startsWith('int-')) return { layout, forms: [{ form: '1099-INT', values: int() }] };
+    if (layout.startsWith('div-')) return { layout, forms: [{ form: '1099-DIV', values: div() }] };
+    const interest = int();
+    const dividends = { ...div(), payerName: interest.payerName };
+    return { layout, forms: [{ form: '1099-INT', values: interest }, { form: '1099-DIV', values: dividends }] };
+  });
   return withIds(docs);
 }

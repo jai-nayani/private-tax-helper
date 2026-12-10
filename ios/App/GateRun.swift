@@ -418,20 +418,27 @@ enum GateRun {
         )
     }
 
-    private static func answeredRead(option: String, _ document: GateSet.Document, _ page: GateSet.Page, readPage: ReadPage, textMs: Double, imagePixels: [Int]?, afterLoad: Bool, availableBefore: UInt64, thermal: String, report: GenerateReport) -> ReadRecord {
-        ReadRecord(
-            option: option, document: document.id, kind: document.kind, page: page.page, form: page.form,
-            textMs: textMs,
-            pageSize: [Double(readPage.text.size.width), Double(readPage.text.size.height)],
-            unit: readPage.text.unit.rawValue,
-            source: readPage.text.source.rawValue,
-            words: readPage.text.words.map { word in
+    /// The page data shared by the gate and the synthetic training exporter.
+    static func pageFields(_ page: PageText) -> (pageSize: [Double], source: String, words: [WordRecord]) {
+        (
+            pageSize: [Double(page.size.width), Double(page.size.height)],
+            source: page.source.rawValue,
+            words: page.words.map { word in
                 WordRecord(
                     text: word.text,
                     box: [Double(word.box.minX), Double(word.box.minY), Double(word.box.width), Double(word.box.height)],
                     confidence: word.confidence
                 )
-            },
+            }
+        )
+    }
+
+    private static func answeredRead(option: String, _ document: GateSet.Document, _ page: GateSet.Page, readPage: ReadPage, textMs: Double, imagePixels: [Int]?, afterLoad: Bool, availableBefore: UInt64, thermal: String, report: GenerateReport) -> ReadRecord {
+        let fields = pageFields(readPage.text)
+        return ReadRecord(
+            option: option, document: document.id, kind: document.kind, page: page.page, form: page.form,
+            textMs: textMs, pageSize: fields.pageSize, unit: readPage.text.unit.rawValue,
+            source: fields.source, words: fields.words,
             imagePixels: imagePixels, afterLoad: afterLoad, availableBefore: availableBefore, thermal: thermal, report: report, error: nil
         )
     }

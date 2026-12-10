@@ -25,6 +25,7 @@ struct Job: Decodable {
     let grayscale: Bool
     let blur: Double
     let noise: Double
+    let noiseSeed: UInt32?
     let brightness: Double
     let contrast: Double
     let fold: Fold?
@@ -93,6 +94,25 @@ func renderPage(_ job: Job) -> CGImage {
     return image
 }
 
+/// The training generator supplies its own seeded noise. The dev renderer keeps its existing texture.
+func seededNoise(width: Int, height: Int, seed: UInt32) -> CIImage {
+    var state = seed
+    let bytesPerRow = width * 4
+    var pixels = Data(repeating: 255, count: bytesPerRow * height)
+    pixels.withUnsafeMutableBytes { (buffer: UnsafeMutableRawBufferPointer) in
+        let rgba = buffer.bindMemory(to: UInt8.self)
+        for i in stride(from: 0, to: rgba.count, by: 4) {
+            state = state &* 1_664_525 &+ 1_013_904_223
+            let gray = UInt8(truncatingIfNeeded: state >> 24)
+            rgba[i] = gray
+            rgba[i + 1] = gray
+            rgba[i + 2] = gray
+        }
+    }
+    return CIImage(bitmapData: pixels, bytesPerRow: bytesPerRow, size: CGSize(width: width, height: height),
+                   format: .RGBA8, colorSpace: sRGB)
+}
+
 func photograph(_ job: Job) -> CIImage {
     guard job.canvas.count == 2, job.background.count == 3, job.corners.count == 4, job.corners.allSatisfy({ $0.count == 2 }) else {
         fail("malformed job for \(job.out)")
@@ -132,7 +152,13 @@ func photograph(_ job: Job) -> CIImage {
     }
 
     if job.noise > 0 {
-        guard let random = CIFilter.randomGenerator().outputImage else { fail("no noise image for \(job.out)") }
+        let random: CIImage
+        if let seed = job.noiseSeed {
+            random = seededNoise(width: job.canvas[0], height: job.canvas[1], seed: seed)
+        } else {
+            guard let image = CIFilter.randomGenerator().outputImage else { fail("no noise image for \(job.out)") }
+            random = image
+        }
         let gray = CIFilter.colorControls()
         gray.inputImage = random.cropped(to: canvas)
         gray.saturation = 0

@@ -74,7 +74,7 @@ function ratesOf(counts) {
 }
 
 /** The synthetic form of a record's document: the manifest's form with the values and regions of the page it is read as. */
-function truthFor(record, manifest) {
+export function truthFor(record, manifest) {
   const doc = manifest.documents.find((entry) => entry.id === record.document);
   if (doc === undefined) throw new Error(`UNKNOWN_DOCUMENT: ${record.document}`);
   const forms = doc.kind === 'pdf' ? doc.forms : manifest.documents.find((entry) => entry.id === doc.source).forms;
@@ -84,13 +84,13 @@ function truthFor(record, manifest) {
 }
 
 /** Whether a box is printed on the form: it has a region there. */
-function printed(form, field) {
+export function printed(form, field) {
   const places = form.regions[field];
   return Array.isArray(places) && places.length > 0;
 }
 
 /** The W-2 box 12 pairs printed on the form, each by its index in the manifest, with both regions there. */
-function printedPairs(form) {
+export function printedPairs(form) {
   const list = Array.isArray(form.values.box12) ? form.values.box12 : [];
   const out = [];
   list.forEach((pair, index) => {

@@ -39,6 +39,7 @@
     "ios:build": "node ios/scripts/build-llama.mjs && node packages/engine/scripts/build-dictionary.mjs && vite build packages/app && node ios/scripts/assemble-web.mjs && node ios/scripts/xcode.mjs build",
     "ios:test": "node ios/scripts/build-llama.mjs && node packages/engine/scripts/build-dictionary.mjs && vite build packages/app && node ios/scripts/assemble-web.mjs --benchmark --g-rt && node ios/scripts/xcode.mjs test",
     "ios:text-report": "node ios/scripts/build-llama.mjs && node packages/engine/scripts/build-dictionary.mjs && vite build packages/app && node ios/scripts/assemble-web.mjs && node ios/scripts/xcode.mjs text-report",
+    "ios:train-text": "node ios/scripts/build-llama.mjs && node packages/engine/scripts/build-dictionary.mjs && vite build packages/app && node ios/scripts/assemble-web.mjs && node ios/scripts/xcode.mjs train-text",
     "ios:model-test": "node ios/scripts/build-llama.mjs && node packages/engine/scripts/build-dictionary.mjs && vite build packages/app && node ios/scripts/assemble-web.mjs --g-rt && node ios/scripts/xcode.mjs model-test"
   },
   "devDependencies": {
