@@ -283,7 +283,8 @@ and writes the report. These steps are for the owner:
 2. `node ios/scripts/fetch-models.mjs qwen3.5-0.8b` (skips files already there)
 3. `corepack pnpm ios:web:g-rt`
 4. Build and install the Debug app on the iPhone with the command-line route of the section
-   above, so the project file is not changed.
+   above, so the project file is not changed. Install over the cable: over Wi-Fi the install of
+   the app with its model (about 700 MB) breaks off.
 5. Launch it with the run's argument after `--`:
 
    ```bash
@@ -293,7 +294,8 @@ and writes the report. These steps are for the owner:
    Optional: `-g-rt-limit 2` runs the first two items of each pass (a check, not a gate result),
    and `-g-rt-model <id>` runs one model. The `--` matters, as for `-model-smoke`.
 6. Keep the iPhone unlocked, the app in front and the phone on power. The screen stays on while the
-   run goes. Wait for "g-rt finished" in the device log.
+   run goes. Wait for "g-rt finished" in the device log, or until the result file's `finished` is
+   true: about 6 minutes for Qwen3.5-0.8B on an iPhone 16 Pro Max (D-129).
 7. Copy the results off the phone:
 
    ```bash

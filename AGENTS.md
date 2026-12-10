@@ -104,3 +104,5 @@ corepack pnpm notices            # rewrite THIRD_PARTY_NOTICES.md from the licen
 - llama.cpp v1.1.1 deprecates `llama_decode` and the `llama_batch_*` calls; with Swift warnings as errors, use `llama_batch_ext_*` and `llama_process` (D-128 c).
 - The Simulator's Metal driver crashes llama.cpp: on the Simulator the model runs on the CPU only, and only an iPhone measures the GPU (D-128 e).
 - `xcrun devicectl device process launch` reads an app argument such as `-model-smoke` as its own options unless it comes after `--`.
+- `xcrun devicectl device install app` breaks off over Wi-Fi for the Debug app with its model (about 700 MB); install over the cable.
+- A photo's words in reading order break its lines apart when the page is tilted (2 to 6.5 degrees in `tests/documents/dev`). Give a model the levelled text of `GateRun.pageText` (`lines-gaps-level`), not the words in order (D-129).

@@ -36,7 +36,7 @@ describe('the connections', () => {
       const sheet = sheets[index];
       const qualified = cents(factCents(sheet), 'qualifiedDividends') > 0n;
       const taxStep = sheet.steps.find((step) => step.startsWith('Tax on taxable income is '));
-      expect(sheet.steps.some((step) => step.endsWith(' of the ordinary dividends are qualified dividends.'))).toBe(qualified);
+      expect(sheet.steps.some((step) => /^Of the ordinary dividends, \$[\d,]+ are qualified dividends\.$/.test(step))).toBe(qualified);
       expect(taxStep.includes('worked out from taxable income and qualified dividends')).toBe(qualified);
     });
   });
@@ -102,6 +102,16 @@ describe('the connections', () => {
     expect(senior.steps.find((step) => step.startsWith('Total deductions'))).toMatch(/^Total deductions are \$[\d,]+: the standard deduction of \$[\d,]+ plus the senior deduction of \$6,000\.$/);
     const refundable = sheets.find((sheet) => sheet.facts.some((fact) => fact.key === 'additionalChildTaxCredit'));
     expect(refundable.steps.find((step) => step.startsWith('Total payments'))).toMatch(/^Total payments are \$[\d,]+: federal income tax withheld of \$[\d,]+ plus the refundable child tax credit of \$[\d,]+\.$/);
+  });
+
+  it('give the tax again where a credit is taken from it, and start no step with an amount', () => {
+    const credited = sheets.filter((sheet) => sheet.facts.some((fact) => fact.key === 'nonrefundableChildAndDependentCredits'));
+    expect(credited.length).toBeGreaterThan(0);
+    for (const sheet of credited) {
+      const tax = sheet.facts.find((fact) => fact.key === 'taxBeforeCredits').value.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      expect(sheet.steps.find((step) => step.startsWith('Total tax is '))).toMatch(new RegExp(`^Total tax is \\$[\\d,]+: tax on taxable income of \\$${tax} minus the child tax credit and credit for other dependents of \\$[\\d,]+\\.$`));
+    }
+    for (const sheet of sheets) for (const step of sheet.steps) expect(step, sheet.id).toMatch(/^[A-Z]/);
   });
 
   it('put every amount the explanation may use into a step, in dollars with commas', () => {

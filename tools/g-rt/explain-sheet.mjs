@@ -97,7 +97,8 @@ export function explainSheet(id, input, amounts) {
   steps.push(sumStep('Total income', 'is', 'totalIncome', INCOME));
   if (qualified) {
     check(value('qualifiedDividends') <= value('ordinaryDividends'), 'qualified dividends above ordinary dividends');
-    steps.push(`${dollars('qualifiedDividends')} of the ordinary dividends are qualified dividends.`);
+    // A step never starts with an amount: the model then writes the amount out in words (v2, e01).
+    steps.push(`Of the ordinary dividends, ${dollars('qualifiedDividends')} are qualified dividends.`);
   }
   check(value('agi') === value('totalIncome'), 'adjusted gross income');
   steps.push(`Adjusted gross income is ${dollars('agi')}, the same as total income.`);
@@ -112,7 +113,8 @@ export function explainSheet(id, input, amounts) {
   steps.push(`Tax on taxable income is ${dollars('taxBeforeCredits')}, worked out from taxable income${qualified ? ' and qualified dividends' : ''} by the 2026 tax rules.`);
   if (value('nonrefundableChildAndDependentCredits') > 0) {
     check(value('taxBeforeCredits') - value('nonrefundableChildAndDependentCredits') === value('totalTax'), 'total tax after the credit');
-    steps.push(`Total tax is ${dollars('totalTax')}: tax on taxable income minus the child tax credit and credit for other dependents of ${dollars('nonrefundableChildAndDependentCredits')}.`);
+    // The tax's own amount is said again, so that "tax on taxable income" is not read as taxable income (v2, e13).
+    steps.push(`Total tax is ${dollars('totalTax')}: tax on taxable income of ${dollars('taxBeforeCredits')} minus the child tax credit and credit for other dependents of ${dollars('nonrefundableChildAndDependentCredits')}.`);
   } else {
     check(value('totalTax') === value('taxBeforeCredits'), 'total tax without a credit');
     steps.push(`Total tax is ${dollars('totalTax')}, the same as tax on taxable income.`);

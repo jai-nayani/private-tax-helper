@@ -90,7 +90,7 @@ struct GateRunTests {
     @Test func theBundledSetDecodesAndItsDocumentsAreTheOnesItNames() throws {
         let folder = try #require(Bundle.main.resourceURL?.appending(path: "web/tools/g-rt", directoryHint: .isDirectory))
         let set = try JSONDecoder().decode(GateRun.GateSet.self, from: Data(contentsOf: folder.appending(path: "set.json")))
-        #expect(set.promptVersion == "v2")
+        #expect(set.promptVersion == "v3")
         #expect(set.explain.items.count == 30)
         #expect(set.read.documents.count == 46)
         for document in set.read.documents {

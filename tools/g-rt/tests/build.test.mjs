@@ -51,7 +51,7 @@ describe('the measurement set', () => {
   });
 
   it('carries the prompts of this version and the read templates of each form', () => {
-    expect(set.promptVersion).toBe('v2');
+    expect(set.promptVersion).toBe('v3');
     expect(set.read.forms['W-2'].userTemplate).toBe(readUserTemplate('W-2'));
     expect(set.read.forms['W-2'].userTemplate).toContain('- box1: 1 Wages, tips, other compensation');
     expect(set.read.forms['W-2'].userTemplate).toContain('{{TEXT}}');
