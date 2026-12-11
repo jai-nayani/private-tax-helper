@@ -1,7 +1,7 @@
 // T-INT-07: builds the synthetic document set: the PDFs, the photo and scan jobs for
 // photograph.swift, and manifest.json with the ground truth.
 //   node tools/documents/generate.mjs [--seed N] [--out DIR] [--pdf-only]
-//   node tools/documents/generate.mjs --train --split train|validation --seed N --count K --out tests/documents/train/NAME
+//   node tools/documents/generate.mjs --train --split train|validation --seed N --count K --out tests/documents/train/NAME [--variety]
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -9,7 +9,7 @@ import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { layoutDocument } from './layouts.mjs';
+import { drawVariant, layoutDocument } from './layouts.mjs';
 import { Pdf } from './pdf.mjs';
 import { AMOUNT_FORMATS, DEFAULT_SEED, Rng, buildTrainingValues, buildValues, layoutsForSplit } from './values.mjs';
 
@@ -29,7 +29,7 @@ const PAGE_PX = [(612 * DPI) / 72, (792 * DPI) / 72];
 const round2 = (v) => Math.round(v * 100) / 100;
 
 /** Each document's own generator for its printed identifiers. */
-const documentRng = (seed, index) => new Rng((seed + Math.imul(index + 1, 0x9e3779b1)) >>> 0);
+const documentSeed = (seed, index) => (seed + Math.imul(index + 1, 0x9e3779b1)) >>> 0;
 
 /**
  * The documents in memory: { id, layout, pages, forms: [{ form, values, regions }], others, pdf }.
@@ -39,9 +39,11 @@ export function buildDocuments(seed = DEFAULT_SEED) {
   return drawDocuments(buildValues(seed), seed);
 }
 
-function drawDocuments(docs, seed) {
+function drawDocuments(docs, seed, variety = false) {
   return docs.map((doc, index) => {
-    const drawn = layoutDocument(doc, { rng: documentRng(seed, index), format: AMOUNT_FORMATS[index % AMOUNT_FORMATS.length] });
+    const perDocument = documentSeed(seed, index);
+    const variant = variety ? drawVariant(doc.layout, perDocument) : undefined;
+    const drawn = layoutDocument(doc, { rng: new Rng(perDocument), format: AMOUNT_FORMATS[index % AMOUNT_FORMATS.length], variant });
     return {
       id: doc.id,
       layout: doc.layout,
@@ -49,6 +51,7 @@ function drawDocuments(docs, seed) {
       forms: drawn.forms.map((f, i) => ({ form: f.form, values: doc.forms[i].values, regions: f.regions })),
       others: drawn.others,
       pdf: new Pdf(drawn.pages).toBytes(),
+      ...(variant === undefined ? {} : { variant }),
     };
   });
 }
@@ -215,15 +218,17 @@ function pdfEntry(doc) {
   return {
     id: doc.id, kind: 'pdf', file: `pdf/${doc.id}.pdf`, sha256: sha256(doc.pdf),
     layout: doc.layout, pages: doc.pages, forms: doc.forms, others: doc.others,
+    ...(doc.variant === undefined ? {} : { variant: doc.variant }),
   };
 }
 
-function imageEntry(image, out) {
+function imageEntry(image, out, variant) {
   const bytes = readFileSync(join(out, image.file));
   const { width, height } = jpegSize(bytes);
   return {
     id: image.id, kind: image.kind, file: image.file, sha256: sha256(bytes), source: image.source,
     page: 1, width, height, corners: image.corners, render: image.render,
+    ...(variant === undefined ? {} : { variant }),
   };
 }
 
@@ -241,9 +246,10 @@ export function trainingOutputFolder(outDir) {
 }
 
 /** Plan the PDFs and image jobs without starting the renderer. */
-export function planTraining({ split, seed, count, outDir }) {
+export function planTraining({ split, seed, count, outDir, variety = false }) {
+  if (variety && split !== 'train') throw new Error('TRAIN_VARIETY: --variety requires --train --split train');
   const out = trainingOutputFolder(outDir);
-  const docs = drawDocuments(buildTrainingValues({ split, seed, count }), seed);
+  const docs = drawDocuments(buildTrainingValues({ split, seed, count }), seed, variety);
   const rng = new Rng((seed ^ 0x5bd1e995) >>> 0);
   const primary = docs.map((doc) => {
     if (doc.pages > 1) return { doc, image: null };
@@ -261,8 +267,8 @@ export function planTraining({ split, seed, count, outDir }) {
   return { out, primary };
 }
 
-export function generateTraining({ split, seed, count, outDir }) {
-  const { out, primary } = planTraining({ split, seed, count, outDir });
+export function generateTraining({ split, seed, count, outDir, variety = false }) {
+  const { out, primary } = planTraining({ split, seed, count, outDir, variety });
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, 'pdf'), { recursive: true });
   for (const { doc } of primary) writeFileSync(join(out, 'pdf', `${doc.id}.pdf`), doc.pdf);
@@ -270,7 +276,8 @@ export function generateTraining({ split, seed, count, outDir }) {
   const manifest = {
     schemaVersion: 1, seed, generator: 'tools/documents/generate.mjs', split, count,
     layouts: layoutsForSplit(split),
-    documents: primary.map(({ doc, image }) => image === null ? pdfEntry(doc) : imageEntry(image, out)),
+    ...(variety ? { variety: true } : {}),
+    documents: primary.map(({ doc, image }) => image === null ? pdfEntry(doc) : imageEntry(image, out, doc.variant)),
     // Backing PDF entries supply photo truth using the dev manifest's source reference.
     // The reader visits only documents, so each form is measured in its sampled kind once.
     sources: primary.filter(({ image }) => image !== null).map(({ doc }) => pdfEntry(doc)),
@@ -286,11 +293,15 @@ export function parseArgs(args) {
     const arg = args[i];
     if (arg === '--pdf-only') options.pdfOnly = true;
     else if (arg === '--train') options.train = true;
+    else if (arg === '--variety') options.variety = true;
     else if (arg === '--split' && args[i + 1]) options.split = args[++i];
     else if (arg === '--count' && /^\d+$/.test(args[i + 1] ?? '')) options.count = Number(args[++i]);
     else if (arg === '--seed' && /^\d+$/.test(args[i + 1] ?? '')) options.seed = Number(args[++i]);
     else if (arg === '--out' && args[i + 1]) options.outDir = args[++i];
-    else throw new Error(`unknown or incomplete option: ${arg}\nusage: generate.mjs [--seed N] [--out DIR] [--pdf-only], or --train --split train|validation --seed N --count K --out DIR`);
+    else throw new Error(`unknown or incomplete option: ${arg}\nusage: generate.mjs [--seed N] [--out DIR] [--pdf-only], or --train --split train|validation --seed N --count K --out DIR [--variety]`);
+  }
+  if (options.variety && (!options.train || options.split !== 'train')) {
+    throw new Error('TRAIN_VARIETY: --variety requires --train --split train');
   }
   if (options.train) {
     if (options.split === undefined || options.seed === undefined || options.count === undefined) {

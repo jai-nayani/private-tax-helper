@@ -90,7 +90,7 @@ describe('validation shares and stop reasons', () => {
     const answers = [good, good.replace('1234.56', '2.00'), good.replace(',"box12"', ',"box2":"2.00","box12"'), 'unfinished'];
     const labels = docs.map(({ id }) => ({ document: id, page: 1, form: 'W-2' }));
     const predictions = labels.map((label, i) => ({ ...label, text: answers[i] }));
-    const stops = labels.map((label, i) => ({ ...label, stopReason: i === 3 ? 'max-tokens' : 'end-of-text' }));
+    const stops = labels.map((label, i) => ({ ...label, stopReason: ['end-of-answer', 'end-of-text', 'end-of-answer', 'max-tokens'][i] }));
     const report = scoreValidation(prepared, predictions, stops);
     expect(report.get('Overall')).toEqual({ answers: 4, printed: 8, correct: 5, wrong: 1, extra: 1, empty: 2, notJson: 1, tokenLimit: 1 });
     expect(report.get('Trained layouts')).toMatchObject({ printed: 4, correct: 3, wrong: 1 });

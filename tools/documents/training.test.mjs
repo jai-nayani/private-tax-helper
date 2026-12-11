@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_OUT, DOCUMENTS_ROOT, buildDocuments, parseArgs, planTraining, trainingOutputFolder } from './generate.mjs';
 import { HELD_OUT_LAYOUTS, TRAIN_LAYOUTS } from './split.mjs';
+import { drawVariant } from './layouts.mjs';
 import { DEFAULT_SEED, buildTrainingValues } from './values.mjs';
 
 const args = { split: 'train', seed: DEFAULT_SEED + 41, count: 72, outDir: join(DOCUMENTS_ROOT, 'train/plan-test') };
@@ -56,5 +57,26 @@ describe('T-MOB-05c document splits', () => {
     expect(() => parseArgs(['--train', '--split', 'train', '--seed', '3'])).toThrow('TRAIN_ARGUMENTS');
     expect(() => planTraining({ ...args, split: 'other' })).toThrow('TRAIN_SPLIT');
     expect(() => planTraining({ ...args, count: 5001 })).toThrow('TRAIN_COUNT');
+  });
+
+  it('draws deterministic variants without changing document values or kinds', () => {
+    const plain = planTraining(args);
+    const varied = planTraining({ ...args, variety: true });
+    expect(varied).toEqual(planTraining({ ...args, variety: true }));
+    const traits = ({ primary }) => primary.map(({ doc, image }) => ({
+      id: doc.id, layout: doc.layout, values: doc.forms.map((form) => form.values),
+      kind: image?.kind ?? 'pdf', job: image?.job,
+    }));
+    expect(traits(varied)).toEqual(traits(plain));
+    expect(plain.primary.every(({ doc }) => !Object.hasOwn(doc, 'variant'))).toBe(true);
+    expect(varied.primary.every(({ doc }, i) => !doc.pdf.equals(plain.primary[i].doc.pdf))).toBe(true);
+    expect(new Set(varied.primary.map(({ doc }) => JSON.stringify(doc.variant))).size).toBeGreaterThan(1);
+  });
+
+  it('refuses variety outside the training split and on each held-out layout', () => {
+    expect(() => parseArgs(['--variety'])).toThrow('TRAIN_VARIETY');
+    expect(() => parseArgs(['--train', '--split', 'validation', '--variety'])).toThrow('TRAIN_VARIETY');
+    expect(() => planTraining({ ...args, split: 'validation', variety: true })).toThrow('TRAIN_VARIETY');
+    for (const layout of HELD_OUT_LAYOUTS) expect(() => drawVariant(layout, args.seed)).toThrow('VARIANT_LAYOUT');
   });
 });

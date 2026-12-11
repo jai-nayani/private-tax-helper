@@ -37,6 +37,13 @@ const percent = (fraction) => (fraction === null ? 'n/a' : `${(fraction * 100).t
 const seconds = (ms) => (ms === null ? 'n/a' : `${(ms / 1000).toFixed(1)} s`);
 const isPresent = (value) => value !== null && value !== undefined;
 const rate = (part, whole) => (whole === 0 ? null : part / whole);
+const STOP_REASONS = new Set(['end-of-text', 'end-of-answer', 'max-tokens', 'cancelled']);
+
+function stopReason(record) {
+  const stop = record?.report?.stopReason ?? null;
+  if (stop !== null && !STOP_REASONS.has(stop)) throw new Error(`G_RT_STOP_REASON: ${stop}`);
+  return stop;
+}
 
 /** Nearest-rank statistics of a list in the order it was measured: the first value, the median, the 95th percentile and the maximum. */
 function stats(values) {
@@ -150,6 +157,7 @@ function matchPairs(record, truthList, candidates) {
  * `before` it (every proposal that passes the format, the guard's position check aside).
  */
 export function judgeRecord(record, manifest) {
+  stopReason(record);
   const form = truthFor(record, manifest);
   const reading = readGuard(record.form, record.report ? parseReading(record.report.text) : null, record.words ?? []);
   const after = [];
@@ -246,6 +254,7 @@ function scoreOption(option, result, set, manifest, model) {
     bytes,
     pages: pages.length,
     pagesOk,
+    endedAtAnswer: own.filter((record) => stopReason(record) === 'end-of-answer').length,
     after,
     before,
     byKind,
@@ -263,7 +272,7 @@ function judgeExplanation(item, records) {
   const record = records.find((entry) => entry.id === item.id);
   const text = isPresent(record) && isPresent(record.report) ? record.report.text : null;
   const guard = text === null ? { ok: false, reason: 'NO_ANSWER' } : explainGuard(text, item.sheet);
-  const stop = isPresent(record) && isPresent(record.report) ? record.report.stopReason : null;
+  const stop = stopReason(record);
   return { id: item.id, user: item.user, text, stop, guard };
 }
 
@@ -380,6 +389,7 @@ export function renderReport(report) {
     }
     lines.push('');
     lines.push(`Reads, after the guard: printed ${part.after.printed}, correct ${part.after.correct}, wrong ${part.after.wrong}, empty ${part.after.empty}, extra ${part.after.extra}. Before the guard: correct ${part.before.correct}, wrong ${part.before.wrong}, empty ${part.before.empty}, extra ${part.before.extra}.`);
+    if (part.endedAtAnswer > 0) lines.push(`Reads with stop reason end-of-answer: ${part.endedAtAnswer}.`);
     if (part.sameAsB !== undefined) {
       lines.push(`Option A on the pages option B reads, after the guard: printed ${part.sameAsB.printed}, correct ${part.sameAsB.correct}, wrong ${part.sameAsB.wrong}, extra ${part.sameAsB.extra}.`);
     }
@@ -392,7 +402,8 @@ export function renderReport(report) {
   for (const explanation of report.explanations) {
     const verdict = explanation.guard.ok ? 'passes the guard' : `rejected: ${explanation.guard.reason}`;
     lines.push(`### ${explanation.id}: ${verdict}`, '', '````text', explanation.user, '````', '');
-    const cut = explanation.stop === 'max-tokens' ? ' (cut off at the token limit)' : '';
+    const cut = explanation.stop === 'max-tokens' ? ' (cut off at the token limit)'
+      : explanation.stop === 'end-of-answer' ? ' (end-of-answer)' : '';
     lines.push(`Model text${cut}: ${explanation.text === null ? '(no answer)' : explanation.text}`, '');
   }
   for (const [option, part] of Object.entries(report.options)) {

@@ -145,6 +145,25 @@ struct ModelRuntimeTests {
         }
     }
 
+    @Test func aReadEmitsItsFirstObjectAndStops() async throws {
+        let installed = try Self.qwen()
+        try await withModelLock {
+            let runtime = ModelRuntime()
+            _ = try await runtime.load(Self.withoutEncoder(installed))
+            let pieces = OSAllocatedUnfairLock(initialState: [String]())
+            let report = try await runtime.generate(
+                GenerateRequest(system: "Reply with exactly the JSON object from the user message.",
+                                user: #"{"box1":"12.00"}"#,
+                                image: nil, maxTokens: 48, stopAtAnswerEnd: true),
+                onPiece: { piece in pieces.withLock { $0.append(piece) } }
+            )
+            #expect(report.stopReason == .endOfAnswer)
+            #expect(report.text.last == "}")
+            #expect(pieces.withLock { $0.joined() } == report.text)
+            await runtime.unload()
+        }
+    }
+
     @Test func cancellingTheTaskStopsTheAnswer() async throws {
         let installed = try Self.qwen()
         try await withModelLock {

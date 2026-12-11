@@ -77,7 +77,7 @@ enum ModelSmoke {
             if installed.mmproj != nil {
                 let form = await syntheticForm()
                 result.read = try await runtime.generate(
-                    GenerateRequest(system: readSystem, user: readUser, image: form, maxTokens: 80),
+                    GenerateRequest(system: readSystem, user: readUser, image: form, maxTokens: 80, stopAtAnswerEnd: true),
                     onPiece: { _ in }
                 )
             }

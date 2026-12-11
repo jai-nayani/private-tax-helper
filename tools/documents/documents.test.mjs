@@ -7,9 +7,10 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { validateTaxInput } from '../../packages/contracts/src/index.ts';
 import { withNoScreening } from '../../tests/support/screening.mjs';
-import { DEFAULT_OUT, DOCUMENTS_ROOT, IMAGE_KINDS, buildDocuments, imageJobs, jpegSize, outputFolder } from './generate.mjs';
-import { BOUNDS, FOOTER_TEXT, layoutDocument } from './layouts.mjs';
+import { DEFAULT_OUT, DOCUMENTS_ROOT, IMAGE_KINDS, buildDocuments, imageJobs, jpegSize, outputFolder, planTraining } from './generate.mjs';
+import { BOUNDS, FOOTER_TEXT, layoutDocument, variantBoxNumbers } from './layouts.mjs';
 import { FONT_RESOURCES, Page, Pdf, pdfEscape, pdfNumber, textWidth } from './pdf.mjs';
+import { TRAIN_LAYOUTS } from './split.mjs';
 import {
   AMOUNT_FORMATS, BOX12_CODES, DEFAULT_SEED, Rng, buildValues, formatCents, formatCentsComma, formatCentsDollarComma,
   pct1_45, pct6_2, wholePct,
@@ -20,6 +21,9 @@ const AMOUNT = /^\$?[\d,]+\.\d{2}$/;
 const near = (a, b) => Math.abs(a - b) <= 0.01;
 const without = (object, ...keys) => Object.fromEntries(Object.entries(object).filter(([key]) => !keys.includes(key)));
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const overlap = (a, b) => a.page === b.page
+  && a.bbox[0] < b.bbox[0] + b.bbox[2] && b.bbox[0] < a.bbox[0] + a.bbox[2]
+  && a.bbox[1] < b.bbox[1] + b.bbox[3] && b.bbox[1] < a.bbox[1] + a.bbox[3];
 
 /** Cents from printed text ("$52,340.17" -> 5234017), integers only. */
 function cents(text) {
@@ -107,7 +111,7 @@ function checkDocument(doc, pages) {
   for (const form of doc.forms) {
     expect(Object.keys(form.regions).sort(), `${doc.id} ${form.form}: regions are exactly the printed fields`).toEqual(printedFields(form.values));
     for (const [key, list] of Object.entries(form.regions)) {
-      expect(list.length, `${doc.id} ${key}: number of places`).toBe(doc.layout === 'w2-four-up' ? 4 : 1);
+      expect(list.length, `${doc.id} ${key}: number of places`).toBe(doc.variant?.copies ?? (doc.layout === 'w2-four-up' ? 4 : 1));
       const value = valueAt(form.values, key);
       for (const place of list) {
         drawnAt(place, key);
@@ -128,14 +132,50 @@ function checkDocument(doc, pages) {
     }
   }
   for (const [i, a] of places.entries()) {
-    for (const b of places.slice(i + 1)) {
-      const overlap = a.page === b.page
-        && a.bbox[0] < b.bbox[0] + b.bbox[2] && b.bbox[0] < a.bbox[0] + a.bbox[2]
-        && a.bbox[1] < b.bbox[1] + b.bbox[3] && b.bbox[1] < a.bbox[1] + a.bbox[3];
-      expect(overlap, `${doc.id}: "${a.text}" overlaps "${b.text}"`).toBe(false);
-    }
+    const hit = places.slice(i + 1).find((b) => overlap(a, b));
+    expect(hit, `${doc.id}: "${a.text}" overlaps "${hit?.text}"`).toBeUndefined();
   }
 }
+
+describe('T-MOB-05e training variety', () => {
+  const args = { split: 'train', seed: 20261215, count: 500, variety: true, outDir: join(DOCUMENTS_ROOT, 'train/variant-check') };
+  const { primary } = planTraining(args);
+  it('covers every training family and all three W-2 arrangements', () => {
+    expect(new Set(primary.map(({ doc }) => doc.layout))).toEqual(new Set(TRAIN_LAYOUTS));
+    expect(new Set(primary.filter(({ doc }) => doc.layout.startsWith('w2-'))
+      .map(({ doc }) => doc.variant.arrangement))).toEqual(new Set(['single', 'stacked', 'side-by-side']));
+  });
+  it.each(primary.map(({ doc }) => [doc.id, doc]))('%s stays in bounds, prints its boxes and keeps distinct regions', (_, doc) => {
+    const pages = readPdf(doc.pdf);
+    checkDocument(doc, pages);
+    expect(doc.variant.copies).toBeLessThanOrEqual(2);
+    pages.forEach((texts, index) => {
+      const { form } = doc.forms[index];
+      if (form === '1099-DIV' || (form === '1099-INT' && doc.layout === 'consolidated')) {
+        expect(doc.variant.forms[index].grid).toBe(false);
+      }
+      const numbers = variantBoxNumbers(form);
+      const recognized = texts.flatMap(({ text }) => {
+        const match = /^(\d+[a-z]?)(?: |$)/.exec(text);
+        return match && numbers.includes(match[1]) ? [match[1]] : [];
+      });
+      expect(recognized.sort()).toEqual(Array.from({ length: doc.variant.copies }, () => numbers).flat().sort());
+      // Variant captions use Courier. All other text, except the existing footer,
+      // uses the writer's exact metrics. One em per footer character is a safe upper bound.
+      const places = texts.map(({ text, font, size, x, y }) => ({
+        text, page: index + 1,
+        bbox: [x, y - 0.25 * size, text === FOOTER_TEXT ? text.length * size : textWidth(text, font, size), size],
+      }));
+      for (const [j, a] of places.entries()) {
+        const [x, y, width, height] = a.bbox;
+        expect(x >= BOUNDS.left && x + width <= BOUNDS.right &&
+          y >= BOUNDS.bottom && y + height <= BOUNDS.top, `${a.text} inside the page`).toBe(true);
+        const hit = places.slice(j + 1).find((b) => overlap(a, b));
+        expect(hit, `"${a.text}" overlaps "${hit?.text}"`).toBeUndefined();
+      }
+    });
+  });
+});
 
 /** One TaxInput holding every form of the set, as the app would send it. */
 function taxInput(docs) {

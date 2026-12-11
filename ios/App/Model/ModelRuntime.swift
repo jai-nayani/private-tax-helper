@@ -165,6 +165,7 @@ actor ModelRuntime {
 
         var position = promptPositions
         var pieces = Utf8Pieces()
+        var answerEnd = request.stopAtAnswerEnd ? AnswerEnd() : nil
         var text = ""
         var generated = 0
         var firstTokenMs: Double?
@@ -180,12 +181,17 @@ actor ModelRuntime {
                 break
             }
             if firstTokenMs == nil { firstTokenMs = Self.milliseconds(from: start, to: Self.nanoseconds()) }
-            let written = pieces.append(Self.bytes(of: token, vocab: vocab))
+            let piece = pieces.append(Self.bytes(of: token, vocab: vocab))
+            let written = answerEnd?.keep(piece) ?? piece
             if !written.isEmpty {
                 text += written
                 onPiece(written)
             }
             generated += 1
+            if answerEnd?.ended == true {
+                stop = .endOfAnswer
+                break
+            }
 
             llama_batch_ext_clear(batch)
             let slot = llama_batch_ext_add_token(batch, 0, token)
@@ -196,7 +202,8 @@ actor ModelRuntime {
             guard llama_process(context, LLAMA_PROCESS_TYPE_DECODE, batch) == 0 else { throw .decodeFailed }
             position += 1
         }
-        let rest = pieces.finish()
+        let remainder = pieces.finish()
+        let rest = answerEnd?.keep(remainder) ?? remainder
         if !rest.isEmpty {
             text += rest
             onPiece(rest)
