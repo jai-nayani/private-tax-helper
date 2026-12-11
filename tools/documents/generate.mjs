@@ -42,7 +42,9 @@ export function buildDocuments(seed = DEFAULT_SEED) {
 function drawDocuments(docs, seed, variety = false) {
   return docs.map((doc, index) => {
     const perDocument = documentSeed(seed, index);
-    const variant = variety ? drawVariant(doc.layout, perDocument) : undefined;
+    // D-130 (h): every second training document keeps its plain layout, so the trained
+    // templates stay in the data beside their variants.
+    const variant = variety && index % 2 === 1 ? drawVariant(doc.layout, perDocument) : undefined;
     const drawn = layoutDocument(doc, { rng: new Rng(perDocument), format: AMOUNT_FORMATS[index % AMOUNT_FORMATS.length], variant });
     return {
       id: doc.id,

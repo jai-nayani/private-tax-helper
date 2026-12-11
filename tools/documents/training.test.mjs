@@ -69,8 +69,12 @@ describe('T-MOB-05c document splits', () => {
     }));
     expect(traits(varied)).toEqual(traits(plain));
     expect(plain.primary.every(({ doc }) => !Object.hasOwn(doc, 'variant'))).toBe(true);
-    expect(varied.primary.every(({ doc }, i) => !doc.pdf.equals(plain.primary[i].doc.pdf))).toBe(true);
-    expect(new Set(varied.primary.map(({ doc }) => JSON.stringify(doc.variant))).size).toBeGreaterThan(1);
+    // Every second document (odd index) is varied; the others stay plain, byte for byte.
+    varied.primary.forEach(({ doc }, i) => {
+      expect(Object.hasOwn(doc, 'variant')).toBe(i % 2 === 1);
+      expect(doc.pdf.equals(plain.primary[i].doc.pdf)).toBe(i % 2 === 0);
+    });
+    expect(new Set(varied.primary.filter(({ doc }) => doc.variant).map(({ doc }) => JSON.stringify(doc.variant))).size).toBeGreaterThan(1);
   });
 
   it('refuses variety outside the training split and on each held-out layout', () => {

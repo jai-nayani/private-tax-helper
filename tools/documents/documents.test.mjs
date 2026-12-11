@@ -138,8 +138,10 @@ function checkDocument(doc, pages) {
 }
 
 describe('T-MOB-05e training variety', () => {
-  const args = { split: 'train', seed: 20261215, count: 500, variety: true, outDir: join(DOCUMENTS_ROOT, 'train/variant-check') };
-  const { primary } = planTraining(args);
+  const args = { split: 'train', seed: 20261215, count: 1000, variety: true, outDir: join(DOCUMENTS_ROOT, 'train/variant-check') };
+  // Every second document is varied (D-130 h): 500 variants.
+  const primary = planTraining(args).primary.filter(({ doc }) => doc.variant !== undefined);
+  it('varies exactly every second document', () => expect(primary.length).toBe(500));
   it('covers every training family and all three W-2 arrangements', () => {
     expect(new Set(primary.map(({ doc }) => doc.layout))).toEqual(new Set(TRAIN_LAYOUTS));
     expect(new Set(primary.filter(({ doc }) => doc.layout.startsWith('w2-'))
