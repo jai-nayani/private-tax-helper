@@ -23,7 +23,12 @@ const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** Join image entries to the source PDFs without including the source PDFs as training inputs. */
 export function preparePages(manifest, pageText, devManifest) {
-  checkTrainingSize(manifest.seed, manifest.count);
+  // The draw limit applies to source documents. The heavy mix can emit two
+  // pictures of one source, while the manifest counts both picture entries.
+  const drawn = manifest.imageMix === 'heavy'
+    ? new Set(manifest.documents.map((doc) => doc.kind === 'pdf' ? doc.id : doc.source)).size
+    : manifest.count;
+  checkTrainingSize(manifest.seed, drawn);
   const allowed = layoutsForSplit(manifest.split);
   if (manifest.count !== manifest.documents.length) throw new Error('TRAIN_COUNT: manifest length differs');
   const documents = [...manifest.documents, ...(manifest.sources ?? [])];
