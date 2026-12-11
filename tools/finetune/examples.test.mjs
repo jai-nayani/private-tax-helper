@@ -63,6 +63,37 @@ describe('v3 prompt and examples', () => {
     expect(toCents(parsed.box12[0].amount)).toBe(BigInt(truth.values.box12[1].amount));
   });
 
+  it('with visibleOnly answers only the values the reading guard would keep for the words, and without it every printed value', () => {
+    const image = { id: 'b', kind: 'scan', sha256: '3'.repeat(64), source: 'source-b', page: 1 };
+    const docs = manifest([image], { sources: [pdf('source-b')] });
+    // Words one to a line, or all on one line, as the guard sees boxes: [x, y, width, height].
+    const wordsOf = (texts, oneLine = false) => texts.map((text, i) => ({
+      text, box: [10 + (oneLine ? i * 35 : 0), 20 + (oneLine ? 0 : i * 20), 30, 10], confidence: 1,
+    }));
+    const answer = (words, options) => parseReading(
+      makeExamples(docs, [{ ...excerpt('b', 'w2-grid', 'scan'), words }], dev, options)[0].target);
+    const none = { box1: null, box2: null, box3: null, box4: null, box5: null, box6: null, box10: null, box11: null };
+    const only = { visibleOnly: true };
+
+    // Both values are on the page: the answer is as without the option.
+    expect(answer(wordsOf(['$1,234.56', 'DD', '$50.70']), only)).toEqual({ ...none, box1: '1234.56', box12: [{ code: 'DD', amount: '50.70' }] });
+    // The pair's amount is not: the pair is left out, the box stays.
+    expect(answer(wordsOf(['$1,234.56', 'DD', '$5O.70']), only)).toEqual({ ...none, box1: '1234.56', box12: [] });
+    // The pair's code is not: the pair is left out too.
+    expect(answer(wordsOf(['$1,234.56', 'D0', '$50.70']), only)).toEqual({ ...none, box1: '1234.56', box12: [] });
+    // Box 1 is not (a longer number ends with its digits): null; the pair stays.
+    expect(answer(wordsOf(['$11,234.56', 'DD', '$50.70']), only)).toEqual({ ...none, box12: [{ code: 'DD', amount: '50.70' }] });
+    // The guard's own rule: neighbours on one line count as one word.
+    expect(answer(wordsOf(['$1,234', '.56', 'DD', '$50.70'], true), only)).toEqual({ ...none, box1: '1234.56', box12: [{ code: 'DD', amount: '50.70' }] });
+    // The same neighbours on two lines do not.
+    expect(answer(wordsOf(['$1,234', '.56', 'DD', '$50.70']), only)).toEqual({ ...none, box12: [{ code: 'DD', amount: '50.70' }] });
+    // No words at all.
+    expect(answer([], only)).toEqual({ ...none, box12: [] });
+    // Without the option the words do not matter, as before.
+    expect(answer([])).toEqual({ ...none, box1: '1234.56', box12: [{ code: 'DD', amount: '50.70' }] });
+    expect(answer([], { visibleOnly: false })).toEqual(answer([]));
+  });
+
   it('prepares both pictures of one PDF and validates the emitted entry count', () => {
     const source = pdf('a');
     const documents = [picture('a-photo', 'photo', source.id), picture('a-scan-2', 'scan', source.id)];
