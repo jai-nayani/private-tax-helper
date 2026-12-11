@@ -63,15 +63,41 @@ def encode_rows(path, tokenizer, maximum):
     return encoded
 
 
-def example_loss(model, prompt, target, device):
+class HeadLossOnCpu(torch.autograd.Function):
+    """The output head and cross-entropy on the CPU, with the hidden states' gradient handed back.
+
+    D-130 (h): on MPS the backward of the 248,320-row output head returned garbage after the first
+    pass of a process (gradient norms near 10,000, and NaN, where the CPU gives about 2), while
+    the loss gradient itself was right. The head is frozen, so only the hidden states need it.
+    """
+
+    @staticmethod
+    def forward(ctx, hidden, head, labels):
+        answer = hidden.detach().to("cpu").requires_grad_(True)
+        with torch.enable_grad():
+            loss = cross_entropy(answer @ head.T, labels)
+            (gradient,) = torch.autograd.grad(loss, answer)
+        ctx.save_for_backward(gradient.to(hidden.device))
+        return loss.detach().to(hidden.device)
+
+    @staticmethod
+    def backward(ctx, upstream):
+        (gradient,) = ctx.saved_tensors
+        return gradient * upstream, None, None
+
+
+def output_head(model):
+    return model.get_output_embeddings().weight.detach().to("cpu", dtype=torch.float32, copy=True)
+
+
+def example_loss(model, head, prompt, target, device):
     # Position len(prompt) - 1 predicts the first answer token; the last input predicts the end marker.
     ids = torch.tensor([prompt + target[:-1]], device=device)
-    positions = torch.arange(len(prompt) - 1, ids.shape[1], device=device)
-    labels = torch.tensor(target, device=device)
-    logits = model(input_ids=ids, use_cache=False, logits_to_keep=positions).logits
-    if logits.shape[1] != len(target):
-        raise RuntimeError("Expected output logits only for the target tokens")
-    return cross_entropy(logits[0].float(), labels)
+    hidden = model.get_base_model().model(input_ids=ids, use_cache=False)[0]
+    answer = hidden[0, len(prompt) - 1:]
+    if answer.shape[0] != len(target):
+        raise RuntimeError("Expected hidden states only for the target tokens")
+    return HeadLossOnCpu.apply(answer.float(), head, torch.tensor(target))
 
 
 def lr_factor(step, total, warmup):
@@ -116,6 +142,7 @@ def main():
     trainable = [(name, param) for name, param in model.named_parameters() if param.requires_grad]
     if len(trainable) != 144 or any(".lora_A." not in name and ".lora_B." not in name for name, _ in trainable):
         raise RuntimeError("Expected only the 144 LoRA factor tensors to be trainable")
+    head = output_head(model)
     optimizer = torch.optim.AdamW((param for _, param in trainable), lr=args.lr)
     per_epoch = math.ceil(len(rows) / args.accumulate)
     total_steps = args.epochs * per_epoch
@@ -143,7 +170,7 @@ def main():
             optimizer.zero_grad(set_to_none=True)
             loss_sum, tokens = 0.0, 0
             for prompt, target in batch:
-                loss = example_loss(model, prompt, target, args.device)
+                loss = example_loss(model, head, prompt, target, args.device)
                 measured = loss.item()
                 if not math.isfinite(measured):
                     raise RuntimeError(f"Non-finite training loss at step {step + 1}")
