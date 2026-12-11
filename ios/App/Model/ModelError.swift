@@ -30,6 +30,12 @@ enum ModelError: String, Error, Sendable, CustomStringConvertible {
     case decodeFailed = "MODEL_DECODE_FAILED"
     /// The picture could not be turned into tokens.
     case imageFailed = "MODEL_IMAGE_FAILED"
+    /// A reading adapter was asked for, and the model has none: its entry has none, or its file is
+    /// not there at its exact size, or it was not loaded; or a picture was read with it.
+    case noReadingAdapter = "MODEL_NO_READING_ADAPTER"
+    /// llama.cpp could not load the reading adapter (it is not an adapter for this model, or it is
+    /// damaged).
+    case adapterFailed = "MODEL_ADAPTER_FAILED"
 
     var description: String { rawValue }
 }

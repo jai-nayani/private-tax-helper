@@ -66,6 +66,26 @@ struct ModelRuntimeTests {
         InstalledModel(entry: model.entry, model: model.model, mmproj: nil)
     }
 
+    /// The Qwen model with its reading adapter too (T-MOB-05d). A missing adapter file fails the test.
+    private static func qwenWithAdapter() throws -> InstalledModel {
+        let installed = try qwen()
+        try #require(installed.readingAdapter != nil, "ios/models must hold the reading adapter qwen3.5-0.8b-reading-d130h.gguf at its exact size (built by tools/finetune; not fetched)")
+        return installed
+    }
+
+    /// A read of the synthetic page as the gate asks for it: the set's read prompt for a W-2 and the
+    /// page's lines as text. Synthetic values only.
+    private static func readRequest(useReadingAdapter: Bool) throws -> GenerateRequest {
+        let folder = try #require(Bundle.main.resourceURL?.appending(path: "web/tools/g-rt", directoryHint: .isDirectory))
+        let set = try JSONDecoder().decode(GateRun.GateSet.self, from: Data(contentsOf: folder.appending(path: "set.json")))
+        let form = try #require(set.read.forms["W-2"])
+        let user = form.userTemplate.replacingOccurrences(of: "{{TEXT}}", with: ModelSmoke.formLines.joined(separator: "\n"))
+        return GenerateRequest(
+            system: set.read.system, user: user, image: nil, maxTokens: min(set.read.maxTokens, 160),
+            stopAtAnswerEnd: true, useReadingAdapter: useReadingAdapter
+        )
+    }
+
     private static func explain(maxTokens: Int) -> GenerateRequest {
         GenerateRequest(system: ModelSmoke.explainSystem, user: ModelSmoke.explainUser, image: nil, maxTokens: maxTokens)
     }
@@ -216,6 +236,129 @@ struct ModelRuntimeTests {
             #expect(!read.text.isEmpty)
             #expect(read.promptTokens > textOnly.promptTokens, "the picture takes positions of its own")
             await runtime.unload()
+        }
+    }
+
+    // MARK: The reading adapter (T-MOB-05d)
+
+    @Test func theAdapterFileIsTheOneTheCatalogPins() throws {
+        let installed = try Self.qwenWithAdapter()
+        let pinned = try #require(installed.entry.readingAdapter)
+        let url = try #require(installed.readingAdapter)
+        #expect(url.lastPathComponent == pinned.file)
+        #expect(ModelCatalog.fileSize(url) == pinned.bytes, "size")
+        #expect(try Self.sha256(of: url) == pinned.sha256, "SHA-256")
+    }
+
+    @Test func loadsTheAdapterWithoutTheImageEncoderAndCountsTheModelAndTheAdapter() async throws {
+        let installed = try Self.qwenWithAdapter()
+        let adapterURL = try #require(installed.readingAdapter)
+        let adapterBytes = try #require(ModelCatalog.fileSize(adapterURL))
+        let modelFile = try #require(installed.entry.files.first(where: { $0.role == "model" }))
+        try await withModelLock {
+            let runtime = ModelRuntime()
+            let load = try await runtime.load(installed, imageEncoder: false, readingAdapter: true)
+            #expect(load.readingAdapter)
+            #expect(!load.imageEncoder)
+            #expect(load.fileBytes == modelFile.bytes + adapterBytes, "the model and the adapter, and no image encoder")
+            let id = await runtime.loadedModelID
+            #expect(id == "qwen3.5-0.8b")
+            await runtime.unload()
+            let after = await runtime.loadedModelID
+            #expect(after == nil)
+        }
+    }
+
+    @Test func explainingIsUnchangedByTheAdapterBeforeAndAfterAReadThatUsedIt() async throws {
+        let installed = try Self.qwenWithAdapter()
+        try await withModelLock {
+            // What the model without the adapter explains.
+            let plain = ModelRuntime()
+            _ = try await plain.load(Self.withoutEncoder(installed))
+            let expected = try await plain.generate(Self.explain(maxTokens: 48), onPiece: { _ in })
+            await plain.unload()
+            #expect(!expected.text.isEmpty)
+
+            let runtime = ModelRuntime()
+            _ = try await runtime.load(installed, imageEncoder: false, readingAdapter: true)
+            let before = try await runtime.generate(Self.explain(maxTokens: 48), onPiece: { _ in })
+            #expect(before.text == expected.text, "loaded with the adapter, an explanation runs without it")
+            #expect(before.promptTokens == expected.promptTokens)
+
+            let read = try await runtime.generate(try Self.readRequest(useReadingAdapter: true), onPiece: { _ in })
+            #expect(!read.text.isEmpty)
+
+            let after = try await runtime.generate(Self.explain(maxTokens: 48), onPiece: { _ in })
+            #expect(after.text == expected.text, "after a read that used the adapter, it is detached again")
+            #expect(after.promptTokens == expected.promptTokens)
+            await runtime.unload()
+        }
+    }
+
+    @Test func theSameReadGivesAnotherTextWithTheAdapterAndTheFirstOneAgainWithout() async throws {
+        let installed = try Self.qwenWithAdapter()
+        try await withModelLock {
+            let runtime = ModelRuntime()
+            _ = try await runtime.load(installed, imageEncoder: false, readingAdapter: true)
+            let without = try await runtime.generate(try Self.readRequest(useReadingAdapter: false), onPiece: { _ in })
+            let with = try await runtime.generate(try Self.readRequest(useReadingAdapter: true), onPiece: { _ in })
+            #expect(!without.text.isEmpty)
+            #expect(!with.text.isEmpty)
+            #expect(with.text != without.text, "the adapter changes what the model writes for the same request")
+            let again = try await runtime.generate(try Self.readRequest(useReadingAdapter: false), onPiece: { _ in })
+            #expect(again.text == without.text, "a request without the flag runs without the adapter, whatever came before")
+            await runtime.unload()
+        }
+    }
+
+    @Test func theAdapterCannotBeAskedForWithNoneLoadedOrWithAPicture() async throws {
+        let installed = try Self.qwenWithAdapter()
+        let form = await ModelSmoke.syntheticForm()
+        try await withModelLock {
+            let runtime = ModelRuntime()
+            _ = try await runtime.load(Self.withoutEncoder(installed))
+            let read = try Self.readRequest(useReadingAdapter: true)
+            await #expect(throws: ModelError.noReadingAdapter) {
+                _ = try await runtime.generate(read, onPiece: { _ in })
+            }
+            await runtime.unload()
+
+            // With the adapter and the image encoder both loaded, a picture is still never read with it.
+            _ = try await runtime.load(installed, readingAdapter: true)
+            let picture = GenerateRequest(system: ModelSmoke.readSystem, user: ModelSmoke.readUser, image: form, maxTokens: 8, useReadingAdapter: true)
+            await #expect(throws: ModelError.noReadingAdapter) {
+                _ = try await runtime.generate(picture, onPiece: { _ in })
+            }
+            await runtime.unload()
+        }
+    }
+
+    @Test func loadingForTheAdapterOfAModelThatHasNoneFailsAndLeavesNothingLoaded() async throws {
+        let installed = try Self.qwen()
+        await withModelLock {
+            let runtime = ModelRuntime()
+            await #expect(throws: ModelError.noReadingAdapter) {
+                _ = try await runtime.load(Self.withoutEncoder(installed), readingAdapter: true)
+            }
+            let id = await runtime.loadedModelID
+            #expect(id == nil)
+            await #expect(throws: ModelError.notLoaded) {
+                _ = try await runtime.generate(Self.explain(maxTokens: 4), onPiece: { _ in })
+            }
+        }
+    }
+
+    @Test func aFileThatIsNotAnAdapterFailsToLoadAndLeavesNothingLoaded() async throws {
+        let installed = try Self.qwen()
+        let pdf = Self.root.appending(path: "tests/documents/dev/pdf/w2-grid-01.pdf")
+        let notAnAdapter = InstalledModel(entry: installed.entry, model: installed.model, mmproj: nil, readingAdapter: pdf)
+        await withModelLock {
+            let runtime = ModelRuntime()
+            await #expect(throws: ModelError.adapterFailed) {
+                _ = try await runtime.load(notAnAdapter, readingAdapter: true)
+            }
+            let id = await runtime.loadedModelID
+            #expect(id == nil)
         }
     }
 

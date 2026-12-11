@@ -216,8 +216,11 @@ function documentTimes(records) {
   return order.map((document) => byDocument.get(document));
 }
 
-/** One option (A: text only; B: text with the page picture) judged over its pages. */
-function scoreOption(option, result, set, manifest, model) {
+/**
+ * One option (A: text only; B: text with the page picture) judged over its pages. `adapterBytes` is
+ * the size of the reading adapter a run used (T-MOB-05d), which is part of what the run ships.
+ */
+function scoreOption(option, result, set, manifest, model, adapterBytes = 0) {
   const own = (result.read ?? []).filter((record) => record.option === option);
   const pages = expectedPages(set, result, option);
   const answered = (page) => own.find((record) => record.document === page.document && record.page === page.page);
@@ -248,7 +251,7 @@ function scoreOption(option, result, set, manifest, model) {
   const documents = documentTimes(records);
   const bytes = model === null
     ? null
-    : model.files.filter((file) => option === 'A' ? file.role === 'model' : true).reduce((total, file) => total + file.bytes, 0);
+    : model.files.filter((file) => option === 'A' ? file.role === 'model' : true).reduce((total, file) => total + file.bytes, 0) + adapterBytes;
   return {
     option,
     bytes,
@@ -284,12 +287,26 @@ function criterion(id, measured, target, met, note = null) {
  * Judges one result (one model's run) against the five criteria. `set` is set.json's parsed object,
  * `setSha256` its bytes' SHA-256, `manifest` the documents' manifest and `catalog` ios/models/models.json.
  * Throws SET_CHANGED when the result was made with another set.
+ * A result of a run with a reading adapter (T-MOB-05d, `readingAdapter` in the result) must name the
+ * adapter the catalogue has for its model, by file, size and SHA-256, or ADAPTER_CHANGED is thrown;
+ * only option A is scored for it, and the adapter's size is added to criterion 1.
  */
 export function score({ result, set, setSha256, manifest, catalog }) {
   if (result.setSha256 !== setSha256) {
     throw new Error(`SET_CHANGED: the result was made with set ${result.setSha256}, and this set is ${setSha256}`);
   }
   const model = catalog.models.find((entry) => entry.id === result.modelID) ?? null;
+  const adapter = isPresent(result.readingAdapter) ? result.readingAdapter : null;
+  if (adapter !== null) {
+    const pinned = model?.readingAdapter;
+    const named = `${adapter.file}, ${adapter.bytes} bytes, SHA-256 ${adapter.sha256}`;
+    if (!isPresent(pinned)) {
+      throw new Error(`ADAPTER_CHANGED: the result used reading adapter ${named}, and the catalogue has none for ${result.modelID ?? 'no model'}`);
+    }
+    if (pinned.file !== adapter.file || pinned.bytes !== adapter.bytes || pinned.sha256 !== adapter.sha256) {
+      throw new Error(`ADAPTER_CHANGED: the result used reading adapter ${named}, and the catalogue has ${pinned.file}, ${pinned.bytes} bytes, SHA-256 ${pinned.sha256}`);
+    }
+  }
   const explainRecords = result.explain ?? [];
   const explanations = set.explain.items.map((item) => judgeExplanation(item, explainRecords));
   const explained = explanations.filter((row) => row.guard.ok).length;
@@ -301,8 +318,9 @@ export function score({ result, set, setSha256, manifest, catalog }) {
   };
   const loadOk = isPresent(result.load) && !isPresent(result.error);
   const limited = isPresent(result.limit);
-  const options = model !== null && model.readsImages ? ['A', 'B'] : ['A'];
-  const scored = Object.fromEntries(options.map((option) => [option, scoreOption(option, result, set, manifest, model)]));
+  // A run with the reading adapter reads text only, so option B is not scored for it.
+  const options = adapter === null && model !== null && model.readsImages ? ['A', 'B'] : ['A'];
+  const scored = Object.fromEntries(options.map((option) => [option, scoreOption(option, result, set, manifest, model, adapter?.bytes ?? 0)]));
   // A's counts on the pages B reads, so that the two options can be compared on the same pages.
   if (scored.B !== undefined) {
     const pagesB = new Set(scored.B.perPage.map((entry) => entry.key));
@@ -362,6 +380,8 @@ export function score({ result, set, setSha256, manifest, catalog }) {
     explanations,
     explained,
     options: optionReports,
+    // Only for a run with a reading adapter: any other report is as it was.
+    ...(adapter === null ? {} : { readingAdapter: { file: adapter.file, bytes: adapter.bytes, sha256: adapter.sha256 } }),
   };
 }
 
@@ -370,7 +390,11 @@ const cell = (text) => String(text ?? '').replace(/\|/g, '\\|').replace(/\s*\n\s
 /** The report in Markdown: the run, the criteria per option, every explanation, and each box that is not correct. */
 export function renderReport(report) {
   const lines = [];
-  lines.push(`# T-MOB-05b: G-RT measurement, ${report.model ?? 'no model'}`, '');
+  const adapter = report.readingAdapter;
+  lines.push(`# T-MOB-05b: G-RT measurement, ${report.model ?? 'no model'}${adapter === undefined ? '' : ` with reading adapter ${adapter.file}`}`, '');
+  if (adapter !== undefined) {
+    lines.push(`Reading adapter ${adapter.file}: ${grouped(String(adapter.bytes))} bytes, SHA-256 \`${adapter.sha256}\`, as the app computed it from the file it bundles and as the catalogue pins it. Option A only: the adapter reads text.`, '');
+  }
   lines.push(`Device ${report.device}, iOS ${report.iOS}. Prompt ${report.promptVersion}. Set SHA-256 \`${report.setSha256}\`. Started ${report.started}.`, '');
   lines.push(`Finished: ${report.finished ? 'yes' : 'no'}. Limit: ${report.limit ?? 'none, every item'}. Error: ${report.error ?? 'none'}.`);
   if (report.limit !== null) lines.push('', 'A limited run is not a gate result.');

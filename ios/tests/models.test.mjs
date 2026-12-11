@@ -35,6 +35,21 @@ describe('ios/models/models.json', () => {
         expect(model.licence).toBeTruthy();
         expect(model.name).toBeTruthy();
       });
+      if (model.readingAdapter !== undefined) {
+        it('has a reading adapter (T-MOB-05d) that is built here: its own four keys, no address, a name no file of the model shares', () => {
+          const adapter = model.readingAdapter;
+          expect(Object.keys(adapter).sort()).toEqual(['built', 'bytes', 'file', 'sha256']);
+          expect(model.files.some((file) => file.role === 'model')).toBe(true);
+          expect(adapter.file.endsWith('.gguf')).toBe(true);
+          expect(adapter.file).not.toMatch(/[/\\]/);
+          expect(Number.isSafeInteger(adapter.bytes) && adapter.bytes > 0).toBe(true);
+          expect(adapter.sha256).toMatch(/^[0-9a-f]{64}$/);
+          expect(typeof adapter.built).toBe('string');
+          expect(adapter.built).toBeTruthy();
+          expect(adapter).not.toHaveProperty('url');
+          expect(model.files.map((file) => file.file)).not.toContain(adapter.file);
+        });
+      }
       for (const file of model.files) {
         it(`pins ${file.file}: a .gguf name, a size, a SHA-256 and an address at a fixed commit`, () => {
           expect(file.file.endsWith('.gguf')).toBe(true);
@@ -47,6 +62,26 @@ describe('ios/models/models.json', () => {
       }
     });
   }
+});
+
+describe('reading adapters (T-MOB-05d)', () => {
+  it('belong to qwen3.5-0.8b alone', () => {
+    const owners = catalog.models.filter((model) => model.readingAdapter !== undefined).map((model) => model.id);
+    expect(owners).toEqual(['qwen3.5-0.8b']);
+  });
+  it('are never among the files the fetch script gives, so it can never fetch or touch one', () => {
+    const adapter = catalog.models.find((model) => model.id === 'qwen3.5-0.8b').readingAdapter;
+    const everyId = catalog.models.map((model) => model.id);
+    const named = filesFor(catalog, everyId).map((file) => file.file);
+    expect(named).not.toContain(adapter.file);
+  });
+  it('are covered by the rule that ignores the model files, so one cannot be committed by accident', () => {
+    const adapter = catalog.models.find((model) => model.id === 'qwen3.5-0.8b').readingAdapter;
+    const lines = readFileSync(resolve(repoRoot, '.gitignore'), 'utf8').split('\n').map((line) => line.trim());
+    expect(lines).toContain('ios/models/*.gguf');
+    expect(adapter.file.endsWith('.gguf')).toBe(true);
+    expect(adapter.file).not.toMatch(/[/\\]/);
+  });
 });
 
 describe('filesFor', () => {

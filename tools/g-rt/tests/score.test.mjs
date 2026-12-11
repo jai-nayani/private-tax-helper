@@ -130,4 +130,61 @@ describe('scoring one read', () => {
     expect(renderReport(report)).toContain('Model text (end-of-answer): Plain words');
     expect(renderReport(report)).not.toContain('cut off at the token limit');
   });
+
+  describe('a run with the reading adapter (T-MOB-05d)', () => {
+    const qwen = catalog.models.find((entry) => entry.id === 'qwen3.5-0.8b');
+    const pinned = qwen.readingAdapter;
+    const adapter = { file: pinned.file, bytes: pinned.bytes, sha256: pinned.sha256 };
+    const modelBytes = qwen.files.find((file) => file.role === 'model').bytes;
+    const pictured = { ...record, option: 'B', imagePixels: [1, 1] };
+    const resultOf = (extra) => ({
+      device: 'test', iOS: 'test', modelID: 'qwen3.5-0.8b', promptVersion: 'v1', setSha256, started: '2026-12-09T00:00:00Z',
+      finished: true, limit: null, load: null, error: null, explain: [], read: [record, pictured], ...extra,
+    });
+
+    it('scores option A alone, with the adapter\'s size added to the model\'s', () => {
+      const report = score({ result: resultOf({ readingAdapter: adapter }), set, setSha256, manifest, catalog });
+      expect(Object.keys(report.options)).toEqual(['A']);
+      expect(report.options.A.bytes).toBe(modelBytes + adapter.bytes);
+      expect(report.options.A.criteria[0].met).toBe('met');
+      expect(report.readingAdapter).toEqual(adapter);
+      // The same result without the adapter scores both options, and A carries the model's size alone.
+      const plain = score({ result: resultOf({}), set, setSha256, manifest, catalog });
+      expect(Object.keys(plain.options)).toEqual(['A', 'B']);
+      expect(plain.options.A.bytes).toBe(modelBytes);
+    });
+
+    it('names the adapter in the title and the SHA-256 in the report', () => {
+      const text = renderReport(score({ result: resultOf({ readingAdapter: adapter }), set, setSha256, manifest, catalog }));
+      expect(text).toContain(`# T-MOB-05b: G-RT measurement, qwen3.5-0.8b with reading adapter ${adapter.file}`);
+      expect(text).toContain(adapter.sha256);
+    });
+
+    it('refuses an adapter whose SHA-256, size or file is not the one the catalogue pins', () => {
+      for (const changed of [{ sha256: '0'.repeat(64) }, { bytes: adapter.bytes + 1 }, { file: 'other.gguf' }]) {
+        const result = resultOf({ readingAdapter: { ...adapter, ...changed } });
+        expect(() => score({ result, set, setSha256, manifest, catalog })).toThrow('ADAPTER_CHANGED');
+      }
+    });
+
+    it('refuses an adapter for a model the catalogue gives none, or that it does not have at all', () => {
+      const other = catalog.models.find((entry) => entry.readingAdapter === undefined).id;
+      expect(() => score({ result: resultOf({ modelID: other, readingAdapter: adapter }), set, setSha256, manifest, catalog })).toThrow('ADAPTER_CHANGED');
+      expect(() => score({ result: resultOf({ modelID: 'test-model', readingAdapter: adapter }), set, setSha256, manifest, catalog })).toThrow('ADAPTER_CHANGED');
+    });
+
+    it('scores a result without the field exactly as before', () => {
+      const old = {
+        device: 'test', iOS: 'test', modelID: 'test-model', promptVersion: 'v1', setSha256, started: '2026-12-09T00:00:00Z',
+        finished: true, limit: null, load: null, error: null, explain: [], read: [record],
+      };
+      const report = score({ result: old, set, setSha256, manifest, catalog });
+      expect(report).not.toHaveProperty('readingAdapter');
+      expect(Object.keys(report.options)).toEqual(['A']);
+      expect(report.options.A.criteria[0].measured).toBe('no model entry');
+      expect(score({ result: { ...old, readingAdapter: null }, set, setSha256, manifest, catalog })).toEqual(report);
+      expect(renderReport(report)).toContain('# T-MOB-05b: G-RT measurement, test-model\n');
+      expect(renderReport(report)).not.toContain('reading adapter');
+    });
+  });
 });
