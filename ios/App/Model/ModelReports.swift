@@ -20,6 +20,7 @@ struct LoadReport: Codable, Sendable, Equatable {
 
 enum StopReason: String, Codable, Sendable, Equatable {
     case endOfText = "end-of-text"
+    case endOfAnswer = "end-of-answer"
     case maxTokens = "max-tokens"
     case cancelled
 }
@@ -48,4 +49,5 @@ struct GenerateRequest: Sendable {
     /// A page picture, for a model loaded with its image encoder.
     let image: CGImage?
     let maxTokens: Int
+    var stopAtAnswerEnd = false
 }

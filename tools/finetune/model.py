@@ -50,8 +50,12 @@ def examples(path):
     return rows
 
 
-def stop_token(tokenizer):
-    ids = tokenizer.encode(STOP, add_special_tokens=False)
-    if len(ids) != 1 or tokenizer.convert_ids_to_tokens(ids[0]) != STOP:
-        raise ValueError("The pinned tokenizer must encode <|im_end|> as one token")
+def stop_token(tokenizer, marker=STOP):
+    ids = tokenizer.encode(marker, add_special_tokens=False)
+    if len(ids) != 1 or tokenizer.convert_ids_to_tokens(ids[0]) != marker:
+        raise ValueError(f"The pinned tokenizer must encode {marker} as one token")
     return ids[0]
+
+
+def end_of_generation_tokens(tokenizer):
+    return [stop_token(tokenizer, marker) for marker in (STOP, "<|endoftext|>")]

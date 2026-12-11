@@ -337,7 +337,7 @@ enum GateRun {
                 let user = form.userTemplate.replacingOccurrences(of: "{{TEXT}}", with: text)
                 do {
                     let report = try await runtime.generate(
-                        GenerateRequest(system: set.read.system, user: user, image: nil, maxTokens: set.read.maxTokens),
+                        GenerateRequest(system: set.read.system, user: user, image: nil, maxTokens: set.read.maxTokens, stopAtAnswerEnd: true),
                         onPiece: { _ in }
                     )
                     result.read.append(answeredRead(option: "A", document, page, readPage: readPage, textMs: read.ms, imagePixels: nil, afterLoad: isFirst, availableBefore: before, thermal: state, report: report))
@@ -377,7 +377,7 @@ enum GateRun {
                     let user = form.userTemplate.replacingOccurrences(of: "{{TEXT}}", with: text)
                     do {
                         let report = try await runtime.generate(
-                            GenerateRequest(system: set.read.system, user: user, image: small, maxTokens: set.read.maxTokens),
+                            GenerateRequest(system: set.read.system, user: user, image: small, maxTokens: set.read.maxTokens, stopAtAnswerEnd: true),
                             onPiece: { _ in }
                         )
                         result.read.append(answeredRead(option: "B", document, page, readPage: readPage, textMs: read.ms, imagePixels: [small.width, small.height], afterLoad: isFirst, availableBefore: before, thermal: state, report: report))

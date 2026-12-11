@@ -29,8 +29,11 @@ export function scoreValidation({ pages, truthManifest }, predictions, stops) {
     const key = exampleKey(page);
     const prediction = byKey.get(key);
     const stop = stopByKey.get(key);
-    if (typeof prediction?.text !== 'string' || !['end-of-text', 'max-tokens'].includes(stop?.stopReason)) {
+    if (typeof prediction?.text !== 'string' || stop === undefined) {
       throw new Error(`VALIDATION_MISSING: answer or stop reason for ${key}`);
+    }
+    if (!['end-of-text', 'end-of-answer', 'max-tokens'].includes(stop.stopReason)) {
+      throw new Error(`VALIDATION_STOP_REASON: ${key}: ${stop.stopReason}`);
     }
     byKey.delete(key);
     stopByKey.delete(key);
@@ -55,7 +58,16 @@ export function scoreValidation({ pages, truthManifest }, predictions, stops) {
   return groups;
 }
 
-const percent = (n, total) => total === 0 ? 'n/a' : `${(100 * n / total).toFixed(1)}%`;
+export const percent = (n, total) => total === 0 ? 'n/a' : `${(100 * n / total).toFixed(1)}%`;
+
+export function loadValidation(folder) {
+  const manifest = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8'));
+  return preparePages(manifest, readJsonl(join(folder, 'page-text.jsonl')), loadManifest());
+}
+
+export function scorePredictionFile(prepared, file) {
+  return scoreValidation(prepared, readJsonl(file), readJsonl(`${file}.stops.jsonl`));
+}
 
 export function renderValidation(name, groups) {
   return [
@@ -75,10 +87,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (!folder || files.length === 0 || files.some((file) => !file.endsWith('.jsonl'))) {
     throw new Error('usage: node tools/finetune/score-validation.mjs <folder> <predictions.jsonl>...');
   }
-  const manifest = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8'));
-  const prepared = preparePages(manifest, readJsonl(join(folder, 'page-text.jsonl')), loadManifest());
+  const prepared = loadValidation(folder);
   for (const file of files) {
-    const groups = scoreValidation(prepared, readJsonl(file), readJsonl(`${file}.stops.jsonl`));
+    const groups = scorePredictionFile(prepared, file);
     writeFileSync(`${file.slice(0, -'.jsonl'.length)}.md`, renderValidation(basename(file), groups));
   }
 }

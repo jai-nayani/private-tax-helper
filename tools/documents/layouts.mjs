@@ -8,7 +8,9 @@
 // Box labels follow the "Item" column of docs/RESEARCH/SCOPE_2026_CHECKED.md. Everything stays
 // inside x 36..576 and y 36..756; font sizes are 7 to 11.
 
-import { Page, textWidth } from './pdf.mjs';
+import { FONT_RESOURCES, Page, textWidth } from './pdf.mjs';
+import { TRAIN_LAYOUTS } from './split.mjs';
+import { Rng } from './values.mjs';
 
 export const FOOTER_TEXT = 'SYNTHETIC TEST DOCUMENT - NOT A REAL TAX FORM';
 export const BOUNDS = Object.freeze({ left: 36, right: 576, bottom: 36, top: 756 });
@@ -466,11 +468,286 @@ function consolidated(int, div, { rng, format }) {
   return sheet.result();
 }
 
+// T-MOB-05e: every caption below is from the cited row's Item column of
+// docs/RESEARCH/SCOPE_2026_CHECKED.md. A second spelling only drops words.
+// The box number is separate so it survives any shortening and line wrap.
+const VARIANT_BOXES = {
+  'W-2': [
+    ['1', 'W2-1', 'box1Wages', 'Wages, tips, other compensation', 'Wages, tips,'],
+    ['2', 'W2-2', 'box2FederalWithheld', 'Federal income tax withheld', 'income tax withheld', 'Federal tax withheld'],
+    ['3', 'W2-3', 'box3SsWages', 'Social security wages'],
+    ['4', 'W2-4', 'box4SsWithheld', 'Social security tax withheld', 'Social security tax'],
+    ['5', 'W2-5', 'box5MedicareWages', 'Medicare wages and tips', 'Medicare wages'],
+    ['6', 'W2-6', 'box6MedicareWithheld', 'Medicare tax withheld', 'Medicare tax'],
+    ['7', 'W2-7', null, 'Social security tips'],
+    ['8', 'W2-8', null, 'Allocated tips'],
+    ['9', 'W2-9', null, ''],
+    ['10', 'W2-10', 'box10DependentCare', 'Dependent care benefits', 'Dependent care'],
+    ['11', 'W2-11', 'box11Nonqualified', 'Nonqualified plans'],
+    ['12a', 'W2-12-A', null, 'Code'],
+    ['12b', 'W2-12-B', null, 'Code'],
+    ['12c', 'W2-12-C', null, 'Code'],
+    ['12d', 'W2-12-D', null, 'Code'],
+    ['13', 'W2-13-statutory', 'box13.statutoryEmployee', 'Statutory employee'],
+    ['13', 'W2-13-retirement', 'box13.retirementPlan', 'Retirement plan'],
+    ['13', 'W2-13-sickpay', 'box13.thirdPartySickPay', 'Third-party sick pay'],
+    ['14a', 'W2-14a', null, 'Other'],
+    ['14b', 'W2-14b', null, 'Treasury Tipped Occupation Code(s)', 'Tipped Occupation Code(s)'],
+    ['15', 'W2-15-20', null, 'State'],
+    ['16', 'W2-15-20', null, 'State and local'],
+    ['17', 'W2-15-20', null, 'State and local'],
+    ['18', 'W2-15-20', null, 'local'],
+    ['19', 'W2-15-20', null, 'local'],
+    ['20', 'W2-15-20', null, 'local'],
+  ],
+  '1099-INT': [
+    ['1', 'INT-1', 'box1Interest', 'Interest income', 'Interest'],
+    ['2', 'INT-2', null, 'Early withdrawal penalty'],
+    ['3', 'INT-3', 'box3TreasuryInterest', 'Interest on U.S. Savings Bonds and Treasury obligations', 'Interest on Treasury obligations'],
+    ['4', 'INT-4', 'box4FederalWithheld', 'Federal income tax withheld (backup withholding)', 'Federal income tax withheld'],
+    ['5', 'INT-5', null, 'Investment expenses'],
+    ['6', 'INT-6', null, 'Foreign tax paid'],
+    ['7', 'INT-7', null, 'Foreign country or U.S. territory'],
+    ['8', 'INT-8', 'box8TaxExemptInterest', 'Tax-exempt interest'],
+    ['9', 'INT-9', null, 'Specified private activity bond interest'],
+    ['10', 'INT-10', null, 'Market discount'],
+    ['11', 'INT-11', null, 'Bond premium'],
+    ['12', 'INT-12', null, 'Bond premium on Treasury obligations'],
+    ['13', 'INT-13', null, 'Bond premium on tax-exempt bond'],
+    ['14', 'INT-14', null, 'Tax-exempt and tax credit bond CUSIP no.'],
+    ['15', 'INT-15-17', null, 'State'],
+    ['16', 'INT-15-17', null, 'state identification no.'],
+    ['17', 'INT-15-17', null, 'state tax withheld'],
+  ],
+  '1099-DIV': [
+    ['1a', 'DIV-1a', 'box1aOrdinary', 'Total ordinary dividends', 'ordinary dividends'],
+    ['1b', 'DIV-1b', 'box1bQualified', 'Qualified dividends'],
+    ['2a', 'DIV-2a', 'box2aCapGainDistributions', 'Total capital gain distributions', 'capital gain distributions'],
+    ['2b', 'DIV-2b', null, 'Unrecaptured section 1250 gain'],
+    ['2c', 'DIV-2c', null, 'Section 1202 gain'],
+    ['2d', 'DIV-2d', null, 'Collectibles (28%) gain'],
+    ['2e', 'DIV-2e', null, 'Section 897 ordinary dividends'],
+    ['2f', 'DIV-2f', null, 'Section 897 capital gain'],
+    ['3', 'DIV-3', null, 'Nondividend distributions'],
+    ['4', 'DIV-4', 'box4FederalWithheld', 'Federal income tax withheld (backup withholding)', 'Federal income tax withheld'],
+    ['5', 'DIV-5', 'box5Section199A', 'Section 199A dividends', '199A dividends'],
+    ['6', 'DIV-6', null, 'Investment expenses'],
+    ['7', 'DIV-7', 'box7ForeignTax', 'Foreign tax paid', 'Foreign tax'],
+    ['8', 'DIV-8', null, 'Foreign country or U.S. possession'],
+    ['9', 'DIV-9', null, 'Cash liquidation distributions'],
+    ['10', 'DIV-10', null, 'Noncash liquidation distributions'],
+    ['11', 'DIV-11', null, 'FATCA filing requirement'],
+    ['12', 'DIV-12', 'box12ExemptInterestDividends', 'Exempt-interest dividends'],
+    ['13', 'DIV-13', null, 'Specified private activity bond interest dividends'],
+    ['14', 'DIV-14-16', null, 'State'],
+    ['15', 'DIV-14-16', null, 'State'],
+    ['16', 'DIV-14-16', null, 'State'],
+  ],
+};
+
+/** Box numbers that each copy of a varied form prints, including blanks. */
+export function variantBoxNumbers(form) {
+  return VARIANT_BOXES[form].map(([number]) => number);
+}
+
+/** Draw choices on a stream that is independent of the document's values and identifiers. */
+export function drawVariant(layout, documentSeed) {
+  if (!TRAIN_LAYOUTS.includes(layout)) throw new Error(`VARIANT_LAYOUT: ${layout}`);
+  const rng = new Rng((documentSeed ^ 0x63d83595) >>> 0);
+  const w2 = layout.startsWith('w2-');
+  const grid = layout.endsWith('-grid');
+  const arrangement = w2 ? rng.pick(['single', 'single', 'side-by-side', 'stacked']) : 'single';
+  const forms = w2 ? ['W-2'] : layout === 'consolidated' ? ['1099-INT', '1099-DIV']
+    : [layout === 'int-grid' ? '1099-INT' : '1099-DIV'];
+  return {
+    arrangement, copies: arrangement === 'single' ? 1 : 2,
+    leftInset: rng.int(4, 10), rightInset: rng.int(4, 10), topInset: rng.int(0, 12),
+    gap: rng.int(12, 22), division: rng.int(47, 53),
+    forms: forms.map((form) => {
+      const columns = grid ? arrangement === 'stacked' ? 3 : arrangement === 'side-by-side' ? 2 : rng.int(2, 3)
+        : arrangement === 'stacked' ? 2 : arrangement === 'side-by-side' ? 1 : rng.int(1, 2);
+      const fields = VARIANT_BOXES[form].map(([, , , ...wordings], index) => ({
+        index, wording: rng.int(0, wordings.length - 1),
+      }));
+      return {
+        grid, columns, fields: rng.shuffle(fields), byColumn: rng.int(0, 1) === 1,
+        weights: Array.from({ length: columns }, () => rng.int(90, 110)),
+        labelSize: rng.int(7, 11), amountSize: rng.int(7, 11),
+        amountFont: rng.pick(Object.keys(FONT_RESOURCES)),
+        rightAlign: rng.int(0, 1) === 1, amountFirst: !grid && rng.int(0, 1) === 1,
+        rowPads: Array.from({ length: 4 }, () => rng.int(1, 4)),
+        extraHeaders: rng.int(0, 2), extraDistractors: rng.int(0, w2 ? 2 : 1),
+      };
+    }),
+  };
+}
+
+function wrapCaption(label, width, size) {
+  const lines = [];
+  let line = '';
+  for (const word of label.split(' ')) {
+    const next = line === '' ? word : `${line} ${word}`;
+    if (textWidth(next, 'Courier', size) <= width) line = next;
+    else {
+      if (line === '' || textWidth(word, 'Courier', size) > width) return null;
+      lines.push(line);
+      line = word;
+    }
+  }
+  return [...lines, line];
+}
+
+function variantFrames(variant) {
+  const left = BOUNDS.left + variant.leftInset;
+  const right = BOUNDS.right - variant.rightInset;
+  const top = BOUNDS.top - variant.topInset;
+  const bottom = BOUNDS.bottom + 20;
+  const gap = variant.gap;
+  if (variant.arrangement === 'side-by-side') {
+    const split = left + (right - left - gap) * variant.division / 100;
+    return [{ left, right: split, top, bottom }, { left: split + gap, right, top, bottom }];
+  }
+  if (variant.arrangement === 'stacked') {
+    // Equal vertical space keeps both copies readable after accounting for their headers.
+    const split = (top + bottom) / 2;
+    return [{ left, right, top, bottom: split + gap / 2 }, { left, right, top: split - gap / 2, bottom }];
+  }
+  return [{ left, right, top, bottom }];
+}
+
+function variantRows(form, values, choice, format, rng) {
+  const w2 = form === 'W-2';
+  const sourceAmount = w2 ? values.box1Wages : form === '1099-INT' ? values.box1Interest : values.box1aOrdinary;
+  const state = stateLocal(sourceAmount, rng);
+  const distractors = w2 ? { 16: state.stateWages, 17: state.stateTax }
+    : { [form === '1099-INT' ? 17 : 16]: state.stateTax };
+  if (choice.extraDistractors > 0) distractors[w2 ? '18' : form === '1099-INT' ? '15' : '14'] = state.localWages;
+  if (w2 && choice.extraDistractors > 1) distractors['19'] = state.localTax;
+  return choice.fields.map(({ index, wording }) => {
+    const [number, , key, ...wordings] = VARIANT_BOXES[form][index];
+    const label = [number, wordings[wording]].filter(Boolean).join(' ');
+    const row = { label, items: [] };
+    if (w2 && number.startsWith('12')) {
+      const position = number.charCodeAt(2) - 'a'.charCodeAt(0);
+      const pair = values.box12[position];
+      if (pair) row.items.push({ key: `box12.${position}.code`, text: pair.code, code: true },
+        { key: `box12.${position}.amount`, text: format(pair.amount) });
+    } else if (key?.startsWith('box13.')) {
+      if (values.box13[key.split('.')[1]]) row.items.push({ key, text: 'X', code: true });
+    } else if (key && values[key] !== undefined) row.items.push({ key, text: format(values[key]) });
+    else if (Object.hasOwn(distractors, number)) {
+      row.items.push({ label: `${form} box ${number}`, text: format(distractors[number]) });
+    }
+    return row;
+  });
+}
+
+function variantTable(rows, choice, frame) {
+  const gutter = choice.grid ? 0 : 10;
+  const available = frame.right - frame.left - (choice.columns - 1) * gutter;
+  const sum = choice.weights.reduce((a, b) => a + b);
+  let x = frame.left;
+  const columns = choice.weights.map((weight) => {
+    const width = available * weight / sum;
+    const column = { x, width };
+    x += width + gutter;
+    return column;
+  });
+  const count = Math.ceil(rows.length / columns.length);
+  for (let reduction = 0; reduction <= 4; reduction += 1) {
+    const labelSize = Math.max(7, choice.labelSize - reduction);
+    const amountSize = Math.max(7, choice.amountSize - reduction);
+    // Longest amount, and space for the separate Box 12 code in a statement row.
+    const valueWidth = Math.max(62, ...rows.map(({ items }) => items.reduce((total, item) =>
+      total + textWidth(item.text, item.code ? 'Courier' : choice.amountFont, amountSize) + 4, 0)));
+    const matrix = Array.from({ length: count }, (_, row) => columns.map((column, col) => {
+      const index = choice.byColumn ? col * count + row : row * columns.length + col;
+      const entry = rows[index];
+      if (!entry) return null;
+      const labelWidth = column.width - 10 - (choice.grid ? 0 : valueWidth + 3);
+      return { column, entry, lines: wrapCaption(entry.label, labelWidth, labelSize) };
+    }));
+    if (matrix.some((row) => row.some((cell) => cell && cell.lines === null))) continue;
+    const heights = matrix.map((row, i) => {
+      const lines = Math.max(1, ...row.map((cell) => cell?.lines.length ?? 0));
+      const labels = lines * (labelSize + 1);
+      return (choice.grid ? labels + amountSize + 4 : Math.max(labels, amountSize + 2))
+        + Math.max(1, choice.rowPads[i % choice.rowPads.length] - reduction) + 4;
+    });
+    if (heights.reduce((a, b) => a + b, 0) <= frame.top - frame.bottom) {
+      return { matrix, heights, labelSize, amountSize, valueWidth };
+    }
+  }
+  throw new Error('VARIANT_FIT: could not fit the synthetic boxes inside the page');
+}
+
+function drawVariantTable(sheet, p, f, rows, choice, frame) {
+  const { matrix, heights, labelSize, amountSize, valueWidth } = variantTable(rows, choice, frame);
+  let top = frame.top;
+  matrix.forEach((row, i) => {
+    const bottom = top - heights[i];
+    for (const { column: { x, width }, entry, lines } of row.filter(Boolean)) {
+      if (choice.grid) sheet.pages[p].rect(x, bottom, width, heights[i]);
+      else sheet.pages[p].line(x, bottom, x + width, bottom, 0.25);
+      const labelX = x + 5 + (choice.amountFirst ? valueWidth + 3 : 0);
+      lines.forEach((line, j) => sheet.text(p, labelX, top - 3 - labelSize - j * (labelSize + 1), line, 'Courier', labelSize));
+
+      const valueLeft = choice.grid || choice.amountFirst ? x + 5 : x + width - 5 - valueWidth;
+      const valueRight = choice.amountFirst ? x + 5 + valueWidth : x + width - 5;
+      const valueY = choice.grid ? bottom + 4 : top - 3 - amountSize;
+      const widths = entry.items.map((item) => textWidth(item.text, item.code ? 'Courier' : choice.amountFont, amountSize));
+      const total = widths.reduce((a, b) => a + b, 0) + 4 * Math.max(0, widths.length - 1);
+      let valueX = choice.rightAlign ? valueRight - total : valueLeft;
+      entry.items.forEach((item, j) => {
+        const font = item.code ? 'Courier' : choice.amountFont;
+        if (item.key) sheet.region(f, item.key, p, valueX, valueY, item.text, font, amountSize);
+        else sheet.other(item.label, p, valueX, valueY, item.text, font, amountSize);
+        valueX += widths[j] + 4;
+      });
+    }
+    top = bottom;
+  });
+}
+
+function varietyDocument(doc, { variant, rng, format }) {
+  if (!TRAIN_LAYOUTS.includes(doc.layout)) throw new Error(`VARIANT_LAYOUT: ${doc.layout}`);
+  const sheet = new Sheet(doc.forms.map((form) => form.form), format);
+  const w2 = doc.layout.startsWith('w2-');
+  const grid = doc.layout.endsWith('-grid');
+  const frames = variantFrames(variant);
+  if (frames.length !== variant.copies || (!w2 && frames.length !== 1) ||
+      variant.forms.length !== doc.forms.length || variant.forms.some((choice) => choice.grid !== grid)) {
+    throw new Error(`VARIANT_LAYOUT: invalid variant for ${doc.layout}`);
+  }
+  const ids = identifiers(rng, w2 ? 'EMPLOYEE' : 'RECIPIENT');
+  for (const [f, { form, values }] of doc.forms.entries()) {
+    const p = sheet.newPage();
+    const choice = variant.forms[f];
+    const rows = variantRows(form, values, choice, format, rng);
+    frames.forEach((frame, copy) => {
+      const left = frame.left + 3;
+      let top = frame.top - 10;
+      const key = w2 ? 'employerName' : 'payerName';
+      const caption = `2026 FORM ${form}${variant.copies > 1 ? `  COPY ${copy + 1}` : ''}`;
+      sheet.text(p, left, top, caption, 'Courier', 9);
+      sheet.region(f, key, p, left, top -= 11, values[key], 'Courier', 9);
+      sheet.text(p, left, top -= 10, `${ids.ein}   ${ids.ssn}`, 'Courier', 8);
+      for (const header of ['SAMPLE STATEMENT', 'FOR YOUR RECORDS'].slice(0, choice.extraHeaders)) {
+        sheet.text(p, left, top -= 10, header, 'Courier', 8);
+      }
+      drawVariantTable(sheet, p, f, rows, choice, { ...frame, top: top - 7 });
+    });
+    sheet.footer(p, doc.forms.length > 1 ? `Page ${f + 1} of ${doc.forms.length}` : undefined);
+  }
+  return sheet.result();
+}
+
 /**
  * Draw one document. `doc` is { layout, forms: [{ form, values }] }; `rng` gives the printed
  * identifiers; `format` prints every amount of the document in one style.
  */
-export function layoutDocument(doc, { rng, format }) {
+export function layoutDocument(doc, { rng, format, variant }) {
+  if (variant !== undefined) return varietyDocument(doc, { rng, format, variant });
   const opts = { rng, format };
   const [first, second] = doc.forms;
   switch (doc.layout) {

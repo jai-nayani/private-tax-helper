@@ -114,4 +114,20 @@ describe('scoring one read', () => {
     const report = score({ result, set, setSha256, manifest, catalog });
     expect(report.options.A.criteria[1].met).toBe('not met');
   });
+
+  it('reports end-of-answer on the read and explanation paths without counting it as a cutoff', () => {
+    const stopped = { ...record.report, stopReason: 'end-of-answer' };
+    const read = { ...record, report: stopped };
+    expect(judgeRecord(read, manifest)).toEqual(judgeRecord(record, manifest));
+    const result = {
+      device: 'test', iOS: 'test', modelID: 'test-model', setSha256, finished: true,
+      read: [read], explain: [{ id: 'e01', report: { ...stopped, text: 'Plain words' } }],
+    };
+    const report = score({ result, set, setSha256, manifest, catalog });
+    expect(report.explanations[0].stop).toBe('end-of-answer');
+    expect(report.options.A.endedAtAnswer).toBe(1);
+    expect(renderReport(report)).toContain('Reads with stop reason end-of-answer: 1.');
+    expect(renderReport(report)).toContain('Model text (end-of-answer): Plain words');
+    expect(renderReport(report)).not.toContain('cut off at the token limit');
+  });
 });
