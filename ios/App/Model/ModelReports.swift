@@ -9,13 +9,52 @@ struct LoadReport: Codable, Sendable, Equatable {
     /// Whether the model runs on the GPU (an iPhone) or the CPU (the Simulator).
     let gpu: Bool
     let loadMs: Double
-    /// The model's files together.
+    /// The files loaded together: the model, its image encoder if one was loaded, and the reading
+    /// adapter if one was loaded.
     let fileBytes: UInt64
     /// What iOS said the app could still allocate before loading, and after. 0 on the Simulator.
     let availableBefore: UInt64
     let availableAfter: UInt64
     /// The app's memory footprint after loading.
     let footprintAfter: UInt64
+    /// What the load was asked for (T-MOB-05d): the model's image encoder (the default), and the
+    /// reading adapter (not the default). A report is saved with a key only when it is not the
+    /// default, so results of an ordinary load stay as they were.
+    var imageEncoder = true
+    var readingAdapter = false
+}
+
+extension LoadReport {
+    private enum CodingKeys: String, CodingKey {
+        case modelID, gpu, loadMs, fileBytes, availableBefore, availableAfter, footprintAfter
+        case imageEncoder, readingAdapter
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        modelID = try values.decode(String.self, forKey: .modelID)
+        gpu = try values.decode(Bool.self, forKey: .gpu)
+        loadMs = try values.decode(Double.self, forKey: .loadMs)
+        fileBytes = try values.decode(UInt64.self, forKey: .fileBytes)
+        availableBefore = try values.decode(UInt64.self, forKey: .availableBefore)
+        availableAfter = try values.decode(UInt64.self, forKey: .availableAfter)
+        footprintAfter = try values.decode(UInt64.self, forKey: .footprintAfter)
+        imageEncoder = try values.decodeIfPresent(Bool.self, forKey: .imageEncoder) ?? true
+        readingAdapter = try values.decodeIfPresent(Bool.self, forKey: .readingAdapter) ?? false
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(modelID, forKey: .modelID)
+        try values.encode(gpu, forKey: .gpu)
+        try values.encode(loadMs, forKey: .loadMs)
+        try values.encode(fileBytes, forKey: .fileBytes)
+        try values.encode(availableBefore, forKey: .availableBefore)
+        try values.encode(availableAfter, forKey: .availableAfter)
+        try values.encode(footprintAfter, forKey: .footprintAfter)
+        if !imageEncoder { try values.encode(imageEncoder, forKey: .imageEncoder) }
+        if readingAdapter { try values.encode(readingAdapter, forKey: .readingAdapter) }
+    }
 }
 
 enum StopReason: String, Codable, Sendable, Equatable {
@@ -50,4 +89,7 @@ struct GenerateRequest: Sendable {
     let image: CGImage?
     let maxTokens: Int
     var stopAtAnswerEnd = false
+    /// Read with the reading adapter attached (T-MOB-05d). For text only: a request with a picture
+    /// and this set is refused. Every request without it runs with the adapter detached.
+    var useReadingAdapter = false
 }

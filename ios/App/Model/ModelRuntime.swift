@@ -3,6 +3,10 @@
 // the same text), optionally from a picture of a page, streams the text, and stops when its task
 // is cancelled. On the Simulator it runs on the CPU only, because the Simulator's Metal driver
 // crashes ggml (D-128 e); on an iPhone, on the GPU. llama.cpp's own logs are switched off (D-128 g).
+// T-MOB-05d (D-130 b): a model may also be loaded with its reading adapter, a LoRA file built in
+// this repository. The adapter is attached to the context only for a request that asks for it
+// (`useReadingAdapter`, text only) and is detached before every other request, so explaining
+// never runs with it, whatever request came before.
 // This is the only file that imports llama. Nothing here logs, prints or writes anything: what a
 // request holds is in memory for the length of the call and nowhere else. The model never
 // computes an amount; this file only runs it. Not reviewed or endorsed by the IRS.
@@ -25,6 +29,7 @@ actor ModelRuntime {
     private var model: OpaquePointer?
     private var context: OpaquePointer?
     private var media: OpaquePointer?
+    private var adapter: OpaquePointer?
     private var entry: ModelEntry?
     private var backendStarted = false
 
@@ -34,14 +39,29 @@ actor ModelRuntime {
     // MARK: Loading
 
     /// Loads a model, unloading the one before it. A model with an image encoder (`mmproj`) is
-    /// loaded with it. Nothing stays loaded after a failure.
-    func load(_ installed: InstalledModel, contextTokens: UInt32 = 4096) throws(ModelError) -> LoadReport {
+    /// loaded with it, unless `imageEncoder` is false. With `readingAdapter` true the model's
+    /// reading adapter is loaded too (not attached: a request asks for that); a model installed
+    /// without one is `noReadingAdapter`. Nothing stays loaded after a failure.
+    func load(
+        _ installed: InstalledModel,
+        contextTokens: UInt32 = 4096,
+        imageEncoder: Bool = true,
+        readingAdapter: Bool = false
+    ) throws(ModelError) -> LoadReport {
         unload()
         let started = Self.nanoseconds()
         guard var fileBytes = ModelCatalog.fileSize(installed.model) else { throw .fileMissing }
-        if let mmproj = installed.mmproj {
+        let encoderFile = imageEncoder ? installed.mmproj : nil
+        if let mmproj = encoderFile {
             guard let encoderBytes = ModelCatalog.fileSize(mmproj) else { throw .fileMissing }
             fileBytes += encoderBytes
+        }
+        var adapterFile: URL?
+        if readingAdapter {
+            guard let file = installed.readingAdapter else { throw .noReadingAdapter }
+            guard let adapterBytes = ModelCatalog.fileSize(file) else { throw .fileMissing }
+            fileBytes += adapterBytes
+            adapterFile = file
         }
         let availableBefore = Self.availableMemory()
         guard MemoryBudget.allows(required: MemoryBudget.required(fileBytes: fileBytes), available: availableBefore) else {
@@ -79,7 +99,7 @@ actor ModelRuntime {
         }
         context = loadedContext
 
-        if let mmproj = installed.mmproj {
+        if let mmproj = encoderFile {
             var mediaParams = mtmd_context_params_default()
             mediaParams.use_gpu = gpu
             mediaParams.print_timings = false
@@ -88,6 +108,14 @@ actor ModelRuntime {
                 throw .imageEncoderFailed
             }
             media = encoder
+        }
+        if let file = adapterFile {
+            // Loaded here, attached by a request that asks for it (llama.h: llama_adapter_lora_init).
+            guard let loadedAdapter = llama_adapter_lora_init(loadedModel, file.path) else {
+                unload()
+                throw .adapterFailed
+            }
+            adapter = loadedAdapter
         }
         entry = installed.entry
 
@@ -98,7 +126,9 @@ actor ModelRuntime {
             fileBytes: fileBytes,
             availableBefore: availableBefore,
             availableAfter: Self.availableMemory(),
-            footprintAfter: Self.footprint()
+            footprintAfter: Self.footprint(),
+            imageEncoder: imageEncoder,
+            readingAdapter: readingAdapter
         )
     }
 
@@ -106,9 +136,12 @@ actor ModelRuntime {
     func unload() {
         if let media { mtmd_free(media) }
         if let context { llama_free(context) }
+        // The adapter goes before the model it was made for (llama.h: valid while the model is).
+        if let adapter { llama_adapter_lora_free(adapter) }
         if let model { llama_model_free(model) }
         media = nil
         context = nil
+        adapter = nil
         model = nil
         entry = nil
         if backendStarted {
@@ -128,8 +161,23 @@ actor ModelRuntime {
         onPiece: @escaping @Sendable (String) -> Void
     ) throws(ModelError) -> GenerateReport {
         guard let model, let context, let entry else { throw .notLoaded }
+        // The adapter was trained on page text alone: it is never attached to a request with a
+        // picture, and never when none was loaded.
+        if request.useReadingAdapter, adapter == nil || request.image != nil { throw .noReadingAdapter }
         if request.image != nil, media == nil { throw .noImageSupport }
         let start = Self.nanoseconds()
+
+        // Only a request that asks for the adapter runs with it. Every other request detaches it
+        // first, so what an earlier request attached never reaches this one. llama.cpp changes
+        // nothing when the adapters it is given are the ones already set (llama.h:
+        // llama_set_adapters_lora; the scale is 1.0 because the adapter carries its own alpha).
+        if request.useReadingAdapter, let adapter {
+            var attached: [OpaquePointer?] = [adapter]
+            var scales: [Float] = [1.0]
+            guard llama_set_adapters_lora(context, &attached, 1, &scales) == 0 else { throw .adapterFailed }
+        } else {
+            guard llama_set_adapters_lora(context, nil, 0, nil) == 0 else { throw .adapterFailed }
+        }
 
         // A request starts clean: nothing of the one before it is left in the context.
         llama_memory_clear(llama_get_memory(context), true)

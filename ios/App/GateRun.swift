@@ -4,6 +4,11 @@
 // reads images, each page that has a picture read again with that picture. Every answer and every
 // time is saved to Documents/g-rt, for `corepack pnpm g-rt:score` to judge. Nothing here applies a
 // guard: the scorer does. Synthetic data only. Debug builds only. Not reviewed or endorsed by the IRS.
+// T-MOB-05d (D-130 b): with `-g-rt-adapter` the run is of the reading adapter: only models that have
+// one are run, each loaded with it and without its image encoder; the explanations run as always
+// (the adapter is not attached for them), every document read as text runs with the adapter attached,
+// and there is no read with a picture. The result records the adapter's file, size and SHA-256, which
+// the app computes from the file it bundles. Without the flag nothing is different.
 #if DEBUG
 import CoreGraphics
 import CryptoKit
@@ -14,9 +19,19 @@ import UIKit
 enum GateRun {
     /// The launch options. `-g-rt-limit <n>` runs the first n explanations, the first n documents
     /// read as text, and the first n pictured pages. `-g-rt-model <id>` runs that model only.
+    /// `-g-rt-adapter` runs the models that have a reading adapter, with it, on text only.
     struct Options: Equatable, Sendable {
         var limit: Int?
         var modelID: String?
+        var readingAdapter = false
+    }
+
+    /// The reading adapter a run used: its file, and its size and SHA-256 as the app computed them
+    /// from the file it bundles.
+    struct AdapterRecord: Codable, Sendable, Equatable {
+        let file: String
+        let bytes: UInt64
+        let sha256: String
     }
 
     struct WordRecord: Codable, Sendable, Equatable {
@@ -78,6 +93,9 @@ enum GateRun {
         var error: String?
         var explain: [ExplainRecord]
         var read: [ReadRecord]
+        /// The reading adapter the run used (`-g-rt-adapter`); nil, and then not in the saved file at
+        /// all, for any other run.
+        var readingAdapter: AdapterRecord?
     }
 
     /// The measurement set, as tools/g-rt/build.mjs writes it. Only what the run needs is read.
@@ -144,6 +162,7 @@ enum GateRun {
     static func parse(_ arguments: [String]) -> Options? {
         var limit: Int?
         var modelID: String?
+        var readingAdapter = false
         var index = 0
         while index < arguments.count {
             switch arguments[index] {
@@ -155,11 +174,14 @@ enum GateRun {
                 guard index + 1 < arguments.count else { return nil }
                 modelID = arguments[index + 1]
                 index += 2
+            case "-g-rt-adapter":
+                readingAdapter = true
+                index += 1
             default:
                 index += 1
             }
         }
-        return Options(limit: limit, modelID: modelID)
+        return Options(limit: limit, modelID: modelID, readingAdapter: readingAdapter)
     }
 
     /// The page's text as the model is given it: words on one line joined by a space, lines joined by
@@ -264,11 +286,20 @@ enum GateRun {
             return [failure]
         }
         let setSha256 = sha256Hex(setData)
-        let models = catalog.installed(in: modelsFolder).filter { options.modelID == nil || $0.entry.id == options.modelID }
+        var models = catalog.installed(in: modelsFolder).filter { options.modelID == nil || $0.entry.id == options.modelID }
         guard !models.isEmpty else {
             let failure = await failed("G_RT_NO_MODEL", setSha256: setSha256, limit: options.limit)
             persist(failure, to: folder, name: "failed-\(Int(Date().timeIntervalSince1970))")
             return [failure]
+        }
+        // A run of the reading adapter is of the models that have one, installed with its file.
+        if options.readingAdapter {
+            models = models.filter { $0.readingAdapter != nil }
+            guard !models.isEmpty else {
+                let failure = await failed("G_RT_NO_ADAPTER", setSha256: setSha256, limit: options.limit)
+                persist(failure, to: folder, name: "failed-\(Int(Date().timeIntervalSince1970))")
+                return [failure]
+            }
         }
         var results: [Result] = []
         for installed in models {
@@ -280,16 +311,26 @@ enum GateRun {
     /// One model: load it, the explanations, the documents as text, then the pictures if it reads images.
     private static func runModel(_ installed: InstalledModel, set: GateSet, setFolder: URL, setSha256: String, options: Options, folder: URL) async -> Result {
         let stamp = Int(Date().timeIntervalSince1970)
-        let name = "\(installed.entry.id)-\(stamp)"
+        let name = options.readingAdapter ? "\(installed.entry.id)-reading-adapter-\(stamp)" : "\(installed.entry.id)-\(stamp)"
         let version = await MainActor.run { UIDevice.current.systemVersion }
         var result = Result(
             device: machine(), iOS: version, modelID: installed.entry.id, promptVersion: set.promptVersion,
             setSha256: setSha256, started: isoNow(), finished: false, limit: options.limit, load: nil, error: nil,
             explain: [], read: []
         )
+        if options.readingAdapter {
+            // The adapter's size and SHA-256 are those of the file the app bundles, worked out here.
+            guard let file = installed.readingAdapter, let bytes = try? Data(contentsOf: file) else {
+                result.error = "G_RT_NO_ADAPTER"
+                persist(result, to: folder, name: name)
+                return result
+            }
+            result.readingAdapter = AdapterRecord(file: file.lastPathComponent, bytes: UInt64(bytes.count), sha256: sha256Hex(bytes))
+        }
         let runtime = ModelRuntime()
         do {
-            result.load = try await runtime.load(installed)
+            // A run of the reading adapter loads it, and leaves out the image encoder: it reads text only.
+            result.load = try await runtime.load(installed, imageEncoder: !options.readingAdapter, readingAdapter: options.readingAdapter)
         } catch {
             result.error = String(describing: error)
             persist(result, to: folder, name: name)
@@ -337,7 +378,7 @@ enum GateRun {
                 let user = form.userTemplate.replacingOccurrences(of: "{{TEXT}}", with: text)
                 do {
                     let report = try await runtime.generate(
-                        GenerateRequest(system: set.read.system, user: user, image: nil, maxTokens: set.read.maxTokens, stopAtAnswerEnd: true),
+                        GenerateRequest(system: set.read.system, user: user, image: nil, maxTokens: set.read.maxTokens, stopAtAnswerEnd: true, useReadingAdapter: options.readingAdapter),
                         onPiece: { _ in }
                     )
                     result.read.append(answeredRead(option: "A", document, page, readPage: readPage, textMs: read.ms, imagePixels: nil, afterLoad: isFirst, availableBefore: before, thermal: state, report: report))
@@ -348,7 +389,8 @@ enum GateRun {
             }
         }
 
-        if installed.mmproj != nil, installed.entry.readsImages {
+        // A run of the reading adapter has no read with a picture: the adapter was trained on text.
+        if !options.readingAdapter, installed.mmproj != nil, installed.entry.readsImages {
             let limit = options.limit ?? Int.max
             var pictured = 0
             documents: for document in set.read.documents {

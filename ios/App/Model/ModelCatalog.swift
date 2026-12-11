@@ -11,6 +11,14 @@ struct ModelFile: Decodable, Sendable, Equatable {
     let bytes: UInt64
 }
 
+/// A LoRA adapter built in this repository (T-MOB-05d, D-130 b): it is not one of a model's files,
+/// has no address and is never fetched. The catalogue's "built" note is not read here.
+struct AdapterFile: Decodable, Sendable, Equatable {
+    let file: String
+    let bytes: UInt64
+    let sha256: String
+}
+
 struct ModelEntry: Decodable, Sendable, Equatable {
     let id: String
     let name: String
@@ -20,6 +28,8 @@ struct ModelEntry: Decodable, Sendable, Equatable {
     /// added to the prompt so that the answer begins at once.
     let assistantPrefix: String
     let files: [ModelFile]
+    /// The adapter the app attaches while it reads a page from its text, if the model has one.
+    var readingAdapter: AdapterFile?
 }
 
 /// A model whose files are all present at their exact sizes.
@@ -27,13 +37,17 @@ struct InstalledModel: Sendable {
     let entry: ModelEntry
     let model: URL
     let mmproj: URL?
+    /// The reading adapter's file, only when the entry has one and the file is in the folder at
+    /// exactly its size. A model without it is still installed.
+    var readingAdapter: URL?
 }
 
 struct ModelCatalog: Decodable, Sendable, Equatable {
     let models: [ModelEntry]
 
     /// Reads a catalog. Not JSON, or a model with no "model" file, with more than one "model" or
-    /// "mmproj" file, or that reads images but has no "mmproj" file, is `catalogBad`.
+    /// "mmproj" file, that reads images but has no "mmproj" file, or whose reading adapter has the
+    /// name of one of its files, is `catalogBad`.
     static func decode(_ data: Data) throws(ModelError) -> ModelCatalog {
         let catalog: ModelCatalog
         do {
@@ -45,6 +59,9 @@ struct ModelCatalog: Decodable, Sendable, Equatable {
             let models = entry.files.filter { $0.role == "model" }.count
             let encoders = entry.files.filter { $0.role == "mmproj" }.count
             guard models == 1, encoders <= 1, !entry.readsImages || encoders == 1 else { throw .catalogBad }
+            if let adapter = entry.readingAdapter, entry.files.contains(where: { $0.file == adapter.file }) {
+                throw .catalogBad
+            }
         }
         return catalog
     }
@@ -69,7 +86,8 @@ struct ModelCatalog: Decodable, Sendable, Equatable {
     }
 
     /// The models whose every file is in `folder` with exactly the size the catalog gives, in the
-    /// catalog's order.
+    /// catalog's order. A reading adapter does not decide whether a model is installed: it is set
+    /// on the result only when its file is there at its exact size.
     func installed(in folder: URL) -> [InstalledModel] {
         models.compactMap { (entry: ModelEntry) -> InstalledModel? in
             for file in entry.files where Self.fileSize(folder.appending(path: file.file)) != file.bytes {
@@ -77,10 +95,15 @@ struct ModelCatalog: Decodable, Sendable, Equatable {
             }
             guard let model = entry.files.first(where: { $0.role == "model" }) else { return nil }
             let mmproj = entry.files.first(where: { $0.role == "mmproj" })
+            let adapter = entry.readingAdapter.flatMap { adapter -> URL? in
+                let url = folder.appending(path: adapter.file)
+                return Self.fileSize(url) == adapter.bytes ? url : nil
+            }
             return InstalledModel(
                 entry: entry,
                 model: folder.appending(path: model.file),
-                mmproj: mmproj.map { folder.appending(path: $0.file) }
+                mmproj: mmproj.map { folder.appending(path: $0.file) },
+                readingAdapter: adapter
             )
         }
     }

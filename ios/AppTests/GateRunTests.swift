@@ -33,6 +33,21 @@ struct GateRunTests {
         #expect(GateRun.parse(["-g-rt-model"]) == nil)
     }
 
+    @Test func theAdapterFlagTakesNoValueAndWithoutItTheRunIsNotOfTheAdapter() {
+        #expect(GateRun.parse(["-g-rt"])?.readingAdapter == false)
+        #expect(GateRun.parse(["-g-rt", "-g-rt-limit", "2", "-g-rt-model", "qwen3.5-0.8b"])?.readingAdapter == false)
+        #expect(GateRun.parse(["-g-rt", "-g-rt-adapter"]) == GateRun.Options(limit: nil, modelID: nil, readingAdapter: true))
+        #expect(GateRun.parse(["-g-rt-adapter"])?.readingAdapter == true)
+        // Combined with the other options, in any order; the flag takes none of their values.
+        let expected = GateRun.Options(limit: 2, modelID: "qwen3.5-0.8b", readingAdapter: true)
+        #expect(GateRun.parse(["-g-rt", "-g-rt-adapter", "-g-rt-limit", "2", "-g-rt-model", "qwen3.5-0.8b"]) == expected)
+        #expect(GateRun.parse(["-g-rt", "-g-rt-limit", "2", "-g-rt-model", "qwen3.5-0.8b", "-g-rt-adapter"]) == expected)
+        // The other options keep their rules beside it.
+        #expect(GateRun.parse(["-g-rt-adapter", "-g-rt-limit"]) == nil)
+        #expect(GateRun.parse(["-g-rt-adapter", "-g-rt-limit", "0"]) == nil)
+        #expect(GateRun.parse(["-g-rt-adapter", "-g-rt-model"]) == nil)
+    }
+
     @Test func thePageTextWritesLinesAndMarksWideGapsOnlyInLinesGaps() {
         let words = [
             Self.word("Box", x: 0), Self.word("1", x: 45), Self.word("87908.29", x: 0, y: -20),
@@ -119,6 +134,46 @@ struct GateRunTests {
         )
         let decoded = try JSONDecoder().decode(GateRun.Result.self, from: JSONEncoder().encode(result))
         #expect(decoded == result)
+    }
+
+    @Test func aResultWithoutTheAdapterIsSavedWithNoKeyForItAndOneWithItKeepsIt() throws {
+        let load = LoadReport(modelID: "qwen3.5-0.8b", gpu: true, loadMs: 1.5, fileBytes: 10, availableBefore: 5, availableAfter: 4, footprintAfter: 3)
+        var result = GateRun.Result(
+            device: "iPhone17,2", iOS: "27.2", modelID: "qwen3.5-0.8b", promptVersion: "v3", setSha256: "ab",
+            started: "2026-12-09T00:00:00Z", finished: true, limit: nil, load: load, error: nil, explain: [], read: []
+        )
+        #expect(result.readingAdapter == nil)
+
+        // No adapter: no key for it anywhere, and none in the load report for the image encoder
+        // or the adapter either, so the saved file is what it was before this card.
+        let plain = try #require(String(data: JSONEncoder().encode(result), encoding: .utf8))
+        #expect(!plain.contains("readingAdapter"))
+        #expect(!plain.contains("imageEncoder"))
+
+        // With one: its file, size and SHA-256 are kept, and so is what the load was asked for.
+        let adapter = GateRun.AdapterRecord(file: "qwen3.5-0.8b-reading-d130h.gguf", bytes: 10_627_392, sha256: String(repeating: "c", count: 64))
+        result.readingAdapter = adapter
+        result.load = LoadReport(
+            modelID: "qwen3.5-0.8b", gpu: false, loadMs: 1.5, fileBytes: 12, availableBefore: 0, availableAfter: 0, footprintAfter: 3,
+            imageEncoder: false, readingAdapter: true
+        )
+        let data = try JSONEncoder().encode(result)
+        let text = try #require(String(data: data, encoding: .utf8))
+        #expect(text.contains("readingAdapter"))
+        let decoded = try JSONDecoder().decode(GateRun.Result.self, from: data)
+        #expect(decoded == result)
+        #expect(decoded.readingAdapter == adapter)
+        #expect(decoded.load?.readingAdapter == true)
+        #expect(decoded.load?.imageEncoder == false)
+
+        // A saved file from before the card, with neither key, still reads: the defaults.
+        let before = try JSONDecoder().decode(GateRun.Result.self, from: JSONEncoder().encode(GateRun.Result(
+            device: "iPhone17,2", iOS: "27.2", modelID: "qwen3.5-0.8b", promptVersion: "v3", setSha256: "ab",
+            started: "2026-12-09T00:00:00Z", finished: true, limit: nil, load: load, error: nil, explain: [], read: []
+        )))
+        #expect(before.readingAdapter == nil)
+        #expect(before.load?.imageEncoder == true)
+        #expect(before.load?.readingAdapter == false)
     }
 }
 #endif

@@ -1,5 +1,5 @@
 {
-  "note": "T-MOB-05a (D-128): the model files the app may bundle, each pinned by address, size and SHA-256. The files are not committed; ios/scripts/fetch-models.mjs fetches them, only when run by hand. Values read from the Hugging Face file listings on 2026-12-04. Qwen3.5-2B added on 2026-12-10 (T-MOB-05b, D-129 k): ggml-org publishes no GGUF of it, so it comes from unsloth's conversion, as plan section 4 named for Qwen3.5, at a fixed commit; its image encoder's file name (mmproj-F16.gguf) does not name the model.",
+  "note": "T-MOB-05a (D-128): the model files the app may bundle, each pinned by address, size and SHA-256. The files are not committed; ios/scripts/fetch-models.mjs fetches them, only when run by hand. Values read from the Hugging Face file listings on 2026-12-04. Qwen3.5-2B added on 2026-12-10 (T-MOB-05b, D-129 k): ggml-org publishes no GGUF of it, so it comes from unsloth's conversion, as plan section 4 named for Qwen3.5, at a fixed commit; its image encoder's file name (mmproj-F16.gguf) does not name the model. T-MOB-05d (D-130 b, h): a \"readingAdapter\" is a LoRA file built in this repository by tools/finetune, not downloaded from anywhere; it has no url, it is not one of a model's files, and fetch-models.mjs never touches it.",
   "models": [
     {
       "id": "qwen3.5-0.8b",
@@ -22,7 +22,13 @@
           "sha256": "6c956be1be0cedf25f0c0452c0ec3d084608a5207ffca064f28ced88ace4d84d",
           "url": "https://huggingface.co/ggml-org/Qwen3.5-0.8B-GGUF/resolve/1c0b5292de5ccd62235595d1557c0d70d46c3d9d/mmproj-Qwen3.5-0.8B-Q8_0.gguf"
         }
-      ]
+      ],
+      "readingAdapter": {
+        "file": "qwen3.5-0.8b-reading-d130h.gguf",
+        "bytes": 10627392,
+        "sha256": "3331c0a1beba6c710b0a84bde47c400004c3b69f9a29156b93a40ea076bf01d1",
+        "built": "tools/finetune, D-130 (h): round two, step 150; trained on synthetic documents only"
+      }
     },
     {
       "id": "lfm2.5-1.2b-instruct",
