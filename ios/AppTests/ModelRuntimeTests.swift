@@ -69,7 +69,7 @@ struct ModelRuntimeTests {
     /// The Qwen model with its reading adapter too (T-MOB-05d). A missing adapter file fails the test.
     private static func qwenWithAdapter() throws -> InstalledModel {
         let installed = try qwen()
-        try #require(installed.readingAdapter != nil, "ios/models must hold the reading adapter qwen3.5-0.8b-reading-d130h.gguf at its exact size (built by tools/finetune; not fetched)")
+        try #require(installed.readingAdapter != nil, "ios/models must hold the reading adapter qwen3.5-0.8b-reading-d130m.gguf at its exact size (built by tools/finetune; not fetched)")
         return installed
     }
 

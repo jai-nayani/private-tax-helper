@@ -24,10 +24,10 @@
         }
       ],
       "readingAdapter": {
-        "file": "qwen3.5-0.8b-reading-d130h.gguf",
+        "file": "qwen3.5-0.8b-reading-d130m.gguf",
         "bytes": 10627392,
-        "sha256": "3331c0a1beba6c710b0a84bde47c400004c3b69f9a29156b93a40ea076bf01d1",
-        "built": "tools/finetune, D-130 (h): round two, step 150; trained on synthetic documents only"
+        "sha256": "d368d0c469a6143a1ba4564c99898bcb211fb019f19005cc5c7810bc5840c33a",
+        "built": "tools/finetune, D-130 (m): round three, step 400; trained on synthetic documents only"
       }
     },
     {
