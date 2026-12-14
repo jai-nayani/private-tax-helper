@@ -8,7 +8,9 @@
 // The words are first turned and put in reading order as the app does before the model reads the
 // page (GateRun.levelled and ReadingOrder.sorted), so a tilted photo is checked on level lines.
 // Where the page shows no caption for the box (a garbled photo, a layout without it) there is
-// nothing to check against and the value is not refused here. Every distance is in the units of
+// nothing to check against and the value is not refused here. A page whose captions stand one
+// under the other (a list or a statement) is not checked either: there an amount sits on its
+// caption's line, and in a folded or tilted photo that line can be a whole row off (D-130 p). Every distance is in the units of
 // the page, scaled by the height of the caption's words; no money is parsed or compared as a
 // number (AGENTS.md Never 9).
 // Synthetic only. Not reviewed or endorsed by the IRS.
@@ -22,6 +24,8 @@ export const POSITION = Object.freeze({
   slack: 0.5, // horizontal slack, in caption heights
   anchor: 3, // the first words of a caption that find it on the page
   fuzzy: 6, // a caption word of n letters (at least 5) may differ from the printed word by up to ceil(n / fuzzy) edits
+  list: 3, // a page with at least this many captions whose left edges are within `aligned` caption heights is a list
+  aligned: 3, // see `list`: the median height of the page's captions, times this
 });
 
 const AMOUNT_LIKE = /^\d{1,10}(\.\d{1,2})?$/;
@@ -171,11 +175,19 @@ function captionOwning(place, captions, words) {
   return best;
 }
 
-/** Whether the amount (cleaned) sits where box `key` of `form` is on the page. True when the page shows no caption for the box. */
+/** Whether the captions stand one under the other, at one left edge: a list or a statement, not a grid. */
+export function isListPage(captions) {
+  if (captions.length < POSITION.list) return false;
+  const lefts = captions.map((caption) => caption.x);
+  const heights = captions.map((caption) => caption.h).sort((a, b) => a - b);
+  return Math.max(...lefts) - Math.min(...lefts) < POSITION.aligned * heights[Math.floor(heights.length / 2)];
+}
+
+/** Whether the amount (cleaned) sits where box `key` of `form` is on the page. True when the page shows no caption for the box, and on a list page. */
 export function amountInPlace(form, key, amount, rawWords) {
   const words = pageWords(rawWords);
   const captions = captionsOf(form, words);
-  if (!captions.some((caption) => caption.key === key)) return true;
+  if (!captions.some((caption) => caption.key === key) || isListPage(captions)) return true;
   return amountPlaces(amount, words).some((place) => captionOwning(place, captions, words)?.caption.key === key);
 }
 

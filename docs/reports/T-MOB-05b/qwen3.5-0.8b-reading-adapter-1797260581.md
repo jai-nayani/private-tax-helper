@@ -16,17 +16,17 @@ Thermal states seen: nominal. Lowest memory available before a request: 0 bytes.
 |---|---|---|---|---|
 | 1 | Size | 573,663,456 bytes | at most 1,000,000,000 bytes | met |
 | 2 | Survives | finished yes; 30 of 30 explanations; 48 of 48 pages | a full run: every explanation and every page answered, with the model loaded | met |
-| 3 | Reads | correct 89.5% (229 of 256 printed boxes); wrong or extra 2.0% (4 wrong, 1 extra) | correct at least 95%; wrong or extra at most 1% | not met (before the reading guard's keep rule: correct 95.3%, wrong or extra 5.1%) |
+| 3 | Reads | correct 93.8% (240 of 256 printed boxes); wrong or extra 2.0% (4 wrong, 1 extra) | correct at least 95%; wrong or extra at most 1% | not met (before the reading guard's keep rule: correct 95.3%, wrong or extra 5.1%) |
 | 4 | Speed | documents: 46, max 50.3 s (first 20.8 s, median 22.8 s, 95th 47.2 s); first word max 8.4 s; whole explanation max 21.1 s | a document at most 20 s; a first word at most 5 s; a whole explanation at most 15 s | not met |
 | 5 | Explains | 30 of 30 pass the guard | at least 27 pass, and no explanation misdescribes the calculation | met (the architect reads every explanation for misdescription; see the report) |
 
-Reads, after the guard: printed 256, correct 229, wrong 4, empty 23, extra 1. Before the guard: correct 244, wrong 6, empty 6, extra 7.
+Reads, after the guard: printed 256, correct 240, wrong 4, empty 12, extra 1. Before the guard: correct 244, wrong 6, empty 6, extra 7.
 Reads with stop reason end-of-answer: 48.
 By kind pdf: printed 134, correct 132, wrong 0, empty 2, extra 0.
-By kind folded-photo: printed 24, correct 14, wrong 0, empty 10, extra 0.
-By kind photo: printed 51, correct 40, wrong 4, empty 7, extra 0.
-By kind scan: printed 47, correct 43, wrong 0, empty 4, extra 1.
-By form W-2: printed 182, correct 156, wrong 4, empty 22, extra 1.
+By kind folded-photo: printed 24, correct 20, wrong 0, empty 4, extra 0.
+By kind photo: printed 51, correct 43, wrong 4, empty 4, extra 0.
+By kind scan: printed 47, correct 45, wrong 0, empty 2, extra 1.
+By form W-2: printed 182, correct 167, wrong 4, empty 11, extra 1.
 By form 1099-INT: printed 26, correct 26, wrong 0, empty 0, extra 0.
 By form 1099-DIV: printed 48, correct 47, wrong 0, empty 1, extra 0.
 
@@ -647,18 +647,7 @@ Model text: Total income is $75,823, which is wages from W-2 forms. Adjusted gro
 | w2-four-up-03-photo | 1 | W-2 | box12 E | 8052.85 |  |  |  | empty |
 | w2-four-up-03-photo | 1 | W-2 | box12 DD | 3801.11 |  |  |  | empty |
 | w2-four-up-03-photo | 1 | W-2 | box12 C | 2870.58 |  |  |  | empty |
-| w2-list-02-photo | 1 | W-2 | box1 | 76369.92 | 76369.92 |  | POSITION | empty |
-| w2-list-02-photo | 1 | W-2 | box2 | 8400.69 | 8400.69 |  | POSITION | empty |
-| w2-list-02-photo | 1 | W-2 | box3 | 76369.92 | 76369.92 |  | POSITION | empty |
-| w2-list-03-scan | 1 | W-2 | box1 | 55974.49 | 55974.49 |  | POSITION | empty |
 | w2-list-03-scan | 1 | W-2 | box10 |  | 2383.27 | 2383.27 |  | extra |
-| w2-list-03-scan | 1 | W-2 | box11 | 2383.27 | 2383.27 |  | POSITION | empty |
-| w2-list-04-folded-photo | 1 | W-2 | box1 | 52324.36 | 52324.36 |  | POSITION | empty |
-| w2-list-04-folded-photo | 1 | W-2 | box2 | 10464.87 | 10464.87 |  | POSITION | empty |
-| w2-list-04-folded-photo | 1 | W-2 | box3 | 52324.36 | 52324.36 |  | POSITION | empty |
-| w2-list-04-folded-photo | 1 | W-2 | box4 | 3244.11 | 3244.11 |  | POSITION | empty |
-| w2-list-04-folded-photo | 1 | W-2 | box5 | 52324.36 | 52324.36 |  | POSITION | empty |
-| w2-list-04-folded-photo | 1 | W-2 | box6 | 758.70 | 758.70 |  | POSITION | empty |
 | w2-list-04-folded-photo | 1 | W-2 | box12 DD | 9539.84 |  |  |  | empty |
 | w2-list-04-folded-photo | 1 | W-2 | box12 J | 5856.47 |  |  |  | empty |
 | w2-list-04-folded-photo | 1 | W-2 | box12 BB | 4703.07 |  |  |  | empty |
