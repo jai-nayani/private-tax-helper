@@ -26,8 +26,9 @@ const picture = (id, kind, source) => ({
 const excerpt = (document, layout = 'w2-grid', kind = 'pdf') => ({
   document, layout, kind, page: 1, pageSize: [612, 792], source: kind === 'pdf' ? 'pdf-text' : 'vision',
   text: '1 Wages\n$1,234.56\nDD $50.70',
-  words: ['$1,234.56', 'DD', '$50.70', '2.00'].map((text, i) => ({
-    text, box: [10, 20 + i * 20, 30, 10], confidence: 1,
+  // The code DD and its amount are printed on one line, as on a page (the position check, D-130 n).
+  words: [['$1,234.56', 10, 20], ['DD', 10, 40], ['$50.70', 50, 40], ['2.00', 10, 60]].map(([text, x, y]) => ({
+    text, box: [x, y, 30, 10], confidence: 1,
   })),
 });
 const manifest = (documents, extra = {}) => ({

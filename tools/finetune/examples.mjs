@@ -97,7 +97,7 @@ function amount(form, field, page, cents) {
  */
 function visibleOnlyAnswer(answer, form, words) {
   const reading = parseReading(answer);
-  const guarded = readGuard(form, reading, words);
+  const guarded = readGuard(form, reading, words, { position: false });
   const fields = {};
   for (const box of READ_BOXES[form]) {
     fields[box.key] = box.pairs
