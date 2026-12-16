@@ -3,8 +3,9 @@
 // does not. This reads the synthetic pictures copied into Documents/ocr-probe/in with the app's
 // settings and with variants of them, and saves the words and times of each pass in
 // Documents/ocr-probe/out-<tag>, one file per picture, for the Mac to compare. The tag is the
-// argument after -ocr-probe. The first pass only, without the Box 12 second look. Synthetic data
-// only. Not reviewed or endorsed by the IRS.
+// argument after -ocr-probe. The first pass only, without the Box 12 second look; with the tag
+// "reader", the app's settings and then the app's whole reader (T-MOB-05j). Synthetic data only.
+// Not reviewed or endorsed by the IRS.
 #if DEBUG
 import CoreGraphics
 import CoreML
@@ -74,7 +75,8 @@ enum OcrProbe {
     private static func execute() async {
         let root = URL.documentsDirectory.appending(path: "ocr-probe")
         let input = root.appending(path: "in")
-        let output = root.appending(path: "out-" + tag())
+        let probeTag = tag()
+        let output = root.appending(path: "out-" + probeTag)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         do {
@@ -94,13 +96,24 @@ enum OcrProbe {
             if let data = try? Data(contentsOf: input.appending(path: name)),
                let image = PageImage.upright(data, maxPixels: DocumentReader.maxPixels) {
                 var passes: [Pass] = []
-                for variant in variants {
+                // With the tag "reader": the app's settings, then the app's whole reader (T-MOB-05j).
+                let chosen = probeTag == "reader" ? variants.filter { $0.name == "app" } : variants
+                for variant in chosen {
                     let start = ContinuousClock.now
                     do {
                         let words = try await recognise(image, change: variant.change)
                         passes.append(Pass(variant: variant.name, milliseconds: milliseconds(since: start), words: words, error: nil))
                     } catch {
                         passes.append(Pass(variant: variant.name, milliseconds: milliseconds(since: start), words: [], error: String(describing: error)))
+                    }
+                }
+                if probeTag == "reader" {
+                    let start = ContinuousClock.now
+                    do {
+                        let words = try await VisionTextReader.words(in: image)
+                        passes.append(Pass(variant: "reader", milliseconds: milliseconds(since: start), words: words.map(record), error: nil))
+                    } catch {
+                        passes.append(Pass(variant: "reader", milliseconds: milliseconds(since: start), words: [], error: String(describing: error)))
                     }
                 }
                 picture = Picture(file: name, pixels: [image.width, image.height], passes: passes, error: nil)
@@ -116,7 +129,7 @@ enum OcrProbe {
         let fresh = RecognizeTextRequest()
         let system = await MainActor.run { UIDevice.current.systemVersion }
         let summary = Summary(
-            variants: variants.map(\.name),
+            variants: probeTag == "reader" ? ["app", "reader"] : variants.map(\.name),
             defaultAutomaticallyDetectsLanguage: fresh.automaticallyDetectsLanguage,
             defaultUsesLanguageCorrection: fresh.usesLanguageCorrection,
             defaultRecognitionLanguages: fresh.recognitionLanguages.map(\.maximalIdentifier),
@@ -130,6 +143,14 @@ enum OcrProbe {
         } catch {
             log.error("ocr-probe: summary not saved: \(error.localizedDescription, privacy: .public)")
         }
+    }
+
+    private static func record(_ word: Word) -> GateRun.WordRecord {
+        GateRun.WordRecord(
+            text: word.text,
+            box: [Double(word.box.minX), Double(word.box.minY), Double(word.box.width), Double(word.box.height)],
+            confidence: word.confidence
+        )
     }
 
     /// VisionTextReader's first pass with `change` applied to its request.

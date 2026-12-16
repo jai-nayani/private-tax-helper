@@ -5,19 +5,32 @@
 // often drops the single letter of a Box 12 code next to its amount in a picture, so the row of
 // each Box 12 amount that has no code beside it is read a second time as an enlarged crop, and
 // the capital letters found there, left of the amount, are added (`BoxTwelveSecondLook`). The
-// crops stay in memory. Not reviewed or endorsed by the IRS.
+// crops stay in memory. T-MOB-05j (D-130 u): on iOS 27 the recognizer puts stray letters on some
+// amounts; when the first pass has any, the picture is read again with the recognizer on the CPU,
+// and each such word takes the CPU pass's whole amount at the same place (`AmountRepair`), before
+// the second look. Not reviewed or endorsed by the IRS.
 import CoreGraphics
+import CoreML
 import Foundation
 import Vision
 
 enum VisionTextReader {
     /// The words in `image`, each with its box in the image's pixels (origin at the bottom left)
     /// and the recognizer's confidence for the line it is in. A line is split into words at runs
-    /// of spaces. After the first pass, the row of each Box 12 amount that has no code letter
-    /// beside it is read again as a crop enlarged 2 and 3 times, and the code letters found there
-    /// are added (D-130 q).
+    /// of spaces. When the first pass has amount words with stray letters, the picture is read
+    /// again on the CPU and those words take its whole amounts at the same place (D-130 u). Then
+    /// the row of each Box 12 amount that has no code letter beside it is read again as a crop
+    /// enlarged 2 and 3 times, and the code letters found there are added (D-130 q).
     static func words(in image: CGImage) async throws -> [Word] {
-        let first = try await recognise(image)
+        var first = try await recognise(image)
+        if AmountRepair.needed(first) {
+            try Task.checkCancellation()
+            // Deliberately not an error, as for the second look below: the CPU pass only mends
+            // words, so if it fails the first pass stands and the guard refuses what it cannot find.
+            if let cpu = try? await recognise(image, onCPU: true) {
+                first = AmountRepair.repaired(first, from: cpu)
+            }
+        }
         var all = first
         let size = CGSize(width: image.width, height: image.height)
         for target in BoxTwelveSecondLook.targets(in: first, imageSize: size) {
@@ -43,13 +56,18 @@ enum VisionTextReader {
         return all
     }
 
-    /// One pass of Vision over `image`: the words with their boxes in its pixels.
-    private static func recognise(_ image: CGImage) async throws -> [Word] {
+    /// One pass of Vision over `image`: the words with their boxes in its pixels. With `onCPU`,
+    /// both of the recognizer's stages run on the CPU (D-130 u); otherwise Vision chooses.
+    private static func recognise(_ image: CGImage, onCPU: Bool = false) async throws -> [Word] {
         var request = RecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = false
         request.recognitionLanguages = [Locale.Language(identifier: "en-US")]
         request.minimumTextHeightFraction = 0.005
+        if onCPU, let cpu = MLComputeDevice.allComputeDevices.first(where: { if case .cpu = $0 { true } else { false } }) {
+            request.setComputeDevice(cpu, for: .main)
+            request.setComputeDevice(cpu, for: .postProcessing)
+        }
         let observations = try await request.perform(on: image)
 
         let imageSize = CGSize(width: image.width, height: image.height)
