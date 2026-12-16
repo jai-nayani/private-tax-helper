@@ -151,7 +151,7 @@ struct GateRunTests {
         #expect(!plain.contains("imageEncoder"))
 
         // With one: its file, size and SHA-256 are kept, and so is what the load was asked for.
-        let adapter = GateRun.AdapterRecord(file: "qwen3.5-0.8b-reading-d130h.gguf", bytes: 10_627_392, sha256: String(repeating: "c", count: 64))
+        let adapter = GateRun.AdapterRecord(file: "qwen3.5-0.8b-reading-d130m.gguf", bytes: 10_627_392, sha256: String(repeating: "c", count: 64))
         result.readingAdapter = adapter
         result.load = LoadReport(
             modelID: "qwen3.5-0.8b", gpu: false, loadMs: 1.5, fileBytes: 12, availableBefore: 0, availableAfter: 0, footprintAfter: 3,

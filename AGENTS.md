@@ -83,7 +83,7 @@ corepack pnpm ios:test        # T-MOB-02: the Swift and UI tests on a Simulator,
 corepack pnpm ios:text-report  # T-MOB-03: the document-set test alone on a Simulator; writes docs/reports/T-MOB-03-text.md, then the binary check
 corepack pnpm ios:llama        # T-MOB-05a: build llama.cpp v1.1.1 from ios/vendor/llama.cpp into ios/Frameworks (needs Apple's Metal Toolchain; a second run does nothing); ios:build, ios:test and ios:text-report run it first
 corepack pnpm ios:model-test   # T-MOB-05a: the two model suites alone on a Simulator (Qwen3.5-0.8B on the CPU; needs the model files in ios/models), then the binary check
-# T-MOB-05d: a Debug app launched with -g-rt -g-rt-adapter runs G-RT with the reading adapter (ios/models/qwen3.5-0.8b-reading-d130h.gguf, built here, not fetched) on option A only: the adapter is attached for reading from text, never for explaining or a picture
+# T-MOB-05d: a Debug app launched with -g-rt -g-rt-adapter runs G-RT with the reading adapter (ios/models/qwen3.5-0.8b-reading-d130m.gguf, built here, not fetched) on option A only: the adapter is attached for reading from text, never for explaining or a picture
 node ios/scripts/fetch-models.mjs <model id>  # T-MOB-05a: fetch the model files pinned in ios/models/models.json, by hand only (a download; never from a test or a build)
 node ios/scripts/check-binary.mjs [app]  # T-MOB-04: no network code in a built .app (default: the Simulator Debug build)
 corepack pnpm documents:generate  # T-INT-07: rewrite the synthetic documents in tests/documents/dev (macOS with Xcode for the images; --pdf-only without)

@@ -68,8 +68,8 @@ struct GateRunModelTests {
         #expect(result.finished)
 
         let adapter = try #require(result.readingAdapter, "the run records the adapter it used")
-        #expect(adapter.file == "qwen3.5-0.8b-reading-d130h.gguf")
-        #expect(adapter.sha256 == "3331c0a1beba6c710b0a84bde47c400004c3b69f9a29156b93a40ea076bf01d1")
+        #expect(adapter.file == "qwen3.5-0.8b-reading-d130m.gguf")
+        #expect(adapter.sha256 == "d368d0c469a6143a1ba4564c99898bcb211fb019f19005cc5c7810bc5840c33a")
         #expect(adapter.sha256 == pinned.sha256, "the app's own SHA-256 is the one the catalogue pins")
         #expect(adapter.bytes == pinned.bytes)
 
