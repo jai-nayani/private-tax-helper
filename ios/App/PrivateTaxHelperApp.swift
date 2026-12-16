@@ -39,6 +39,8 @@ enum AppState {
         if ProcessInfo.processInfo.arguments.contains("-model-smoke") { ModelSmoke.runAndSave() }
         // T-MOB-05b (D-120 i): the G-RT measurement on the owner's iPhone; the screens load as usual.
         if ProcessInfo.processInfo.arguments.contains("-g-rt") { GateRun.runAndSave() }
+        // D-130 t: Apple's text recognition with several settings, over pictures copied in.
+        if ProcessInfo.processInfo.arguments.contains("-ocr-probe") { OcrProbe.runAndSave() }
         #endif
         do {
             try await app.open(page)

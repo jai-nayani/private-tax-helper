@@ -10,7 +10,8 @@
 // Where the page shows no caption for the box (a garbled photo, a layout without it) there is
 // nothing to check against and the value is not refused here. A page whose captions stand one
 // under the other (a list or a statement) is not checked either: there an amount sits on its
-// caption's line, and in a folded or tilted photo that line can be a whole row off (D-130 p). Every distance is in the units of
+// caption's line, and in a folded or tilted photo that line can be a whole row off (D-130 p); nor is a box 12
+// pair there, the code and the amount of a list standing a page's width apart (D-130 s). Every distance is in the units of
 // the page, scaled by the height of the caption's words; no money is parsed or compared as a
 // number (AGENTS.md Never 9).
 // Synthetic only. Not reviewed or endorsed by the IRS.
@@ -191,9 +192,14 @@ export function amountInPlace(form, key, amount, rawWords) {
   return amountPlaces(amount, words).some((place) => captionOwning(place, captions, words)?.caption.key === key);
 }
 
-/** Whether a W-2 box 12 amount (cleaned) is printed right after its code on one line, with no word between them. */
+/**
+ * Whether a W-2 box 12 amount (cleaned) is printed right after its code on one line, with no word between them.
+ * True on a list page: there the code and the amount stand in two columns of one row, a page's width apart, and
+ * a tilt of the photo puts them a whole line off (D-130 s).
+ */
 export function pairInPlace(code, amount, rawWords) {
   const words = pageWords(rawWords);
+  if (isListPage(captionsOf('W-2', words))) return true;
   const places = amountPlaces(amount, words);
   return words.some((word) => word.text.trim().toUpperCase() === code && places.some((place) => {
     if (place.x < word.box[0] + word.box[2] - POSITION.slack * word.box[3] || !onLine(word.box, boxOf(place))) return false;
