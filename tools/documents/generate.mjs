@@ -1,7 +1,7 @@
 // T-INT-07: builds the synthetic document set: the PDFs, the photo and scan jobs for
 // photograph.swift, and manifest.json with the ground truth.
 //   node tools/documents/generate.mjs [--seed N] [--out DIR] [--pdf-only]
-//   node tools/documents/generate.mjs --train --split train|validation --seed N --count K --out tests/documents/train/NAME [--variety]
+//   node tools/documents/generate.mjs --train --split train|validation --seed N --count K --out tests/documents/train/NAME [--variety] [--image-mix heavy] [--wide-images]
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -66,18 +66,19 @@ function corners(cx, cy, halfW, halfH, degrees, scale = 1) {
     .map(([dx, dy]) => [cx + scale * (dx * cos - dy * sin), cy + scale * (dx * sin + dy * cos)]);
 }
 
-/** A flatbed scan: the page on a light lid with a 4% margin, turned at most 1.5 degrees. */
-function scanJob(rng) {
+/** A flatbed scan: the page on a light lid with a 4% margin. */
+function scanJob(rng, wide) {
   const canvas = PAGE_PX.map((v) => Math.round(v * 1.08));
-  const lid = rng.int(222, 238);
-  const rotation = rng.int(-150, 150) / 100;
+  const lid = wide ? rng.int(210, 240) : rng.int(222, 238);
+  const limit = wide ? 250 : 150;
+  const rotation = rng.int(-limit, limit) / 100;
   return {
     canvas,
     background: [lid, lid, lid],
     corners: corners(canvas[0] / 2, canvas[1] / 2, PAGE_PX[0] / 2, PAGE_PX[1] / 2, rotation),
     grayscale: true,
-    blur: rng.int(0, 60) / 100,
-    noise: rng.int(20, 50) / 1000,
+    blur: rng.int(0, wide ? 100 : 60) / 100,
+    noise: rng.int(20, wide ? 70 : 50) / 1000,
     brightness: 0,
     contrast: 1,
     fold: null,
@@ -86,16 +87,17 @@ function scanJob(rng) {
 }
 
 /**
- * A photo: the page about 75 to 90% of the canvas height, tilted at most 8 degrees, each corner
- * moved on its own by up to 4% of the canvas. The page's scale is lowered, never a corner moved,
- * when a corner would leave the canvas.
+ * A photo: the page tilted with each corner moved on its own. The page's scale is lowered,
+ * never a corner moved, when a corner would leave the canvas.
  */
-function photoJob(rng, folded) {
+function photoJob(rng, folded, wide) {
   const canvas = [1600, 2100];
   const margin = 8;
-  const wanted = rng.int(750, 900) / 1000;
-  const tilt = rng.int(-800, 800) / 100;
-  const moves = [0, 1, 2, 3].map(() => [rng.int(-64, 64), rng.int(-84, 84)]);
+  const wanted = rng.int(wide ? 700 : 750, 900) / 1000;
+  const tiltLimit = wide ? 1000 : 800;
+  const tilt = rng.int(-tiltLimit, tiltLimit) / 100;
+  const [moveX, moveY] = wide ? [96, 126] : [64, 84];
+  const moves = [0, 1, 2, 3].map(() => [rng.int(-moveX, moveX), rng.int(-moveY, moveY)]);
   const unit = corners(0, 0, (canvas[1] * 612) / 792 / 2, canvas[1] / 2, tilt);
   let scale = wanted;
   unit.forEach(([ux, uy], i) => {
@@ -111,12 +113,16 @@ function photoJob(rng, folded) {
     background: [rng.int(70, 190), rng.int(70, 190), rng.int(70, 190)],
     corners: placed,
     grayscale: false,
-    blur: rng.int(0, 150) / 100,
+    blur: rng.int(0, wide ? 200 : 150) / 100,
     noise: 0,
-    brightness: rng.int(-80, 80) / 1000,
-    contrast: rng.int(900, 1150) / 1000,
+    brightness: (wide ? rng.int(-120, 120) : rng.int(-80, 80)) / 1000,
+    contrast: (wide ? rng.int(850, 1200) : rng.int(900, 1150)) / 1000,
     fold: folded
-      ? { orientation: rng.pick(['vertical', 'horizontal']), position: rng.int(300, 700) / 1000, strength: rng.int(100, 300) / 1000 }
+      ? {
+        orientation: rng.pick(['vertical', 'horizontal']),
+        position: (wide ? rng.int(250, 750) : rng.int(300, 700)) / 1000,
+        strength: rng.int(100, wide ? 400 : 300) / 1000,
+      }
       : null,
     extra: { tilt, pageScale: round2(scale) },
   };
@@ -136,19 +142,21 @@ export function imageJobs(docs, seed, outDir) {
   return sources.map((doc, i) => imageJob(doc, kinds[i], rng, outDir));
 }
 
-function imageJob(doc, kind, rng, outDir) {
-  const { extra, ...params } = kind === 'scan' ? scanJob(rng) : photoJob(rng, kind === 'folded-photo');
+function imageJob(doc, kind, rng, outDir, { wide = false, second = false } = {}) {
+  const { extra, ...params } = kind === 'scan' ? scanJob(rng, wide) : photoJob(rng, kind === 'folded-photo', wide);
   params.corners = params.corners.map((c) => c.map(round2));
   for (const [x, y] of params.corners) {
     if (!(x >= 0 && x <= params.canvas[0] && y >= 0 && y <= params.canvas[1])) {
       throw new Error(`${doc.id}: corner ${x},${y} outside the ${params.canvas.join('x')} canvas`);
     }
   }
-  const id = `${doc.id}-${kind}`;
+  const id = `${doc.id}-${kind}${second ? '-2' : ''}`;
   const file = `images/${id}.jpg`;
-  const job = { pdf: join(outDir, 'pdf', `${doc.id}.pdf`), page: 1, out: join(outDir, file), dpi: DPI, ...params, quality: 0.8 };
+  // Quality is the only extra draw for a wider job, after the existing job draws.
+  const quality = wide ? rng.int(60, 90) / 100 : 0.8;
+  const job = { pdf: join(outDir, 'pdf', `${doc.id}.pdf`), page: 1, out: join(outDir, file), dpi: DPI, ...params, quality };
   const { corners: placed, ...settings } = params;
-  return { id, source: doc.id, kind, file, job, corners: placed, render: { dpi: DPI, ...settings, quality: 0.8, ...extra } };
+  return { id, source: doc.id, kind, file, job, corners: placed, render: { dpi: DPI, ...settings, quality, ...extra } };
 }
 
 /** Width and height from a JPEG's start-of-frame marker. */
@@ -247,41 +255,73 @@ export function trainingOutputFolder(outDir) {
   return out;
 }
 
+function trainingImageJob(doc, kind, rng, out, options) {
+  const image = imageJob(doc, kind, rng, out, options);
+  if (kind === 'scan') {
+    const noiseSeed = rng.next();
+    image.job.noiseSeed = noiseSeed;
+    image.render.noiseSeed = noiseSeed;
+  }
+  return image;
+}
+
+function pictureKind(rng, excluding) {
+  const scan = excluding === 'scan' ? 0 : 25;
+  const photo = excluding === 'photo' ? 0 : 45;
+  const folded = excluding === 'folded-photo' ? 0 : 30;
+  const roll = rng.int(1, scan + photo + folded);
+  return roll <= scan ? 'scan' : roll <= scan + photo ? 'photo' : 'folded-photo';
+}
+
+function heavyImages(doc, rng, out, wide) {
+  const roll = rng.int(1, 100);
+  if (roll <= 15) return { doc, image: null };
+  const kind = pictureKind(rng);
+  const image = trainingImageJob(doc, kind, rng, out, { wide });
+  const second = roll <= 50 ? undefined
+    : trainingImageJob(doc, pictureKind(rng, kind), rng, out, { wide, second: true });
+  return { doc, image, second };
+}
+
 /** Plan the PDFs and image jobs without starting the renderer. */
-export function planTraining({ split, seed, count, outDir, variety = false }) {
+export function planTraining({ split, seed, count, outDir, variety = false, imageMix, wide = false }) {
   if (variety && split !== 'train') throw new Error('TRAIN_VARIETY: --variety requires --train --split train');
+  if (imageMix !== undefined && imageMix !== 'heavy') throw new Error('TRAIN_IMAGE_MIX: expected --image-mix heavy');
+  if (wide && split !== 'train') throw new Error('TRAIN_WIDE_IMAGES: --wide-images requires --train --split train');
   const out = trainingOutputFolder(outDir);
   const docs = drawDocuments(buildTrainingValues({ split, seed, count }), seed, variety);
   const rng = new Rng((seed ^ 0x5bd1e995) >>> 0);
   const primary = docs.map((doc) => {
     if (doc.pages > 1) return { doc, image: null };
+    if (imageMix === 'heavy') return heavyImages(doc, rng, out, wide);
     const roll = rng.int(1, 10);
     const kind = roll <= 5 ? 'pdf' : roll <= 7 ? 'scan' : roll <= 9 ? 'photo' : 'folded-photo';
     if (kind === 'pdf') return { doc, image: null };
-    const image = imageJob(doc, kind, rng, out);
-    if (kind === 'scan') {
-      const noiseSeed = rng.next();
-      image.job.noiseSeed = noiseSeed;
-      image.render.noiseSeed = noiseSeed;
-    }
-    return { doc, image };
+    return { doc, image: trainingImageJob(doc, kind, rng, out, { wide }) };
   });
   return { out, primary };
 }
 
-export function generateTraining({ split, seed, count, outDir, variety = false }) {
-  const { out, primary } = planTraining({ split, seed, count, outDir, variety });
+function pictures({ image, second }) {
+  return image === null ? [] : second === undefined ? [image] : [image, second];
+}
+
+export function generateTraining({ split, seed, count, outDir, variety = false, imageMix, wide = false }) {
+  const { out, primary } = planTraining({ split, seed, count, outDir, variety, imageMix, wide });
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, 'pdf'), { recursive: true });
   for (const { doc } of primary) writeFileSync(join(out, 'pdf', `${doc.id}.pdf`), doc.pdf);
-  renderImages(primary.flatMap(({ image }) => image === null ? [] : [image]), out);
+  renderImages(primary.flatMap(pictures), out);
+  const documents = primary.flatMap((entry) => entry.image === null ? [pdfEntry(entry.doc)]
+    : pictures(entry).map((image) => imageEntry(image, out, entry.doc.variant)));
   const manifest = {
-    schemaVersion: 1, seed, generator: 'tools/documents/generate.mjs', split, count,
+    schemaVersion: 1, seed, generator: 'tools/documents/generate.mjs', split, count: documents.length,
     layouts: layoutsForSplit(split),
     ...(variety ? { variety: true } : {}),
-    documents: primary.map(({ doc, image }) => image === null ? pdfEntry(doc) : imageEntry(image, out, doc.variant)),
-    // Backing PDF entries supply photo truth using the dev manifest's source reference.
-    // The reader visits only documents, so each form is measured in its sampled kind once.
+    ...(imageMix === 'heavy' ? { imageMix } : {}),
+    ...(wide ? { wideImages: true } : {}),
+    documents,
+    // The pictures of a page share one backing PDF entry for their printed truth.
     sources: primary.filter(({ image }) => image !== null).map(({ doc }) => pdfEntry(doc)),
   };
   writeFileSync(join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
@@ -296,11 +336,19 @@ export function parseArgs(args) {
     if (arg === '--pdf-only') options.pdfOnly = true;
     else if (arg === '--train') options.train = true;
     else if (arg === '--variety') options.variety = true;
-    else if (arg === '--split' && args[i + 1]) options.split = args[++i];
+    else if (arg === '--wide-images') options.wide = true;
+    else if (arg === '--image-mix') {
+      if (args[i + 1] !== 'heavy') throw new Error('TRAIN_IMAGE_MIX: expected --image-mix heavy');
+      options.imageMix = args[++i];
+    } else if (arg === '--split' && args[i + 1]) options.split = args[++i];
     else if (arg === '--count' && /^\d+$/.test(args[i + 1] ?? '')) options.count = Number(args[++i]);
     else if (arg === '--seed' && /^\d+$/.test(args[i + 1] ?? '')) options.seed = Number(args[++i]);
     else if (arg === '--out' && args[i + 1]) options.outDir = args[++i];
-    else throw new Error(`unknown or incomplete option: ${arg}\nusage: generate.mjs [--seed N] [--out DIR] [--pdf-only], or --train --split train|validation --seed N --count K --out DIR [--variety]`);
+    else throw new Error(`unknown or incomplete option: ${arg}\nusage: generate.mjs [--seed N] [--out DIR] [--pdf-only], or --train --split train|validation --seed N --count K --out DIR [--variety] [--image-mix heavy] [--wide-images]`);
+  }
+  if (options.imageMix !== undefined && !options.train) throw new Error('TRAIN_IMAGE_MIX: --image-mix requires --train');
+  if (options.wide && (!options.train || options.split !== 'train')) {
+    throw new Error('TRAIN_WIDE_IMAGES: --wide-images requires --train --split train');
   }
   if (options.variety && (!options.train || options.split !== 'train')) {
     throw new Error('TRAIN_VARIETY: --variety requires --train --split train');

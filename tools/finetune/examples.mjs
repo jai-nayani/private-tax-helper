@@ -7,7 +7,7 @@ import { checkTrainingSize, layoutsForSplit } from '../documents/values.mjs';
 import { READ_BOXES } from '../g-rt/boxes.mjs';
 import { loadManifest } from '../g-rt/build.mjs';
 import { READ_MAX_TOKENS, READ_SYSTEM, readUserTemplate } from '../g-rt/prompts.mjs';
-import { cleanAmount, parseReading, toCents } from '../g-rt/read-guard.mjs';
+import { cleanAmount, parseReading, readGuard, toCents } from '../g-rt/read-guard.mjs';
 import { printed, printedPairs, truthFor } from '../g-rt/score.mjs';
 import { chatPrompt } from './chat.mjs';
 
@@ -23,7 +23,12 @@ const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** Join image entries to the source PDFs without including the source PDFs as training inputs. */
 export function preparePages(manifest, pageText, devManifest) {
-  checkTrainingSize(manifest.seed, manifest.count);
+  // The draw limit applies to source documents. The heavy mix can emit two
+  // pictures of one source, while the manifest counts both picture entries.
+  const drawn = manifest.imageMix === 'heavy'
+    ? new Set(manifest.documents.map((doc) => doc.kind === 'pdf' ? doc.id : doc.source)).size
+    : manifest.count;
+  checkTrainingSize(manifest.seed, drawn);
   const allowed = layoutsForSplit(manifest.split);
   if (manifest.count !== manifest.documents.length) throw new Error('TRAIN_COUNT: manifest length differs');
   const documents = [...manifest.documents, ...(manifest.sources ?? [])];
@@ -85,6 +90,25 @@ function amount(form, field, page, cents) {
   return cleanAmount(printedText(form, field, page, (text) => toCents(cleanAmount(text)) === cents));
 }
 
+/**
+ * D-130 (l): the answer with only the values the app's reading guard would keep for these words:
+ * the amount is on the page as one word or as two or three neighbours on one line, and a Box 12
+ * code is a word of the page. Any other value is null, and a Box 12 pair that fails is left out.
+ */
+function visibleOnlyAnswer(answer, form, words) {
+  const reading = parseReading(answer);
+  const guarded = readGuard(form, reading, words);
+  const fields = {};
+  for (const box of READ_BOXES[form]) {
+    fields[box.key] = box.pairs
+      ? guarded[box.key].pairs.flatMap((pair, i) => (pair.kept === null ? [] : [reading[box.key][i]]))
+      : guarded[box.key].kept;
+  }
+  const kept = JSON.stringify(fields);
+  if (JSON.stringify(parseReading(kept)) !== kept) throw new Error('TRAIN_ANSWER_ROUND_TRIP: visible-only answer');
+  return kept;
+}
+
 function answerFor({ form: name, printedPage: page, ...record }, manifest) {
   const form = truthFor({ ...record, form: name }, manifest);
   const fields = {};
@@ -110,23 +134,32 @@ function answerFor({ form: name, printedPage: page, ...record }, manifest) {
   return answer;
 }
 
-export function makeExamples(manifest, pageText, devManifest) {
+/**
+ * `visibleOnly` (D-130 l): answer only the values the reading guard would keep for the page's words,
+ * so that a value the reader missed is taught as null and not as a value to guess.
+ */
+export function makeExamples(manifest, pageText, devManifest, { visibleOnly = false } = {}) {
   const { pages, truthManifest } = preparePages(manifest, pageText, devManifest);
-  return pages.map((page) => ({
-    document: page.document, page: page.page, form: page.form, kind: page.kind, layout: page.layout,
-    split: manifest.split,
-    prompt: chatPrompt(READ_SYSTEM, readUserTemplate(page.form).replace('{{TEXT}}', () => page.text)),
-    target: `${answerFor(page, truthManifest)}<|im_end|>`,
-    maxTokens: READ_MAX_TOKENS,
-  }));
+  return pages.map((page) => {
+    const answer = answerFor(page, truthManifest);
+    return {
+      document: page.document, page: page.page, form: page.form, kind: page.kind, layout: page.layout,
+      split: manifest.split,
+      prompt: chatPrompt(READ_SYSTEM, readUserTemplate(page.form).replace('{{TEXT}}', () => page.text)),
+      target: `${visibleOnly ? visibleOnlyAnswer(answer, page.form, page.words) : answer}<|im_end|>`,
+      maxTokens: READ_MAX_TOKENS,
+    };
+  });
 }
 
 export const trainedLayout = (layout) => TRAIN_LAYOUTS.includes(layout);
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [folder] = process.argv.slice(2);
-  if (!folder || process.argv.length !== 3) throw new Error('usage: node tools/finetune/examples.mjs <folder>');
+  const args = process.argv.slice(2);
+  const visibleOnly = args.includes('--visible-only');
+  const [folder, ...rest] = args.filter((arg) => arg !== '--visible-only');
+  if (!folder || rest.length !== 0) throw new Error('usage: node tools/finetune/examples.mjs <folder> [--visible-only]');
   const manifest = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8'));
-  const rows = makeExamples(manifest, readJsonl(join(folder, 'page-text.jsonl')), loadManifest());
+  const rows = makeExamples(manifest, readJsonl(join(folder, 'page-text.jsonl')), loadManifest(), { visibleOnly });
   writeFileSync(join(folder, 'examples.jsonl'), `${rows.map((row) => JSON.stringify(row)).join('\n')}\n`);
 }

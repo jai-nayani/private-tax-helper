@@ -20,6 +20,9 @@ const truth = {
 const pdf = (id, layout = 'w2-grid') => ({
   id, layout, kind: 'pdf', pages: 1, sha256: '1'.repeat(64), forms: [structuredClone(truth)],
 });
+const picture = (id, kind, source) => ({
+  id, kind, source, page: 1, sha256: (kind === 'photo' ? '3' : '4').repeat(64),
+});
 const excerpt = (document, layout = 'w2-grid', kind = 'pdf') => ({
   document, layout, kind, page: 1, pageSize: [612, 792], source: kind === 'pdf' ? 'pdf-text' : 'vision',
   text: '1 Wages\n$1,234.56\nDD $50.70',
@@ -58,6 +61,58 @@ describe('v3 prompt and examples', () => {
     });
     expect(toCents(parsed.box1)).toBe(BigInt(truth.values.box1Wages));
     expect(toCents(parsed.box12[0].amount)).toBe(BigInt(truth.values.box12[1].amount));
+  });
+
+  it('with visibleOnly answers only the values the reading guard would keep for the words, and without it every printed value', () => {
+    const image = { id: 'b', kind: 'scan', sha256: '3'.repeat(64), source: 'source-b', page: 1 };
+    const docs = manifest([image], { sources: [pdf('source-b')] });
+    // Words one to a line, or all on one line, as the guard sees boxes: [x, y, width, height].
+    const wordsOf = (texts, oneLine = false) => texts.map((text, i) => ({
+      text, box: [10 + (oneLine ? i * 35 : 0), 20 + (oneLine ? 0 : i * 20), 30, 10], confidence: 1,
+    }));
+    const answer = (words, options) => parseReading(
+      makeExamples(docs, [{ ...excerpt('b', 'w2-grid', 'scan'), words }], dev, options)[0].target);
+    const none = { box1: null, box2: null, box3: null, box4: null, box5: null, box6: null, box10: null, box11: null };
+    const only = { visibleOnly: true };
+
+    // Both values are on the page: the answer is as without the option.
+    expect(answer(wordsOf(['$1,234.56', 'DD', '$50.70']), only)).toEqual({ ...none, box1: '1234.56', box12: [{ code: 'DD', amount: '50.70' }] });
+    // The pair's amount is not: the pair is left out, the box stays.
+    expect(answer(wordsOf(['$1,234.56', 'DD', '$5O.70']), only)).toEqual({ ...none, box1: '1234.56', box12: [] });
+    // The pair's code is not: the pair is left out too.
+    expect(answer(wordsOf(['$1,234.56', 'D0', '$50.70']), only)).toEqual({ ...none, box1: '1234.56', box12: [] });
+    // Box 1 is not (a longer number ends with its digits): null; the pair stays.
+    expect(answer(wordsOf(['$11,234.56', 'DD', '$50.70']), only)).toEqual({ ...none, box12: [{ code: 'DD', amount: '50.70' }] });
+    // The guard's own rule: neighbours on one line count as one word.
+    expect(answer(wordsOf(['$1,234', '.56', 'DD', '$50.70'], true), only)).toEqual({ ...none, box1: '1234.56', box12: [{ code: 'DD', amount: '50.70' }] });
+    // The same neighbours on two lines do not.
+    expect(answer(wordsOf(['$1,234', '.56', 'DD', '$50.70']), only)).toEqual({ ...none, box12: [{ code: 'DD', amount: '50.70' }] });
+    // No words at all.
+    expect(answer([], only)).toEqual({ ...none, box12: [] });
+    // Without the option the words do not matter, as before.
+    expect(answer([])).toEqual({ ...none, box1: '1234.56', box12: [{ code: 'DD', amount: '50.70' }] });
+    expect(answer([], { visibleOnly: false })).toEqual(answer([]));
+  });
+
+  it('prepares both pictures of one PDF and validates the emitted entry count', () => {
+    const source = pdf('a');
+    const documents = [picture('a-photo', 'photo', source.id), picture('a-scan-2', 'scan', source.id)];
+    const heavy = manifest(documents, { imageMix: 'heavy', sources: [source] });
+    const text = documents.map(({ id, kind }) => excerpt(id, source.layout, kind));
+    const { pages, truthManifest } = preparePages(heavy, text, dev);
+    expect(pages.map(({ document, kind, form, printedPage }) => [document, kind, form, printedPage])).toEqual([
+      ['a-photo', 'photo', 'W-2', 1], ['a-scan-2', 'scan', 'W-2', 1],
+    ]);
+    expect(truthManifest.documents).toEqual([...documents, source]);
+    expect(() => preparePages({ ...heavy, count: 1 }, text, dev)).toThrow('TRAIN_COUNT: manifest length differs');
+  });
+
+  it('applies the training size limit to drawn PDFs in a heavy manifest', () => {
+    const sources = Array.from({ length: 2501 }, (_, i) => pdf(`w2-${i}`));
+    const documents = sources.flatMap(({ id }) => [picture(`${id}-photo`, 'photo', id), picture(`${id}-scan-2`, 'scan', id)]);
+    const text = documents.map(({ id, kind }) => excerpt(id, 'w2-grid', kind));
+    const { pages } = preparePages(manifest(documents, { imageMix: 'heavy', sources }), text, dev);
+    expect(pages).toHaveLength(5002);
   });
 
   it('uses each consolidated form only on the page where its regions print', () => {
