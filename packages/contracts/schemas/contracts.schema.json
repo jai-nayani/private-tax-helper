@@ -171,7 +171,8 @@
       "properties": {
         "page": { "type": "integer", "minimum": 1 },
         "bbox": { "description": "Region on the page: x, y, width, height from the bottom-left corner, in PDF points for pdf-text and in pixels of the picture for vision.", "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
-        "confirmedByUser": { "type": "boolean" }
+        "confirmedByUser": { "type": "boolean" },
+        "source": { "enum": ["typed", "pdf-text", "vision"], "description": "Where this value came from. A read value has page and bbox; a typed one has neither." }
       },
       "required": ["confirmedByUser"],
       "additionalProperties": false
@@ -181,7 +182,7 @@
       "type": "object",
       "properties": {
         "source": { "enum": ["typed", "pdf-text", "vision"] },
-        "fields": { "type": "object", "additionalProperties": { "$ref": "#/$defs/ProvenanceField" } }
+        "fields": { "type": "object", "description": "Keys are the document's field names; a box 12 pair is box12/0 to box12/3.", "additionalProperties": { "$ref": "#/$defs/ProvenanceField" } }
       },
       "required": ["source", "fields"],
       "additionalProperties": false

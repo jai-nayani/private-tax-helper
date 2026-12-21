@@ -171,18 +171,32 @@ input[type="file"]::file-selector-button {
   grid-column: 1;
 }
 
-.document-status {
+.document-status,
+.document-confirmed {
   grid-column: 1;
+}
+
+.document-confirmed {
+  color: var(--muted);
 }
 
 .document.unsupported .document-status {
   color: var(--warning);
 }
 
-.document button {
+.document > button {
   grid-column: 2;
   grid-row: 1 / span 3;
   align-self: center;
+}
+
+/* T-INT-06: the app's rows have two buttons and a longer status, so the buttons go below. */
+.document-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
 }
 
 .notice {
@@ -192,6 +206,100 @@ input[type="file"]::file-selector-button {
 
 .choices {
   padding-left: 1.25rem;
+}
+
+/* T-INT-06: the confirm screen. */
+fieldset {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin: 1.25rem 0;
+  padding: 0.5rem 0.75rem 0.75rem;
+  min-width: 0;
+}
+
+legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+
+.radios label {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0 1.25rem 0 0;
+  padding: 0.35rem 0;
+  font-weight: 400;
+}
+
+input[type="radio"],
+input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  flex: none;
+}
+
+input[type="text"] {
+  width: 100%;
+  max-width: 20rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+
+input.code {
+  max-width: 5rem;
+}
+
+input[aria-invalid="true"] {
+  border: 2px solid var(--warning);
+}
+
+.field {
+  margin: 1.5rem 0;
+}
+
+.tick {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.4rem 0;
+  font-weight: 400;
+}
+
+.crop {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.25rem 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+.pair {
+  margin: 0.5rem 0 1.25rem;
+}
+
+.pair-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.field-note {
+  color: var(--muted);
+  margin: 0.25rem 0 0;
+}
+
+.field-error {
+  color: var(--warning);
+  font-weight: 600;
+  margin: 0.25rem 0 0;
 }
 
 .site-footer {

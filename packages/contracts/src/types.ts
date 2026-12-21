@@ -163,11 +163,14 @@ export interface ProvenanceField {
   /** Region on the page: x, y, width, height from the bottom-left corner, in PDF points for pdf-text and in pixels of the picture for vision. */
   bbox?: [number, number, number, number];
   confirmedByUser: boolean;
+  /** Where this value came from. A read value has page and bbox; a typed one has neither. */
+  source?: 'typed' | 'pdf-text' | 'vision';
 }
 
 /** Where a document's values came from. Tiers 0 and 1 only (D-55). Filled by intake; the engine does not read it. */
 export interface Provenance {
   source: 'typed' | 'pdf-text' | 'vision';
+  /** Keys are the document's field names; a box 12 pair is box12/0 to box12/3. */
   fields: Record<string, ProvenanceField>;
 }
 

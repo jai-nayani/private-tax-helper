@@ -40,10 +40,15 @@ final class DocumentStore {
 
     /// The words of one page (counting from 1) of a document that was read.
     func text(id: String, page: Int) -> Result<PageText, DocumentError> {
+        self.page(id: id, page: page).map(\.page.text)
+    }
+
+    /// One page (counting from 1) of a document that was read, with the PDF's bytes for a PDF.
+    func page(id: String, page: Int) -> Result<(page: ReadPage, pdf: Data?), DocumentError> {
         guard let document = documents[id] else { return .failure(.notFound) }
         guard document.refusal == nil else { return .failure(.refused) }
         guard page >= 1, page <= document.pages.count else { return .failure(.pageNotFound) }
-        return .success(document.pages[page - 1].text)
+        return .success((document.pages[page - 1], document.pdf))
     }
 
     func remove(id: String) -> Result<Void, DocumentError> {

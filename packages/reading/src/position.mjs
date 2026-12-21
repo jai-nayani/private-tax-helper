@@ -277,3 +277,93 @@ export function pairRegions(code, amount, rawWords) {
   }
   return regions;
 }
+
+// MARK: What the confirm screen shows (T-INT-06, D-132 b): the place of a value and the part of
+// the page around it, the box's printed caption with it. All in the page's own coordinates, cut to
+// the page; `page` is { width, height }.
+
+/** [x, y, width, height] cut to the page. */
+function onPage([x, y, width, height], page) {
+  const [left, bottom] = [Math.max(0, x), Math.max(0, y)];
+  return [left, bottom, Math.min(page.width, x + width) - left, Math.min(page.height, y + height) - bottom];
+}
+
+const widened = ([x, y, width, height], left, bottom, right, top) => [x - left, y - bottom, width + left + right, height + bottom + top];
+
+/** The smallest box around boxes [x, y, w, h]. */
+const around = (boxes) => boxOf(spanOf(boxes.map((box) => ({ box }))));
+
+/** The words that print a caption: those whose levelled centre lies inside its span. */
+const captionWords = (caption, words) => words.filter((word) => {
+  const [x, y] = [centreX(word.box), centreY(word.box)];
+  return x >= caption.x && x <= caption.x + caption.w && y >= caption.y && y <= caption.y + caption.h;
+});
+
+/**
+ * Where to show box `key`'s amount: { region, crop }, or null when the amount is not printed. The
+ * region is the place keptRegions gives for the box (on a list page, the one next to the box's
+ * caption); the crop holds it with the caption, or a fixed margin around it when there is none.
+ */
+export function valueView(form, key, amount, rawWords, page) {
+  const words = taggedWords(rawWords);
+  const captions = captionsOf(form, words);
+  const own = captions.filter((caption) => caption.key === key);
+  const places = placesOf(amount, words, rawWords);
+  if (places.length === 0) return null;
+  let place = places[0];
+  let caption = null;
+  if (own.length > 0 && isListPage(captions)) {
+    let best = Infinity;
+    for (const each of places) {
+      for (const one of own) {
+        const distance = Math.abs(centreY(boxOf(spanOf(each))) - (one.y + one.h / 2));
+        if (distance < best) [best, place, caption] = [distance, each, one];
+      }
+    }
+  } else if (own.length > 0) {
+    for (const each of places) {
+      const owner = captionOwning(spanOf(each), captions, words)?.caption;
+      if (owner?.key === key) {
+        [place, caption] = [each, owner];
+        break;
+      }
+    }
+  }
+  const region = rawBox(place, rawWords);
+  const height = region[3];
+  const crop = caption === null
+    ? widened(region, 12 * height, 2 * height, 6 * height, 4 * height)
+    : widened(around([region, rawBox(captionWords(caption, words), rawWords)]), 2 * height, height, height, height);
+  return { region, crop: onPage(crop, page) };
+}
+
+/**
+ * Where to show a box nothing was kept for: { crop } from the box's caption on, far enough to see
+ * whether the box is blank, or null when the page shows no caption for it.
+ */
+export function captionView(form, key, rawWords, page) {
+  const words = taggedWords(rawWords);
+  const captions = captionsOf(form, words);
+  const caption = captions.find((each) => each.key === key);
+  if (caption === undefined) return null;
+  const [x, y, width, height] = rawBox(captionWords(caption, words), rawWords);
+  const line = caption.h;
+  if (isListPage(captions)) return { crop: onPage([x - 2 * line, y - 6 * line, page.width - x + 2 * line, height + 12 * line], page) };
+  // The next caption to the right on the same row ends the box.
+  const sameRow = captions.filter((other) => other !== caption
+    && Math.abs(other.y + other.h / 2 - (caption.y + caption.h / 2)) < 2 * line && other.x > caption.x + caption.w * 0.5);
+  const next = sameRow.length === 0 ? page.width : Math.min(...sameRow.map((other) => rawBox(captionWords(other, words), rawWords)[0]));
+  const right = Math.max(next, x + width + line);
+  return { crop: onPage([x - 2 * line, y - 6 * line, right - x + 2 * line, height + 7 * line], page) };
+}
+
+/** Where to show a W-2 box 12 pair: { region, crop }, the row around the pair, or null when it is not there. */
+export function pairView(code, amount, rawWords, page) {
+  const [region] = pairRegions(code, amount, rawWords);
+  if (region === undefined) return null;
+  const height = region[3];
+  const crop = isListPage(captionsOf('W-2', taggedWords(rawWords)))
+    ? [0, region[1] - 3 * height, page.width, height + 6 * height]
+    : widened(region, 8 * height, 2 * height, 3 * height, 2 * height);
+  return { region, crop: onPage(crop, page) };
+}

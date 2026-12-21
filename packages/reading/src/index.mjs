@@ -4,4 +4,4 @@
 export { READ_BOXES } from './boxes.mjs';
 export { PROMPT_VERSION, READ_MAX_TOKENS, READ_SYSTEM, TEXT_LAYOUT, readUserTemplate } from './prompts.mjs';
 export { cleanAmount, parseReading, readGuard, toCents } from './read-guard.mjs';
-export { keptRegions, pairRegions } from './position.mjs';
+export { captionView, keptRegions, pairRegions, pairView, valueView } from './position.mjs';

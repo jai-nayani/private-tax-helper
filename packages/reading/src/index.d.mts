@@ -54,3 +54,18 @@ export function readGuard(
 ): Readonly<Record<string, Guarded>>;
 export function keptRegions(form: ReadForm, key: string, amount: string, words: readonly ReadWord[]): Region[];
 export function pairRegions(code: string, amount: string, words: readonly ReadWord[]): Region[];
+
+export interface PageSize {
+  readonly width: number;
+  readonly height: number;
+}
+
+/** A place on the page and the part of the page to show around it. */
+export interface PlaceView {
+  readonly region: Region;
+  readonly crop: Region;
+}
+
+export function valueView(form: ReadForm, key: string, amount: string, words: readonly ReadWord[], page: PageSize): PlaceView | null;
+export function captionView(form: ReadForm, key: string, words: readonly ReadWord[], page: PageSize): { readonly crop: Region } | null;
+export function pairView(code: string, amount: string, words: readonly ReadWord[], page: PageSize): PlaceView | null;

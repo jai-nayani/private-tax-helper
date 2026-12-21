@@ -109,6 +109,14 @@ struct PDFTextReader: Sendable {
 
     // MARK: A page without a text layer
 
+    /// Any page drawn as it is displayed, as for a page without a text layer (T-INT-06 cuts the
+    /// confirm screen's crops from it).
+    static func picture(of page: PDFPage) -> Picture? {
+        let crop = page.bounds(for: .cropBox)
+        let rotation = page.rotation
+        return picture(of: page, crop: crop, rotation: rotation, size: PageGeometry.displaySize(crop.size, rotation: rotation))
+    }
+
     /// The displayed page drawn on white, at 200 dpi but never beyond `DocumentReader.maxPixels`
     /// on its longest side, with the page's rotation applied so that the picture and the words
     /// read from it share one orientation.

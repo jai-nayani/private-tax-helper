@@ -2,7 +2,7 @@
 // server rewrite, so any static host serves the one page, and the back button works. No route
 // takes a parameter: nothing the user typed or chose ever goes into the URL.
 
-export type ScreenId = 'landing' | 'documents' | 'typeW2' | 'type1099Int' | 'type1099Div' | 'aboutYou';
+export type ScreenId = 'landing' | 'documents' | 'check' | 'typeW2' | 'type1099Int' | 'type1099Div' | 'aboutYou';
 
 export interface Route {
   readonly id: ScreenId;
@@ -21,6 +21,7 @@ export interface NotFound {
 export const ROUTES: readonly Route[] = [
   { id: 'landing', hash: '#/', title: 'Start' },
   { id: 'documents', hash: '#/documents', title: 'Add your documents' },
+  { id: 'check', hash: '#/documents/check', title: 'Check the boxes' },
   { id: 'typeW2', hash: '#/documents/type/w2', title: 'Type in a Form W-2', builtBy: 'T-INT-02' },
   { id: 'type1099Int', hash: '#/documents/type/1099-int', title: 'Type in a Form 1099-INT', builtBy: 'T-INT-02' },
   { id: 'type1099Div', hash: '#/documents/type/1099-div', title: 'Type in a Form 1099-DIV', builtBy: 'T-INT-02' },

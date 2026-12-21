@@ -4,12 +4,12 @@
 // confirmed until the user confirms it (T-INT-06). The guard, the prompt and the page text are the
 // ones gate G-RT measured (packages/reading). Money stays a string of digits (AGENTS.md Never 9).
 import {
-  READ_BOXES, READ_MAX_TOKENS, READ_SYSTEM, TEXT_LAYOUT, PROMPT_VERSION, keptRegions, pairRegions, parseReading, readGuard, readUserTemplate, toCents,
-  type Guarded, type GuardedAmount, type GuardedPairs, type ReadForm, type ReadWord, type Region,
+  READ_BOXES, READ_MAX_TOKENS, READ_SYSTEM, TEXT_LAYOUT, PROMPT_VERSION, captionView, keptRegions, pairRegions, pairView, parseReading, readGuard, readUserTemplate, toCents,
+  valueView, type Guarded, type GuardedAmount, type GuardedPairs, type PageSize, type PlaceView, type ReadForm, type ReadWord, type Region,
 } from '../../reading/src/index.mjs';
 import type { NativeBridge, PageText, ReadPageReply } from './native.ts';
 
-export type { ReadForm, Region };
+export type { PlaceView, ReadForm, Region };
 
 /** A value the guard kept, with the places of the page it is printed. */
 export interface KeptBox {
@@ -21,6 +21,8 @@ export interface KeptBox {
   /** Integer cents, as a string of digits. */
   readonly cents: string;
   readonly regions: readonly Region[];
+  /** Where to show it: the box's place and the part of the page around it (T-INT-06). */
+  readonly view: PlaceView;
 }
 
 /** A box for the user to type: nothing was proposed (reason null), or the guard did not keep it. */
@@ -28,6 +30,8 @@ export interface LeftBox {
   readonly key: string;
   readonly field: string;
   readonly reason: string | null;
+  /** The part of the page that shows the box, to see whether it is blank; null when the page shows no caption for it. */
+  readonly crop: Region | null;
 }
 
 /** A W-2 box 12 code and amount the guard kept. */
@@ -36,6 +40,7 @@ export interface KeptPair {
   readonly amount: string;
   readonly cents: string;
   readonly regions: readonly Region[];
+  readonly view: PlaceView;
 }
 
 export interface FormReading {
@@ -62,6 +67,7 @@ const isPairs = (entry: Guarded): entry is GuardedPairs => 'pairs' in entry;
 export function guardReading(form: ReadForm, answer: string, pageText: PageText, stopReason: ReadPageReply['stopReason']): FormReading {
   const words: ReadWord[] = pageText.words.map((word) => ({ text: word.text, box: word.bbox }));
   const result = readGuard(form, parseReading(answer), words);
+  const size: PageSize = { width: pageText.width, height: pageText.height };
   const kept: KeptBox[] = [];
   const left: LeftBox[] = [];
   const pairs: KeptPair[] = [];
@@ -78,11 +84,12 @@ export function guardReading(form: ReadForm, answer: string, pageText: PageText,
           continue;
         }
         const { code, amount } = pair.kept;
-        pairs.push({ code, amount, cents: toCents(amount).toString(), regions: pairRegions(code, amount, words) });
+        const view = shown(pairView(code, amount, words, size), `box 12 code ${code}`);
+        pairs.push({ code, amount, cents: toCents(amount).toString(), regions: pairRegions(code, amount, words), view });
       }
       continue;
     }
-    addBox(form, box.key, box.field, entry, words, kept, left);
+    addBox(form, box.key, box.field, entry, words, size, kept, left);
   }
   return {
     form,
@@ -99,12 +106,21 @@ export function guardReading(form: ReadForm, answer: string, pageText: PageText,
   };
 }
 
-function addBox(form: ReadForm, key: string, field: string, entry: GuardedAmount, words: readonly ReadWord[], kept: KeptBox[], left: LeftBox[]): void {
+/** A value the guard kept is printed on the page; if it has no place, the code is wrong. */
+function shown(view: PlaceView | null, what: string): PlaceView {
+  if (view === null) throw new Error(`no place on the page for ${what}`);
+  return view;
+}
+
+function addBox(form: ReadForm, key: string, field: string, entry: GuardedAmount, words: readonly ReadWord[], size: PageSize, kept: KeptBox[], left: LeftBox[]): void {
   if (entry.kept === null) {
-    left.push({ key, field, reason: entry.reason });
+    left.push({ key, field, reason: entry.reason, crop: captionView(form, key, words, size)?.crop ?? null });
     return;
   }
-  kept.push({ key, field, amount: entry.kept, cents: toCents(entry.kept).toString(), regions: keptRegions(form, key, entry.kept, words) });
+  kept.push({
+    key, field, amount: entry.kept, cents: toCents(entry.kept).toString(), regions: keptRegions(form, key, entry.kept, words),
+    view: shown(valueView(form, key, entry.kept, words, size), `${form} ${key}`),
+  });
 }
 
 /** Reads one page of an added document as `form`. The app's errors are passed on as they are. */

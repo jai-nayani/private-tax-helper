@@ -91,7 +91,7 @@ enum BridgeMessage: Equatable, Sendable {
 
     /// A document id as the store makes them: "d" and a number from 1, written without leading
     /// zeros ("d1", "d27").
-    private static func documentID(_ value: Any?) -> String? {
+    static func documentID(_ value: Any?) -> String? {
         guard let id = value as? String else { return nil }
         let digits = id.utf8.dropFirst()
         guard id.utf8.first == UInt8(ascii: "d"),
@@ -153,12 +153,15 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
         freeTheModelWhenAsked()
     }
 
-    /// The model holds several hundred megabytes: it goes when iOS asks for memory, and when the
-    /// app leaves the foreground, where iOS would end the app first.
+    /// The model holds several hundred megabytes, and a page picture some tens: they go when iOS
+    /// asks for memory, and when the app leaves the foreground, where iOS would end the app first.
     private func freeTheModelWhenAsked() {
         for name in [UIApplication.didReceiveMemoryWarningNotification, UIApplication.didEnterBackgroundNotification] {
-            _ = NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak reader] _ in
-                Task { await reader?.unload() }
+            _ = NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak reader, weak cropper = documents.cropper] _ in
+                Task {
+                    await reader?.unload()
+                    await cropper?.forget()
+                }
             }
         }
     }

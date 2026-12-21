@@ -4,8 +4,11 @@
 // are not read until the parsers (T-INT-03, T-INT-04) do it, on this device.
 // T-MOB-03: in the iPhone app the page never holds a file. Native code adds, reads and keeps the
 // documents, and the page holds only the summary of each (nativeDocuments), as the app told it.
+// T-INT-06: the form being checked and the forms confirmed, in memory too.
 import { createContext, useContext, useEffect, useReducer, type Dispatch, type ReactNode } from 'react';
+import type { ConfirmedForm, Draft } from './check.ts';
 import { findBridge, type DocumentSummary } from './native.ts';
+import type { ReadForm } from './reading.ts';
 
 /** "pdf": a PDF the parsers will read. "unsupported": any other file, listed with its reason. */
 export type DocumentKind = 'pdf' | 'unsupported';
@@ -23,12 +26,30 @@ export interface ChosenDocument {
  */
 export type Mode = 'browser' | 'checking' | 'app' | 'bridgeFailed';
 
+/** The page the confirm screen is on. */
+export interface Checking {
+  readonly documentId: string;
+  readonly page: number;
+  /** Null until the user says which form the page is. */
+  readonly form: ReadForm | null;
+  /** The boxes to check; null until the page is read or the user chooses to type. */
+  readonly draft: Draft | null;
+  /** The app could not read the page, so the draft is empty. */
+  readonly failed: boolean;
+  /** The model stopped before the end of its answer. */
+  readonly cutShort: boolean;
+}
+
 export interface AppState {
   readonly documents: readonly ChosenDocument[];
   readonly nextId: number;
   readonly mode: Mode;
   /** The documents the app has added, as it summarized them (T-MOB-03). */
   readonly nativeDocuments: readonly DocumentSummary[];
+  readonly checking: Checking | null;
+  readonly confirmed: readonly ConfirmedForm[];
+  /** What the documents screen says once, after a form is confirmed. */
+  readonly notice: string;
 }
 
 export type Action =
@@ -36,9 +57,23 @@ export type Action =
   | { readonly type: 'remove'; readonly id: number }
   | { readonly type: 'setMode'; readonly mode: Mode }
   | { readonly type: 'addNative'; readonly documents: readonly DocumentSummary[] }
-  | { readonly type: 'removeNative'; readonly id: string };
+  | { readonly type: 'removeNative'; readonly id: string }
+  | { readonly type: 'startChecking'; readonly documentId: string; readonly page: number }
+  | { readonly type: 'checkPage'; readonly page: number }
+  | { readonly type: 'checkForm'; readonly form: ReadForm | null }
+  | { readonly type: 'setDraft'; readonly draft: Draft; readonly failed: boolean; readonly cutShort: boolean }
+  | { readonly type: 'changeDraft'; readonly draft: Draft }
+  | { readonly type: 'confirm'; readonly form: ConfirmedForm; readonly notice: string }
+  | { readonly type: 'noticeSaid' };
 
-export const INITIAL_STATE: AppState = { documents: [], nextId: 1, mode: 'browser', nativeDocuments: [] };
+export const INITIAL_STATE: AppState = {
+  documents: [], nextId: 1, mode: 'browser', nativeDocuments: [], checking: null, confirmed: [], notice: '',
+};
+
+/** Another page or form starts again: what was read or typed belongs to the one before. */
+function startOver(documentId: string, page: number, form: ReadForm | null): Checking {
+  return { documentId, page, form, draft: null, failed: false, cutShort: false };
+}
 
 /** The first bridge version that has the document messages (T-MOB-03). */
 const FIRST_BRIDGE_WITH_DOCUMENTS = 2;
@@ -65,7 +100,27 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'addNative':
       return { ...state, nativeDocuments: [...state.nativeDocuments, ...action.documents] };
     case 'removeNative':
-      return { ...state, nativeDocuments: state.nativeDocuments.filter((document) => document.id !== action.id) };
+      return {
+        ...state,
+        nativeDocuments: state.nativeDocuments.filter((document) => document.id !== action.id),
+        confirmed: state.confirmed.filter((form) => form.documentId !== action.id),
+        checking: state.checking?.documentId === action.id ? null : state.checking,
+      };
+    case 'startChecking':
+      return { ...state, checking: startOver(action.documentId, action.page, null) };
+    case 'checkPage':
+      return state.checking === null ? state : { ...state, checking: startOver(state.checking.documentId, action.page, state.checking.form) };
+    case 'checkForm':
+      return state.checking === null ? state : { ...state, checking: startOver(state.checking.documentId, state.checking.page, action.form) };
+    case 'setDraft':
+      return state.checking === null ? state : { ...state, checking: { ...state.checking, draft: action.draft, failed: action.failed, cutShort: action.cutShort } };
+    case 'changeDraft':
+      return state.checking === null ? state : { ...state, checking: { ...state.checking, draft: action.draft } };
+    case 'confirm':
+      // One page may hold a W-2, a 1099-INT and a 1099-DIV, each once: the same id is replaced.
+      return { ...state, confirmed: [...state.confirmed.filter((form) => form.id !== action.form.id), action.form], checking: null, notice: action.notice };
+    case 'noticeSaid':
+      return { ...state, notice: '' };
   }
 }
 

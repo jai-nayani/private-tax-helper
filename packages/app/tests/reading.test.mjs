@@ -37,20 +37,29 @@ describe('guardReading', () => {
 
   it('keeps a printed value for its own box, with cents as a string and where it is', () => {
     const reading = guard({ box1: '82,965.02', box11: '1500.00' });
-    expect(reading.kept).toEqual([
+    expect(reading.kept).toMatchObject([
       { key: 'box1', field: 'box1Wages', amount: '82965.02', cents: '8296502', regions: [[100, 680, 50, 10]] },
       { key: 'box11', field: 'box11Nonqualified', amount: '1500.00', cents: '150000', regions: [[400, 580, 50, 10]] },
     ]);
+    expect(reading.kept.map((box) => box.view.region)).toEqual([[100, 680, 50, 10], [400, 580, 50, 10]]);
     expect(leftReason(reading, 'box2')).toBeNull();
     expect(reading).toMatchObject({ form: 'W-2', page: 1, source: 'pdf-text', unit: 'pt', promptVersion: PROMPT_VERSION, cutShort: false });
   });
 
   it('keeps a printed box 12 pair with its region, and counts one whose code is not printed', () => {
     const reading = guard({ box12: [{ code: 'D', amount: '2000.00' }, { code: 'E', amount: '2000.00' }] });
-    expect(reading.pairs).toEqual([{ code: 'D', amount: '2000.00', cents: '200000', regions: [[50, 500, 70, 10]] }]);
+    expect(reading.pairs).toMatchObject([{ code: 'D', amount: '2000.00', cents: '200000', regions: [[50, 500, 70, 10]] }]);
+    expect(reading.pairs[0].view.region).toEqual([50, 500, 70, 10]);
+    expect(reading.pairs[0].view.crop).toEqual([0, 480, 150, 50]);
     expect(reading.pairsLeft).toBe(1);
     expect(guard({ box12: 'none' }).pairsLeft).toBe(1);
     expect(guard({ box12: [] }).pairsLeft).toBe(0);
+  });
+
+  it('gives each empty box the part of the page that shows it, when the page has its caption', () => {
+    const reading = guard({});
+    expect(reading.left.find((box) => box.key === 'box10').crop).not.toBeNull();
+    expect(reading.left.find((box) => box.key === 'box6').crop).toBeNull();
   });
 
   it('keeps nothing of an answer that is not JSON', () => {

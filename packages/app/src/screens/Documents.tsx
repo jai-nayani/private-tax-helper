@@ -3,8 +3,11 @@
 // the reason it cannot be read, and file contents are not read here. T-MOB-03: in the iPhone app,
 // the user scans a document with the camera or chooses PDFs and photos in Files, native code reads
 // them, and each is listed with what was found (or why it could not be read). "Type it in" leads
-// to typed entry (T-INT-02).
-import { useRef, useState, type ChangeEvent } from 'react';
+// to typed entry (T-INT-02). T-INT-06: a document with text is checked box by box, and the list
+// says which forms of it are confirmed.
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import type { ConfirmedForm } from '../check.ts';
+import { CHECK_BUTTON, checkButtonLabel, confirmedText, NOT_CONFIRMED } from '../copy/check.ts';
 import {
   APP_INTRO, BUSY, FAILED, FILES_BUTTON, NO_TEXT, NOTHING_ADDED, READING, REFUSAL, SCAN_BUTTON, SCAN_UNAVAILABLE, TEXT_FOUND, pagesText, textFoundOn,
 } from '../copy/documents.ts';
@@ -59,17 +62,32 @@ function DocumentRow({ document, onRemove }: { readonly document: ChosenDocument
   );
 }
 
-function NativeRow({ document, onRemove }: { readonly document: DocumentSummary; readonly onRemove: (document: DocumentSummary) => void }) {
+function NativeRow({ document, confirmed, onCheck, onRemove }: {
+  readonly document: DocumentSummary;
+  readonly confirmed: readonly ConfirmedForm[];
+  readonly onCheck: (document: DocumentSummary, page: number) => void;
+  readonly onRemove: (document: DocumentSummary) => void;
+}) {
   const unread = document.refused !== null || document.pages.every((page) => page.words === 0);
+  const firstWithText = document.refused === null ? document.pages.find((page) => page.words > 0)?.page : undefined;
+  const forms = [...confirmed].sort((a, b) => a.page - b.page).map((each) => each.form);
   return (
     <li className={unread ? 'document unsupported' : 'document'}>
       <span className="document-name">{document.name}</span>
       {/* A refused file was not read, so it has no page count to give, only its reason. */}
       {document.refused === null ? <span className="document-size">{pagesText(document.pages.length)}</span> : null}
       <span className="document-status">{statusOf(document)}</span>
-      <button type="button" className="secondary" aria-label={`Remove ${document.name}`} onClick={() => onRemove(document)}>
-        Remove
-      </button>
+      {firstWithText === undefined ? null : <span className="document-confirmed">{forms.length === 0 ? NOT_CONFIRMED : confirmedText(forms)}</span>}
+      <span className="document-actions">
+        {firstWithText === undefined ? null : (
+          <button type="button" aria-label={checkButtonLabel(document.name)} onClick={() => onCheck(document, firstWithText)}>
+            {CHECK_BUTTON}
+          </button>
+        )}
+        <button type="button" className="secondary" aria-label={`Remove ${document.name}`} onClick={() => onRemove(document)}>
+          Remove
+        </button>
+      </span>
     </li>
   );
 }
@@ -124,7 +142,7 @@ function BrowserAdd({ failed, announce }: { readonly failed: boolean; readonly a
  * found; it never reads a file. While the app has not answered hello, only the introduction shows.
  */
 function AppAdd({ checking, announce }: { readonly checking: boolean; readonly announce: (message: string) => void }) {
-  const { nativeDocuments } = useAppState();
+  const { nativeDocuments, confirmed } = useAppState();
   const dispatch = useAppDispatch();
   const [running, setRunning] = useState(false);
   const [notice, setNotice] = useState('');
@@ -178,6 +196,11 @@ function AppAdd({ checking, announce }: { readonly checking: boolean; readonly a
     }
   }
 
+  function onCheck(document: DocumentSummary, page: number): void {
+    dispatch({ type: 'startChecking', documentId: document.id, page });
+    window.location.hash = hashOf('check');
+  }
+
   return (
     <>
       <p>{APP_INTRO}</p>
@@ -200,7 +223,13 @@ function AppAdd({ checking, announce }: { readonly checking: boolean; readonly a
             ) : (
               <ul className="documents">
                 {nativeDocuments.map((document) => (
-                  <NativeRow key={document.id} document={document} onRemove={(row) => void onRemove(row)} />
+                  <NativeRow
+                    key={document.id}
+                    document={document}
+                    confirmed={confirmed.filter((each) => each.documentId === document.id)}
+                    onCheck={onCheck}
+                    onRemove={(row) => void onRemove(row)}
+                  />
                 ))}
               </ul>
             )}
@@ -212,8 +241,16 @@ function AppAdd({ checking, announce }: { readonly checking: boolean; readonly a
 }
 
 export function Documents() {
-  const { mode } = useAppState();
+  const { mode, notice } = useAppState();
+  const dispatch = useAppDispatch();
   const [announcement, setAnnouncement] = useState('');
+
+  // Said after the status line is there, so a screen reader hears it.
+  useEffect(() => {
+    if (notice === '') return;
+    setAnnouncement(notice);
+    dispatch({ type: 'noticeSaid' });
+  }, [notice, dispatch]);
 
   return (
     <>
