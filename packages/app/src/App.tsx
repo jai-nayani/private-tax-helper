@@ -7,11 +7,15 @@ import { LIMITS } from './copy/landing.ts';
 import { PRODUCT_NAME } from './product.ts';
 import { hashOf, routeFor, type NotFound, type Route } from './routes.ts';
 import { AppStateProvider } from './state.tsx';
+import { About } from './screens/About.tsx';
 import { Check } from './screens/Check.tsx';
 import { Documents } from './screens/Documents.tsx';
+import { Estimate } from './screens/Estimate.tsx';
 import { Landing } from './screens/Landing.tsx';
 import { NotBuilt } from './screens/NotBuilt.tsx';
+import { NotCovered } from './screens/NotCovered.tsx';
 import { PageNotFound } from './screens/PageNotFound.tsx';
+import { Questions } from './screens/Questions.tsx';
 
 export const HEADING_ID = 'screen-heading';
 
@@ -35,10 +39,18 @@ function screenFor(route: Route | NotFound): ReactNode {
   switch (route.id) {
     case 'landing':
       return <Landing />;
+    case 'questions':
+      return <Questions />;
+    case 'notCovered':
+      return <NotCovered />;
     case 'documents':
       return <Documents />;
     case 'check':
       return <Check />;
+    case 'aboutYou':
+      return <About />;
+    case 'estimate':
+      return <Estimate />;
     default:
       throw new Error(`screen ${route.id} has no component and no builtBy`);
   }
@@ -49,7 +61,11 @@ export function App() {
   const shown = useRef<string | null>(null);
   useEffect(() => {
     document.title = pageTitle(route);
-    if (shown.current !== null && shown.current !== route.id) document.getElementById(HEADING_ID)?.focus();
+    if (shown.current !== null && shown.current !== route.id) {
+      // iOS does not scroll to a heading that code focuses: without this, a screen opens as far down as the last one was.
+      window.scrollTo(0, 0);
+      document.getElementById(HEADING_ID)?.focus({ preventScroll: true });
+    }
     shown.current = route.id;
   }, [route]);
   return (

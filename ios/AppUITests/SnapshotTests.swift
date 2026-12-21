@@ -13,12 +13,8 @@ final class SnapshotTests: XCTestCase {
     @MainActor
     func testTheCoverStaysUpWhenTheAppLeavesTheForeground() throws {
         let app = XCUIApplication()
-        app.launch()
-        let start = app.webViews.links["Start"]
-        XCTAssertTrue(start.waitForExistence(timeout: 30), "the landing page did not appear")
-        start.tap()
+        Questions.openTheDocumentsScreen(app)
         let heading = app.webViews.staticTexts["Add your documents"].firstMatch
-        XCTAssertTrue(heading.waitForExistence(timeout: 15), "the documents screen did not appear")
 
         // T-MOB-03: Apple's Files picker is shown over the screen, so a modal is up when the app
         // leaves the foreground.

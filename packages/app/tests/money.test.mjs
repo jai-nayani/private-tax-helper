@@ -1,6 +1,6 @@
 // T-INT-06: typed money. Strings in, strings out.
 import { describe, expect, it } from 'vitest';
-import { amountText, typedCents } from '../src/money.ts';
+import { amountText, typedCents, dollarsText } from '../src/money.ts';
 
 describe('typedCents', () => {
   it('takes dollars, with or without commas, a dollar sign and cents', () => {
@@ -29,5 +29,12 @@ describe('amountText', () => {
       const cents = '123456789012'.slice(0, digits);
       expect(typedCents(amountText(cents))).toBe(cents);
     }
+  });
+});
+
+describe('dollarsText', () => {
+  it('shows a whole-dollar amount of the engine, and nothing else', () => {
+    expect([0, 100, 123400, 123456700].map(dollarsText)).toEqual(['$0', '$1', '$1,234', '$1,234,567']);
+    for (const wrong of [1, 150, -100, 0.5, Number.NaN]) expect(() => dollarsText(wrong)).toThrow('whole dollars');
   });
 });

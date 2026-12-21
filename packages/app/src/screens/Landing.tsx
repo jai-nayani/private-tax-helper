@@ -24,7 +24,7 @@ export function Landing() {
         <p key={sentence}>{sentence}</p>
       ))}
       <p>
-        <a className="button" href={hashOf('documents')}>
+        <a className="button" href={hashOf('questions')}>
           {copy.START}
         </a>
       </p>

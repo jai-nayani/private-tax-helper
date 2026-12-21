@@ -28,6 +28,6 @@ describe('routes', () => {
 
   it('list every screen a later card builds, so none ships unnoticed', () => {
     const notBuilt = Object.fromEntries(ROUTES.filter((route) => route.builtBy !== undefined).map((route) => [route.id, route.builtBy]));
-    expect(notBuilt).toEqual({ typeW2: 'T-INT-02', type1099Int: 'T-INT-02', type1099Div: 'T-INT-02', aboutYou: 'T-APP-03' });
+    expect(notBuilt).toEqual({ typeW2: 'T-INT-02', type1099Int: 'T-INT-02', type1099Div: 'T-INT-02' });
   });
 });

@@ -12,6 +12,7 @@ import { findBridge, type DocumentSummary } from '../native.ts';
 import { readForm, type ReadForm } from '../reading.ts';
 import { hashOf } from '../routes.ts';
 import { useAppDispatch, useAppState, type Checking } from '../state.tsx';
+import { useFocusOn } from './focus.ts';
 import { controlId, FormFields } from './FormFields.tsx';
 import { ScreenHeading } from './Screen.tsx';
 
@@ -36,7 +37,7 @@ function Panel({ checking, source }: { readonly checking: Checking; readonly sou
   const [busy, setBusy] = useState(false);
   const [needForm, setNeedForm] = useState(false);
   const [attempted, setAttempted] = useState(false);
-  const [focusOn, setFocusOn] = useState<{ readonly id: string } | null>(null);
+  const focusOn = useFocusOn();
   /** Counts the reads asked for. An answer is used only if nothing was asked or left since. */
   const asked = useRef(0);
   const pages = source.pages.filter((each) => each.words > 0).map((each) => each.page);
@@ -44,14 +45,6 @@ function Panel({ checking, source }: { readonly checking: Checking; readonly sou
   useEffect(() => () => {
     asked.current += 1;
   }, []);
-
-  // iOS does not scroll to a checkbox or radio button that code focuses, so the screen is moved too.
-  useEffect(() => {
-    if (focusOn === null) return;
-    const target = document.getElementById(focusOn.id);
-    target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ block: 'center' });
-  }, [focusOn]);
 
   function startAgain(): void {
     asked.current += 1;
@@ -99,7 +92,7 @@ function Panel({ checking, source }: { readonly checking: Checking; readonly sou
     if (!result.ok) {
       setAttempted(true);
       const key = firstProblem(form, draft, result.problems);
-      if (key !== undefined) setFocusOn({ id: result.problems.get(key) === 'notTicked' ? `${controlId(key)}-tick` : controlId(key) });
+      if (key !== undefined) focusOn(result.problems.get(key) === 'notTicked' ? `${controlId(key)}-tick` : controlId(key));
       return;
     }
     dispatch({ type: 'confirm', form: confirmed(documentId, page, form, result.checked), notice: formConfirmed(form) });
