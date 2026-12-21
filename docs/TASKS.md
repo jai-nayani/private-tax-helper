@@ -117,11 +117,11 @@ Later    T-MOB-08 Android (D-117)
 | ID | Task | Role | Size | Depends | Status | Done when |
 |---|---|---|---|---|---|---|
 | T-INT-01 | `packages/contracts`: types and JSON Schemas, verified against the 2026 forms | I | M | T-SCOPE-01 | **done** 2026-11-17: schema, generated types and our own validator; all 68 hand fixtures validate; went ahead before T-SCOPE-01 (D-100); card `cards/T-INT-01.md` | Schemas validate all fixtures |
-| T-INT-02 | Typed entry for W-2, 1099-INT, 1099-DIV | I | M | T-INT-01 | todo | Keyboard-only entry works |
+| T-INT-02 | Typed entry for W-2, 1099-INT, 1099-DIV | I | M | T-INT-01, T-INT-06 | todo; reuses the fields of T-INT-06 (D-132 f) | Keyboard-only entry works |
 | T-INT-03 | Tier 1 W-2 parser: pdf.js text items, label anchoring, multi-copy de-duplication | I | L | T-INT-07 | **on hold** (D-120 j): cut if T-MOB-06 passes G-RT; otherwise the no-model path for PDFs | Result on the holdout set recorded (G3) |
 | T-INT-04 | Tier 1 parsers for 1099-INT and 1099-DIV; detection of consolidated statements | I | M | T-INT-07 | **on hold**, as T-INT-03 | Same |
 | T-INT-05 | Cross-checks (blueprint 8.3) | I | S | T-INT-01 | todo | One test per check |
-| T-INT-06 | Confirm screen with source crops | I | M | T-MOB-03 (was T-INT-03) | todo; the crops come from the text-recognition positions (D-120 b), ready since T-MOB-03 (D-127); the page images are held by the app and the CSP keeps them out of the page for now (D-127 m) | Every field traceable to a region or marked typed |
+| T-INT-06 | Confirm screen with source crops | I | M | T-MOB-03, T-MOB-06 (was T-INT-03) | **card** 2026-12-21 (D-132), in the implementer's prompt (D-124); starts once T-MOB-06 is merged | Every field traceable to a region or marked typed |
 | T-INT-07 | Synthetic document set for development: text-layer PDFs across several layouts, with ground-truth JSON; since D-120 also photos and scans of them (angles, blur, folds), and a holdout set kept apart for G3 | I | M | | **done** 2026-12-03 for the development set (D-126): 24 PDFs, 22 images and the manifest in `tests/documents/dev/`, finished by the architect (D-126 e); the G3 holdout is still to be made by another seat | Checked in under `tests/documents/` |
 | T-INT-08 | Document type and year classifier, including "recognise only to refuse" types | I | M | T-INT-07 | todo | Each type in `SCOPE.md` section 7 has a test |
 | T-INT-09 | OCR or vision-model tiers | I | L | | **v1** through T-RT-02 since 2026-11-19 (D-117 c) | |
