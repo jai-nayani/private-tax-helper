@@ -170,7 +170,7 @@
       "type": "object",
       "properties": {
         "page": { "type": "integer", "minimum": 1 },
-        "bbox": { "description": "Region on the page in PDF points: x, y, width, height.", "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
+        "bbox": { "description": "Region on the page: x, y, width, height from the bottom-left corner, in PDF points for pdf-text and in pixels of the picture for vision.", "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
         "confirmedByUser": { "type": "boolean" }
       },
       "required": ["confirmedByUser"],
@@ -180,7 +180,7 @@
       "description": "Where a document's values came from. Tiers 0 and 1 only (D-55). Filled by intake; the engine does not read it.",
       "type": "object",
       "properties": {
-        "source": { "enum": ["typed", "pdf-text"] },
+        "source": { "enum": ["typed", "pdf-text", "vision"] },
         "fields": { "type": "object", "additionalProperties": { "$ref": "#/$defs/ProvenanceField" } }
       },
       "required": ["source", "fields"],

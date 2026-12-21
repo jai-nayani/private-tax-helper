@@ -38,8 +38,8 @@ struct BridgeMessageTests {
 
     // MARK: T-MOB-03: the document messages (bridge version 2)
 
-    @Test @MainActor func isVersionTwo() {
-        #expect(NativeBridge.version == 2)
+    @Test @MainActor func isVersionThree() {
+        #expect(NativeBridge.version == 3)
     }
 
     @Test func acceptsEachDocumentMessageWithExactlyItsFields() {
@@ -81,5 +81,35 @@ struct BridgeMessageTests {
         for page in pages {
             #expect(isBadField(BridgeMessage.parse(["type": "documentText", "id": "d1", "page": page])), "page \(page)")
         }
+    }
+
+    // MARK: T-MOB-06: reading a page (bridge version 3)
+
+    private func readPage(_ changes: [String: Any] = [:]) -> Result<BridgeMessage, BridgeError> {
+        let message: [String: Any] = [
+            "type": "readPage", "id": "d2", "page": 1, "system": "read", "user": "text: {{TEXT}}", "maxTokens": 200, "layout": "lines-gaps-level",
+        ]
+        return BridgeMessage.parse(message.merging(changes) { _, new in new })
+    }
+
+    @Test func acceptsReadPageWithExactlyItsFields() {
+        #expect(readPage() == .success(.readPage(id: "d2", page: 1, system: "read", user: "text: {{TEXT}}", maxTokens: 200, layout: "lines-gaps-level")))
+        #expect(readPage(["maxTokens": 1]) != readPage(["maxTokens": 512]))
+        #expect(!isBadField(readPage(["maxTokens": 512, "system": String(repeating: "a", count: 4000)])))
+        #expect(!isBadField(readPage(["user": String(repeating: "a", count: 7992) + "{{TEXT}}"])))
+    }
+
+    @Test func refusesAnyOtherShapeOfReadPage() {
+        let changes: [[String: Any]] = [
+            ["user": "no marker"], ["user": "{{TEXT}} {{TEXT}}"], ["user": String(repeating: "a", count: 7993) + "{{TEXT}}"],
+            ["maxTokens": 0], ["maxTokens": 513], ["maxTokens": 1.5], ["maxTokens": true], ["maxTokens": "200"],
+            ["system": ""], ["system": String(repeating: "a", count: 4001)], ["system": 1],
+            ["layout": ""], ["layout": String(repeating: "a", count: 41)],
+            ["id": "d0"], ["id": 2], ["page": 0], ["page": true], ["x": 1],
+        ]
+        for change in changes {
+            #expect(isBadField(readPage(change)), "\(change.keys.sorted())")
+        }
+        #expect(isBadField(BridgeMessage.parse(["type": "readPage", "id": "d1", "page": 1, "system": "s", "user": "{{TEXT}}", "maxTokens": 1])))
     }
 }

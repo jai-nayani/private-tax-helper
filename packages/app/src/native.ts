@@ -43,6 +43,25 @@ export interface PageText {
   readonly words: readonly Word[];
 }
 
+/** One page to be read by the model in the app (T-MOB-06). The app puts the page's text where {{TEXT}} is. */
+export interface ReadPageRequest {
+  readonly id: string;
+  readonly page: number;
+  readonly system: string;
+  readonly user: string;
+  readonly maxTokens: number;
+  /** How the page's words are written for the model (packages/reading TEXT_LAYOUT). */
+  readonly layout: string;
+}
+
+const STOP_REASONS = ['end-of-text', 'end-of-answer', 'max-tokens', 'cancelled'] as const;
+
+/** The model's answer to one page: its text, which only the reading guard may look at, and why it stopped. */
+export interface ReadPageReply {
+  readonly text: string;
+  readonly stopReason: (typeof STOP_REASONS)[number];
+}
+
 export interface NativeBridge {
   hello(): Promise<{ platform: string; bridge: number }>;
   /** Scans a document with the camera. Rejects with DOCUMENT_SCAN_UNAVAILABLE where there is no camera. */
@@ -50,6 +69,8 @@ export interface NativeBridge {
   /** Lets the user choose files. An empty list when the user chooses none. */
   pickDocuments(): Promise<DocumentSummary[]>;
   documentText(id: string, page: number): Promise<PageText>;
+  /** Reads one page with the model. Rejects with the app's code (MODEL_..., DOCUMENT_...). */
+  readPage(request: ReadPageRequest): Promise<ReadPageReply>;
   removeDocument(id: string): Promise<void>;
 }
 
@@ -84,6 +105,9 @@ export function findBridge(): NativeBridge | null {
     },
     async documentText(id: string, page: number) {
       return parsePageText(await native.postMessage({ type: 'documentText', id, page }));
+    },
+    async readPage({ id, page, system, user, maxTokens, layout }: ReadPageRequest) {
+      return parseReadPage(await native.postMessage({ type: 'readPage', id, page, system, user, maxTokens, layout }));
     },
     async removeDocument(id: string) {
       const reply = await native.postMessage({ type: 'removeDocument', id });
@@ -227,4 +251,11 @@ export function parsePageText(value: unknown): PageText {
     source: oneOf(page['source'], SOURCES, 'source'),
     words: list(page['words'], 'words').map((word) => parseWord(word)),
   };
+}
+
+/** The model's answer to a page, checked. */
+export function parseReadPage(value: unknown): ReadPageReply {
+  const reply = record(value, 'the answer to reading a page');
+  hasExactly(reply, ['text', 'stopReason'], 'the answer to reading a page');
+  return { text: stringValue(reply['text'], 'text'), stopReason: oneOf(reply['stopReason'], STOP_REASONS, 'stopReason') };
 }
