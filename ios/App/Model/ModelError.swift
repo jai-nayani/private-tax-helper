@@ -36,6 +36,8 @@ enum ModelError: String, Error, Sendable, CustomStringConvertible {
     /// llama.cpp could not load the reading adapter (it is not an adapter for this model, or it is
     /// damaged).
     case adapterFailed = "MODEL_ADAPTER_FAILED"
+    /// The page asked to read with a layout the app does not know.
+    case badRequest = "MODEL_BAD_REQUEST"
 
     var description: String { rawValue }
 }

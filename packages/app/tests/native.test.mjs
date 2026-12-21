@@ -49,7 +49,7 @@ describe('finding the bridge', () => {
     installBridge(() => null);
     const bridge = findBridge();
     expect(bridge).not.toBeNull();
-    expect(Object.keys(bridge).sort()).toEqual(['documentText', 'hello', 'pickDocuments', 'removeDocument', 'scanDocument']);
+    expect(Object.keys(bridge).sort()).toEqual(['documentText', 'hello', 'pickDocuments', 'readPage', 'removeDocument', 'scanDocument']);
   });
 });
 

@@ -48,6 +48,8 @@ importers:
 
   packages/engine-worker: {}
 
+  packages/reading: {}
+
 packages:
 
   '@esbuild/aix-ppc64@0.28.2':

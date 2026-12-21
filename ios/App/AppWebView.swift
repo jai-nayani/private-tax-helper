@@ -21,8 +21,10 @@ final class AppWebView {
         self.blockRules = blockRules
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
-        configuration.setURLSchemeHandler(LocalSchemeHandler(root: root), forURLScheme: LocalAddress.scheme)
-        bridge = NativeBridge()
+        let bridge = NativeBridge()
+        self.bridge = bridge
+        // T-INT-06: the confirm screen's crops come from the documents the bridge holds.
+        configuration.setURLSchemeHandler(LocalSchemeHandler(root: root, crop: { await bridge.documents.crop($0) }), forURLScheme: LocalAddress.scheme)
         contentController = configuration.userContentController
         contentController.addScriptMessageHandler(bridge, contentWorld: .page, name: NativeBridge.name)
         webView = WKWebView(frame: .zero, configuration: configuration)

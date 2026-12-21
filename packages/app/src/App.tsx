@@ -7,6 +7,7 @@ import { LIMITS } from './copy/landing.ts';
 import { PRODUCT_NAME } from './product.ts';
 import { hashOf, routeFor, type NotFound, type Route } from './routes.ts';
 import { AppStateProvider } from './state.tsx';
+import { Check } from './screens/Check.tsx';
 import { Documents } from './screens/Documents.tsx';
 import { Landing } from './screens/Landing.tsx';
 import { NotBuilt } from './screens/NotBuilt.tsx';
@@ -36,6 +37,8 @@ function screenFor(route: Route | NotFound): ReactNode {
       return <Landing />;
     case 'documents':
       return <Documents />;
+    case 'check':
+      return <Check />;
     default:
       throw new Error(`screen ${route.id} has no component and no builtBy`);
   }

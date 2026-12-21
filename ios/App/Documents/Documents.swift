@@ -10,6 +10,8 @@ import WebKit
 final class Documents {
     let store = DocumentStore()
     let reader = DocumentReader()
+    /// T-INT-06: the crops the confirm screen shows.
+    let cropper = PageCropper()
     private var busy = false
 
     /// Scans a document with the camera and adds it. Where Apple says the scanner is not supported,
@@ -63,7 +65,25 @@ final class Documents {
         store.text(id: id, page: page).map { BridgeJSON.pageText($0) }
     }
 
+    /// The part of a page asked for (T-INT-06), as a picture.
+    func crop(_ request: CropRequest) async -> CropAnswer {
+        switch store.page(id: request.document, page: request.page) {
+        case .failure:
+            return .notFound
+        case .success(let found):
+            guard let jpeg = await cropper.jpeg(request, page: found.page, pdf: found.pdf) else { return .failed }
+            // Removed while the crop was made: nothing of it is kept.
+            if case .failure = store.page(id: request.document, page: request.page) {
+                await cropper.forget()
+                return .notFound
+            }
+            return .jpeg(jpeg)
+        }
+    }
+
     func remove(id: String) -> Result<Void, DocumentError> {
-        store.remove(id: id)
+        let removed = store.remove(id: id)
+        Task { await cropper.forget() }
+        return removed
     }
 }
