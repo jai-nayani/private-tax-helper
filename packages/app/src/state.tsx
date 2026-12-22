@@ -5,10 +5,11 @@
 // T-MOB-03: in the iPhone app the page never holds a file. Native code adds, reads and keeps the
 // documents, and the page holds only the summary of each (nativeDocuments), as the app told it.
 // T-INT-06: the form being checked and the forms confirmed, in memory too.
-// D-134: the answers to the questions and to "About you". The estimate itself is never kept here.
+// D-134, D-135: the answers to the questions, to "About you" and about dependents. The estimate itself is never kept here.
 import { createContext, useContext, useEffect, useReducer, type Dispatch, type ReactNode } from 'react';
 import { NOTHING_SAID, type AboutAnswers } from './about.ts';
 import type { ConfirmedForm, Draft } from './check.ts';
+import { NO_DEPENDENTS_SAID, type DependentsAnswers } from './dependents.ts';
 import { findBridge, type DocumentSummary } from './native.ts';
 import { NO_ANSWERS, type QuestionAnswers } from './questions.ts';
 import type { ReadForm } from './reading.ts';
@@ -55,6 +56,7 @@ export interface AppState {
   readonly notice: string;
   readonly questions: QuestionAnswers;
   readonly about: AboutAnswers;
+  readonly dependents: DependentsAnswers;
 }
 
 export type Action =
@@ -71,11 +73,12 @@ export type Action =
   | { readonly type: 'confirm'; readonly form: ConfirmedForm; readonly notice: string }
   | { readonly type: 'noticeSaid' }
   | { readonly type: 'answerQuestions'; readonly questions: QuestionAnswers }
-  | { readonly type: 'answerAbout'; readonly about: AboutAnswers };
+  | { readonly type: 'answerAbout'; readonly about: AboutAnswers }
+  | { readonly type: 'answerDependents'; readonly dependents: DependentsAnswers };
 
 export const INITIAL_STATE: AppState = {
   documents: [], nextId: 1, mode: 'browser', nativeDocuments: [], checking: null, confirmed: [], notice: '',
-  questions: NO_ANSWERS, about: NOTHING_SAID,
+  questions: NO_ANSWERS, about: NOTHING_SAID, dependents: NO_DEPENDENTS_SAID,
 };
 
 /** Another page or form starts again: what was read or typed belongs to the one before. */
@@ -133,6 +136,8 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, questions: action.questions };
     case 'answerAbout':
       return { ...state, about: action.about };
+    case 'answerDependents':
+      return { ...state, dependents: action.dependents };
   }
 }
 

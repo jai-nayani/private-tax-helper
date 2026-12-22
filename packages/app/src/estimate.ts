@@ -1,9 +1,11 @@
 // T-APP-06 (D-134): from what the user confirmed and answered to the engine's input, and what stops
 // it. Nothing the user added or said is left out silently: an added document without a confirmed form
-// stops the estimate, and so does an answer that needs a checklist not built yet. Pure.
+// stops the estimate, and so does a dependent not asked about to the end, or an answer that needs
+// a checklist not built yet. Pure.
 import { filerOf, isJoint, notBuiltYet, ownerOf, unansweredAbout, type NotBuiltYet } from './about.ts';
 import type { ConfirmedForm } from './check.ts';
 import { checkTaxInput, type Finding, type TaxInput } from './contracts.ts';
+import { checklist, countsOf } from './dependents.ts';
 import { screeningOf } from './questions.ts';
 import type { ReadForm } from './reading.ts';
 import { refusedByAnswers, type RefusedItem } from './refusals.ts';
@@ -15,6 +17,7 @@ export type Blocker =
   | { readonly kind: 'noForms' }
   | { readonly kind: 'unconfirmed'; readonly names: readonly string[] }
   | { readonly kind: 'aboutYou' }
+  | { readonly kind: 'dependents' }
   | { readonly kind: 'notBuilt'; readonly item: NotBuiltYet };
 
 export type Prepared =
@@ -23,23 +26,25 @@ export type Prepared =
   | { readonly status: 'blocked'; readonly blockers: readonly Blocker[] };
 
 /** What the user has said and added, of the app's state. */
-export type Said = Pick<AppState, 'questions' | 'about' | 'confirmed' | 'documents' | 'nativeDocuments'>;
+export type Said = Pick<AppState, 'questions' | 'about' | 'dependents' | 'confirmed' | 'documents' | 'nativeDocuments'>;
 
 export const formsOf = (confirmed: readonly ConfirmedForm[], form: ReadForm): readonly ConfirmedForm[] => confirmed.filter((each) => each.form === form);
 
-export function prepare({ questions, about, confirmed, documents, nativeDocuments }: Said): Prepared {
-  const items = refusedByAnswers(questions, about);
+export function prepare({ questions, about, dependents, confirmed, documents, nativeDocuments }: Said): Prepared {
+  const items = refusedByAnswers(questions, about, dependents);
   if (items.length > 0) return { status: 'refused', items };
   const screening = screeningOf(questions);
   const unconfirmed = [
     ...documents.map((document) => document.file.name),
     ...nativeDocuments.filter((document) => !confirmed.some((form) => form.documentId === document.id)).map((document) => document.name),
   ];
+  const people = checklist(about, dependents);
   const blockers: Blocker[] = [
     ...(screening === null ? [{ kind: 'questions' as const }] : []),
     ...(confirmed.length === 0 ? [{ kind: 'noForms' as const }] : []),
     ...(unconfirmed.length > 0 ? [{ kind: 'unconfirmed' as const, names: unconfirmed }] : []),
     ...(unansweredAbout(about, confirmed).length > 0 ? [{ kind: 'aboutYou' as const }] : []),
+    ...(people.unanswered.length > 0 ? [{ kind: 'dependents' as const }] : []),
     ...notBuiltYet(about).map((item) => ({ kind: 'notBuilt' as const, item })),
   ];
   if (screening === null || blockers.length > 0) return { status: 'blocked', blockers };
@@ -51,8 +56,7 @@ export function prepare({ questions, about, confirmed, documents, nativeDocument
     filingStatus: about.filingStatus,
     primary: filerOf(about, 'primary'),
     ...(isJoint(about) ? { spouse: filerOf(about, 'spouse') } : {}),
-    // notBuiltYet stops everyone who has a dependent (T-APP-04).
-    dependents: { childTaxCreditChildren: 0, otherDependents: 0 },
+    dependents: countsOf(people),
     w2s: owned('W-2'),
     f1099Int: owned('1099-INT'),
     f1099Div: owned('1099-DIV'),

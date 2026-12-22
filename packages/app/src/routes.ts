@@ -3,7 +3,7 @@
 // takes a parameter: nothing the user typed or chose ever goes into the URL.
 
 export type ScreenId =
-  | 'landing' | 'questions' | 'notCovered' | 'documents' | 'check' | 'typeW2' | 'type1099Int' | 'type1099Div' | 'aboutYou' | 'estimate';
+  | 'landing' | 'questions' | 'notCovered' | 'documents' | 'check' | 'typeW2' | 'type1099Int' | 'type1099Div' | 'aboutYou' | 'dependents' | 'estimate';
 
 export interface Route {
   readonly id: ScreenId;
@@ -29,6 +29,7 @@ export const ROUTES: readonly Route[] = [
   { id: 'type1099Int', hash: '#/documents/type/1099-int', title: 'Type in a Form 1099-INT', builtBy: 'T-INT-02' },
   { id: 'type1099Div', hash: '#/documents/type/1099-div', title: 'Type in a Form 1099-DIV', builtBy: 'T-INT-02' },
   { id: 'aboutYou', hash: '#/about-you', title: 'About you' },
+  { id: 'dependents', hash: '#/dependents', title: 'Children and other dependents' },
   { id: 'estimate', hash: '#/estimate', title: 'Your estimate' },
 ];
 

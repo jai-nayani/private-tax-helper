@@ -7,12 +7,14 @@ import { assumedText } from '../assumed.ts';
 import { WorkerError } from '../../../engine-worker/src/client.ts';
 import type { Amounts, EngineOutput } from '../contracts.ts';
 import { DEPENDENTS_QUESTION, FILER_QUESTION, NO, OWNER, STATUS, STATUS_QUESTION, YES } from '../copy/about.ts';
+import { NOBODY, outcomeText, personTitle, TO_DEPENDENTS } from '../copy/dependents.ts';
 import {
-  AMOUNT_LABEL, ASSUMED_HEADING, ASSUMED_INTRO, blockerText, BOUND, CALCULATED_HEADING, CHECK_HEADING, FAILED, formLabels, FOUND_ON, GIVEN_FORMS, GIVEN_HEADING, HEADING,
-  headlineText, HOW_NOT_SHOWN, NEXT, NEXT_HEADING, NOT_CALCULATED_HEADING, NOT_CALCULATED_INTRO, NOT_INCLUDED_INTRO, NOT_YET, STANDING, TAX_YEAR, TO_ABOUT, TO_DOCUMENTS, TO_QUESTIONS, TRY_AGAIN,
+  ACTC_REFUND, AMOUNT_LABEL, ASSUMED_HEADING, ASSUMED_INTRO, blockerText, BOUND, CALCULATED_HEADING, CHECK_HEADING, FAILED, formLabels, FOUND_ON, GIVEN_FORMS, GIVEN_HEADING, HEADING,
+  headlineText, HOW_NOT_SHOWN, NEXT, NUMBERS_NOT_CHECKED, NEXT_HEADING, NOT_CALCULATED_HEADING, NOT_CALCULATED_INTRO, NOT_INCLUDED_INTRO, NOT_YET, STANDING, TAX_YEAR, TO_ABOUT, TO_DOCUMENTS, TO_QUESTIONS, TRY_AGAIN,
   TWINS, UNCHECKED, WORKING,
 } from '../copy/estimate.ts';
 import { NOT_COVERED_HEADING } from '../copy/questions.ts';
+import { checklist } from '../dependents.ts';
 import { estimate } from '../engine.ts';
 import { hasTwins, headline, prepare, remarks, type Prepared, type Remark } from '../estimate.ts';
 import { dollarsText } from '../money.ts';
@@ -58,7 +60,12 @@ function useOutcome(prepared: Prepared): { readonly outcome: Outcome | null; rea
   };
 }
 
-function Links({ to }: { readonly to: readonly (readonly [ScreenId, string])[] }) {
+/** A way back to every screen with answers in it. */
+function Links() {
+  const { about } = useAppState();
+  const to: readonly (readonly [ScreenId, string])[] = [
+    ['documents', TO_DOCUMENTS], ['aboutYou', TO_ABOUT], ...(about.dependents === true ? [['dependents', TO_DEPENDENTS] as const] : []), ['questions', TO_QUESTIONS],
+  ];
   return (
     <ul className="choices">
       {to.map(([id, label]) => (
@@ -70,10 +77,8 @@ function Links({ to }: { readonly to: readonly (readonly [ScreenId, string])[] }
   );
 }
 
-const EVERYWHERE = [['documents', TO_DOCUMENTS], ['aboutYou', TO_ABOUT], ['questions', TO_QUESTIONS]] as const;
-
 function Result({ output, amounts }: { readonly output: EngineOutput; readonly amounts: Amounts }) {
-  const { about, confirmed } = useAppState();
+  const { about, confirmed, dependents } = useAppState();
   const labels = formLabels(confirmed);
   const found = remarks(output.notices, confirmed);
   const ofClass = (kind: string): readonly Remark[] => {
@@ -85,12 +90,14 @@ function Result({ output, amounts }: { readonly output: EngineOutput; readonly a
   const credit = found.find((remark) => remark.code === EARNED_INCOME_CREDIT);
   const checks = ofClass('check');
   const left = ofClass('conservative');
+  const { nobody, walks } = checklist(about, dependents);
   const assumed = assumedText(output.assumedZero, output.notices.map((notice) => notice.code));
   return (
     <>
       <p className="headline">{headlineText(result)}</p>
       <p>{TAX_YEAR}</p>
       {result.bound ? <p>{BOUND}</p> : null}
+      {amounts.additionalChildTaxCredit > 0 ? <p>{ACTC_REFUND}</p> : null}
       {credit === undefined ? null : <p className="notice">{credit.what}</p>}
       <p>{STANDING}</p>
 
@@ -121,7 +128,14 @@ function Result({ output, amounts }: { readonly output: EngineOutput; readonly a
         <li>
           {DEPENDENTS_QUESTION} {about.dependents === true ? YES : NO}
         </li>
+        {nobody ? <li>{NOBODY}</li> : null}
+        {walks.map(({ person, outcome }, index) => (
+          <li key={person.id}>
+            {personTitle(index + 1)}: {outcome === null ? '' : outcomeText(outcome)}
+          </li>
+        ))}
       </ul>
+      {walks.length === 0 ? null : <p>{NUMBERS_NOT_CHECKED}</p>}
       {checks.length === 0 ? null : (
         <>
           <h3>{CHECK_HEADING}</h3>
@@ -182,16 +196,16 @@ function Result({ output, amounts }: { readonly output: EngineOutput; readonly a
 
       <h2>{NEXT_HEADING}</h2>
       <p>{NEXT}</p>
-      <Links to={EVERYWHERE} />
+      <Links />
     </>
   );
 }
 
 export function Estimate() {
-  const { questions, about, confirmed, documents, nativeDocuments } = useAppState();
+  const { questions, about, dependents, confirmed, documents, nativeDocuments } = useAppState();
   const prepared = useMemo(
-    () => prepare({ questions, about, confirmed, documents, nativeDocuments }),
-    [questions, about, confirmed, documents, nativeDocuments],
+    () => prepare({ questions, about, dependents, confirmed, documents, nativeDocuments }),
+    [questions, about, dependents, confirmed, documents, nativeDocuments],
   );
   const { outcome, again } = useOutcome(prepared);
 
@@ -200,7 +214,7 @@ export function Estimate() {
       <>
         <ScreenHeading>{NOT_COVERED_HEADING}</ScreenHeading>
         <RefusedList items={prepared.items} />
-        <Links to={EVERYWHERE} />
+        <Links />
       </>
     );
   }
@@ -244,7 +258,7 @@ export function Estimate() {
               what, why, ...(forms.length === 0 ? {} : { on: `${FOUND_ON}${forms.map((form) => labels[confirmed.indexOf(form)]).join('; ')}.` }),
             }))}
           />
-          <Links to={EVERYWHERE} />
+          <Links />
         </>
       ) : null}
       {failure === null ? null : (

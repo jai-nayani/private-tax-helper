@@ -3,14 +3,15 @@
 // scan whose boxes are typed in, "About you", and the engine's answer. The return is the verifier's H01.
 import { act } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ANSWER_THIS as ANSWER_ABOUT, CONTINUE as SEE, FILER_QUESTION, NOT_BUILT } from '../src/copy/about.ts';
+import { ANSWER_THIS as ANSWER_ABOUT, CONTINUE as SEE, CONTINUE_TO_DEPENDENTS, FILER_QUESTION, NOT_BUILT } from '../src/copy/about.ts';
 import { BLANKS, CHECK_BUTTON, CONFIRM_BUTTON, TYPE_BUTTON } from '../src/copy/check.ts';
+import { ADD, CLAIMER, FIRST_ABOUT, HEADING, INTRO_JOINT, NOBODY, NOT_NEEDED, NUMBER, outcomeText, REFUSED, removeText, wordsOf } from '../src/copy/dependents.ts';
 import { ANSWER_THIS, CHANGE_ANSWERS, CONTINUE, GROUP_TITLE, NONE, NOT_COVERED_HEADING, QUESTION } from '../src/copy/questions.ts';
 import { stopEngine } from '../src/engine.ts';
 import { amountText, dollarsText } from '../src/money.ts';
 import { GROUPS } from '../src/questions.ts';
 import { click, mountApp, settle } from './dom.mjs';
-import { fixture } from './households.mjs';
+import { CHILD, fixture, RELATIVE } from './households.mjs';
 import { installWorker } from './worker.mjs';
 
 let app;
@@ -102,12 +103,118 @@ describe('the "About you" screen', () => {
     expect(window.location.hash).toBe('#/about-you');
   });
 
-  it('says at once that head of household and dependents are not ready yet', async () => {
+  it('says at once that head of household is not ready yet', async () => {
     app = await mountApp('#/about-you');
     await click(byId('about-filingStatus-2'));
-    await click(byId('about-dependents'));
     expect(main().textContent).toContain(NOT_BUILT.headOfHousehold);
-    expect(main().textContent).toContain(NOT_BUILT.dependents);
+  });
+});
+
+/** Answers "About you" for one filer or a couple, with someone to claim, and goes on to the checklist. */
+async function toDependents({ joint = false, no = [], yes = [] } = {}) {
+  await app.go('#/about-you');
+  await click(byId(`about-filingStatus${joint ? '-1' : ''}`));
+  for (const person of joint ? ['primary', 'spouse'] : ['primary']) {
+    for (const question of ['age65OrOlder', 'blind', 'claimedOnAnotherReturn']) await click(byId(`about-${person}-${question}${yes.includes(`${person}/${question}`) ? '' : '-1'}`));
+    await click(byId(`about-${person}-hasValidSsn${no.includes(`${person}/hasValidSsn`) ? '-1' : ''}`));
+  }
+  await click(byId('about-dependents'));
+  await press(CONTINUE_TO_DEPENDENTS);
+  expect(window.location.hash).toBe('#/dependents');
+}
+const CHOICE = { yes: '', no: '-1', dhs: '-2' };
+const answerPerson = async (id, answers) => {
+  for (const [question, answer] of Object.entries(answers)) await click(byId(`dependents-${id}-${question}${CHOICE[answer]}`));
+};
+const legends = () => [...main().querySelectorAll('legend')].map((each) => each.textContent);
+
+describe('the dependents checklist', () => {
+  it('needs "About you" first, and says so when there is nobody to claim', async () => {
+    app = await mountApp('#/dependents');
+    expect(app.heading().textContent).toBe(HEADING);
+    expect(main().textContent).toContain(FIRST_ABOUT);
+    await app.go('#/about-you');
+    await click(byId('about-filingStatus'));
+    for (const question of ['age65OrOlder', 'blind', 'claimedOnAnotherReturn', 'hasValidSsn']) await click(byId(`about-primary-${question}`));
+    await click(byId('about-dependents-1'));
+    await app.go('#/dependents');
+    expect(main().textContent).toContain(NOT_NEEDED);
+    expect(main().querySelectorAll('input')).toHaveLength(0);
+  });
+
+  it('asks one question at a time, takes nothing for granted, and says what each person counts for', async () => {
+    app = await mountApp();
+    await toDependents();
+    expect([...main().querySelectorAll('input')].filter((each) => each.checked)).toEqual([]);
+    expect(legends().slice(1)).toEqual([wordsOf('DC-02', false).question]);
+    await press(SEE);
+    expect(window.location.hash).toBe('#/dependents');
+    expect(errors(ANSWER_ABOUT)).toBe(2);
+    expect(document.activeElement).toBe(byId('dependents-denied'));
+    await click(byId('dependents-denied-1'));
+    await answerPerson(1, CHILD);
+    expect(legends().slice(1)).toEqual(Object.keys(CHILD).map((id) => wordsOf(id, false).question));
+    expect(main().textContent).toContain(outcomeText({ kind: 'CTC' }));
+    await press(ADD);
+    expect(document.activeElement).toBe(byId('dependents-2-DC-02'));
+    byId('dependents-denied').focus();
+    await press(SEE);
+    expect(document.activeElement).toBe(byId('dependents-2-DC-02'));
+    await answerPerson(2, RELATIVE);
+    expect(main().textContent).toContain(outcomeText({ kind: 'ODC' }));
+    // An earlier answer changed: the questions after it go, and what the person counted for with them.
+    await answerPerson(1, { 'DC-02': 'no' });
+    expect(main().textContent).not.toContain(outcomeText({ kind: 'CTC' }));
+    await press(removeText(1));
+    expect(byId('dependents-1-DC-02')).toBeNull();
+    expect(document.activeElement).toBe(byId('dependents-2-DC-02'));
+    // Removing the last one in the list moves to the one before it.
+    await press(ADD);
+    await press(removeText(2));
+    expect(document.activeElement).toBe(byId('dependents-2-DC-02'));
+    expect([...main().querySelectorAll('button')].map((each) => each.textContent)).toEqual([ADD, SEE]);
+    await press(SEE);
+    expect(window.location.hash).toBe('#/estimate');
+  });
+
+  it('asks a couple for both, and each spouse without a valid number what they have instead', async () => {
+    app = await mountApp();
+    await toDependents({ joint: true, no: ['spouse/hasValidSsn'] });
+    expect(main().textContent).toContain(INTRO_JOINT);
+    expect(main().textContent).toContain(NUMBER.spouse);
+    expect(main().textContent).not.toContain(NUMBER.primary);
+    await click(byId('dependents-number-spouse-2'));
+    await click(byId('dependents-denied-1'));
+    await answerPerson(1, CHILD);
+    expect(legends()).toContain('Is this person younger than you or your spouse?');
+    expect(main().textContent).toContain(outcomeText({ kind: 'NONE', at: 'DC-26' }));
+    await click(byId('dependents-number-spouse'));
+    expect(main().textContent).toContain(outcomeText({ kind: 'CTC' }));
+  });
+
+  it('asks about nobody when the filer can be claimed by someone who files', async () => {
+    app = await mountApp();
+    await toDependents({ yes: ['primary/claimedOnAnotherReturn'] });
+    expect(legends()).toEqual([CLAIMER.single]);
+    await click(byId('dependents-claimer'));
+    expect(main().textContent).toContain(NOBODY);
+    expect(legends()).toEqual([CLAIMER.single]);
+    await click(byId('dependents-claimer-1'));
+    expect(main().textContent).not.toContain(NOBODY);
+    expect(legends()).toHaveLength(3);
+  });
+
+  it('takes a situation it does not cover to "not covered", and back with the answers kept', async () => {
+    app = await mountApp();
+    await toDependents();
+    await answerPerson(1, { ...CHILD, 'DC-24': 'dhs' });
+    expect(main().textContent).toContain(REFUSED['DR-07'].what);
+    await press(SEE);
+    expect(window.location.hash).toBe('#/not-covered');
+    expect(main().textContent).toContain(REFUSED['DR-07'].why);
+    await press(CHANGE_ANSWERS);
+    expect(window.location.hash).toBe('#/dependents');
+    expect(byId('dependents-1-DC-24-2').checked).toBe(true);
   });
 });
 

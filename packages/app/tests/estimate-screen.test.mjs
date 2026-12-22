@@ -6,7 +6,8 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
 import { withNoScreening } from '../../../tests/support/screening.mjs';
 import { ASSUMPTIONS } from '../src/assumed.ts';
-import { AMOUNT_LABEL, BOUND, FAILED, HOW_NOT_SHOWN, NOT_CALCULATED_INTRO, NOT_INCLUDED_INTRO, NOT_YET, STANDING, TRY_AGAIN, TWINS, WORKING } from '../src/copy/estimate.ts';
+import { NOBODY } from '../src/copy/dependents.ts';
+import { ACTC_REFUND, AMOUNT_LABEL, BOUND, FAILED, HOW_NOT_SHOWN, NOT_CALCULATED_INTRO, NOT_INCLUDED_INTRO, NOT_YET, NUMBERS_NOT_CHECKED, STANDING, TRY_AGAIN, TWINS, WORKING } from '../src/copy/estimate.ts';
 import { INSTEAD, NOT_COVERED_HEADING } from '../src/copy/questions.ts';
 import { stopEngine, WORKER_PATH } from '../src/engine.ts';
 import { dollarsText } from '../src/money.ts';
@@ -56,7 +57,7 @@ async function show(state) {
   };
 }
 
-const simple = FIXTURES.filter(({ input }) => input.filingStatus !== 'headOfHousehold' && input.dependents.childTaxCreditChildren + input.dependents.otherDependents === 0);
+const simple = FIXTURES.filter(({ input }) => input.filingStatus !== 'headOfHousehold');
 const shown = simple.filter(({ tags }) => !tags.includes('scopePending'));
 
 describe('the estimate', () => {
@@ -77,10 +78,14 @@ describe('the estimate', () => {
       if (amounts.refund + amounts.amountOwed > 0) expect(screen.headline(), fixtureId).toBe(bound ? `${way === 'refund' ? 'At least' : 'At most'} ${amount} ${way}` : `${amount} ${way}`);
       expect(screen.status(), fixtureId).toBe(screen.headline());
       expect(screen.text(), fixtureId).toContain(STANDING);
+      expect(screen.text().includes(ACTC_REFUND), fixtureId).toBe(amounts.additionalChildTaxCredit > 0);
       if (bound) bounds += 1;
       await unmount();
     }
     expect(shown.length).toBeGreaterThan(30);
+    // With a child or another dependent, and with a refunded credit, among them (T-APP-04).
+    expect(shown.filter(({ expected }) => expected.nonrefundableChildAndDependentCredits > 0).length).toBeGreaterThan(5);
+    expect(shown.filter(({ expected }) => expected.additionalChildTaxCredit > 0).map(({ fixtureId }) => fixtureId)).toEqual(['H50']);
     expect(bounds).toBeGreaterThan(0);
     expect(bounds).toBeLessThan(shown.length);
     // One Worker for all of them, beside the page, given the input and nothing else.
@@ -156,6 +161,33 @@ describe('the estimate', () => {
     const notice = screen.container.querySelector('.headline ~ .notice');
     expect(notice.textContent).toContain('earned income credit');
     expect(notice.compareDocumentPosition(screen.container.querySelector('h2')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('names what each person was counted for among the answers it did not check (D-63), with a way back', async () => {
+    installWorker();
+    const state = stateOf(fixture('H22'));
+    const screen = await show(state);
+    const given = screen.under('What you gave us');
+    expect(given).toContain('who you might claim as a dependent? Yes');
+    for (const line of ['Person 1: Counts for the child tax credit.', 'Person 2: Counts for the child tax credit.', 'Person 3: Counts for the credit for other dependents.', NUMBERS_NOT_CHECKED]) expect(given).toContain(line);
+    expect([...screen.container.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual(['#/documents', '#/about-you', '#/dependents', '#/questions']);
+    await unmount();
+    // The filer can be claimed by someone who files: the children count for nothing, and the screen says so.
+    const claimed = await show({
+      ...state, about: { ...state.about, primary: { ...state.about.primary, claimedOnAnotherReturn: true } }, dependents: { ...state.dependents, claimerFiles: true },
+    });
+    expect(claimed.under('What you gave us')).toContain(NOBODY);
+    expect(claimed.under('What you gave us')).not.toMatch(/Person \d/);
+    expect(claimed.table()[AMOUNT_LABEL.nonrefundableChildAndDependentCredits]).toBeUndefined();
+  });
+
+  it('leaves a filer without a confirmed status, on a return with children, to the scope guard (DR-08, B-18)', async () => {
+    installWorker();
+    const refused = await show(stateOf(fixture('H22'), answered('publicBenefitNotConfirmed')));
+    expect([refused.heading(), refused.headline()]).toEqual([NOT_COVERED_HEADING, null]);
+    await unmount();
+    const without = await show(stateOf(fixture('H01'), answered('publicBenefitNotConfirmed')));
+    expect(without.headline()).toContain(dollarsText(fixture('H01').expected.refund));
   });
 
   it('says so when two forms hold the same amounts', async () => {

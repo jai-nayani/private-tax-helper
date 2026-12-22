@@ -14,7 +14,7 @@ export interface AboutAnswers {
   readonly filingStatus: FilingStatus | null;
   readonly primary: FilerAnswers;
   readonly spouse: FilerAnswers;
-  /** Whether there is a child or anyone else the filer could claim. */
+  /** Whether there is a child or anyone else the filer could claim; dependents.ts asks about each. */
   readonly dependents: boolean | null;
   /** Whose each confirmed form is, by its id; asked on a joint return only. */
   readonly owners: Readonly<Record<string, AccountOwner>>;
@@ -49,11 +49,11 @@ export function unansweredAbout(about: AboutAnswers, forms: readonly ConfirmedFo
 }
 
 /** What the user said that needs a checklist this app does not have yet, with the card that builds it. */
-export type NotBuiltYet = 'headOfHousehold' | 'dependents';
-export const BUILT_BY: Readonly<Record<NotBuiltYet, string>> = { headOfHousehold: 'T-APP-11', dependents: 'T-APP-04' };
+export type NotBuiltYet = 'headOfHousehold';
+export const BUILT_BY: Readonly<Record<NotBuiltYet, string>> = { headOfHousehold: 'T-APP-11' };
 
 export function notBuiltYet(about: AboutAnswers): readonly NotBuiltYet[] {
-  return [...(about.filingStatus === 'headOfHousehold' ? ['headOfHousehold' as const] : []), ...(about.dependents === true ? ['dependents' as const] : [])];
+  return about.filingStatus === 'headOfHousehold' ? ['headOfHousehold'] : [];
 }
 
 /** One person's answers as the contract holds them; every question must be answered. */

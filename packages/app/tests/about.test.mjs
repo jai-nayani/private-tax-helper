@@ -44,6 +44,6 @@ describe('about you', () => {
 
   it('names what needs a checklist this app does not have yet', () => {
     expect(notBuiltYet(said())).toEqual([]);
-    expect(notBuiltYet(said({ filingStatus: 'headOfHousehold', dependents: true }))).toEqual(['headOfHousehold', 'dependents']);
+    expect(notBuiltYet(said({ filingStatus: 'headOfHousehold', dependents: true }))).toEqual(['headOfHousehold']);
   });
 });

@@ -9,6 +9,7 @@ import { hashOf, routeFor, type NotFound, type Route } from './routes.ts';
 import { AppStateProvider } from './state.tsx';
 import { About } from './screens/About.tsx';
 import { Check } from './screens/Check.tsx';
+import { Dependents } from './screens/Dependents.tsx';
 import { Documents } from './screens/Documents.tsx';
 import { Estimate } from './screens/Estimate.tsx';
 import { Landing } from './screens/Landing.tsx';
@@ -49,6 +50,8 @@ function screenFor(route: Route | NotFound): ReactNode {
       return <Check />;
     case 'aboutYou':
       return <About />;
+    case 'dependents':
+      return <Dependents />;
     case 'estimate':
       return <Estimate />;
     default:

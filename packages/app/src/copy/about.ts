@@ -39,7 +39,6 @@ export const DEPENDENTS_TITLE = 'Children and other dependents';
 export const DEPENDENTS_QUESTION = 'Do you have a child, or support anyone else, who you might claim as a dependent?';
 export const NOT_BUILT: Readonly<Record<NotBuiltYet, string>> = {
   headOfHousehold: 'Head of household depends on rules this version does not ask about yet, so it cannot give an estimate.',
-  dependents: 'Credits for children and other dependents depend on rules this version does not ask about yet, so it cannot give an estimate.',
 };
 
 export const OWNERS_TITLE = 'Your forms';
@@ -50,3 +49,5 @@ export const YES = 'Yes';
 export const NO = 'No';
 export const ANSWER_THIS = 'Answer this question.';
 export const CONTINUE = 'See the estimate';
+/** The button's text when the dependents checklist comes next. */
+export const CONTINUE_TO_DEPENDENTS = 'Continue';

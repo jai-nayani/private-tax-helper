@@ -5,6 +5,7 @@ import scopeRules from '../../engine/scope-rules.json' with { type: 'json' };
 import { SCREENING_KEYS } from '../src/contracts.ts';
 import { GROUP_TITLE, QUESTION } from '../src/copy/questions.ts';
 import { NOTHING_SAID } from '../src/about.ts';
+import { NO_DEPENDENTS_SAID } from '../src/dependents.ts';
 import { GROUPS, NO_ANSWERS, screeningOf, tickItem, tickNone, unanswered } from '../src/questions.ts';
 import { refusedAnswers, refusedByAnswers, refusedStatus } from '../src/refusals.ts';
 import { answered } from './households.mjs';
@@ -73,6 +74,6 @@ describe('the refusals the answers settle', () => {
     expect(refused('marriedFilingSeparately')).toEqual(['Married filing separately.']);
     expect(refused('qualifiedSurvivingSpouse')).toEqual(['Qualifying surviving spouse.']);
     for (const status of [null, 'single', 'marriedFilingJointly', 'headOfHousehold']) expect(refused(status)).toEqual([]);
-    expect(refusedByAnswers(answered('alimony'), { ...NOTHING_SAID, filingStatus: 'marriedFilingSeparately' })).toHaveLength(2);
+    expect(refusedByAnswers(answered('alimony'), { ...NOTHING_SAID, filingStatus: 'marriedFilingSeparately' }, NO_DEPENDENTS_SAID)).toHaveLength(2);
   });
 });

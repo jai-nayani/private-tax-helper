@@ -17,6 +17,16 @@ export function answered(...ticked) {
   return { ticked, none: GROUPS.filter(({ keys }) => !keys.some((key) => ticked.includes(key))).map(({ id }) => id) };
 }
 
+/** The shortest way to each credit: a child under 17 at home, and a parent the filer supports. */
+export const CHILD = {
+  'DC-02': 'yes', 'DC-03': 'yes', 'DC-05': 'yes', 'DC-08': 'yes', 'DC-09': 'no', 'DC-10': 'no', 'DC-11': 'no', 'DC-12': 'yes', 'DC-23': 'yes', 'DC-24': 'yes',
+};
+export const RELATIVE = {
+  'DC-02': 'no', 'DC-13': 'yes', 'DC-15': 'no', 'DC-16': 'no', 'DC-17': 'yes', 'DC-19': 'yes', 'DC-21': 'no', 'DC-22': 'yes', 'DC-27': 'yes',
+};
+const peopleOf = ({ childTaxCreditChildren, otherDependents }) => [...Array(childTaxCreditChildren).fill(CHILD), ...Array(otherDependents).fill(RELATIVE)]
+  .map((answers, index) => ({ id: index + 1, answers }));
+
 const FORMS = [['w2s', 'W-2'], ['f1099Int', '1099-INT'], ['f1099Div', '1099-DIV']];
 
 /** The app's state of a user who confirmed the fixture's forms, one document each, and answered every question. */
@@ -25,14 +35,16 @@ export function stateOf({ input }, questions = answered()) {
   const filer = (person) => (person === undefined ? { age65OrOlder: null, blind: null, claimedOnAnotherReturn: null, hasValidSsn: null } : {
     age65OrOlder: person.age65OrOlder, blind: person.blind, claimedOnAnotherReturn: person.claimedOnAnotherReturn, hasValidSsn: person.hasValidSsn,
   });
+  const people = peopleOf(input.dependents);
   return {
     ...INITIAL_STATE,
     questions,
+    dependents: { ...INITIAL_STATE.dependents, ...(people.length === 0 ? {} : { denied: false, people }) },
     about: {
       filingStatus: input.filingStatus,
       primary: filer(input.primary),
       spouse: filer(input.spouse),
-      dependents: input.dependents.childTaxCreditChildren + input.dependents.otherDependents > 0,
+      dependents: people.length > 0,
       owners: Object.fromEntries(documents.map(({ owner, values }) => [values.id, owner])),
     },
     nativeDocuments: documents.map(({ values }) => ({ id: `doc-${values.id}`, name: `Scan of ${values.id}`, kind: 'scan', pages: [], refused: null })),

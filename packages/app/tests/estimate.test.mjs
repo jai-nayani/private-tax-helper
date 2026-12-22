@@ -15,14 +15,15 @@ describe('the input of an estimate', () => {
     const ready = [];
     for (const each of FIXTURES) {
       const prepared = prepare(stateOf(each));
-      const { filingStatus, dependents } = each.input;
-      const waits = filingStatus === 'headOfHousehold' || dependents.childTaxCreditChildren + dependents.otherDependents > 0;
+      const waits = each.input.filingStatus === 'headOfHousehold';
       expect(prepared.status, each.fixtureId).toBe(waits ? 'blocked' : 'ready');
       if (waits) continue;
       expect(prepared.input, each.fixtureId).toEqual(withNoScreening(each.input));
       ready.push(each.fixtureId);
     }
-    expect(ready.length).toBeGreaterThan(40);
+    expect(ready.length).toBeGreaterThan(45);
+    // The returns with children or other dependents among them (T-APP-04).
+    expect(ready).toEqual(expect.arrayContaining(['H14', 'H19', 'H20', 'H21', 'H22', 'H50']));
   });
 
   it('waits for every answer, every document and at least one form', () => {
@@ -35,9 +36,21 @@ describe('the input of an estimate', () => {
     expect(prepare({ ...state, documents: [{ id: 1, file: { name: 'other.pdf' }, kind: 'pdf' }] })).toEqual({ status: 'blocked', blockers: [{ kind: 'unconfirmed', names: ['other.pdf'] }] });
   });
 
-  it('is never made for a child, another dependent or head of household yet: nobody is counted as nobody', () => {
-    expect(kinds(stateOf(fixture('H14')))).toEqual(['dependents']);
-    expect(kinds(stateOf(fixture('H23')))).toEqual(['headOfHousehold', 'dependents']);
+  it('is never made while a person is not asked about to the end: nobody is counted as nobody', () => {
+    const state = stateOf(fixture('H22'));
+    const [first, ...others] = state.dependents.people;
+    expect(kinds({ ...state, dependents: INITIAL_STATE.dependents })).toEqual(['dependents']);
+    expect(kinds({ ...state, dependents: { ...state.dependents, people: [{ ...first, answers: { ...first.answers, 'DC-24': undefined } }, ...others] } })).toEqual(['dependents']);
+    expect(kinds({ ...state, dependents: { ...state.dependents, denied: null } })).toEqual(['dependents']);
+  });
+
+  it('is never made for head of household yet', () => {
+    expect(kinds(stateOf(fixture('H23')))).toEqual(['headOfHousehold']);
+  });
+
+  it('is never made for a dependent the app does not cover', () => {
+    const state = stateOf(fixture('H22'));
+    expect(prepare({ ...state, dependents: { ...state.dependents, denied: true } })).toMatchObject({ status: 'refused', items: [{ what: expect.stringContaining('denied or reduced') }] });
   });
 
   it('is never made for an answer that rules the return out, whatever else is missing', () => {
