@@ -21,7 +21,7 @@ describe('the landing page', () => {
     expect(app.heading().textContent).toBe(PRODUCT_NAME);
     for (const sentence of copyText()) expect(app.text()).toContain(sentence);
     const start = [...app.container.querySelectorAll('a')].find((link) => link.textContent === copy.START);
-    expect(start.getAttribute('href')).toBe('#/documents');
+    expect(start.getAttribute('href')).toBe('#/questions');
   });
 
   it("carries D-64's sentences, word for word, points to the App Privacy Report, and never suggests IRS backing", async () => {
@@ -55,6 +55,15 @@ describe('the shell', () => {
     await app.go('#/nope');
     expect(app.heading().textContent).toBe('Page not found');
     expect(document.title).toBe(`${NOT_FOUND.title} - ${PRODUCT_NAME}`);
+    expect(document.activeElement).toBe(app.heading());
+  });
+
+  it('opens every screen at its top, however far down the last one was', async () => {
+    app = await mountApp('#/questions');
+    window.scrollTo(0, 900);
+    expect(window.scrollY).toBe(900);
+    await app.go('#/not-covered');
+    expect(window.scrollY).toBe(0);
     expect(document.activeElement).toBe(app.heading());
   });
 

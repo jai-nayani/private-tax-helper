@@ -20,3 +20,9 @@ export function amountText(cents: string): string {
   const dollars = padded.slice(0, -2).replace(/\B(?=(?:[0-9]{3})+$)/g, ',');
   return `${dollars}.${padded.slice(-2)}`;
 }
+
+/** A whole-dollar amount of the engine's output, in cents: 123400 gives "$1,234". */
+export function dollarsText(cents: number): string {
+  if (!Number.isSafeInteger(cents) || cents < 0 || cents % 100 !== 0) throw new Error('an amount of the estimate is not whole dollars');
+  return `$${amountText(String(cents)).slice(0, -3)}`;
+}

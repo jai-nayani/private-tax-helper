@@ -5,9 +5,12 @@
 // T-MOB-03: in the iPhone app the page never holds a file. Native code adds, reads and keeps the
 // documents, and the page holds only the summary of each (nativeDocuments), as the app told it.
 // T-INT-06: the form being checked and the forms confirmed, in memory too.
+// D-134: the answers to the questions and to "About you". The estimate itself is never kept here.
 import { createContext, useContext, useEffect, useReducer, type Dispatch, type ReactNode } from 'react';
+import { NOTHING_SAID, type AboutAnswers } from './about.ts';
 import type { ConfirmedForm, Draft } from './check.ts';
 import { findBridge, type DocumentSummary } from './native.ts';
+import { NO_ANSWERS, type QuestionAnswers } from './questions.ts';
 import type { ReadForm } from './reading.ts';
 
 /** "pdf": a PDF the parsers will read. "unsupported": any other file, listed with its reason. */
@@ -50,6 +53,8 @@ export interface AppState {
   readonly confirmed: readonly ConfirmedForm[];
   /** What the documents screen says once, after a form is confirmed. */
   readonly notice: string;
+  readonly questions: QuestionAnswers;
+  readonly about: AboutAnswers;
 }
 
 export type Action =
@@ -64,10 +69,13 @@ export type Action =
   | { readonly type: 'setDraft'; readonly draft: Draft; readonly failed: boolean; readonly cutShort: boolean }
   | { readonly type: 'changeDraft'; readonly draft: Draft }
   | { readonly type: 'confirm'; readonly form: ConfirmedForm; readonly notice: string }
-  | { readonly type: 'noticeSaid' };
+  | { readonly type: 'noticeSaid' }
+  | { readonly type: 'answerQuestions'; readonly questions: QuestionAnswers }
+  | { readonly type: 'answerAbout'; readonly about: AboutAnswers };
 
 export const INITIAL_STATE: AppState = {
   documents: [], nextId: 1, mode: 'browser', nativeDocuments: [], checking: null, confirmed: [], notice: '',
+  questions: NO_ANSWERS, about: NOTHING_SAID,
 };
 
 /** Another page or form starts again: what was read or typed belongs to the one before. */
@@ -121,6 +129,10 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, confirmed: [...state.confirmed.filter((form) => form.id !== action.form.id), action.form], checking: null, notice: action.notice };
     case 'noticeSaid':
       return { ...state, notice: '' };
+    case 'answerQuestions':
+      return { ...state, questions: action.questions };
+    case 'answerAbout':
+      return { ...state, about: action.about };
   }
 }
 
@@ -132,8 +144,9 @@ function startingState(initial: AppState): AppState {
 const StateContext = createContext<AppState | null>(null);
 const DispatchContext = createContext<Dispatch<Action> | null>(null);
 
-export function AppStateProvider({ children }: { readonly children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, INITIAL_STATE, startingState);
+/** `initial` is for the tests of one screen. */
+export function AppStateProvider({ children, initial = INITIAL_STATE }: { readonly children: ReactNode; readonly initial?: AppState }) {
+  const [state, dispatch] = useReducer(reducer, initial, startingState);
 
   // Once, on mount: ask the app who it is. An answer that is not the iPhone app with the document
   // messages, and an answer that does not come, both leave the page unable to use the bridge.

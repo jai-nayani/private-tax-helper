@@ -8,12 +8,7 @@ final class CaptureTests: XCTestCase {
     @MainActor
     private func openTheDocumentsScreen() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launch()
-        let start = app.webViews.links["Start"]
-        XCTAssertTrue(start.waitForExistence(timeout: 30), "the landing page did not appear")
-        start.tap()
-        let heading = app.webViews.staticTexts["Add your documents"].firstMatch
-        XCTAssertTrue(heading.waitForExistence(timeout: 15), "the documents screen did not appear")
+        Questions.openTheDocumentsScreen(app)
         return app
     }
 
