@@ -45,13 +45,16 @@ describe('the landing page', () => {
 
 describe('what the landing page promises (D-134 i)', () => {
   it('covers nothing that gives no estimate yet, and names it among the returns the app cannot check', () => {
-    const words = { headOfHousehold: /head of household/i, dependents: /child|dependent/i };
+    const words = { headOfHousehold: /head of household/i };
     // A card that builds one of these takes it out of BUILT_BY, and this test then asks for the page to follow.
     expect(Object.keys(BUILT_BY)).toEqual(Object.keys(words));
     for (const word of Object.values(words)) {
       expect(copy.COVERS.join(' ')).not.toMatch(word);
       expect(copy.CANNOT.filter((line) => word.test(line))).toHaveLength(1);
     }
+    // T-APP-04 is built: the credits are covered, and no longer among what the app cannot check.
+    expect(copy.COVERS).toContain('The child tax credit and the credit for other dependents.');
+    expect(copy.CANNOT.join(' ')).not.toMatch(/child|dependent/i);
   });
 
   it('does not promise the "why" of each number while the estimate says it is not shown', () => {

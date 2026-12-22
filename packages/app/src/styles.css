@@ -391,3 +391,25 @@ fieldset .tick input {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* T-APP-04 (D-135): a question can be several lines long, so it stands inside its box. A legend that
+   does not float is drawn on the box's border, which then runs through the middle of the text. */
+.question legend {
+  float: left;
+  width: 100%;
+  padding: 0.25rem 0 0.35rem;
+}
+
+.question legend + * {
+  clear: both;
+}
+
+/* What a person counts for, once the answers settle it. */
+.outcome {
+  font-weight: 600;
+}
+
+.outcome:empty,
+[role="status"]:empty {
+  margin: 0;
+}

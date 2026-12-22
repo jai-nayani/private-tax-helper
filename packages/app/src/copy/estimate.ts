@@ -9,6 +9,7 @@ import { amountText, dollarsText } from '../money.ts';
 import type { ScreenId } from '../routes.ts';
 import { NOT_BUILT } from './about.ts';
 import { FORM_NAME } from './check.ts';
+import { TO_DEPENDENTS } from './dependents.ts';
 
 export const HEADING = 'Your estimate';
 export const WORKING = 'Working out the estimate.';
@@ -24,12 +25,16 @@ export function headlineText({ way, cents, bound }: Headline): string {
 
 export const TAX_YEAR = '2026 federal income tax, in whole dollars.';
 export const BOUND = 'Something that could lower your tax is not calculated, so this is a limit, not an exact amount. See "What is not covered" below.';
+/** SCH8812-INSTR-2026-DFT p.2: the wait is for the whole refund (D-113, answer 9). */
+export const ACTC_REFUND = 'The IRS cannot issue a refund before mid-February 2027 on a return that claims the additional child tax credit.';
 export const STANDING = 'This is an estimate to help you understand and check your federal return. It is not tax advice and not an IRS product.';
 
 export const GIVEN_HEADING = 'What you gave us';
 export const GIVEN_FORMS = 'Only these forms are counted:';
 export const TWINS = 'Two of these forms hold the same amounts. If they are copies of one form, it is counted twice: remove its document, add it again, and confirm one copy.';
 export const UNCHECKED = 'These are your own answers. The app did not check them:';
+/** D-113, answer 8. */
+export const NUMBERS_NOT_CHECKED = 'That includes whether each person has the Social Security number or other number the credit needs.';
 export const CHECK_HEADING = 'Check these on your forms';
 
 export const CALCULATED_HEADING = 'What we calculated';
@@ -98,6 +103,8 @@ export function blockerText(blocker: Blocker): { readonly text: string; readonly
       return { text: `No form is confirmed from: ${blocker.names.join(', ')}. Check its boxes, or remove it.`, to: 'documents', link: TO_DOCUMENTS };
     case 'aboutYou':
       return { text: 'Some of the questions about you are not answered.', to: 'aboutYou', link: TO_ABOUT };
+    case 'dependents':
+      return { text: 'Some of the questions about children and other dependents are not answered.', to: 'dependents', link: TO_DEPENDENTS };
     case 'notBuilt':
       return { text: NOT_BUILT[blocker.item], to: 'aboutYou', link: TO_ABOUT };
   }

@@ -41,7 +41,7 @@
         "computed": "childTaxCreditWithoutValidSsn"
       },
       "what": "Children counted for the child tax credit, with no filer who has a valid Social Security number.",
-      "why": "The child tax credit needs a filer with a Social Security number valid for employment, and this version does not yet ask the rest of the identification rules (T-SCOPE-03).",
+      "why": "The child tax credit needs a filer with a Social Security number valid for employment.",
       "source": "D-101 (c); SCH8812-INSTR-2026-DFT p.1"
     },
     {

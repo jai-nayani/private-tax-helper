@@ -1,8 +1,12 @@
 // T-APP-02 (D-134): the refusals the answers alone settle, so the user hears of them before doing
 // more. The rules and their sentences are the scope guard's own file. A rule that also looks at an
 // amount (H-05, B-18, DIV-3/basis) has a computed check, and only the guard in the Worker applies it.
+// The dependents checklist's refusals (DR-01 to DR-07) are not in that file: the guard is given two
+// counts and cannot see them, so their sentences are in copy/dependents.ts (D-135).
 import scopeRules from '../../engine/scope-rules.json' with { type: 'json' };
 import type { AboutAnswers } from './about.ts';
+import { REFUSED } from './copy/dependents.ts';
+import { checklist, type DependentsAnswers } from './dependents.ts';
 import { GROUPS, type QuestionAnswers } from './questions.ts';
 
 /** One thing the app does not handle: the rule's own two sentences. */
@@ -33,6 +37,11 @@ export function refusedStatus({ filingStatus }: AboutAnswers): readonly RefusedI
   return RULES.filter(({ detect }) => filingStatus !== null && detect.filingStatus?.includes(filingStatus)).map(({ item }) => item);
 }
 
-export function refusedByAnswers(questions: QuestionAnswers, about: AboutAnswers): readonly RefusedItem[] {
-  return [...refusedAnswers(questions), ...refusedStatus(about)];
+/** What the dependents checklist does not cover (DEPENDENTS_2026.md A.2). */
+export function refusedDependents(about: AboutAnswers, dependents: DependentsAnswers): readonly RefusedItem[] {
+  return checklist(about, dependents).refusals.map((id) => REFUSED[id]);
+}
+
+export function refusedByAnswers(questions: QuestionAnswers, about: AboutAnswers, dependents: DependentsAnswers): readonly RefusedItem[] {
+  return [...refusedAnswers(questions), ...refusedStatus(about), ...refusedDependents(about, dependents)];
 }

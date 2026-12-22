@@ -1,7 +1,7 @@
 // Screen 10 (BLUEPRINT 12), T-APP-02 (D-134): each item the app does not handle, by name, with one
 // reason and what can be done instead. The estimate screen shows the same list when the scope guard refuses.
 import { CHANGE_ANSWERS, INSTEAD, NO_NUMBER, NOT_COVERED_HEADING, NOT_COVERED_INTRO, NOTHING_REFUSED, TO_QUESTIONS } from '../copy/questions.ts';
-import { refusedAnswers, refusedByAnswers, type RefusedItem } from '../refusals.ts';
+import { refusedAnswers, refusedByAnswers, refusedStatus, type RefusedItem } from '../refusals.ts';
 import { hashOf } from '../routes.ts';
 import { useAppState } from '../state.tsx';
 import { ScreenHeading } from './Screen.tsx';
@@ -26,11 +26,11 @@ export function RefusedList({ items }: { readonly items: readonly (RefusedItem &
 }
 
 export function NotCovered() {
-  const { questions, about } = useAppState();
-  const items = refusedByAnswers(questions, about);
+  const { questions, about, dependents } = useAppState();
+  const items = refusedByAnswers(questions, about, dependents);
   const covered = items.length === 0;
-  // The change to make is on the questions' screen, unless only the filing status is not covered.
-  const back = covered || refusedAnswers(questions).length > 0 ? 'questions' : 'aboutYou';
+  // The change to make is on the first screen with an answer that is not covered.
+  const back = covered || refusedAnswers(questions).length > 0 ? 'questions' : refusedStatus(about).length > 0 ? 'aboutYou' : 'dependents';
   return (
     <>
       <ScreenHeading>{covered ? 'Not covered' : NOT_COVERED_HEADING}</ScreenHeading>

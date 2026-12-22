@@ -26,13 +26,13 @@ export const COVERS = [
   'Wages on Form W-2, interest on Form 1099-INT, and dividends on Form 1099-DIV.',
   'Filing single, or married filing jointly.',
   'The standard deduction, with the extra amounts for age 65 or older and for blindness, and the 2026 deduction for seniors.',
+  'The child tax credit and the credit for other dependents.',
   'Federal income tax withheld, and the refund or amount owed.',
 ] as const;
 
 /** One line for each thing notBuiltYet stops: the card that builds one takes it out of the type, and then out of here. */
 const NOT_YET: Readonly<Record<NotBuiltYet, string>> = {
   headOfHousehold: 'Head of household, for now.',
-  dependents: 'Returns with children or other dependents, for now.',
 };
 
 export const CANNOT_HEADING = 'Returns it cannot check';
@@ -40,7 +40,6 @@ export const CANNOT_INTRO = 'If one of these applies to you, the app tells you, 
 export const CANNOT = [
   'Married filing separately, or qualifying surviving spouse.',
   NOT_YET.headOfHousehold,
-  NOT_YET.dependents,
   'Self-employment or gig income; sales of stocks, funds or crypto; rental, business, partnership or trust income.',
   'Retirement distributions, Social Security benefits, or unemployment benefits.',
   'Marketplace health insurance (Form 1095-A), or a health savings account.',
