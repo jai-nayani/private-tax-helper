@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 // T-APP-01: the shell and the landing page in a DOM.
 import { afterEach, describe, expect, it } from 'vitest';
+import { BUILT_BY } from '../src/about.ts';
 import { pageTitle } from '../src/App.tsx';
+import { HOW_NOT_SHOWN } from '../src/copy/estimate.ts';
 import * as copy from '../src/copy/landing.ts';
 import { PRODUCT_NAME } from '../src/product.ts';
 import { NOT_FOUND, ROUTES } from '../src/routes.ts';
@@ -38,6 +40,24 @@ describe('the landing page', () => {
       expect(sentence).not.toMatch(/\b(approved|certified|official)\b/i);
       expect(sentence.replace('not reviewed or endorsed by the IRS', '')).not.toMatch(/endorsed|reviewed by the IRS/i);
     }
+  });
+});
+
+describe('what the landing page promises (D-134 i)', () => {
+  it('covers nothing that gives no estimate yet, and names it among the returns the app cannot check', () => {
+    const words = { headOfHousehold: /head of household/i, dependents: /child|dependent/i };
+    // A card that builds one of these takes it out of BUILT_BY, and this test then asks for the page to follow.
+    expect(Object.keys(BUILT_BY)).toEqual(Object.keys(words));
+    for (const word of Object.values(words)) {
+      expect(copy.COVERS.join(' ')).not.toMatch(word);
+      expect(copy.CANNOT.filter((line) => word.test(line))).toHaveLength(1);
+    }
+  });
+
+  it('does not promise the "why" of each number while the estimate says it is not shown', () => {
+    expect(HOW_NOT_SHOWN).toContain('does not yet show how each amount was worked out');
+    expect(copy.HOW.join(' ')).toContain('This version does not yet show how it got each number.');
+    expect(copy.PROMISE).not.toMatch(/why|how/i);
   });
 });
 

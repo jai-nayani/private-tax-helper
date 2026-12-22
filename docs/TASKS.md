@@ -168,7 +168,7 @@ Later    T-MOB-08 Android (D-117)
 | ID | Task | Role | Size | Status | Done when |
 |---|---|---|---|---|---|
 | T-LCH-01 | Professional review of the legal questions in `RESEARCH/LICENSING.md`, the upstream "not an official IRS tool" disclaimer, and the privacy wording (D-64) | O | | todo | Before public launch |
-| T-LCH-02 | Final disclaimer and landing copy | O with S | S | todo | |
+| T-LCH-02 | Final disclaimer and landing copy | O with S | S | todo: since D-134 (i) the start page promises only what the app does so far; T-APP-04, T-APP-11 and T-EXP-01 to T-EXP-03 each put their part back | |
 | T-LCH-03 | January re-verification: re-pull upstream, final forms and instructions, all gates | V, I | M | todo | |
 | T-LCH-04 **Gate G4** | Real-document trial with the owner's own and volunteers' documents, run through the app by the owner or the volunteer themselves; no agent or cloud model opens them (D-80) | O | M | todo | Refusal rate known |
 | T-LCH-05 | Name, hosting and domain; the owner decides the name before hosting in week 4 (D-78) | O, I | S | todo; hosting is now only the privacy-policy page and the App Store listing (D-120) | |
