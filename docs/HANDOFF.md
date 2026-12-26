@@ -35,7 +35,7 @@ His final instruction: "Go and don't miss anything - add the tiniest and the min
 5. **Handoff requested.** I described the folder and listed defaults; he said go.
 6. **Today's checks (this folder).** Dependency analysis of the rules; eight verification cases; PolicyEngine comparison; 2026 form line list; model-runtime status; browser support. Several earlier statements turned out wrong or incomplete; see section 6.
 
-A fuller record is in `CONVERSATION_LOG.md`.
+A turn-by-turn record of that conversation exists; the maintainer keeps it out of this repository.
 
 ## 4. What is decided
 

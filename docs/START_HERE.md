@@ -51,7 +51,7 @@ Expected last line: `ALL CASES PASS`.
 | `TASKS.md` | Backlog with roles, dependencies and acceptance criteria |
 | `TAX_PRIMER.md` | How a return works, in plain language, with the 2026 numbers found in the IRS rules |
 | `ANTICIPATED_QUESTIONS.md` | Thirty-five likely questions, answered |
-| `CONVERSATION_LOG.md` | Turn-by-turn record of the original conversation |
+| `BUILD_LOG.md` | How the project was built, milestone by milestone, with a tag for each |
 | `AGENTS.md` | Standing rules for coding agents; copy to the repo root |
 | `PROMPTS/` | Kickoff prompts for architect, implementer and verifier; task-card template with two cards filled in; review checklist; the earlier three-role prompts (superseded, kept for reference) |
 | `RESEARCH/REPO_SURVEY.md` | The five repos: what they are, licences, exact paths |
