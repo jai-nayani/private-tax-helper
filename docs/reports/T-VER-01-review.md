@@ -1,6 +1,6 @@
 # Review of T-VER-01 (hand-worked 2026 returns)
 
-Reviewed 2026-11-17 by the architect (Claude). Delivery: commit `b8d899d` on branch `claude/t-ver-01-f0a936`, from the verifier session (Sonnet 5.5, D-79). **Accepted** and merged into main (`b44f8da`) on the owner's go-ahead.
+Reviewed 2026-11-17 by the architect (Claude). Delivery: commit `6f1f8ef` on branch `claude/t-ver-01-f0a936`, from the verifier session (Sonnet 5.5, D-79). **Accepted** and merged into main (`ee0dc34`) on the owner's go-ahead.
 
 ## What was delivered
 
@@ -51,7 +51,7 @@ One more fixture: a single filer who can be claimed as a dependent, with wages a
 
 ## Addition: H68 (reviewed 2026-11-17)
 
-Requested above and delivered as commit `92725b3` on the same branch; merged into main.
+Requested above and delivered as commit `eea8fa5` on the same branch; merged into main.
 
 - **Household.** Single filer who can be claimed as a dependent: W-2 box 1 $9,000, 1099-INT box 1 $1,200, 1099-DIV box 1a $700 (none qualified). Unearned income $1,900, under the Form 8615 threshold.
 - **Reworked by hand.** Standard deduction = the greater of $1,350 and $9,000 + $450, which is $9,450, under the $16,100 basic amount (Rev. Proc. 2025-32 §3.14(2)). Taxable income $10,900 − $9,450 = $1,450. Tax Table row $1,450 to $1,475, midpoint $1,462.50 at 10%, is $146. Withholding $200, refund $54. All match the fixture.

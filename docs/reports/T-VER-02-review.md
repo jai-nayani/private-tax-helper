@@ -1,6 +1,6 @@
 # Review of T-VER-02 (independent 2026 tax function)
 
-Reviewed 2026-11-17 by the architect (Claude). Delivery: commit `0ee42bd` on branch `claude/agitated-feynman-beaf6d`, from the verifier session (Sonnet 5.5, D-79). **Accepted** and merged into main (`57b7685`).
+Reviewed 2026-11-17 by the architect (Claude). Delivery: commit `49a4877` on branch `claude/agitated-feynman-beaf6d`, from the verifier session (Sonnet 5.5, D-79). **Accepted** and merged into main (`4f9877b`).
 
 ## What was checked
 
@@ -16,7 +16,7 @@ Reviewed 2026-11-17 by the architect (Claude). Delivery: commit `0ee42bd` on bra
 | 2026 Tax Computation Worksheet | All 16 rows of Sections A, B and D in the draft Publication 1040 match the constants. |
 | Tax Table data | The architect re-extracted both tables (2026 draft, 2025 final) with a third tool (macOS PDFKit), unrelated to the verifier's two extractors: 2,062 rows each, every row and all four columns identical to `data/*.json`. |
 | Qualified Dividends and Capital Gain Tax Worksheet | `qualifiedDividendsTax` follows the printed 2025 worksheet (I1040-2025 p.38) line for line, lines 1 to 25. |
-| Integration | Merging as delivered made `pnpm test` fail: Vitest picked up `tax.test.mjs`, which uses Node's own runner ("No test suite found"). Fixed on our side before the merge (`fd6dda3`): Vitest skips `tests/reference/**`, and `pnpm test:reference` runs the three acceptance commands. |
+| Integration | Merging as delivered made `pnpm test` fail: Vitest picked up `tax.test.mjs`, which uses Node's own runner ("No test suite found"). Fixed on our side before the merge (`74533cb`): Vitest skips `tests/reference/**`, and `pnpm test:reference` runs the three acceptance commands. |
 
 ## Answers to the verifier's questions
 

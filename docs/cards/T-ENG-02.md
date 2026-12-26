@@ -152,7 +152,7 @@ Size: L
 ```text
 ADDENDUM TO T-ENG-02, issued 2026-11-17 by the architect. Where it differs from the card, the
 addendum wins. It aligns the card with what T-ENG-01 actually built (merged into main as
-a2d1f48).
+f2e81c6).
 
 1. Folder. T-ENG-01 keeps engine tests in packages/engine/tests/ (plural). Put the port there:
    packages/engine/tests/irs-uat/mapping.ts and the IRS test files next to it, not in a new
