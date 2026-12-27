@@ -27,8 +27,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Unit and property tests
-            run: corepack pnpm test
+          - name: Unit tests
+            run: corepack pnpm test --project vendor --project unit
+          - name: Property tests
+            run: corepack pnpm test --project properties
           - name: IRS scenarios and hand-worked returns
             run: |
               corepack pnpm check:vendor
