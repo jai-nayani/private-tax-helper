@@ -41,6 +41,13 @@ describe('the program', () => {
     expect(validateEngineOutput(refused)).toEqual([]);
     expect([refused.status, codes(refused.refusals), 'amounts' in refused]).toEqual(['refused', ['H-06'], false]);
   });
+  it('the example in the README is the verifier\'s H55, and gives its amounts', () => {
+    const example = readFileSync(new URL('../examples/married-one-senior.json', import.meta.url), 'utf8');
+    expect(JSON.parse(example)).toEqual(fixture('H55').input);
+    const result = cli([], example);
+    expect([result.status, result.stderr]).toEqual([0, '']);
+    expect(JSON.parse(result.stdout).amounts).toEqual(amountsOf(fixture('H55').expected));
+  });
   it('--lines: one EngineOutput per input line', () => {
     const inputs = ['H01', 'H45', 'H66'].map((id) => JSON.stringify(fixture(id).input));
     const result = cli(['--lines'], `${inputs.join('\n')}\n\n`);

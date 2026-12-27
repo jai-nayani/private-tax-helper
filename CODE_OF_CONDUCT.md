@@ -24,7 +24,7 @@ work.
 The maintainer may edit or remove comments, close issues or pull requests, and block people who
 break this code, here or in private messages about the project.
 
-To report a problem, write to TODO(publish): a contact address chosen by the maintainer.
+To report a problem, write to adi.nayani1427@gmail.com.
 Reports are kept confidential.
 
 This code applies in every space of the project, and wherever someone represents it.

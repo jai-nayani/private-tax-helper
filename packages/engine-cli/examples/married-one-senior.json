@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "taxYear": 2026,
+  "filingStatus": "marriedFilingJointly",
+  "primary": {
+    "age65OrOlder": true,
+    "blind": false,
+    "claimedOnAnotherReturn": false,
+    "hasValidSsn": true,
+    "seniorDeductionEligible": true
+  },
+  "spouse": {
+    "age65OrOlder": false,
+    "blind": false,
+    "claimedOnAnotherReturn": false,
+    "hasValidSsn": true
+  },
+  "dependents": {
+    "childTaxCreditChildren": 0,
+    "otherDependents": 0
+  },
+  "w2s": [
+    {
+      "id": "w2-1",
+      "owner": "primary",
+      "box1Wages": 7000000,
+      "box2FederalWithheld": 800000,
+      "box3SsWages": 7000000,
+      "box4SsWithheld": 434000,
+      "box5MedicareWages": 7000000,
+      "box6MedicareWithheld": 101500,
+      "box12": [],
+      "box13": {
+        "statutoryEmployee": false,
+        "retirementPlan": false,
+        "thirdPartySickPay": false
+      }
+    },
+    {
+      "id": "w2-2",
+      "owner": "spouse",
+      "box1Wages": 6000000,
+      "box2FederalWithheld": 600000,
+      "box3SsWages": 6000000,
+      "box4SsWithheld": 372000,
+      "box5MedicareWages": 6000000,
+      "box6MedicareWithheld": 87000,
+      "box12": [],
+      "box13": {
+        "statutoryEmployee": false,
+        "retirementPlan": false,
+        "thirdPartySickPay": false
+      }
+    }
+  ],
+  "f1099Int": [],
+  "f1099Div": [],
+  "screening": {
+    "nonresidentAlien": false,
+    "youngFilerOrStudent": false,
+    "selfEmployment": false,
+    "soldAssets": false,
+    "unemploymentOrStateRefund": false,
+    "socialSecurityBenefits": false,
+    "retirementDistributions": false,
+    "marketplaceCoverage": false,
+    "healthSavingsAccount": false,
+    "rentalPartnershipTrustIncome": false,
+    "foreignIncomeOrAccounts": false,
+    "householdEmployees": false,
+    "alimony": false,
+    "gamblingWinnings": false,
+    "otherIncome": false,
+    "railroadRetirementTax": false,
+    "cleanVehicle": false,
+    "creditRecapture": false,
+    "unreportedTips": false,
+    "contractorPayForEmployment": false,
+    "reportingChildIncome": false,
+    "publicBenefitNotConfirmed": false,
+    "form2439": false,
+    "excessContributions": false,
+    "nondividendBasisUsedUp": false,
+    "wantsToItemize": false,
+    "estimatedPayments": false,
+    "educationExpenses": false,
+    "childCareExpenses": false,
+    "retirementContributions": false,
+    "studentLoanInterest": false,
+    "charitableGifts": false,
+    "vehicleLoanInterest": false,
+    "educatorExpenses": false,
+    "armedForcesMoving": false,
+    "reservistArtistOfficialExpenses": false,
+    "adoption": false,
+    "elderlyOrDisabledCredit": false,
+    "priorYearMinimumTax": false,
+    "businessCreditCarryforward": false,
+    "mortgageCreditCertificate": false,
+    "taxCreditBonds": false,
+    "energyCreditCarryforward": false,
+    "chargingStationOrVehicleCarryforward": false,
+    "extensionPayment": false,
+    "offHighwayFuel": false,
+    "repaidIncome": false,
+    "dcHomebuyerCredit": false,
+    "savingsBondEducation": false,
+    "savingsBondInterestPreviouslyReported": false,
+    "interestBelongsToSomeoneElse": false
+  }
+}

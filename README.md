@@ -24,6 +24,39 @@ reviewed or endorsed it.
 - **The code does not grade itself.** The expected answers come from the IRS's own test data and from
   an independent verifier that never sees the engine's code.
 
+## Measured results
+
+| What was measured | Result | Report or command |
+|---|---|---|
+| The IRS's own test scenarios | All 86 pass: 522 of 522 return-level assertions match exactly | [T-ENG-02-results.md](docs/reports/T-ENG-02-results.md), `corepack pnpm test:irs` |
+| Returns worked by hand by the independent verifier | All 59 in scope match on all 24 amounts, to the dollar; the other 13 are refused | [compute.test.mjs](packages/engine/tests/compute.test.mjs) |
+| Reading forms on an iPhone 16 Pro Max | 249 of 256 printed boxes right (97.3%), 7 left empty, none wrong | [the run of December 16](docs/reports/T-MOB-05b/qwen3.5-0.8b-reading-adapter-1797411523.md) |
+| Time to read one document, same run | 2.8 seconds at the median, 7.5 at the slowest | the same report |
+| Size of the model on the phone | 574 MB, its reading adapter included | the same report |
+
+**What the reading figures do not show.** The 46 documents (48 pages) were synthetic, one phone was
+measured, and the same set of documents judged every version of the adapter until one passed. A
+separate set, made by someone who has not seen the reader, is still to come
+([T-VER-08](docs/TASKS.md)).
+
+**What the hand-worked returns rest on.** The IRS's draft 2026 forms, because the final ones were not
+out. They are checked again when the final forms are published.
+
+## Try the engine
+
+The rules engine also runs on the command line, without the app or a phone. This is a married couple,
+one of them 65 or older, with a $70,000 and a $60,000 W-2:
+
+```bash
+corepack pnpm install
+corepack pnpm build:dictionary
+corepack pnpm --silent engine-cli < packages/engine-cli/examples/married-one-senior.json
+```
+
+It prints 24 amounts, in cents. Among them: a standard deduction of $33,850, the 2026 deduction for
+seniors of $6,000, tax of $10,325 and a refund of $3,675. The verifier worked the same return by hand:
+[H55.worksheet.md](tests/fixtures/hand/H55.worksheet.md).
+
 ## Check it yourself
 
 | Claim | Where to look |
@@ -85,7 +118,7 @@ for testing.
 
 ## Building
 
-You need Node 20 or later. The tests run offline.
+You need Node 24, the version the project is tested with. The tests run offline.
 
 ```bash
 corepack pnpm install
@@ -111,6 +144,7 @@ app fits together.
 | `packages/engine` | The rules engine: the IRS fact graph (in `vendor/irs`, unchanged), our overlay, the scope guard and the trace |
 | `packages/engine-worker` | The engine in a Web Worker |
 | `packages/engine-cli` | The engine on the command line: a TaxInput in, the result out |
+| `packages/reading` | What turns a page's text and the model's proposals into values to confirm, shared by the app and the tools |
 | `packages/contracts` | The input and output schema shared by the engine and the screens |
 | `packages/app` | The screens (React), which run inside the iPhone app |
 | `ios` | The iPhone app: a native shell, document capture and text, and the on-device model |
@@ -125,6 +159,16 @@ The project is built with AI coding agents working under written rules
 independent verifier writes the expected answers without seeing the code. The maintainer makes
 the decisions, and each one is recorded in [docs/DECISIONS.md](docs/DECISIONS.md).
 
+## What other projects can reuse
+
+- **The engine on its own.** It takes a household as JSON and returns the amounts as JSON, on top of the
+  IRS's fact graph ([packages/engine-cli](packages/engine-cli/README.md),
+  [the schema](packages/contracts)).
+- **72 returns for tax year 2026, worked by hand**, each with a worksheet that cites the form line or the
+  law behind every figure ([tests/fixtures/hand](tests/fixtures/hand)). They can test any tax program.
+- **Synthetic W-2s and 1099s** as PDFs, scans and photos, with the right answer for every box, and the
+  generator that makes them ([tests/documents](tests/documents/README.md)).
+
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Two rules matter most: never post a real tax
@@ -135,8 +179,8 @@ never copy code from AGPL-licensed tax projects. To report a security or privacy
 
 ## Licence
 
-The licence has not been chosen yet. Apache-2.0 is proposed, and it waits on legal review
-([D-41](docs/DECISIONS.md)). Until a `LICENSE` file is added, no licence is granted.
+Copyright 2026 jai-nayani. The project's own code and documents are under the
+[Apache License 2.0](LICENSE).
 
 Third-party code keeps its own licence. The IRS rules are in the public domain (CC0 1.0), and
 llama.cpp is MIT. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists everything the app

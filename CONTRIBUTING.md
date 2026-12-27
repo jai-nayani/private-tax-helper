@@ -76,5 +76,5 @@ Xcode. Tests are deterministic and run offline.
 
 ## Licence
 
-Contributions are accepted once the project's licence is published (see the Licence section of
-the [README](README.md)). A contribution is then made under that licence.
+The project is under the [Apache License 2.0](LICENSE). A contribution is made under the same licence,
+as its section 5 says.
