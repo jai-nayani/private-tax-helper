@@ -71,6 +71,10 @@ describe('vendored IRS integrity', () => {
   });
 });
 
+// Buffer.equals compares every byte, as toEqual does, but at once: toEqual walks these files of
+// about 770 KB one byte at a time, which took seconds and passed the 5 s limit on GitHub.
+const sameBytes = (file, expected, name) => expect(file.equals(expected), `${name} is byte-identical`).toBe(true);
+
 it('two consecutive dictionary builds are byte-identical and the upstream merge matches the original spike merge', () => {
   const outputDir = temporary();
   const firstMeta = buildDictionary({ outputDir });
@@ -78,9 +82,9 @@ it('two consecutive dictionary builds are byte-identical and the upstream merge 
   const firstUpstreamXml = readFileSync(join(outputDir, 'dictionary.upstream.xml'));
   const firstMetadataBytes = readFileSync(join(outputDir, 'dictionary.meta.json'));
   buildDictionary({ outputDir });
-  expect(readFileSync(join(outputDir, 'dictionary.xml'))).toEqual(firstXml);
-  expect(readFileSync(join(outputDir, 'dictionary.upstream.xml'))).toEqual(firstUpstreamXml);
-  expect(readFileSync(join(outputDir, 'dictionary.meta.json'))).toEqual(firstMetadataBytes);
+  sameBytes(readFileSync(join(outputDir, 'dictionary.xml')), firstXml, 'dictionary.xml');
+  sameBytes(readFileSync(join(outputDir, 'dictionary.upstream.xml')), firstUpstreamXml, 'dictionary.upstream.xml');
+  sameBytes(readFileSync(join(outputDir, 'dictionary.meta.json')), firstMetadataBytes, 'dictionary.meta.json');
   expect(firstMeta.upstreamCommit).toBe(upstreamCommit);
   expect(firstMeta.modules).toHaveLength(43);
   expect(firstMeta.sha256).toBe(sha256(firstXml));
@@ -91,6 +95,6 @@ it('two consecutive dictionary builds are byte-identical and the upstream merge 
   expect(merge.error).toBeUndefined();
   expect(merge.status, merge.stderr).toBe(0);
   const spikeXml = readFileSync(resolve(engineRoot, '../../docs/SPIKE/build/twe-facts-merged.xml'));
-  expect(firstUpstreamXml).toEqual(spikeXml);
+  sameBytes(firstUpstreamXml, spikeXml, 'the upstream merge');
   console.log(`Upstream dictionary SHA-256 (package and spike): ${sha256(firstUpstreamXml)}; shipped: ${firstMeta.sha256}`);
 });

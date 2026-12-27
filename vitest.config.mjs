@@ -17,9 +17,10 @@ export default defineConfig({
     // fixture starve the vendor test's two dictionary builds of CPU (T-ENG-06). No timeout is
     // changed; the whole run is also faster this way.
     maxWorkers: '50%',
-    // Three groups, run one after the other (T-SET-04). The vendor test's two dictionary builds
-    // take 2.7 s alone, but passed their 5 s limit when the engine-heavy files ran beside them on
-    // a busy machine, so the vendor test runs first, on its own. The property tests compute about
+    // Three groups, run one after the other (T-SET-04). The vendor test took 2.7 s
+    // alone and passed its 5 s limit when the engine-heavy files ran beside it on a busy machine, so
+    // it runs first, on its own. (Its time was the comparison of the files, since made fast; the
+    // two dictionary builds take a tenth of a second.) The property tests compute about
     // 2,000 returns each for up to a minute, so they run last. Every file still runs, with the
     // same tests and the same limits.
     projects: [
