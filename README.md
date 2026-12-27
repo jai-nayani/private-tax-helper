@@ -1,5 +1,7 @@
 # Private tax-return helper
 
+[![Tests](https://github.com/jai-nayani/private-tax-helper/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/jai-nayani/private-tax-helper/actions/workflows/tests.yml)
+
 An iPhone app, in development, that estimates a US taxpayer's 2026 federal income tax from their own
 W-2 and 1099 forms, so they can check their return. Everything runs on the phone: the tax rules, the
 text recognition and the language model. The app has no network code, no account and no analytics.
@@ -66,6 +68,7 @@ seniors of $6,000, tax of $10,325 and a refund of $3,675. The verifier worked th
 | The IRS files are unchanged | `corepack pnpm check:vendor` compares [packages/engine/vendor/irs](packages/engine/vendor/irs) with its checksums |
 | Every replaced rule has a citation | [packages/engine/rules-patches.json](packages/engine/rules-patches.json) |
 | The answers match the IRS's and the verifier's | `corepack pnpm test:irs`, and [compute.test.mjs](packages/engine/tests/compute.test.mjs) in `corepack pnpm test` |
+| The tests pass on a machine that is not the maintainer's | [The runs on GitHub](https://github.com/jai-nayani/private-tax-helper/actions/workflows/tests.yml), from [tests.yml](.github/workflows/tests.yml). The iPhone tests run on a Mac only |
 | It refuses what it cannot handle | [packages/engine/scope-rules.json](packages/engine/scope-rules.json) and [docs/SCOPE.md](docs/SCOPE.md) |
 | How well the model reads | [docs/reports/T-MOB-05b](docs/reports/T-MOB-05b), the runs that failed included |
 | Why things are the way they are | [docs/DECISIONS.md](docs/DECISIONS.md), over 100 decisions, each with its reason |
